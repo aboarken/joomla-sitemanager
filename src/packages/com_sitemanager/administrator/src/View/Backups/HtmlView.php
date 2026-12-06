@@ -30,10 +30,6 @@ class HtmlView extends SitemanagerView
 
     public string $type = '';
 
-    public string $location = '';
-
-    public ?bool $inside = null;
-
     protected function prepare(): void
     {
         $app   = Factory::getApplication();
@@ -46,14 +42,6 @@ class HtmlView extends SitemanagerView
         $res              = $this->services->backups()->list($limit, $start, $this->type);
         $this->items      = $res['items'];
         $this->pagination = new Pagination($res['total'], $start, $limit);
-
-        try {
-            $dir  = $this->services->backups()->dir();
-            $root = rtrim(str_replace('\\', '/', JPATH_ROOT), '/');
-            $this->location = str_starts_with($dir, $root . '/') ? substr($dir, \strlen($root) + 1) : '…/' . basename($dir);
-            $this->inside   = $this->services->backups()->isInsideWebRoot();
-        } catch (\Throwable) {
-        }
     }
 
     protected function toolbar(): void

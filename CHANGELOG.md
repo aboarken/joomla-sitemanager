@@ -3,6 +3,16 @@
 All notable changes to Site Manager are listed here. The format follows [Keep a Changelog](https://keepachangelog.com/)
 and the project uses [Semantic Versioning](https://semver.org/).
 
+## [0.1.6] - 2026-12-06
+
+### Changed
+- Approvals: *Approve all* and *Reject all* moved into the toolbar at the top of the screen, in the same bar as
+  *Options*.
+- Backup folder setting: the help text now explains what to type, and the setting shows the paths of your own server
+  (where backups are stored now, your site folder, an example). The Dashboard and Backups screens show the full path
+  of the backup folder, and all three warn when the folder typed in Options cannot be used, instead of silently
+  falling back to the automatic folder.
+
 ## [0.1.5] - 2026-12-06
 
 ### Added

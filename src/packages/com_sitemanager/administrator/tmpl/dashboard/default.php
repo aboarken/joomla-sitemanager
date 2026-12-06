@@ -137,13 +137,7 @@ $token  = HTMLHelper::_('form.token');
 						<dt><?php echo Text::_('COM_SITEMANAGER_MCP_URL'); ?></dt>
 						<dd><code class="user-select-all"><?php echo $this->escape($d['urls']['mcp']); ?></code></dd>
 						<dt><?php echo Text::_('COM_SITEMANAGER_DASH_BACKUP_FOLDER'); ?></dt>
-						<dd><code><?php echo $this->escape($d['backupDir']); ?></code>
-							<?php if ($d['backupInside'] === true) : ?>
-								<span class="badge bg-warning text-dark"><?php echo Text::_('COM_SITEMANAGER_BACKUP_INSIDE'); ?></span>
-							<?php elseif ($d['backupInside'] === false) : ?>
-								<span class="badge bg-success"><?php echo Text::_('COM_SITEMANAGER_BACKUP_OUTSIDE'); ?></span>
-							<?php endif; ?>
-						</dd>
+						<dd><?php echo AdminSupport::backupLocationHtml(); ?></dd>
 					</dl>
 					<a href="<?php echo Route::_('index.php?option=com_sitemanager&view=connect'); ?>"><?php echo Text::_('COM_SITEMANAGER_DASH_HOW_TO_CONNECT'); ?></a>
 				</div>

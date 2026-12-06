@@ -17,6 +17,7 @@ use Aboarken\Component\Sitemanager\Administrator\Service\Context;
 use Aboarken\Component\Sitemanager\Administrator\Service\Features;
 use Aboarken\Component\Sitemanager\Administrator\Service\Services;
 use Joomla\CMS\Factory;
+use Joomla\CMS\Language\Text;
 use Joomla\CMS\Plugin\PluginHelper;
 use Joomla\CMS\Uri\Uri;
 use Joomla\CMS\User\UserHelper;
@@ -292,5 +293,54 @@ final class AdminSupport
         }
 
         return \Joomla\CMS\HTML\HTMLHelper::_('date', $sql, 'Y-m-d H:i:s');
+    }
+
+    /**
+     * Where the backups are stored, for the admin screens.
+     *
+     * @return array{dir: string, inside: ?bool, state: string, configured: string, root: string, example: string, exampleReady: bool}
+     */
+    public static function backupLocation(): array
+    {
+        $root = rtrim(str_replace('\\', '/', JPATH_ROOT), '/');
+        $info = ['dir' => '', 'inside' => null, 'state' => 'auto', 'configured' => '', 'root' => $root, 'example' => \dirname($root) . '/sitemanager'];
+        // PHP can make the example folder itself only when it may write next to the site folder
+        $info['exampleReady'] = @is_writable(\dirname($root));
+
+        try {
+            $b                  = self::services()->backups();
+            $info['configured'] = $b->configuredPath();
+            $info['dir']        = $b->dir();
+            $info['inside']     = $b->isInsideWebRoot();
+            $info['state']      = $b->settingState();
+        } catch (\Throwable) {
+        }
+
+        return $info;
+    }
+
+    /**
+     * The "Backup folder" line of the Dashboard and Backups screens.
+     */
+    public static function backupLocationHtml(): string
+    {
+        $i = self::backupLocation();
+        $e = static fn (string $v): string => htmlspecialchars($v, ENT_QUOTES, 'UTF-8');
+
+        $html = '<code>' . $e($i['dir'] !== '' ? $i['dir'] : '–') . '</code> ';
+
+        if ($i['inside'] === true) {
+            $html .= '<span class="badge bg-warning text-dark">' . Text::_('COM_SITEMANAGER_BACKUP_INSIDE') . '</span>';
+        } elseif ($i['inside'] === false) {
+            $html .= '<span class="badge bg-success">' . Text::_('COM_SITEMANAGER_BACKUP_OUTSIDE') . '</span>';
+        }
+
+        if ($i['state'] === 'refused' || $i['state'] === 'unwritable') {
+            $html .= '<div class="alert alert-warning mt-2 mb-0">'
+                . Text::sprintf('COM_SITEMANAGER_BACKUP_SETTING_' . strtoupper($i['state']), '<code>' . $e($i['configured']) . '</code>')
+                . '</div>';
+        }
+
+        return $html;
     }
 }

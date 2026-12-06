@@ -289,4 +289,23 @@ final class AuditFixesTest extends TestCase
             }
         }
     }
+
+    public function testBackupFolderSettingState(): void
+    {
+        $base = sys_get_temp_dir() . '/sm-state-' . bin2hex(random_bytes(4));
+        $root = $base . '/site';
+        mkdir($root . '/administrator', 0777, true);
+
+        self::assertSame('auto', (new BackupManager(Db::create(), $root, '', 'secret'))->settingState());
+        self::assertSame('refused', (new BackupManager(Db::create(), $root, $base, 'secret'))->settingState());
+
+        $used = new BackupManager(Db::create(), $root, $base . '/private', 'secret');
+        self::assertSame('used', $used->settingState());
+        self::assertStringStartsWith(realpath($base . '/private') . '/sitemanager-backups-', $used->dir());
+
+        // A place PHP cannot create: the automatic folder is used and the state says so
+        $bad = new BackupManager(Db::create(), $root, '/proc/sitemanager-nope', 'secret');
+        self::assertSame('unwritable', $bad->settingState());
+        self::assertStringStartsWith(realpath($base) . '/sitemanager-backups-', $bad->dir());
+    }
 }

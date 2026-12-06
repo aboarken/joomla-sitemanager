@@ -17,15 +17,6 @@
       });
     });
 
-    // Buttons that act on several things at once ask first
-    document.querySelectorAll('[data-sm-confirm]').forEach((btn) => {
-      btn.addEventListener('click', (e) => {
-        if (!window.confirm(btn.dataset.smConfirm || '')) {
-          e.preventDefault();
-        }
-      });
-    });
-
     // Restore buttons in lists
     document.querySelectorAll('.sm-restore').forEach((btn) => {
       btn.addEventListener('click', () => {
