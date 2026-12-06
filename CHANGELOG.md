@@ -3,6 +3,22 @@
 All notable changes to Site Manager are listed here. The format follows [Keep a Changelog](https://keepachangelog.com/)
 and the project uses [Semantic Versioning](https://semver.org/).
 
+## [0.1.8] - 2026-12-06
+
+### Security
+- Backup folder: it can no longer be typed in Options. Before, any server path PHP could write to was accepted, so
+  backups could be written anywhere on the server. Backups now always go into the folder `sitemanager` next to the
+  site folder (for example `/home/account/sitemanager` beside `/home/account/public_html`), straight into that folder.
+  When PHP cannot create it, a protected folder inside `administrator/` is used and Options, the Dashboard and the
+  Backups screen say how to fix it. Links are not followed, and an existing `sitemanager` folder that holds other
+  files is never taken over.
+
+### Changed
+- Existing backups are moved on the first backup after the update, so Undo keeps working: the automatic folder of
+  earlier versions (`sitemanager-backups-<random>` next to the site) is renamed to `sitemanager`, and backups that
+  earlier versions kept in `sitemanager/sitemanager-backups-<random>` are moved up into `sitemanager`. Backups in a
+  different folder typed in Options before stay on disk but no longer show up for Undo.
+
 ## [0.1.7] - 2026-12-06
 
 ### Changed

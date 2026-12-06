@@ -298,21 +298,18 @@ final class AdminSupport
     /**
      * Where the backups are stored, for the admin screens.
      *
-     * @return array{dir: string, inside: ?bool, state: string, configured: string, root: string, example: string, exampleReady: bool}
+     * @return array{dir: string, inside: ?bool, root: string, preferred: string}
      */
     public static function backupLocation(): array
     {
-        $root = rtrim(str_replace('\\', '/', JPATH_ROOT), '/');
-        $info = ['dir' => '', 'inside' => null, 'state' => 'auto', 'configured' => '', 'root' => $root, 'example' => \dirname($root) . '/sitemanager'];
-        // PHP can make the example folder itself only when it may write next to the site folder
-        $info['exampleReady'] = @is_writable(\dirname($root));
+        $root = rtrim(str_replace('\\', '/', (string) (realpath(JPATH_ROOT) ?: JPATH_ROOT)), '/');
+        $info = ['dir' => '', 'inside' => null, 'root' => $root, 'preferred' => \dirname($root) . '/sitemanager'];
 
         try {
-            $b                  = self::services()->backups();
-            $info['configured'] = $b->configuredPath();
-            $info['dir']        = $b->dir();
-            $info['inside']     = $b->isInsideWebRoot();
-            $info['state']      = $b->settingState();
+            $b                 = self::services()->backups();
+            $info['preferred'] = $b->preferredDir();
+            $info['dir']       = $b->dir();
+            $info['inside']    = $b->isInsideWebRoot();
         } catch (\Throwable) {
         }
 
@@ -335,9 +332,9 @@ final class AdminSupport
             $html .= '<span class="badge bg-success">' . Text::_('COM_SITEMANAGER_BACKUP_OUTSIDE') . '</span>';
         }
 
-        if ($i['state'] === 'refused' || $i['state'] === 'unwritable') {
+        if ($i['dir'] !== '' && $i['dir'] !== $i['preferred']) {
             $html .= '<div class="alert alert-warning mt-2 mb-0">'
-                . Text::sprintf('COM_SITEMANAGER_BACKUP_SETTING_' . strtoupper($i['state']), '<code>' . $e($i['configured']) . '</code>')
+                . Text::sprintf('COM_SITEMANAGER_BACKUP_FALLBACK', '<code>' . $e($i['preferred']) . '</code>')
                 . '</div>';
         }
 

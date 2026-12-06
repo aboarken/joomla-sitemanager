@@ -2,7 +2,7 @@
 <extension type="package" method="upgrade">
 	<name>PKG_SITEMANAGER</name>
 	<packagename>sitemanager</packagename>
-	<version>0.1.7</version>
+	<version>0.1.8</version>
 	<creationDate>2026-12</creationDate>
 	<author>Site Manager contributors</author>
 	<authorUrl>https://github.com/aboarken/joomla-sitemanager</authorUrl>

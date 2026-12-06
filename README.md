@@ -35,11 +35,12 @@ without a page builder. Nothing is hard-coded to a site, template or extension.
 Notes for some servers:
 
 * **Apache** without Joomla's `.htaccess`: the token header is read directly from the request, so nothing is needed.
-* **Nginx**: `.htaccess` files are ignored. Site Manager keeps its backups outside the web root when it can (the folder
-  above the Joomla folder must then be writable); otherwise it uses `administrator/sitemanager-backups-<random>`.
-  The Dashboard shows which one is used. If it is inside the web root, block it in your server block:
-  `location ~ /sitemanager-backups- { deny all; }` — or set *Settings › Backups › Backup folder* to a path outside
-  the web root.
+* **Nginx**: `.htaccess` files are ignored. Site Manager keeps its backups in the folder `sitemanager` next to the
+  Joomla folder (for example `/home/account/sitemanager` beside `/home/account/public_html`), outside the web root.
+  If PHP cannot create it, it uses `administrator/sitemanager-backups-<random>` instead, and the Dashboard says so.
+  Then either create `sitemanager` next to the Joomla folder yourself and make it writable for PHP, or block the
+  fallback folder in your server block: `location ~ /sitemanager-backups- { deny all; }`. The backup folder cannot
+  be changed in the settings.
 * **IIS**: the backups folder gets a `web.config` that denies all requests.
 
 ## Install
