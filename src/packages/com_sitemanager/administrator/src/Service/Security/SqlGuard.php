@@ -32,6 +32,8 @@ final class SqlGuard
         'PG_STAT_FILE', 'LO_IMPORT', 'LO_EXPORT', 'LO_GET', 'LO_PUT', 'DBLINK', 'DBLINK_EXEC', 'SYS_EXEC', 'SYS_EVAL',
         'XP_CMDSHELL', 'PG_TERMINATE_BACKEND', 'PG_CANCEL_BACKEND', 'SET_CONFIG', 'PG_RELOAD_CONF', 'CURRENT_SETTING',
         'DATABASE', 'SCHEMA', 'USER', 'ROLE', 'TABLESPACE', 'SERVER', 'EVENT', 'TRIGGER', 'PROCEDURE', 'FUNCTION',
+        'CURRENT_USER', 'SESSION_USER', 'CURRENT_ROLE', 'SYSTEM_USER', 'CURRENT_CATALOG', 'INET_SERVER_ADDR',
+        'INET_SERVER_PORT', 'VERSION_COMPILE_OS',
     ];
 
     /** Databases and schemas that are never readable. */
@@ -44,6 +46,15 @@ final class SqlGuard
     private const TABLE_INTRO = ['FROM', 'JOIN', 'INTO', 'UPDATE', 'TABLE', 'TABLES'];
 
     /**
+     * Forbidden words that are also common column names. They are accepted where they can only be an identifier:
+     * after a "." or directly before ",", ")", "=" or AS. Never before "(" (DATABASE(), USER() stay refused).
+     */
+    private const IDENTIFIER_WORDS = [
+        'USER', 'PASSWORD', 'EVENT', 'ROLE', 'SERVER', 'OWNER', 'SECURITY', 'FUNCTION', 'SCHEMA', 'DATABASE', 'TRIGGER',
+        'PROCEDURE', 'TABLESPACE', 'DEFINER', 'PRIVILEGES',
+    ];
+
+    /**
      * @param  string        $dbName  Current database name
      * @param  string        $prefix  Joomla table prefix
      * @param  list<string>  $tables  Tables of the Joomla database (full names)
@@ -53,7 +64,8 @@ final class SqlGuard
         private readonly string $dbName,
         private readonly string $prefix,
         private readonly array $tables,
-        private readonly array $schemas = []
+        private readonly array $schemas = [],
+        private readonly bool $mysql = true
     ) {
     }
 
@@ -102,8 +114,8 @@ final class SqlGuard
                 continue;
             }
 
-            if (\in_array($t['u'], self::FORBIDDEN_WORDS, true)) {
-                // "SHOW TABLES"/"SHOW COLUMNS" are fine; a column called "user" in quotes is an identifier, not a word.
+            if (\in_array($t['u'], self::FORBIDDEN_WORDS, true) && !$this->isIdentifier($tokens, $i)) {
+                // A column called "user" in quotes, or in an identifier position, is not a keyword.
                 throw $this->reject('COM_SITEMANAGER_ERR_SQL_FORBIDDEN', $t['u']);
             }
 
@@ -246,6 +258,32 @@ final class SqlGuard
         }
     }
 
+    /**
+     * @param  list<array{t: string, v: string, u: string, o: int, d: int}>  $tokens
+     */
+    private function isIdentifier(array $tokens, int $i): bool
+    {
+        if (!\in_array($tokens[$i]['u'], self::IDENTIFIER_WORDS, true)) {
+            return false;
+        }
+
+        $prev = $tokens[$i - 1]['v'] ?? '';
+        $next = $tokens[$i + 1] ?? null;
+
+        if ($next !== null && $next['v'] === '(') {
+            return false;
+        }
+
+        // A bare USER is the database account name on PostgreSQL: only "alias.user" is a column there.
+        if ($tokens[$i]['u'] === 'USER') {
+            return $prev === '.';
+        }
+
+        return $prev === '.' || $next === null
+            || \in_array($next['v'], [',', ')', '='], true)
+            || ($next['t'] === 'word' && \in_array($next['u'], ['AS', 'FROM'], true));
+    }
+
     private function isClauseWord(string $u): bool
     {
         return \in_array($u, ['WHERE', 'SET', 'JOIN', 'LEFT', 'RIGHT', 'INNER', 'OUTER', 'CROSS', 'ON', 'USING', 'GROUP', 'ORDER',
@@ -284,6 +322,26 @@ final class SqlGuard
         }
 
         $table = $tokens[$tableIndex]['v'];
+
+        // No aliases and no second table: UPDATE t SET / DELETE FROM t WHERE / INSERT INTO t (…) only
+        $next = $tokens[$tableIndex + 1] ?? null;
+        $allowedNext = match ($type) {
+            'UPDATE' => ['SET'],
+            'DELETE' => ['WHERE', ''],
+            default  => ['(', 'VALUES', 'SELECT', 'SET', ''],
+        };
+
+        if (!\in_array($next === null ? '' : ($next['t'] === 'word' ? $next['u'] : $next['v']), $allowedNext, true)) {
+            throw $this->reject('COM_SITEMANAGER_ERR_SQL_SINGLE_TABLE');
+        }
+
+        if ($type === 'UPDATE') {
+            foreach ($tokens as $i => $t) {
+                if ($i > $tableIndex && $t['d'] === 0 && $t['t'] === 'word' && $t['u'] === 'FROM') {
+                    throw $this->reject('COM_SITEMANAGER_ERR_SQL_SINGLE_TABLE');
+                }
+            }
+        }
 
         // Only one table: a comma at depth 0 before SET/WHERE means a multi-table statement
         $where = null;
@@ -387,7 +445,8 @@ final class SqlGuard
                 continue;
             }
 
-            if ($c2 === '--' || $c === '#' && substr($sql, $i, 3) !== '#__') {
+            // "#" starts a comment on MySQL only; on PostgreSQL it is the XOR operator.
+            if ($c2 === '--' || $this->mysql && $c === '#' && substr($sql, $i, 3) !== '#__') {
                 $endPos = strpos($sql, "\n", $i);
                 $i      = $endPos === false ? $len : $endPos + 1;
                 $out .= ' ';
