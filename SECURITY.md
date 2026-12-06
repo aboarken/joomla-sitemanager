@@ -36,6 +36,7 @@ After installation **nothing is reachable**:
 | PHP syntax check | Every PHP write is checked with `php -l` (or PHP's own parser when no PHP binary can be started) and refused on errors. |
 | SQL checks | One statement, `SELECT` / `SHOW` (tables, columns, indexes) / `INSERT` / `UPDATE` / `DELETE` on this site's own tables only. Refused: comments that hide code, double-quoted strings on MySQL, unusual identifier quoting, user variables, server functions that read files or other schemas, tables with secrets (users' passwords and tokens, sessions, extension settings, Site Manager's own tables) and a `LIMIT` above the row limit. List sorting only accepts the columns Joomla's own list accepts. |
 | Outgoing addresses | Install from URL and update downloads only go to public `http(s)` addresses; private, loopback and link-local addresses are refused. |
+| Secrets in settings | Licence keys, API keys, passwords and tokens in the settings of template styles, extensions, modules, menu items and tasks are shown as `********`. Sending that value back in an update leaves the stored secret unchanged. |
 | Error messages | Never contain secrets, password hashes or full server paths (paths are masked). |
 | E-mail alerts | To Super Users (setting, default on): master switch turned on, a Critical feature turned on, emergency stop, 10 refused requests in a row. |
 | Core web services | The system plugin stops Joomla's own web services from changing Site Manager's settings or switching its plugins off. |

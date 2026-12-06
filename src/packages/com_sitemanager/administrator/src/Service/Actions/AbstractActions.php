@@ -18,6 +18,7 @@ use Aboarken\Component\Sitemanager\Administrator\Service\Context;
 use Aboarken\Component\Sitemanager\Administrator\Service\Features;
 use Aboarken\Component\Sitemanager\Administrator\Service\Lang;
 use Aboarken\Component\Sitemanager\Administrator\Service\Schema as S;
+use Aboarken\Component\Sitemanager\Administrator\Service\Security\SecretMask;
 use Aboarken\Component\Sitemanager\Administrator\Service\Services;
 use Joomla\CMS\Factory;
 use Joomla\CMS\Form\Form;
@@ -290,7 +291,8 @@ abstract class AbstractActions implements ActionProviderInterface
 
         if ($id) {
             $before = $this->getItem($model, $id);
-            $data   = self::merge($before, $changes);
+            // A masked secret that comes back unchanged keeps its stored value
+            $data   = self::merge($before, SecretMask::restore($changes, $before));
         } else {
             $data = $changes;
         }
