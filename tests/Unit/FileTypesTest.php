@@ -156,9 +156,8 @@ final class FileTypesTest extends TestCase
     }
 
     /**
-     * finfo reports a one-character text file as application/octet-stream, so it is refused.
+     * finfo reports a one-character text file as application/octet-stream; it must still be accepted.
      */
-    #[\PHPUnit\Framework\Attributes\Group('knownbug')]
     public function testOneCharacterTextFileIsAccepted(): void
     {
         $this->types->assertContent('a.txt', 'A');

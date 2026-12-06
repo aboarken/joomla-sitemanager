@@ -228,7 +228,11 @@ final class FileTypes
         }
 
         if (\in_array($ext, self::TEXT_TYPES, true) || \in_array($ext, self::PHP_TYPES, true)) {
-            if (!self::isTextMime($mime) || !mb_check_encoding($data, 'UTF-8') && preg_match('/[\x00-\x08\x0E-\x1F]/', $data)) {
+            // Text files never contain control bytes (older files may be in another encoding than UTF-8, that is fine).
+            // Very short files are reported as application/octet-stream by finfo.
+            $looksText = !preg_match('/[\x00-\x08\x0E-\x1A\x1C-\x1F]/', $data);
+
+            if (!$looksText || !(self::isTextMime($mime) || $mime === 'application/octet-stream')) {
                 throw new ApiException(415, 'mime_mismatch', Lang::t('COM_SITEMANAGER_ERR_MIME', $mime, $ext));
             }
         }
