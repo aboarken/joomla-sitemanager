@@ -3,6 +3,13 @@
 All notable changes to Site Manager are listed here. The format follows [Keep a Changelog](https://keepachangelog.com/)
 and the project uses [Semantic Versioning](https://semver.org/).
 
+## [0.1.10] - 2026-12-06
+
+### Changed
+- Dates on the admin screens (Dashboard, Logs, Backups, Approvals) are shown as DD-MM-YYYY, for example
+  06-12-2026 19:30:00, in your own time zone. The API and the CSV export keep the standard YYYY-MM-DD format, so
+  scripts and spreadsheets can read them.
+
 ## [0.1.9] - 2026-12-06
 
 ### Changed
