@@ -120,8 +120,9 @@ final class ExtensionsActions extends AbstractActions
             'type'      => $p['type'] ?? null,
             'folder'    => $p['folder'] ?? null,
             'client_id' => isset($p['client']) ? ($p['client'] === 'administrator' ? 1 : 0) : null,
-            'status'    => isset($p['status']) ? ($p['status'] === 'enabled' ? 1 : 0) : null,
-            'core'      => isset($p['core']) ? ($p['core'] ? 1 : 0) : null,
+            // Joomla's Manage model compares these two filters as strings ('1' / '0'), so integers are ignored
+            'status'    => isset($p['status']) ? ($p['status'] === 'enabled' ? '1' : '0') : null,
+            'core'      => isset($p['core']) ? ($p['core'] ? '1' : '0') : null,
             'search'    => $p['search'] ?? null,
         ];
 
