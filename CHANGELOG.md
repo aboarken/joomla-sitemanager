@@ -3,6 +3,57 @@
 All notable changes to Site Manager are listed here. The format follows [Keep a Changelog](https://keepachangelog.com/)
 and the project uses [Semantic Versioning](https://semver.org/).
 
+## [0.1.2] - 2026-12-06
+
+Security and code audit. Upgrading keeps every setting, switch, log entry and backup; the update only adds indexes.
+
+### Security
+- **Critical** – list sorting (`ordering`) could carry SQL into Joomla's list query; it now only accepts plain column
+  names that the Joomla list itself accepts.
+- **Critical** – the SQL checker could be bypassed with database-specific quoting (double-quoted strings and
+  backslashes on MySQL, doubled quotes and odd identifiers on PostgreSQL), comma-joined tables, `SHOW` variants,
+  user variables and PostgreSQL server functions. All refused now.
+- **High** – Undo: a restore now needs the same switch, groups, allowed area, file-type rules and confirmation as the
+  change it undoes; restoring a restore can no longer be used to get around a switch that was turned off; a folder
+  restore checks its archive before it deletes anything.
+- **High** – `configuration.php` could be copied to a readable place; PHP files could be written to `images/` and other
+  non-template areas through copy, move or unzip. Copy, move, zip, unzip and search now run the same checks as a write.
+- **High** – the backup folder setting could point at an existing folder, which uninstalling would then delete.
+  Backups now live in a marked subfolder and only marked folders are ever removed.
+- **High** – Joomla's own permissions (ACL) are checked on the server for content, menus, modules, template styles,
+  redirects, language overrides and scheduled tasks; before, a switch alone was enough.
+- **High** – API token seeds, extension settings, update sites and Site Manager's own tables can no longer be read or
+  written with the Database feature; an empty table prefix is handled.
+- **High** – Global Configuration: `sendmail` path, mailer type, cache/session paths and proxy/load-balancer settings
+  cannot be changed through the API.
+- Rate limit is counted atomically and per user; every message of an MCP batch counts (at most 20 per batch).
+- `X-Forwarded-For` and forwarded HTTPS headers are only trusted when *Behind Load Balancer* is on; a forwarded
+  request never counts as "localhost".
+- Install from URL and update downloads refuse private, loopback and link-local addresses; packages that would
+  replace Site Manager, login plugins or Joomla core extensions are refused.
+- Admin: Super User and password needed to widen a Critical feature's groups or use the Full control preset;
+  password check locks after 5 wrong tries; backup download/restore and approvals need a Super User.
+- File names with Windows-only tricks (short names, device names, `: * ? " < > |`) are refused; `<?php` is refused in
+  every non-PHP file type; zip contents are checked in full.
+- Log text is cleaned of control characters and broken UTF-8.
+
+### Fixed
+- Changing a template style no longer removes its menu assignments; they are backed up and returned as `assigned`.
+- Deleting an item that Joomla then refuses to delete puts it back in its old state instead of leaving it trashed.
+- Category, menu-item and tag changes back up the whole branch, so Undo brings back children too.
+- Items checked out by someone else are refused instead of overwritten.
+- Menus and modules lists default to the site (`client_id` 0); the administrator menu type `main` is protected.
+- Dates are stored in UTC. Settings with all boxes unticked stay empty instead of falling back to the defaults.
+- Uninstall removes `sitemanager.stop`.
+
+### Changed
+- Database: the row limit also applies to an explicit `LIMIT`; `INSERT … SELECT` is refused.
+- New indexes on the log, backup and confirmation tables (update file `0.1.2.sql` for MySQL and PostgreSQL).
+- Admin CSS uses logical properties for right-to-left languages.
+
+### Tests
+- Unit tests for the SQL checker, request information, file rules and the audit fixes.
+
 ## [0.1.1] - 2026-12-06
 
 First published release. The code is the same as 0.1.0; the `v0.1.0` tag points at an earlier commit that still

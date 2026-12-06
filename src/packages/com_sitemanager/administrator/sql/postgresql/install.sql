@@ -25,6 +25,9 @@ CREATE TABLE IF NOT EXISTS "#__sitemanager_log" (
 );
 CREATE INDEX IF NOT EXISTS "#__sitemanager_log_idx_created" ON "#__sitemanager_log" ("created");
 CREATE INDEX IF NOT EXISTS "#__sitemanager_log_idx_feature" ON "#__sitemanager_log" ("feature");
+CREATE INDEX IF NOT EXISTS "#__sitemanager_log_idx_result" ON "#__sitemanager_log" ("result");
+CREATE INDEX IF NOT EXISTS "#__sitemanager_log_idx_user" ON "#__sitemanager_log" ("user_id");
+CREATE INDEX IF NOT EXISTS "#__sitemanager_log_idx_action" ON "#__sitemanager_log" ("action");
 
 CREATE TABLE IF NOT EXISTS "#__sitemanager_backups" (
   "id" serial NOT NULL,
@@ -42,6 +45,7 @@ CREATE TABLE IF NOT EXISTS "#__sitemanager_backups" (
   PRIMARY KEY ("id")
 );
 CREATE INDEX IF NOT EXISTS "#__sitemanager_backups_idx_log" ON "#__sitemanager_backups" ("log_id");
+CREATE INDEX IF NOT EXISTS "#__sitemanager_backups_idx_created" ON "#__sitemanager_backups" ("created");
 
 CREATE TABLE IF NOT EXISTS "#__sitemanager_confirmations" (
   "id" serial NOT NULL,
@@ -60,6 +64,8 @@ CREATE TABLE IF NOT EXISTS "#__sitemanager_confirmations" (
   PRIMARY KEY ("id")
 );
 CREATE INDEX IF NOT EXISTS "#__sitemanager_confirmations_idx_code" ON "#__sitemanager_confirmations" ("code_hash");
+CREATE INDEX IF NOT EXISTS "#__sitemanager_confirmations_idx_status" ON "#__sitemanager_confirmations" ("status");
+CREATE INDEX IF NOT EXISTS "#__sitemanager_confirmations_idx_expires" ON "#__sitemanager_confirmations" ("expires");
 
 CREATE TABLE IF NOT EXISTS "#__sitemanager_ratelimit" (
   "bucket" varchar(64) NOT NULL,

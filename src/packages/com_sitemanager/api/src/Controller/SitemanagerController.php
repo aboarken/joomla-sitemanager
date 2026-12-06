@@ -19,10 +19,10 @@ use Aboarken\Component\Sitemanager\Administrator\Service\Lang;
 use Aboarken\Component\Sitemanager\Administrator\Service\Mcp\McpServer;
 use Aboarken\Component\Sitemanager\Administrator\Service\Response;
 use Aboarken\Component\Sitemanager\Administrator\Service\Security\AuthHeader;
+use Aboarken\Component\Sitemanager\Administrator\Service\Security\RequestInfo;
 use Aboarken\Component\Sitemanager\Administrator\Service\Services;
 use Joomla\CMS\MVC\Controller\BaseController;
 use Joomla\CMS\Uri\Uri;
-use Joomla\Utilities\IpHelper;
 
 /**
  * The REST API and the MCP endpoint. Both hand every request to the shared service layer (Gateway).
@@ -116,7 +116,12 @@ class SitemanagerController extends BaseController
 
         try {
             $services->gateway()->preflight($ctx);
-        } catch (ApiException $e) {
+        } catch (\Throwable $e) {
+            if (!$e instanceof ApiException) {
+                // Never let Joomla's own error page (with details) answer instead of the masked error
+                $e = new ApiException(500, 'server_error', \Aboarken\Component\Sitemanager\Administrator\Service\Lang::t('COM_SITEMANAGER_ERR_SERVER'), [], $e);
+            }
+
             $services->gateway()->refuse($e, $ctx, 'mcp');
             $this->sendJson($e->status, McpServer::refusal($raw, $e), $e->status === 429 && isset($e->details['retry_after']) ? ['Retry-After' => (string) $e->details['retry_after']] : []);
 
@@ -139,10 +144,13 @@ class SitemanagerController extends BaseController
      */
     private function routeVar(string $name, string $filter): mixed
     {
-        $value = $this->input->get($name, null, $filter);
+        // Joomla puts route variables into the POST data for POST requests and into the GET data otherwise.
+        // Read that place first, so "?sm_action=" in the URL cannot replace the action of the route.
+        $post  = $this->input->getMethod() === 'POST';
+        $value = $post ? $this->input->post->get($name, null, $filter) : null;
 
         if ($value === null || $value === '') {
-            $value = $this->input->post->get($name, null, $filter);
+            $value = $this->input->get($name, null, $filter);
         }
 
         return $value;
@@ -152,15 +160,17 @@ class SitemanagerController extends BaseController
     {
         $user   = $this->app->getIdentity();
         $groups = array_values(array_map('intval', $user ? $user->getAuthorisedGroups() : []));
+        $client = RequestInfo::clientIp($_SERVER, $this->behindProxy());
 
         return new Context(
             userId: (int) ($user->id ?? 0),
             username: (string) ($user->username ?? ''),
             groups: $groups,
-            ip: (string) IpHelper::getIp(),
+            ip: $client['ip'],
             transport: $transport,
             tokenHash: hash('sha256', $this->token()),
-            https: $this->isHttps()
+            https: RequestInfo::isHttps($_SERVER, $this->behindProxy()),
+            forwarded: $client['forwarded']
         );
     }
 
@@ -169,18 +179,10 @@ class SitemanagerController extends BaseController
         return AuthHeader::token($this->input->server);
     }
 
-    private function isHttps(): bool
+    private function behindProxy(): bool
     {
-        if (Uri::getInstance()->isSsl()) {
-            return true;
-        }
-
-        // Behind a load balancer or proxy that terminates TLS (Global Configuration > Server > Behind Load Balancer)
-        if ((int) $this->app->get('behind_loadbalancer', 0) === 1) {
-            return strtolower((string) $this->input->server->getString('HTTP_X_FORWARDED_PROTO', '')) === 'https';
-        }
-
-        return false;
+        // Global Configuration > Server > Behind Load Balancer
+        return (int) $this->app->get('behind_loadbalancer', 0) === 1;
     }
 
     private function originAllowed(string $origin): bool

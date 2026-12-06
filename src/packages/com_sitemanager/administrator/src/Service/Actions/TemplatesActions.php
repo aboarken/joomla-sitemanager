@@ -106,9 +106,25 @@ final class TemplatesActions extends FilesActions
     public function get(array $p, Context $ctx): array
     {
         $item = array_diff_key($this->getItem($this->styleModel(), (int) $p['id']), ['typeAlias' => 1, 'xml' => 1]);
-        $item['default'] = (string) ($item['home'] ?? '0') !== '0';
+        $item['default']  = (string) ($item['home'] ?? '0') !== '0';
+        $item['assigned'] = $this->assignedMenus((int) $p['id']);
 
         return $item;
+    }
+
+    /**
+     * Menu items that use a style.
+     *
+     * @return list<int>
+     */
+    private function assignedMenus(int $styleId): array
+    {
+        $db = $this->services->db();
+
+        return array_values(array_map('intval', $db->setQuery(
+            $db->createQuery()->select($db->quoteName('id'))->from($db->quoteName('#__menu'))
+                ->where($db->quoteName('template_style_id') . ' = ' . $styleId)
+        )->loadColumn()));
     }
 
     /**
@@ -123,15 +139,27 @@ final class TemplatesActions extends FilesActions
             throw ApiException::badRequest('COM_SITEMANAGER_ERR_NOTHING_TO_CHANGE');
         }
 
-        $model = $this->styleModel();
-        $prep  = $this->saveItem($model, $id, $changes, JPATH_ADMINISTRATOR . '/components/com_templates/forms', static function (array $data, ?array $before): array {
+        $this->requireAcl('core.edit', 'com_templates');
+        $model    = $this->styleModel();
+        $assigned = $this->assignedMenus($id);
+        $prep     = $this->saveItem($model, $id, $changes, JPATH_ADMINISTRATOR . '/components/com_templates/forms', static function (array $data, ?array $before) use ($changes, $assigned): array {
             // Keep "home" as it is: use templates_styles_set_default to change it
             if ($before !== null) {
                 $data['home'] = $before['home'];
             }
 
+            // Joomla removes every menu assignment of a style that is saved without "assigned": keep them
+            if (!\array_key_exists('assigned', $changes)) {
+                $data['assigned'] = $assigned;
+            }
+
             return $data;
         });
+
+        // The validated data must still carry the assignments (the form has no field for them in every version)
+        if (!\array_key_exists('assigned', $prep['data'])) {
+            $prep['data']['assigned'] = \array_key_exists('assigned', $changes) ? array_map('intval', (array) $changes['assigned']) : $assigned;
+        }
 
         if ($ctx->dryRun) {
             return ['id' => $id] + self::styleChanges($prep['before'], $prep['data']);
@@ -139,16 +167,9 @@ final class TemplatesActions extends FilesActions
 
         $this->backupRecords($ctx, '#__template_styles', 'id', [$id], 'template_style=' . $id);
 
-        if (\array_key_exists('assigned', $changes)) {
-            // Menu assignments live in the menu items
-            $db    = $this->services->db();
-            $menus = array_map('intval', $db->setQuery(
-                $db->createQuery()->select($db->quoteName('id'))->from($db->quoteName('#__menu'))
-                    ->where($db->quoteName('template_style_id') . ' = ' . $id)
-            )->loadColumn());
-            $menus = array_values(array_unique(array_merge($menus, array_map('intval', (array) $changes['assigned']))));
-            $this->backupRecords($ctx, '#__menu', 'id', $menus, 'template_style_assignments=' . $id);
-        }
+        // Menu assignments live in the menu items: always part of the backup
+        $menus = array_values(array_unique(array_merge($assigned, array_map('intval', (array) ($prep['data']['assigned'] ?? [])))));
+        $this->backupRecords($ctx, '#__menu', 'id', $menus, 'template_style_assignments=' . $id);
 
         $this->commitSave($model, $prep['data']);
 

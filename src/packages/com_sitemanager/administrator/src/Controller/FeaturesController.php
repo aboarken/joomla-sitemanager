@@ -109,14 +109,38 @@ class FeaturesController extends BaseController
 
             if (isset($c['groups']) && $c['groups'] !== $current[$key]['groups']) {
                 $diff[] = $key . ':groups=' . implode('|', $c['groups']);
+
+                // Opening a critical feature to more user groups is as serious as turning it on
+                if (Features::isCritical($key) && $c['mode'] > Features::OFF && array_diff($c['groups'], $current[$key]['groups'])) {
+                    $raised[] = $key;
+                }
             }
         }
 
-        if ($raised && !AdminSupport::verifyPassword($password)) {
-            $this->setMessage(Text::_('COM_SITEMANAGER_MSG_PASSWORD_REQUIRED'), 'error');
-            AdminSupport::log($action, implode(',', $raised), 'refused', 'system', 'password');
+        $raised   = array_values(array_unique($raised));
+        $password_needed = $raised || ($action === 'preset_full' && $diff);
 
-            return false;
+        if ($password_needed) {
+            // Site-wide rights are needed, not only the right to configure this component
+            if (!AdminSupport::isSuperUser()) {
+                $this->setMessage(Text::_('COM_SITEMANAGER_MSG_SUPER_USER_REQUIRED'), 'error');
+                AdminSupport::log($action, implode(',', $raised), 'refused', 'system', 'super_user');
+
+                return false;
+            }
+
+            if (AdminSupport::passwordLocked()) {
+                $this->setMessage(Text::sprintf('COM_SITEMANAGER_MSG_PASSWORD_LOCKED', (int) (AdminSupport::PASSWORD_LOCK / 60)), 'error');
+
+                return false;
+            }
+
+            if (!AdminSupport::verifyPassword($password)) {
+                $this->setMessage(Text::_('COM_SITEMANAGER_MSG_PASSWORD_REQUIRED'), 'error');
+                AdminSupport::log($action, implode(',', $raised), 'refused', 'system', 'password');
+
+                return false;
+            }
         }
 
         if (!$diff) {

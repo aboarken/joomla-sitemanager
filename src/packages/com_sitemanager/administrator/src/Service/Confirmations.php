@@ -46,7 +46,8 @@ class Confirmations
     private static function sortRecursive(mixed $value): mixed
     {
         if (!\is_array($value)) {
-            return \is_scalar($value) || $value === null ? (string) $value : $value;
+            // Types are kept: "", false, null and 0 must not stand in for each other
+            return $value;
         }
 
         if (!array_is_list($value)) {

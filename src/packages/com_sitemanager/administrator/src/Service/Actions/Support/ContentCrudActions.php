@@ -319,6 +319,124 @@ abstract class ContentCrudActions extends AbstractActions
                 throw ApiException::notFound();
             }
         }
+
+        // Records Joomla itself hides and protects (e.g. the administrator's own menu entries)
+        if (isset($spec['protect']) && $spec['protect']($item)) {
+            throw ApiException::notFound();
+        }
+    }
+
+    /**
+     * The component whose Joomla permissions apply (categories and fields belong to their extension).
+     *
+     * @param  array<string, mixed>  $spec
+     */
+    protected function aclComponent(array $spec, array $p): string
+    {
+        if (isset($spec['scope'])) {
+            $value = (string) ($spec['scope']($p)[1] ?? '');
+
+            if (str_starts_with($value, 'com_')) {
+                return explode('.', $value)[0];
+            }
+        }
+
+        return (string) $spec['component'];
+    }
+
+    /**
+     * The ids and their whole subtrees for a nested-set table (Joomla cascades state changes to the children,
+     * and a delete moves the children up): all of them must be in the backup for Undo to be complete.
+     *
+     * @param  array<string, mixed>  $spec
+     * @param  list<int>  $ids
+     *
+     * @return list<int>
+     */
+    protected function withDescendants(array $spec, array $ids): array
+    {
+        if (!($spec['rebuild'] ?? false) || !$ids) {
+            return $ids;
+        }
+
+        $db    = $this->services->db();
+        $table = $db->quoteName($spec['table']);
+        $key   = $db->quoteName($spec['key']);
+
+        try {
+            $query = 'SELECT DISTINCT ' . $db->quoteName('c.' . $spec['key']) . ' FROM ' . $table . ' AS ' . $db->quoteName('n')
+                . ' INNER JOIN ' . $table . ' AS ' . $db->quoteName('c')
+                . ' ON ' . $db->quoteName('c.lft') . ' >= ' . $db->quoteName('n.lft') . ' AND ' . $db->quoteName('c.rgt') . ' <= ' . $db->quoteName('n.rgt')
+                . ' WHERE ' . $db->quoteName('n.' . $spec['key']) . ' IN (' . implode(',', array_map('intval', $ids)) . ')';
+            $all = array_map('intval', $db->setQuery($query, 0, 5000)->loadColumn());
+        } catch (\Throwable) {
+            return $ids;
+        }
+
+        return array_values(array_unique(array_merge($ids, $all)));
+    }
+
+    /**
+     * Current state values of records.
+     *
+     * @param  array<string, mixed>  $spec
+     * @param  list<int>  $ids
+     *
+     * @return array<int, int>
+     */
+    protected function statesOf(array $spec, array $ids): array
+    {
+        if (!$ids) {
+            return [];
+        }
+
+        $db    = $this->services->db();
+        $field = $spec['stateField'] ?? 'published';
+        $rows  = $db->setQuery(
+            $db->createQuery()->select($db->quoteName([$spec['key'], $field]))->from($db->quoteName($spec['table']))
+                ->whereIn($db->quoteName($spec['key']), array_map('intval', $ids))
+        )->loadAssocList($spec['key'], $field);
+
+        return array_map('intval', $rows);
+    }
+
+    /**
+     * Put state values back (after a delete that Joomla refused once the records were already trashed).
+     *
+     * @param  array<string, mixed>  $spec
+     * @param  array<int, int>  $states
+     */
+    protected function putStatesBack(array $spec, array $states): void
+    {
+        $db    = $this->services->db();
+        $field = $spec['stateField'] ?? 'published';
+        $by    = [];
+
+        foreach ($states as $id => $state) {
+            $by[$state][] = (int) $id;
+        }
+
+        foreach ($by as $state => $ids) {
+            $db->setQuery(
+                $db->createQuery()->update($db->quoteName($spec['table']))
+                    ->set($db->quoteName($field) . ' = ' . (int) $state)
+                    ->whereIn($db->quoteName($spec['key']), $ids)
+            )->execute();
+        }
+    }
+
+    /**
+     * Refuse to change a record that another user has open in the Joomla editor.
+     *
+     * @param  array<string, mixed>  $item
+     */
+    protected function assertNotCheckedOut(array $item, Context $ctx): void
+    {
+        $by = (int) ($item['checked_out'] ?? 0);
+
+        if ($by > 0 && $by !== $ctx->userId) {
+            throw ApiException::conflict('checked_out', 'COM_SITEMANAGER_ERR_CHECKED_OUT', $by);
+        }
     }
 
     /**
@@ -336,6 +454,7 @@ abstract class ContentCrudActions extends AbstractActions
             $data     = array_merge($data + $defaults, array_intersect_key($defaults, array_flip($spec['forced'] ?? [])));
         }
 
+        $this->requireSaveAcl($this->aclComponent($spec, $p), null, $data);
         $model = $this->itemModel($spec, $p, null);
         $prep  = $this->saveItem($model, null, $data, $this->formPath($spec), $this->preparer($spec, $p));
 
@@ -374,8 +493,11 @@ abstract class ContentCrudActions extends AbstractActions
         $changes = self::data($p);
         unset($changes['id']);
 
-        $model = $this->itemModel($spec, $p, $id);
-        $this->assertScope($spec, $this->getItem($this->itemModel($spec, $p, $id), $id), $p);
+        $model   = $this->itemModel($spec, $p, $id);
+        $current = $this->getItem($this->itemModel($spec, $p, $id), $id);
+        $this->assertScope($spec, $current, $p);
+        $this->requireSaveAcl($this->aclComponent($spec, $p), $current, $changes);
+        $this->assertNotCheckedOut($current, $ctx);
         $prep = $this->saveItem($model, $id, $changes, $this->formPath($spec), $this->preparer($spec, $p, $changes));
 
         if ($ctx->dryRun) {
@@ -388,7 +510,8 @@ abstract class ContentCrudActions extends AbstractActions
 
         $this->backupRebuild($spec, $p, $ctx, $spec['label'] . ' ' . $id);
 
-        $this->backupRecords($ctx, $spec['table'], $spec['key'], [$id], $spec['label'] . ' ' . $id);
+        // A changed state or parent of a tree record reaches its children too
+        $this->backupRecords($ctx, $spec['table'], $spec['key'], $this->withDescendants($spec, [$id]), $spec['label'] . ' ' . $id);
         $this->commitSave($model, $prep['data']);
         $item = $this->getItem($this->itemModel($spec, $p, $id), $id);
 
@@ -428,7 +551,10 @@ abstract class ContentCrudActions extends AbstractActions
 
         $this->backupRebuild($spec, $p, $ctx, $spec['label'] . ' ' . $id);
 
-        $this->backupRecords($ctx, $spec['table'], $spec['key'], [$id], $spec['label'] . ' ' . $id);
+        $touched = $this->withDescendants($spec, [$id]);
+        $states  = $this->statesOf($spec, $touched);
+        $this->backupRecords($ctx, $spec['table'], $spec['key'], $touched, $spec['label'] . ' ' . $id);
+        $trashed = false;
 
         if (($spec['deleteNeedsTrash'] ?? false) && (int) ($before[$stateField] ?? 0) !== -2) {
             $pks = [$id];
@@ -437,15 +563,25 @@ abstract class ContentCrudActions extends AbstractActions
                 throw new ApiException(422, 'delete_failed', $this->modelError($model));
             }
 
-            $model = $this->itemModel($spec, $p, $id);
+            $trashed = true;
+            $model   = $this->itemModel($spec, $p, $id);
         }
 
         $pks = [$id];
 
-        $ok = $model->delete($pks);
+        try {
+            $ok = $model->delete($pks);
+        } catch (\Throwable $e) {
+            $ok = false;
+        }
 
         // AdminModel::delete() can also return true when the record was skipped for lack of permission
         if (!$ok || $this->recordExists($spec, $id)) {
+            // Joomla refused (records inside, permissions, a plugin): nothing may stay trashed because of this call
+            if ($trashed) {
+                $this->putStatesBack($spec, $states);
+            }
+
             throw new ApiException(409, 'delete_refused', $this->reason($model, 'COM_SITEMANAGER_ERR_DELETE_REFUSED'));
         }
 
@@ -471,14 +607,24 @@ abstract class ContentCrudActions extends AbstractActions
             return ['ids' => $ids, 'state' => $p['state'], 'would_change' => \count($ids)];
         }
 
-        $this->backupRecords($ctx, $spec['table'], $spec['key'], $ids, $spec['label'] . ' state');
+        $this->backupRecords($ctx, $spec['table'], $spec['key'], $this->withDescendants($spec, $ids), $spec['label'] . ' state');
         $pks = $ids;
 
         if (!$model->publish($pks, $value)) {
             throw new ApiException(409, 'state_refused', $this->reason($model, 'COM_SITEMANAGER_ERR_STATE_REFUSED'));
         }
 
-        return ['ids' => $ids, 'state' => $p['state'], 'changed' => true];
+        // Joomla quietly skips records it may not change (checked out by someone else, the home page, no
+        // permission): report what really happened.
+        $now     = $this->statesOf($spec, $ids);
+        $changed = array_values(array_filter($ids, static fn ($id) => ($now[$id] ?? null) === $value));
+        $skipped = array_values(array_diff($ids, $changed));
+
+        if (!$changed) {
+            throw new ApiException(409, 'state_refused', $this->reason($model, 'COM_SITEMANAGER_ERR_STATE_REFUSED'));
+        }
+
+        return ['ids' => $changed, 'state' => $p['state'], 'changed' => true] + ($skipped ? ['skipped' => $skipped] : []);
     }
 
     /**
@@ -489,6 +635,10 @@ abstract class ContentCrudActions extends AbstractActions
     protected function crudCheckin(array $spec, array $p, Context $ctx): array
     {
         $ids = $this->ids($p);
+
+        foreach ($ids as $id) {
+            $this->assertScope($spec, $this->getItem($this->itemModel($spec, $p, $id), $id), $p);
+        }
 
         if ($ctx->dryRun) {
             return ['ids' => $ids, 'would_check_in' => \count($ids)];

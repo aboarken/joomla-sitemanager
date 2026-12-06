@@ -27,6 +27,10 @@ final class LockoutGuard
     public const FORBIDDEN_CONFIG = [
         'secret', 'dbtype', 'host', 'user', 'password', 'db', 'dbprefix', 'dbencryption', 'dbsslverifyservercert',
         'dbsslkey', 'dbsslcert', 'dbsslca', 'dbsslcipher', 'log_path', 'tmp_path', 'live_site',
+        // "sendmail" is the path of a program that Joomla starts for every e-mail: a free program path is a shell
+        'sendmail',
+        // Where files are written, which proxy is trusted for addresses, and where outgoing requests go
+        'cache_path', 'session_filesystem_path', 'behind_loadbalancer', 'proxy_enable', 'proxy_host', 'proxy_port', 'proxy_user', 'proxy_pass',
     ];
 
     /** Secrets: never returned, only "set" or "not set". */
@@ -95,6 +99,11 @@ final class LockoutGuard
             if (\in_array(strtolower((string) $key), self::FORBIDDEN_CONFIG, true)) {
                 throw new ApiException(403, 'config_forbidden', Lang::t('COM_SITEMANAGER_ERR_CONFIG_FORBIDDEN', (string) $key));
             }
+        }
+
+        // The mail function may be switched between PHP mail and SMTP, never to a local program
+        if (\array_key_exists('mailer', $changes) && !\in_array($changes['mailer'], ['mail', 'smtp'], true)) {
+            throw new ApiException(403, 'config_forbidden', Lang::t('COM_SITEMANAGER_ERR_CONFIG_FORBIDDEN', 'mailer=' . mb_substr((string) (\is_scalar($changes['mailer']) ? $changes['mailer'] : '?'), 0, 20)));
         }
 
         // Turning the API itself or the session off would lock the API client and the admin out

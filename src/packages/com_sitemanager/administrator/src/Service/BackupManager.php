@@ -22,6 +22,9 @@ use Joomla\Database\ParameterType;
  */
 class BackupManager
 {
+    /** Marks a folder as made by Site Manager for its backups */
+    public const MARKER = '.sitemanager-backups';
+
     private ?string $dir = null;
 
     /** @var \Closure(string, array<string, mixed>, object, Context): mixed|null  Runs an inverse action for "action" backups */
@@ -40,6 +43,21 @@ class BackupManager
         $this->actionRunner = $runner;
     }
 
+    /** @var \Closure(object, string, bool, Context): void|null  Checks a file or folder restore against today's switches */
+    private ?\Closure $restoreGuard = null;
+
+    public function setRestoreGuard(\Closure $guard): void
+    {
+        $this->restoreGuard = $guard;
+    }
+
+    private function guardRestore(object $backup, string $rel, bool $isDir, Context $ctx): void
+    {
+        if ($this->restoreGuard !== null) {
+            ($this->restoreGuard)($backup, $rel, $isDir, $ctx);
+        }
+    }
+
     // ------------------------------------------------------------------ storage folder
 
     public function dir(): string
@@ -52,8 +70,11 @@ class BackupManager
         $candidates = [];
 
         if ($this->configuredPath !== '') {
-            $p = str_replace('\\', '/', $this->configuredPath);
-            $candidates[] = preg_match('#^(/|[A-Za-z]:/)#', $p) ? $p : $this->root . '/' . trim($p, '/');
+            $custom = self::configuredFolder($this->configuredPath, $this->root, $suffix);
+
+            if ($custom !== null) {
+                $candidates[] = $custom;
+            }
         }
 
         // Outside the web root (one level above the Joomla folder)
@@ -78,6 +99,56 @@ class BackupManager
         throw new ApiException(500, 'backup_failed', Lang::t('COM_SITEMANAGER_ERR_BACKUP_DIR'));
     }
 
+    /**
+     * The folder to use for a "Backup folder" setting, or null when the setting cannot be used.
+     *
+     * The setting names a place; the backups go into a folder of their own inside it. An existing folder (images,
+     * the site itself) is never taken over: the protection files written into the backup folder block all web
+     * access, and the uninstaller deletes the backup folder.
+     */
+    public static function configuredFolder(string $configured, string $root, string $suffix): ?string
+    {
+        $p = rtrim(str_replace('\\', '/', trim($configured)), '/');
+
+        if ($p === '' || str_contains($p, "\0") || preg_match('#(^|/)\.\.(/|$)#', $p)) {
+            return null;
+        }
+
+        $root = rtrim(str_replace('\\', '/', (string) (realpath($root) ?: $root)), '/');
+        $abs  = preg_match('#^(/|[A-Za-z]:/)#', $p) ? $p : $root . '/' . ltrim($p, '/');
+        $real = realpath($abs);
+        $abs  = rtrim(str_replace('\\', '/', $real !== false ? $real : $abs), '/');
+
+        // Never the site folder itself or a folder above it
+        if ($abs === '' || $abs === $root || str_starts_with($root . '/', $abs . '/')) {
+            return null;
+        }
+
+        $name   = 'sitemanager-backups-' . $suffix;
+        $inside = str_starts_with($abs . '/', $root . '/');
+
+        // A folder made for this purpose is used as it is (also the folders of earlier versions)
+        if (basename($abs) === $name || (self::isBackupFolder($abs) && (!$inside || stripos(basename($abs), 'backup') !== false))) {
+            return $abs;
+        }
+
+        return $abs . '/' . $name;
+    }
+
+    /**
+     * A folder that Site Manager made for its backups (it holds our marker or our protection file).
+     */
+    public static function isBackupFolder(string $dir): bool
+    {
+        if (is_file($dir . '/' . self::MARKER)) {
+            return true;
+        }
+
+        $htaccess = $dir . '/.htaccess';
+
+        return is_file($htaccess) && str_contains((string) @file_get_contents($htaccess, false, null, 0, 200), 'Site Manager backups');
+    }
+
     public function isInsideWebRoot(): bool
     {
         $root = rtrim(str_replace('\\', '/', (string) realpath($this->root)), '/');
@@ -91,6 +162,7 @@ class BackupManager
             '.htaccess'  => "# Site Manager backups: no web access\n<IfModule mod_authz_core.c>\n  Require all denied\n</IfModule>\n<IfModule !mod_authz_core.c>\n  Order deny,allow\n  Deny from all\n</IfModule>\n",
             'web.config' => "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<configuration>\n  <system.webServer>\n    <authorization>\n      <deny users=\"*\" />\n    </authorization>\n    <security>\n      <requestFiltering>\n        <hiddenSegments>\n          <add segment=\".\" />\n        </hiddenSegments>\n      </requestFiltering>\n    </security>\n  </system.webServer>\n</configuration>\n",
             'index.html' => "<!DOCTYPE html><title></title>\n",
+            self::MARKER => "Site Manager backups\n",
         ];
 
         foreach ($files as $name => $content) {
@@ -359,9 +431,13 @@ class BackupManager
     /**
      * @return array{items: list<object>, total: int}
      */
-    public function list(int $limit = 50, int $offset = 0, string $type = ''): array
+    public function list(int $limit = 50, int $offset = 0, string $type = '', ?int $userId = null): array
     {
         $query = $this->db->createQuery()->from($this->db->quoteName('#__sitemanager_backups'));
+
+        if ($userId !== null) {
+            $query->where($this->db->quoteName('user_id') . ' = ' . $userId);
+        }
 
         if ($type !== '') {
             $query->where($this->db->quoteName('type') . ' = ' . $this->db->quote($type));
@@ -403,6 +479,24 @@ class BackupManager
      */
     public function restore(int $id, Context $ctx): array
     {
+        // The backups made of the current state belong to the feature that made the original change,
+        // so undoing an undo needs the same switch (and the same confirmation) as the first undo.
+        $feature = $ctx->feature;
+        $action  = $ctx->action;
+
+        try {
+            return $this->restoreBackup($id, $ctx);
+        } finally {
+            $ctx->feature = $feature;
+            $ctx->action  = $action;
+        }
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    private function restoreBackup(int $id, Context $ctx): array
+    {
         $backup = $this->get($id);
 
         if (!$backup) {
@@ -416,10 +510,21 @@ class BackupManager
         $meta = $backup->meta;
         $done = [];
 
+        if ((string) $backup->feature !== '') {
+            $ctx->feature = (string) $backup->feature;
+            $ctx->action  = (string) $backup->action;
+        }
+
         switch ($backup->type) {
             case 'file':
                 $rel = (string) $meta['path'];
                 $abs = $this->safeTarget($rel);
+                $this->guardRestore($backup, $rel, false, $ctx);
+                $src = $this->absolutePath($backup);
+
+                if ($meta['existed'] && $src === null) {
+                    throw new ApiException(409, 'not_restorable', Lang::t('COM_SITEMANAGER_ERR_BACKUP_FILE_MISSING'));
+                }
 
                 if ($ctx->dryRun) {
                     return ['would_restore' => $rel, 'action' => $meta['existed'] ? 'write_previous_version' : 'delete_created_file'];
@@ -428,9 +533,7 @@ class BackupManager
                 $this->backupFile($ctx, $abs, $rel);
 
                 if ($meta['existed']) {
-                    $src = $this->absolutePath($backup);
-
-                    if ($src === null || !is_dir(\dirname($abs)) && !@mkdir(\dirname($abs), 0755, true) || !@copy($src, $abs)) {
+                    if (!is_dir(\dirname($abs)) && !@mkdir(\dirname($abs), 0755, true) || !@copy($src, $abs)) {
                         throw new ApiException(500, 'restore_failed', Lang::t('COM_SITEMANAGER_ERR_RESTORE_FAILED'));
                     }
                 } elseif (is_file($abs)) {
@@ -443,8 +546,33 @@ class BackupManager
             case 'folder':
                 $rel = (string) $meta['path'];
                 $abs = $this->safeTarget($rel);
+                $this->guardRestore($backup, $rel, true, $ctx);
+                $src = $this->absolutePath($backup);
+                $zip = null;
+
+                // The backup is opened and every file in it is checked before anything is deleted
+                if ($meta['existed'] && $src !== null) {
+                    $zip = new \ZipArchive();
+
+                    if ($zip->open($src, \ZipArchive::RDONLY) !== true) {
+                        throw new ApiException(409, 'not_restorable', Lang::t('COM_SITEMANAGER_ERR_BACKUP_FILE_MISSING'));
+                    }
+
+                    for ($i = 0; $i < $zip->numFiles; $i++) {
+                        $name = (string) $zip->getNameIndex($i);
+                        $this->safeTarget($rel . '/' . $name);
+
+                        if (!str_ends_with($name, '/')) {
+                            $this->guardRestore($backup, $rel . '/' . $name, false, $ctx);
+                        }
+                    }
+                } elseif ($meta['existed'] && (int) ($meta['files'] ?? 0) > 0) {
+                    throw new ApiException(409, 'not_restorable', Lang::t('COM_SITEMANAGER_ERR_BACKUP_FILE_MISSING'));
+                }
 
                 if ($ctx->dryRun) {
+                    $zip?->close();
+
                     return ['would_restore' => $rel, 'action' => $meta['existed'] ? 'replace_folder_with_backup' : 'delete_created_folder'];
                 }
 
@@ -456,16 +584,14 @@ class BackupManager
 
                 if ($meta['existed']) {
                     @mkdir($abs, 0755, true);
-                    $src = $this->absolutePath($backup);
 
-                    if ($src !== null) {
-                        $zip = new \ZipArchive();
+                    if ($zip !== null) {
+                        $ok = $zip->extractTo($abs);
+                        $zip->close();
 
-                        if ($zip->open($src) !== true || !$zip->extractTo($abs)) {
+                        if (!$ok) {
                             throw new ApiException(500, 'restore_failed', Lang::t('COM_SITEMANAGER_ERR_RESTORE_FAILED'));
                         }
-
-                        $zip->close();
                     }
                 }
 

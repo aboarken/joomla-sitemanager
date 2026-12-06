@@ -119,7 +119,7 @@ class Gateway
             throw new ApiException(403, 'api_off', Lang::t('COM_SITEMANAGER_ERR_API_OFF'));
         }
 
-        if (!$ctx->https && !($settings->allowHttpLocalhost() && \in_array($ctx->ip, ['127.0.0.1', '::1'], true))) {
+        if (!$ctx->https && !($settings->allowHttpLocalhost() && !$ctx->forwarded && \in_array($ctx->ip, ['127.0.0.1', '::1'], true))) {
             throw new ApiException(403, 'https_required', Lang::t('COM_SITEMANAGER_ERR_HTTPS'));
         }
 
@@ -131,7 +131,15 @@ class Gateway
             throw new ApiException(403, 'group_not_allowed', Lang::t('COM_SITEMANAGER_ERR_GROUP'));
         }
 
-        $this->services->rateLimiter()->hit('token:' . $ctx->tokenHash . ':' . $ctx->userId, $settings->rateLimit());
+        $this->countRequest($ctx);
+    }
+
+    /**
+     * Rate limit. Counted per user: Joomla accepts several spellings of one token, so the token text is no safe key.
+     */
+    public function countRequest(Context $ctx): void
+    {
+        $this->services->rateLimiter()->hit('user:' . $ctx->userId, $this->services->settings()->rateLimit());
     }
 
     /**
@@ -143,6 +151,14 @@ class Gateway
     {
         $start = microtime(true);
         $def   = null;
+
+        // One context can serve several calls (MCP batch, nested undo actions): nothing may leak from one to the next
+        $ctx->backupIds = [];
+        $ctx->target    = '';
+        $ctx->action    = '';
+        $ctx->feature   = '';
+        $ctx->dryRun    = false;
+        $ctx->confirm   = null;
 
         try {
             if (!$preflightDone) {

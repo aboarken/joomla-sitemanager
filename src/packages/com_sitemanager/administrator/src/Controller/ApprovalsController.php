@@ -43,6 +43,11 @@ class ApprovalsController extends BaseController
             throw new \RuntimeException(Text::_('JERROR_ALERTNOAUTHOR'), 403);
         }
 
+        // Approving lets a high-risk or critical action run
+        if ($approve) {
+            AdminSupport::requireSuperUser();
+        }
+
         $id = $this->input->post->getInt('id', 0);
 
         if (AdminSupport::services()->confirmations()->decide($id, $approve, (int) $this->app->getIdentity()->id)) {

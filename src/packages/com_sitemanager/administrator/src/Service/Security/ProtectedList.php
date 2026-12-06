@@ -101,6 +101,18 @@ final class ProtectedList
         return $this->reason($ext) !== null;
     }
 
+    /** Folders and files of this package, relative to the Joomla root, lower case */
+    private const OWN_PATHS = [
+        'administrator/components/com_sitemanager',
+        'api/components/com_sitemanager',
+        'components/com_sitemanager',
+        'plugins/webservices/sitemanager',
+        'plugins/system/sitemanager',
+        'media/com_sitemanager',
+        'administrator/manifests/packages/pkg_sitemanager.xml',
+        'administrator/manifests/packages/sitemanager',
+    ];
+
     /**
      * Files of this package itself (relative to the Joomla root) are never written through the API.
      */
@@ -108,26 +120,33 @@ final class ProtectedList
     {
         $p = strtolower(trim(str_replace('\\', '/', $relPath), '/'));
 
-        foreach ([
-            'administrator/components/com_sitemanager',
-            'api/components/com_sitemanager',
-            'components/com_sitemanager',
-            'plugins/webservices/sitemanager',
-            'plugins/system/sitemanager',
-            'media/com_sitemanager',
-            'administrator/manifests/packages/pkg_sitemanager.xml',
-            'administrator/language/en-gb/com_sitemanager.ini',
-            'administrator/language/en-gb/com_sitemanager.sys.ini',
-            'administrator/language/en-gb/plg_system_sitemanager.ini',
-            'administrator/language/en-gb/plg_system_sitemanager.sys.ini',
-            'administrator/language/en-gb/plg_webservices_sitemanager.ini',
-            'administrator/language/en-gb/plg_webservices_sitemanager.sys.ini',
-        ] as $own) {
+        foreach (self::OWN_PATHS as $own) {
             if ($p === $own || str_starts_with($p, $own . '/')) {
                 return true;
             }
         }
 
         return (bool) preg_match('#(^|/)(pkg|com|plg_[a-z]+)_sitemanager(\.sys)?\.ini$#', $p);
+    }
+
+    /**
+     * A folder that holds files of this package (so it cannot be moved, deleted or replaced as a whole).
+     */
+    public static function containsOwnFiles(string $relFolder): bool
+    {
+        $p = strtolower(trim(str_replace('\\', '/', $relFolder), '/'));
+
+        if ($p === '' || self::isOwnFile($p)) {
+            return true;
+        }
+
+        foreach (self::OWN_PATHS as $own) {
+            if (str_starts_with($own, $p . '/')) {
+                return true;
+            }
+        }
+
+        // The language files of this package live in the language folders
+        return (bool) preg_match('#^((administrator|api)/)?language(/[^/]+)?$#', $p);
     }
 }

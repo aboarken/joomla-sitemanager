@@ -189,6 +189,7 @@ final class OverridesActions extends AbstractActions
      */
     public function save(array $p, Context $ctx): array
     {
+        $this->requireAcl('core.edit', 'com_languages');
         [$client, $lang, $file] = $this->target($p);
         $key                    = self::checkKey((string) $p['key']);
         $text                   = (string) $p['text'];
@@ -245,6 +246,7 @@ final class OverridesActions extends AbstractActions
      */
     public function delete(array $p, Context $ctx): array
     {
+        $this->requireAcl('core.delete', 'com_languages');
         [$client, $lang, $file] = $this->target($p);
         $key                    = self::checkKey((string) $p['key']);
         $strings                = self::readIni($file);

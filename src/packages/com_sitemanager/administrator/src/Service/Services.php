@@ -113,6 +113,18 @@ class Services
                 return \is_array($response->body) ? ($response->body['data'] ?? null) : null;
             });
 
+            // Undo follows today's switches: a file comes back only where the caller could write it now.
+            // Restores started by an administrator in the Joomla backend are not limited by the API switches.
+            $b->setRestoreGuard(function (object $backup, string $rel, bool $isDir, Context $ctx): void {
+                $feature = (string) $backup->feature;
+
+                if ($ctx->transport === 'admin' || !\in_array($feature, ['files', 'templates', 'php'], true)) {
+                    return;
+                }
+
+                $this->files()->resolve($ctx, $rel, $feature, true, $isDir, $isDir);
+            });
+
             return $b;
         });
     }

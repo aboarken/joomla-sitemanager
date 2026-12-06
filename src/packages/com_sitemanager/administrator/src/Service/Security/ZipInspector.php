@@ -24,7 +24,7 @@ final class ZipInspector
     /** Highest allowed compression ratio for a single file (zip bombs) */
     public const MAX_RATIO = 200;
 
-    public function __construct(private readonly FileTypes $types, private readonly ?SvgSanitizer $svg = null)
+    public function __construct(private readonly FileTypes $types, private readonly ?SvgSanitizer $svg = null, private readonly ?PhpLinter $linter = null)
     {
     }
 
@@ -32,7 +32,7 @@ final class ZipInspector
      * @param  bool  $phpAllowed  PHP-type files may be inside
      * @param  int   $maxTotal    Maximum total uncompressed size
      *
-     * @return list<array{name: string, size: int, dir: bool}>
+     * @return list<array{name: string, size: int, dir: bool, index: int}>
      */
     public function inspect(string $zipFile, bool $phpAllowed, int $maxTotal): array
     {
@@ -91,7 +91,7 @@ final class ZipInspector
                 }
 
                 if ($isDir) {
-                    $entries[] = ['name' => $name, 'size' => 0, 'dir' => true];
+                    $entries[] = ['name' => $name, 'size' => 0, 'dir' => true, 'index' => $i];
                     continue;
                 }
 
@@ -119,8 +119,8 @@ final class ZipInspector
                     throw new ApiException(413, 'too_large', Lang::t('COM_SITEMANAGER_ERR_TOO_LARGE', round($maxTotal / 1048576, 1)));
                 }
 
-                // Real content check (first 1 MB is enough for type detection; text files are checked whole)
-                $data = FileTypes::isText($name) ? $zip->getFromIndex($i) : $zip->getFromIndex($i, 1048576);
+                // Real content check, on the whole file (its size was checked above)
+                $data = $zip->getFromIndex($i);
 
                 if ($data === false) {
                     throw $this->entryError($raw, Lang::t('COM_SITEMANAGER_ERR_ZIP_INVALID'));
@@ -132,11 +132,20 @@ final class ZipInspector
                     if ($this->svg && FileTypes::extension($name) === 'svg') {
                         $this->svg->clean($data);
                     }
+
+                    // PHP files are syntax-checked exactly like a single PHP file write
+                    if ($this->linter && FileTypes::isPhpType($name) && FileTypes::extension($name) !== 'ini') {
+                        $lint = $this->linter->lint($data);
+
+                        if (!$lint['ok']) {
+                            throw new ApiException(422, 'php_syntax_error', Lang::t('COM_SITEMANAGER_ERR_PHP_SYNTAX', (string) $lint['error'], (string) ($lint['line'] ?? '?')));
+                        }
+                    }
                 } catch (ApiException $e) {
                     throw $this->entryError($raw, $e->getMessage(), $e->status);
                 }
 
-                $entries[] = ['name' => $name, 'size' => $size, 'dir' => false];
+                $entries[] = ['name' => $name, 'size' => $size, 'dir' => false, 'index' => $i];
             }
 
             return $entries;
@@ -189,13 +198,8 @@ final class ZipInspector
                     throw new ApiException(500, 'write_failed', Lang::t('COM_SITEMANAGER_ERR_WRITE_FAILED'));
                 }
 
-                $data = $zip->getFromName($entry['name']);
-
-                if ($data === false) {
-                    // Names were normalised; fall back to a search by index
-                    $index = $zip->locateName($entry['name'], \ZipArchive::FL_NODIR) ?: false;
-                    $data  = $index === false ? false : $zip->getFromIndex($index);
-                }
+                // By index: names were normalised, and the index is the entry that was inspected
+                $data = isset($entry['index']) ? $zip->getFromIndex((int) $entry['index']) : $zip->getFromName($entry['name']);
 
                 if ($data === false) {
                     throw new ApiException(422, 'zip_invalid', Lang::t('COM_SITEMANAGER_ERR_ZIP_INVALID'));

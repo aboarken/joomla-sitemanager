@@ -61,6 +61,14 @@ class Settings
     }
 
     /**
+     * The options were saved at least once with this version (the options form carries a hidden marker).
+     */
+    private function saved(): bool
+    {
+        return (int) $this->params->get('settings_saved', 0) === 1;
+    }
+
+    /**
      * Site templates ticked as allowed areas. null = never saved (use the default template).
      *
      * @return list<string>|null
@@ -70,7 +78,8 @@ class Settings
         $value = $this->params->get('area_templates', null);
 
         if ($value === null || $value === '') {
-            return null;
+            // Saved with every box unticked (browsers send nothing then): no template at all
+            return $this->saved() ? [] : null;
         }
 
         return array_values(array_filter(array_map('strval', (array) $value)));
@@ -162,7 +171,7 @@ class Settings
         $value = $this->params->get('console_commands', null);
 
         if ($value === null) {
-            return self::DEFAULT_CONSOLE;
+            return $this->saved() ? [] : self::DEFAULT_CONSOLE;
         }
 
         return array_values(array_filter(array_map('strval', (array) $value)));

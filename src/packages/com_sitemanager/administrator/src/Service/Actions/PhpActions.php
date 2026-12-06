@@ -94,7 +94,7 @@ final class PhpActions extends AbstractActions
                 /** @var \SplFileInfo $item */
                 $abs = str_replace('\\', '/', $item->getPathname());
 
-                if ($item->isLink() || !$item->isFile() || str_starts_with($abs, $backup . '/') || !FileTypes::isPhpType($item->getFilename())) {
+                if ($item->isLink() || !$item->isFile() || $this->services->files()->isBackupPath($abs) || !FileTypes::isPhpType($item->getFilename())) {
                     continue;
                 }
 

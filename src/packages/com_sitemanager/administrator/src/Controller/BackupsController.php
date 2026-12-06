@@ -42,6 +42,8 @@ class BackupsController extends BaseController
     public function download(): void
     {
         $this->guard('get');
+        // A backup can hold the whole site, the database included
+        AdminSupport::requireSuperUser();
         $backups = AdminSupport::services()->backups();
         $backup  = $backups->get($this->input->getInt('id', 0));
         $path    = $backup ? $backups->absolutePath($backup) : null;
@@ -73,6 +75,7 @@ class BackupsController extends BaseController
     public function restore(): void
     {
         $this->guard();
+        AdminSupport::requireSuperUser();
         $services = AdminSupport::services();
         $id       = $this->input->post->getInt('id', 0);
         $backup   = $services->backups()->get($id);
@@ -92,7 +95,7 @@ class BackupsController extends BaseController
             $this->setMessage(Text::sprintf('COM_SITEMANAGER_MSG_RESTORED', 1));
         } catch (\Throwable $e) {
             AdminSupport::log('admin_restore_backup', 'backup=' . $id, 'error', (string) $backup->feature, $e->getMessage());
-            $this->setMessage(Text::sprintf('COM_SITEMANAGER_MSG_RESTORE_FAILED', $e->getMessage()), 'error');
+            $this->setMessage(Text::sprintf('COM_SITEMANAGER_MSG_RESTORE_FAILED', htmlspecialchars($e->getMessage(), ENT_QUOTES, 'UTF-8')), 'error');
         }
 
         $this->back();

@@ -78,9 +78,11 @@ class FileService
      * @param  string  $via    files | templates | php
      * @param  bool    $isDir  The path is (or will be) a folder
      *
-     * @return array{abs: string, rel: string, area: string}
+     * @param  bool    $intoFolder  The folder itself stays: only files inside it change (unzip, restore)
+     *
+     * @return array{abs: string, rel: string, area: string, php: bool}
      */
-    public function resolve(Context $ctx, string $path, string $via, bool $write, bool $isDir = false): array
+    public function resolve(Context $ctx, string $path, string $via, bool $write, bool $isDir = false, bool $intoFolder = false): array
     {
         $areas = $this->areasFor($ctx, $via, $write);
 
@@ -92,6 +94,10 @@ class FileService
         $loc   = $guard->locate($path);
         $rel   = $loc['rel'];
         $lower = strtolower($rel);
+
+        // PHP files and server configuration files exist only where the PHP files feature reaches:
+        // the template folders, or the whole site when "Whole Joomla folder" is on as well.
+        $phpHere = isset($areas['root']) || \in_array('php', $areas[$loc['area']]['features'] ?? [], true);
 
         // Backups are never reachable through the file tools
         $backupDir = $this->services->backups()->dir();
@@ -111,7 +117,7 @@ class FileService
         }
 
         if ($write) {
-            if ($rel === '' || $rel === $areas[$loc['area']]['path']) {
+            if (!$intoFolder && ($rel === '' || $rel === $areas[$loc['area']]['path'])) {
                 // The area folder itself cannot be deleted, moved or overwritten
                 throw ApiException::forbidden('area_root', 'COM_SITEMANAGER_ERR_AREA_ROOT');
             }
@@ -127,7 +133,7 @@ class FileService
             $base = strtolower(basename($rel));
 
             if (\in_array($base, ['.htaccess', 'web.config'], true)) {
-                if (!$this->allows($ctx, 'php', Features::WRITE)) {
+                if (!$phpHere || !$this->allows($ctx, 'php', Features::WRITE)) {
                     throw ApiException::forbidden('never_write', 'COM_SITEMANAGER_ERR_SERVER_CONFIG_FILE');
                 }
             } elseif (!$isDir && FileTypes::isNeverWritable($base)) {
@@ -136,13 +142,13 @@ class FileService
 
             // A folder path that contains own files (e.g. "plugins/system") cannot be changed as a whole
             if ($isDir) {
-                foreach (['administrator/components/com_sitemanager', 'api/components/com_sitemanager', 'plugins/webservices/sitemanager', 'plugins/system/sitemanager', 'media/com_sitemanager'] as $own) {
-                    if (str_starts_with($own . '/', $lower . '/')) {
-                        throw ApiException::forbidden('never_write', 'COM_SITEMANAGER_ERR_OWN_FILES');
-                    }
+                if (!$intoFolder && ProtectedList::containsOwnFiles($lower)) {
+                    throw ApiException::forbidden('never_write', 'COM_SITEMANAGER_ERR_OWN_FILES');
                 }
 
-                if ($lower === 'administrator' || $lower === 'api' || $lower === 'libraries' || $lower === 'plugins' || $lower === 'includes') {
+                if ($intoFolder) {
+                    // Extracting into a folder changes only the files inside: each one is checked on its own
+                } elseif ($lower === 'administrator' || $lower === 'api' || $lower === 'libraries' || $lower === 'plugins' || $lower === 'includes') {
                     throw ApiException::forbidden('never_write', 'COM_SITEMANAGER_ERR_SYSTEM_FOLDER');
                 }
             }
@@ -150,7 +156,7 @@ class FileService
 
         if (!$isDir && basename($rel) !== '') {
             $isServerConfig = \in_array(strtolower(basename($rel)), ['.htaccess', 'web.config', '.user.ini'], true);
-            $phpOk          = $this->allows($ctx, 'php', $write ? Features::WRITE : Features::READ);
+            $phpOk          = $phpHere && $this->allows($ctx, 'php', $write ? Features::WRITE : Features::READ);
 
             if ($isServerConfig) {
                 if (!$phpOk && $write) {
@@ -161,7 +167,51 @@ class FileService
             }
         }
 
-        return $loc;
+        return $loc + ['php' => $phpHere];
+    }
+
+    /**
+     * Backups are never listed, searched, zipped or copied. Compared without case: Windows and macOS ignore it.
+     */
+    public function isBackupPath(string $abs): bool
+    {
+        $backup = strtolower($this->services->backups()->dir());
+        $abs    = strtolower(str_replace('\\', '/', $abs));
+
+        return $abs === $backup || str_starts_with($abs, $backup . '/');
+    }
+
+    /**
+     * The real configuration.php, however the path to it was spelled.
+     */
+    private function isConfigurationFile(string $abs): bool
+    {
+        $config = realpath($this->root . '/configuration.php');
+        $real   = realpath($abs);
+
+        return $config !== false && $real !== false && strcasecmp(str_replace('\\', '/', $real), str_replace('\\', '/', $config)) === 0;
+    }
+
+    /**
+     * A file inside a folder that is read as a whole (zip, search): the same rules as reading it alone.
+     */
+    private function readableInside(string $abs, string $name, bool $phpOk): bool
+    {
+        if ($this->isConfigurationFile($abs)) {
+            return false;
+        }
+
+        if (\in_array(strtolower($name), ['.htaccess', 'web.config', '.user.ini'], true)) {
+            return true;
+        }
+
+        try {
+            $this->types()->assertAllowedName($name, $phpOk);
+        } catch (ApiException) {
+            return false;
+        }
+
+        return true;
     }
 
     // ------------------------------------------------------------------ reading
@@ -209,13 +259,11 @@ class FileService
             ? new \RecursiveIteratorIterator(new \RecursiveDirectoryIterator($loc['abs'], \FilesystemIterator::SKIP_DOTS), \RecursiveIteratorIterator::SELF_FIRST)
             : new \FilesystemIterator($loc['abs'], \FilesystemIterator::SKIP_DOTS);
 
-        $backupDir = $this->services->backups()->dir();
-
         foreach ($iter as $item) {
             /** @var \SplFileInfo $item */
             $abs = str_replace('\\', '/', $item->getPathname());
 
-            if ($abs === $backupDir || str_starts_with($abs, $backupDir . '/')) {
+            if ($this->isBackupPath($abs)) {
                 continue;
             }
 
@@ -269,11 +317,12 @@ class FileService
         }
 
         $data = (string) file_get_contents($loc['abs']);
-        $out['sha256'] = hash('sha256', $data);
 
-        if (strtolower($loc['rel']) === 'configuration.php') {
+        if (strtolower($loc['rel']) === 'configuration.php' || $this->isConfigurationFile($loc['abs'])) {
             $data = self::maskConfiguration($data);
         }
+
+        $out['sha256'] = hash('sha256', $data);
 
         if ($encoding === 'base64' || ($encoding === 'auto' && (!FileTypes::isText($loc['rel']) || !mb_check_encoding($data, 'UTF-8')))) {
             $out['encoding'] = 'base64';
@@ -505,11 +554,16 @@ class FileService
             throw ApiException::badRequest('COM_SITEMANAGER_ERR_MOVE_INTO_SELF');
         }
 
-        if ($folder) {
-            $this->assertFolderContents($ctx, $src['abs'], $via, $dst['rel']);
-        }
-
         $result = ['from' => $src['rel'], 'to' => $dst['rel'], 'type' => $folder ? 'folder' : 'file'];
+        $data   = null;
+
+        if ($folder) {
+            $this->assertFolderContents($ctx, $src['abs'], $dst, true);
+        } else {
+            // The content must be acceptable under its new name (a .txt renamed to .svg or .php is a new upload)
+            [$data, $notes] = $this->checkedSource($src['abs'], $dst['rel']);
+            $result        += $notes;
+        }
 
         if ($ctx->dryRun) {
             return $result;
@@ -533,6 +587,10 @@ class FileService
             throw new ApiException(500, 'write_failed', Lang::t('COM_SITEMANAGER_ERR_WRITE_FAILED'));
         }
 
+        if ($data !== null && @file_put_contents($dst['abs'], $data) === false) {
+            throw new ApiException(500, 'write_failed', Lang::t('COM_SITEMANAGER_ERR_WRITE_FAILED'));
+        }
+
         return $result;
     }
 
@@ -550,6 +608,10 @@ class FileService
             throw ApiException::notFound($folder ? 'COM_SITEMANAGER_ERR_FOLDER_NOT_FOUND' : 'COM_SITEMANAGER_ERR_FILE_NOT_FOUND');
         }
 
+        if (is_link($src['abs'])) {
+            throw ApiException::forbidden('symlink', 'COM_SITEMANAGER_ERR_SYMLINK');
+        }
+
         if (file_exists($dst['abs']) && (!$overwrite || $folder)) {
             throw ApiException::conflict('exists', 'COM_SITEMANAGER_ERR_EXISTS');
         }
@@ -558,15 +620,24 @@ class FileService
             throw ApiException::badRequest('COM_SITEMANAGER_ERR_MOVE_INTO_SELF');
         }
 
-        $count = 1;
+        $count  = 1;
+        $data   = null;
+        $result = ['from' => $src['rel'], 'to' => $dst['rel'], 'type' => $folder ? 'folder' : 'file'];
 
         if ($folder) {
-            $count = $this->assertFolderContents($ctx, $src['abs'], $via, $dst['rel']);
+            $count = $this->assertFolderContents($ctx, $src['abs'], $dst, false);
         } else {
-            $this->types()->assertSize($dst['rel'], (int) filesize($src['abs']));
+            // configuration.php is only ever shown with its secrets masked: a copy would show them
+            if ($this->isConfigurationFile($src['abs'])) {
+                throw ApiException::forbidden('never_write', 'COM_SITEMANAGER_ERR_CONFIGURATION_PHP');
+            }
+
+            [$data, $notes] = $this->checkedSource($src['abs'], $dst['rel']);
+            $data         ??= (string) file_get_contents($src['abs']);
+            $result        += $notes;
         }
 
-        $result = ['from' => $src['rel'], 'to' => $dst['rel'], 'type' => $folder ? 'folder' : 'file', 'files' => $count];
+        $result['files'] = $count;
 
         if ($ctx->dryRun) {
             return $result;
@@ -584,7 +655,7 @@ class FileService
                 @mkdir(\dirname($dst['abs']), 0755, true);
             }
 
-            if (!@copy($src['abs'], $dst['abs'])) {
+            if (@file_put_contents($dst['abs'], (string) $data) === false) {
                 throw new ApiException(500, 'write_failed', Lang::t('COM_SITEMANAGER_ERR_WRITE_FAILED'));
             }
         }
@@ -593,13 +664,33 @@ class FileService
     }
 
     /**
-     * Every file inside a folder that is moved/copied must be allowed at the destination; no symlinks.
+     * Check an existing file as content for a (new) name. Returns the cleaned data when cleaning changed it.
+     *
+     * @return array{0: ?string, 1: array<string, mixed>}
      */
-    private function assertFolderContents(Context $ctx, string $abs, string $via, string $destRel): int
+    private function checkedSource(string $abs, string $destRel): array
     {
-        $count = 0;
-        $phpOk = $this->allows($ctx, 'php', Features::WRITE);
-        $it    = new \RecursiveIteratorIterator(new \RecursiveDirectoryIterator($abs, \FilesystemIterator::SKIP_DOTS), \RecursiveIteratorIterator::SELF_FIRST);
+        $this->types()->assertSize($destRel, (int) filesize($abs));
+        $raw            = (string) file_get_contents($abs);
+        [$data, $notes] = $this->checkContent($destRel, $raw);
+
+        return [$data === $raw ? null : $data, $notes];
+    }
+
+    /**
+     * Every file inside a folder that is moved, copied or deleted must be allowed at the destination:
+     * no symlinks, no files of this package, no backups, nothing the single-file tools would refuse.
+     *
+     * @param  array{abs: string, rel: string, area: string, php: bool}  $dst     Resolved destination folder
+     * @param  bool  $changesSource  The source folder is removed as well (move, delete)
+     */
+    private function assertFolderContents(Context $ctx, string $abs, array $dst, bool $changesSource): int
+    {
+        $count   = 0;
+        $phpOk   = $dst['php'] && $this->allows($ctx, 'php', Features::WRITE);
+        $types   = $this->types();
+        $guard   = new PathGuard($this->root, ['root' => ['path' => '']]);
+        $it      = new \RecursiveIteratorIterator(new \RecursiveDirectoryIterator($abs, \FilesystemIterator::SKIP_DOTS), \RecursiveIteratorIterator::SELF_FIRST);
 
         foreach ($it as $item) {
             /** @var \SplFileInfo $item */
@@ -607,16 +698,37 @@ class FileService
                 throw ApiException::forbidden('symlink', 'COM_SITEMANAGER_ERR_SYMLINK');
             }
 
-            if ($item->isFile()) {
-                $name = $item->getFilename();
+            $path = str_replace('\\', '/', $item->getPathname());
 
-                if (FileTypes::isNeverWritable($name)) {
-                    throw ApiException::forbidden('never_write', 'COM_SITEMANAGER_ERR_NEVER_WRITE');
-                }
-
-                $this->types()->assertAllowedName($name, $phpOk);
-                $count++;
+            if ($this->isBackupPath($path)) {
+                throw ApiException::forbidden('outside_areas', 'COM_SITEMANAGER_ERR_OUTSIDE_AREAS');
             }
+
+            if (ProtectedList::isOwnFile($guard->relative($path)) || ProtectedList::isOwnFile($dst['rel'] . '/' . substr($path, \strlen($abs) + 1))) {
+                throw ApiException::forbidden('never_write', 'COM_SITEMANAGER_ERR_OWN_FILES');
+            }
+
+            if (!$item->isFile()) {
+                continue;
+            }
+
+            $name = $item->getFilename();
+
+            if ($this->isConfigurationFile($path) || strtolower($guard->relative($path)) === 'sitemanager.stop') {
+                throw ApiException::forbidden('never_write', $changesSource ? 'COM_SITEMANAGER_ERR_NEVER_WRITE' : 'COM_SITEMANAGER_ERR_CONFIGURATION_PHP');
+            }
+
+            if (\in_array(strtolower($name), ['.htaccess', 'web.config'], true)) {
+                if (!$phpOk) {
+                    throw ApiException::forbidden('never_write', 'COM_SITEMANAGER_ERR_SERVER_CONFIG_FILE');
+                }
+            } elseif (FileTypes::isNeverWritable($name)) {
+                throw ApiException::forbidden('never_write', 'COM_SITEMANAGER_ERR_NEVER_WRITE');
+            } else {
+                $types->assertAllowedName($name, $phpOk);
+            }
+
+            $count++;
         }
 
         return $count;
@@ -721,7 +833,7 @@ class FileService
                 throw ApiException::forbidden('folder_delete_empty_only', 'COM_SITEMANAGER_ERR_FOLDER_DELETE_EMPTY_ONLY');
             }
 
-            $this->assertFolderContents($ctx, $loc['abs'], $via, $loc['rel']);
+            $this->assertFolderContents($ctx, $loc['abs'], $loc, true);
         }
 
         $files = 0;
@@ -766,9 +878,9 @@ class FileService
             throw new ApiException(500, 'zip_failed', Lang::t('COM_SITEMANAGER_ERR_ZIP_FAILED'));
         }
 
-        $exclude = [$this->services->backups()->dir()];
-        $phpOk   = $this->allows($ctx, 'php', Features::READ);
+        $phpOk   = $loc['php'] && $this->allows($ctx, 'php', Features::READ);
         $count   = 0;
+        $skipped = 0;
         $total   = 0;
         $max     = $this->types()->maxBytes('a.zip');
         $it      = new \RecursiveIteratorIterator(new \RecursiveDirectoryIterator($loc['abs'], \FilesystemIterator::SKIP_DOTS), \RecursiveIteratorIterator::SELF_FIRST);
@@ -777,7 +889,7 @@ class FileService
             /** @var \SplFileInfo $item */
             $abs = str_replace('\\', '/', $item->getPathname());
 
-            if ($item->isLink() || \in_array($abs, $exclude, true) || str_starts_with($abs, $exclude[0] . '/')) {
+            if ($item->isLink() || $this->isBackupPath($abs)) {
                 continue;
             }
 
@@ -788,8 +900,10 @@ class FileService
                 continue;
             }
 
-            // Files that may not be read are left out (e.g. PHP files without the PHP files feature)
-            if (FileTypes::isPhpType($local) && !$phpOk || strtolower($local) === 'configuration.php') {
+            // Files that may not be read one by one are left out as well (PHP files without the PHP files
+            // feature, file types that are not allowed, configuration.php)
+            if (!$this->readableInside($abs, $item->getFilename(), $phpOk)) {
+                $skipped++;
                 continue;
             }
 
@@ -823,7 +937,7 @@ class FileService
      */
     public function unzip(Context $ctx, ?string $zipPath, ?string $zipBase64, string $target, string $via, bool $overwrite): array
     {
-        $dst     = $this->resolve($ctx, $target, $via, true, true);
+        $dst     = $this->resolve($ctx, $target, $via, true, true, true);
         $tmp     = null;
         $zipFile = null;
 
@@ -846,8 +960,8 @@ class FileService
         }
 
         try {
-            $phpOk     = $this->allows($ctx, 'php', Features::WRITE);
-            $inspector = new ZipInspector($this->types(), new SvgSanitizer());
+            $phpOk     = $dst['php'] && $this->allows($ctx, 'php', Features::WRITE);
+            $inspector = new ZipInspector($this->types(), new SvgSanitizer(), $this->linter());
             $entries   = $inspector->inspect($zipFile, $phpOk, $this->services->settings()->maxLargeBytes());
 
             // Every destination path is checked like a single file write
@@ -916,31 +1030,26 @@ class FileService
             throw ApiException::badRequest('COM_SITEMANAGER_ERR_REGEX');
         }
 
-        $phpOk   = $this->allows($ctx, 'php', Features::READ);
+        $phpOk   = $loc['php'] && $this->allows($ctx, 'php', Features::READ);
         $results = [];
         $scanned = 0;
-        $backup  = $this->services->backups()->dir();
         $it      = new \RecursiveIteratorIterator(new \RecursiveDirectoryIterator($loc['abs'], \FilesystemIterator::SKIP_DOTS));
 
         foreach ($it as $item) {
             /** @var \SplFileInfo $item */
             $abs = str_replace('\\', '/', $item->getPathname());
 
-            if ($item->isLink() || !$item->isFile() || $item->getSize() > 2097152 || str_starts_with($abs, $backup . '/')) {
+            if ($item->isLink() || !$item->isFile() || $item->getSize() > 2097152 || $this->isBackupPath($abs)) {
                 continue;
             }
 
             $name = $item->getFilename();
 
-            if (!FileTypes::isText($name) || (FileTypes::isPhpType($name) && !$phpOk)) {
+            if (!FileTypes::isText($name) || !$this->readableInside($abs, $name, $phpOk)) {
                 continue;
             }
 
             $rel = ltrim(($loc['rel'] === '' ? '' : $loc['rel'] . '/') . substr($abs, \strlen($loc['abs']) + 1), '/');
-
-            if (strtolower($rel) === 'configuration.php') {
-                continue;
-            }
 
             $scanned++;
             $lines = file($abs, FILE_IGNORE_NEW_LINES) ?: [];

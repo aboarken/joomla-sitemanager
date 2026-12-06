@@ -120,7 +120,12 @@ Always on, cannot be turned off (details in [SECURITY.md](SECURITY.md)):
 * **Master switch**, off after installation, with a **time limit**; it turns itself off when the time runs out.
 * **Emergency stop**: the big *Stop now* button, or a file named `sitemanager.stop` in the site root.
 * **Authentication**: Joomla API token, allowed user groups, HTTPS only, optional IP allowlist, rate limit
-  (default 120 requests a minute per token).
+  (default 120 requests a minute per user). Users who are not Super Users also need Joomla's own permissions:
+  *Use the Site Manager API* (`core.api`, Joomla 6.2.1+) on the component, and the normal create / edit / delete /
+  edit-state permissions for what they change.
+* **Super Users only** in the admin: turning on a Critical feature or the Full control preset, widening its user
+  groups, downloading or restoring backups and approving pending requests. The password check locks for 15 minutes
+  after 5 wrong tries.
 * **Two-step confirmation** for Critical features, install/uninstall, core update, database writes and folder deletion
   (or approval by an administrator in *Pending approvals*, if you choose that in the settings).
 * **Protected list** and **lock-out protection**.
@@ -260,7 +265,9 @@ detected automatically and editable in *Settings › Allowed areas*:
 Paths are always relative to the Joomla root, e.g. `templates/cassiopeia/css/user.css`.
 
 **Allowed file types** (editable): css, scss, less, js, json, txt, md, html, xml, svg, jpg, jpeg, png, webp, avif, gif,
-ico, mp4, webm, mp3, pdf, woff, woff2, ttf, otf, zip. PHP-type files only with the PHP files feature; programs never.
+ico, mp4, webm, mp3, pdf, woff, woff2, ttf, otf, zip. PHP-type files only with the PHP files feature, and only
+inside template areas or (with *Whole-site file access*) the rest of the site, never in `images/` or extra folders;
+programs never. Copy, move, zip, unzip and Undo follow the same rules as a direct write.
 **Size limits**: 10 MB for text and images, 200 MB for videos, PDFs and zips (settings), never above the server's
 upload limit.
 

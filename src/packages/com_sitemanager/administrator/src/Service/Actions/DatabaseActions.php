@@ -36,12 +36,16 @@ final class DatabaseActions extends AbstractActions
     public const MAX_CELL = 10000;
 
     /** Tables never read: sessions, remember-me keys, multi-factor secrets, user accounts (password hashes; use the Users feature) */
-    public const NO_READ = ['session', 'user_keys', 'user_mfa', 'webauthn_credentials', 'users'];
+    public const NO_READ = ['session', 'user_keys', 'user_mfa', 'webauthn_credentials', 'users',
+        // API token seeds, settings of extensions (keys, passwords), download keys, and this component's own secrets
+        'user_profiles', 'extensions', 'update_sites', 'sitemanager_state', 'sitemanager_confirmations'];
 
     /** Tables never written here (lock-out protection): use the Users and Extension settings features instead */
     public const NO_WRITE = ['session', 'user_keys', 'user_mfa', 'webauthn_credentials', 'users', 'user_usergroup_map', 'usergroups',
         'viewlevels', 'user_profiles', 'extensions', 'assets', 'sitemanager_state', 'sitemanager_log', 'sitemanager_backups',
-        'sitemanager_confirmations', 'sitemanager_ratelimit', 'schemas', 'template_styles'];
+        'sitemanager_confirmations', 'sitemanager_ratelimit', 'schemas', 'template_styles',
+        // Where updates are downloaded from
+        'update_sites', 'update_sites_extensions', 'updates'];
 
     /** Columns never read (password hashes, MFA secrets) */
     public const NO_COLUMNS = ['PASSWORD', 'OTPKEY', 'OTEP'];
@@ -218,17 +222,13 @@ final class DatabaseActions extends AbstractActions
         // Add a LIMIT to SELECT statements that have none at the top level
         if (\in_array($info['type'], ['select', 'with'], true)) {
             [, $tokens] = $guard->tokenize($sql);
-            $hasLimit   = false;
+            $own        = $guard->topLevelLimit($tokens);
 
-            foreach ($tokens as $t) {
-                if ($t['d'] === 0 && \in_array($t['u'], ['LIMIT', 'FETCH'], true)) {
-                    $hasLimit = true;
-                    break;
-                }
-            }
-
-            if (!$hasLimit) {
+            // The row limit is enforced by the database, not after everything was loaded
+            if ($own === null) {
                 $sql .= ' LIMIT ' . ($limit + 1);
+            } elseif ($own > $limit + 1) {
+                throw new ApiException(422, 'sql_rejected', Lang::t('COM_SITEMANAGER_ERR_SQL_LIMIT_MAX', $limit));
             }
         }
 
@@ -274,6 +274,11 @@ final class DatabaseActions extends AbstractActions
 
         if ($type === 'insert') {
             $count = (int) $info['values'];
+
+            // INSERT ... SELECT (or SET) can write any number of rows and cannot be previewed: only VALUES lists
+            if ($count < 1) {
+                throw new ApiException(422, 'sql_rejected', Lang::t('COM_SITEMANAGER_ERR_SQL_INSERT_VALUES'));
+            }
         } else {
             $countSql = 'SELECT COUNT(*) FROM ' . $db->quoteName($table) . ($where !== null && $where !== '' ? ' WHERE ' . $where : '');
             $count    = (int) $this->inReadOnlyTransaction(fn () => $db->setQuery($countSql)->loadResult(), $this->services->settings()->dbTimeLimit());
@@ -393,7 +398,10 @@ final class DatabaseActions extends AbstractActions
 
             $name = strtolower($t['v']);
 
-            if ($prefix !== '' && str_starts_with($name, $prefix) && \in_array(substr($name, \strlen($prefix)), $blocked, true)) {
+            // With an empty table prefix the table names are the bare names
+            $bare = $prefix !== '' && str_starts_with($name, $prefix) ? substr($name, \strlen($prefix)) : ($prefix === '' ? $name : null);
+
+            if ($bare !== null && \in_array($bare, $blocked, true)) {
                 throw new ApiException(403, 'table_protected', Lang::t($write ? 'COM_SITEMANAGER_ERR_DB_TABLE_NO_WRITE' : 'COM_SITEMANAGER_ERR_DB_TABLE_NO_READ', $t['v']));
             }
 

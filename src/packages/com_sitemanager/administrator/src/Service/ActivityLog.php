@@ -34,15 +34,15 @@ class ActivityLog
         $row = (object) [
             'created'     => Clock::sql(),
             'user_id'     => (int) ($entry['user_id'] ?? 0),
-            'username'    => mb_substr((string) ($entry['username'] ?? ''), 0, 150),
-            'ip'          => mb_substr((string) ($entry['ip'] ?? ''), 0, 64),
-            'transport'   => mb_substr((string) ($entry['transport'] ?? ''), 0, 10),
-            'feature'     => mb_substr((string) ($entry['feature'] ?? ''), 0, 50),
-            'action'      => mb_substr((string) ($entry['action'] ?? ''), 0, 100),
-            'target'      => mb_substr((string) ($entry['target'] ?? ''), 0, 1024),
-            'result'      => mb_substr((string) ($entry['result'] ?? ''), 0, 20),
+            'username'    => mb_substr(self::clean($entry['username'] ?? ''), 0, 150),
+            'ip'          => mb_substr(self::clean($entry['ip'] ?? ''), 0, 64),
+            'transport'   => mb_substr(self::clean($entry['transport'] ?? ''), 0, 10),
+            'feature'     => mb_substr(self::clean($entry['feature'] ?? ''), 0, 50),
+            'action'      => mb_substr(self::clean($entry['action'] ?? ''), 0, 100),
+            'target'      => mb_substr(self::clean($entry['target'] ?? ''), 0, 1024),
+            'result'      => mb_substr(self::clean($entry['result'] ?? ''), 0, 20),
             'status'      => (int) ($entry['status'] ?? 200),
-            'error'       => mb_substr((string) ($entry['error'] ?? ''), 0, 1024),
+            'error'       => mb_substr(self::clean($entry['error'] ?? ''), 0, 1024),
             'backup_id'   => (int) ($entry['backup_id'] ?? 0),
             'duration_ms' => (int) ($entry['duration_ms'] ?? 0),
         ];
@@ -54,6 +54,16 @@ class ActivityLog
         } catch (\Throwable) {
             return 0;
         }
+    }
+
+    /**
+     * Log fields come from API clients: invalid UTF-8 and control characters must not make the insert fail.
+     */
+    private static function clean(mixed $value): string
+    {
+        $value = \is_scalar($value) ? (string) $value : '';
+
+        return (string) preg_replace('/[\x00-\x08\x0B\x0C\x0E-\x1F\x7F]/u', ' ', mb_scrub($value, 'UTF-8'));
     }
 
     public function get(int $id): ?object
