@@ -1,0 +1,50 @@
+name: Delete tag
+
+# Deletes a tag that has no release, e.g. an old tag that points at the wrong commit.
+# Run it from the Actions tab: Delete tag › Run workflow, enter the tag twice.
+# It refuses to delete a tag that a release (published or draft) still uses: delete that release first.
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Tag to delete, e.g. v0.1.0'
+        required: true
+      confirm:
+        description: 'Type the tag again to confirm'
+        required: true
+
+permissions:
+  contents: write
+
+jobs:
+  delete:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      TAG: ${{ github.event.inputs.tag }}
+      CONFIRM: ${{ github.event.inputs.confirm }}
+    steps:
+      - name: Check the request
+        run: |
+          if [ "$TAG" != "$CONFIRM" ]; then
+            echo "::error::The two entries differ ('$TAG' and '$CONFIRM'). Nothing was deleted."
+            exit 1
+          fi
+          if ! printf '%s' "$TAG" | grep -Eq '^[A-Za-z0-9._-]+$'; then
+            echo "::error::'$TAG' is not a valid tag name. Nothing was deleted."
+            exit 1
+          fi
+          if ! gh api "repos/$GITHUB_REPOSITORY/git/ref/tags/$TAG" --jq '"Tag \(.ref) points at \(.object.sha)"'; then
+            echo "::error::Tag $TAG does not exist. Nothing was deleted."
+            exit 1
+          fi
+          REL="$(gh api "repos/$GITHUB_REPOSITORY/releases?per_page=100" --jq "[.[] | select(.tag_name == \"$TAG\")][0] | if . then .name + (if .draft then \" (draft)\" else \"\" end) else empty end")"
+          if [ -n "$REL" ]; then
+            echo "::error::Release '$REL' uses tag $TAG. Delete that release first. Nothing was deleted."
+            exit 1
+          fi
+
+      - name: Delete the tag
+        run: |
+          gh api -X DELETE "repos/$GITHUB_REPOSITORY/git/refs/tags/$TAG"
+          echo "Deleted tag $TAG."

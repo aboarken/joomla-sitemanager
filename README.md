@@ -364,6 +364,9 @@ builds the package, creates the tag `v<version>` and publishes the GitHub releas
 and its SHA-256 checksum. Nothing else is needed; a draft release for that version is published too. A version that
 already has a published release is left alone, and a version whose tag sits on another commit stops the workflow.
 
+**Deleting a tag:** the *Delete tag* workflow (Actions tab › Delete tag › Run workflow) deletes a tag that no release
+uses; enter the tag twice to confirm.
+
 To add an action, add an `ActionDefinition` in the feature's provider (`Service/Actions/*Actions.php`). It becomes a REST
 route and an MCP tool automatically, and goes through the gateway like every other action.
 
