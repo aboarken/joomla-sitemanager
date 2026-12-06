@@ -25,6 +25,16 @@ $action = Route::_('index.php?option=com_sitemanager&view=approvals');
 	<?php if (!$this->pending) : ?>
 		<p class="text-muted"><?php echo Text::_('COM_SITEMANAGER_APPROVALS_NONE'); ?></p>
 	<?php endif; ?>
+	<?php if ($this->canAdmin && \count($this->pending) > 1) : ?>
+		<form action="<?php echo $action; ?>" method="post" class="mb-3">
+			<button type="submit" name="task" value="approvals.approveAll" class="btn btn-success" data-sm-confirm="<?php echo $this->escape(Text::plural('COM_SITEMANAGER_APPROVE_ALL_CONFIRM', \count($this->pending))); ?>"><?php echo Text::_('COM_SITEMANAGER_APPROVE_ALL'); ?></button>
+			<button type="submit" name="task" value="approvals.rejectAll" class="btn btn-danger" data-sm-confirm="<?php echo $this->escape(Text::plural('COM_SITEMANAGER_REJECT_ALL_CONFIRM', \count($this->pending))); ?>"><?php echo Text::_('COM_SITEMANAGER_REJECT_ALL'); ?></button>
+			<?php foreach ($this->pending as $p) : ?>
+				<input type="hidden" name="ids[]" value="<?php echo (int) $p->id; ?>">
+			<?php endforeach; ?>
+			<?php echo HTMLHelper::_('form.token'); ?>
+		</form>
+	<?php endif; ?>
 	<?php foreach ($this->pending as $p) : ?>
 		<?php $req = json_decode((string) $p->request, true) ?: []; ?>
 		<div class="card mb-3 border-warning">
