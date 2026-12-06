@@ -1,4 +1,4 @@
-# Site Manager for Joomla
+# Joomla Site Manager (pkg_sitemanager)
 
 Site Manager lets an AI assistant (Claude, or any MCP or REST client) manage a Joomla website through a secure
 **REST API** and a remote **MCP server**.
