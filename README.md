@@ -359,8 +359,10 @@ php build/catalog.php /path/to/joomla > /tmp/catalog.json && php build/reference
 
 **Releasing:** set the new version in `src/pkg_sitemanager.xml`, the three extension manifests,
 `McpServer::SERVER_VERSION` and `media/joomla.asset.json`, add `sql/*/updates/<version>.sql` and a `CHANGELOG.md`
-section (`build/version.sh` checks all of them), then push a tag `v<version>`. The *Release* workflow runs the tests,
-builds the package and publishes a GitHub release with `pkg_sitemanager-<version>.zip` and its SHA-256 checksum.
+section (`build/version.sh` checks all of them), and merge it into `main`. The *Release* workflow then runs the tests,
+builds the package, creates the tag `v<version>` and publishes the GitHub release with `pkg_sitemanager-<version>.zip`
+and its SHA-256 checksum. Nothing else is needed; a draft release for that version is published too. A version that
+already has a published release is left alone, and a version whose tag sits on another commit stops the workflow.
 
 To add an action, add an `ActionDefinition` in the feature's provider (`Service/Actions/*Actions.php`). It becomes a REST
 route and an MCP tool automatically, and goes through the gateway like every other action.

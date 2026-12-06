@@ -1,59 +1,97 @@
 name: Release
 
-# Push a tag such as v0.1.0, or publish a release with that tag on GitHub, to release a version. The tag must match
-# the version in the manifests and CHANGELOG.md; the workflow runs the tests, builds the package and attaches
-# pkg_sitemanager-<version>.zip and its checksum to the GitHub release.
+# Releases happen automatically: when a commit on main carries a version that has no published release yet
+# (src/pkg_sitemanager.xml), this workflow tests and builds the package, creates the tag v<version>, and publishes
+# the GitHub release with pkg_sitemanager-<version>.zip and its SHA-256 checksum. A draft release for that version
+# is published as well. To release, merge a pull request that raises the version (see build/version.sh).
+#
+# It also runs when a v* tag is pushed or a release is published by hand, and can be started from the Actions tab.
 on:
   push:
+    branches: [main]
     tags: ['v*.*.*']
   release:
     types: [published]
   workflow_dispatch:
-    inputs:
-      tag:
-        description: 'Existing tag to (re)build the release for, e.g. v0.1.0'
-        required: true
 
 permissions:
   contents: write
 
 concurrency:
-  group: release-${{ github.event.release.tag_name || github.ref_name }}
+  group: release
+  cancel-in-progress: false
 
 jobs:
   release:
     runs-on: ubuntu-latest
     env:
-      TAG: ${{ github.event.inputs.tag || github.event.release.tag_name || github.ref_name }}
+      GH_TOKEN: ${{ github.token }}
+      RELEASE_TAG: ${{ github.event.release.tag_name }}
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: ${{ env.TAG }}
+          ref: ${{ github.event.release.tag_name || github.ref }}
+          fetch-depth: 0
+
+      - name: Work out the version and what to do
+        id: plan
+        run: |
+          VERSION="$(build/version.sh)"
+          TAG="v$VERSION"
+          case "$GITHUB_EVENT_NAME:$GITHUB_REF" in
+            release:*)            TAG="$RELEASE_TAG" ;;
+            push:refs/tags/*)     TAG="$GITHUB_REF_NAME" ;;
+          esac
+          build/version.sh "${TAG#v}"   # the code must carry the tag's version
+          SHA="$(git rev-parse HEAD)"
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+          echo "tag=$TAG" >> "$GITHUB_OUTPUT"
+          echo "sha=$SHA" >> "$GITHUB_OUTPUT"
+
+          # Is there already a published release of this version with the package attached?
+          # (REST list, so drafts are found too; a draft has no tag until it is published)
+          INFO="$(gh api "repos/$GITHUB_REPOSITORY/releases?per_page=100" \
+            --jq "[.[] | select(.tag_name == \"$TAG\")][0] // empty | [.draft, ([.assets[].name] | index(\"pkg_sitemanager-$VERSION.zip\") != null)] | @tsv")"
+          echo "Existing release of $TAG (draft, has package): ${INFO:-none}"
+          if [ "$INFO" = "$(printf 'false\ttrue')" ] && [ "$GITHUB_EVENT_NAME" = "push" ] && [ "$GITHUB_REF" = "refs/heads/main" ]; then
+            echo "Release $TAG is already published with its package; nothing to do."
+            echo "skip=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+
+          # A tag of this version on another commit means the version was not raised: stop rather than release the wrong code
+          TAG_SHA="$(git rev-parse -q --verify "refs/tags/$TAG^{commit}" || true)"
+          if [ -n "$TAG_SHA" ] && [ "$TAG_SHA" != "$SHA" ]; then
+            echo "::error::Tag $TAG already exists on $TAG_SHA, not on $SHA. Raise the version (build/version.sh) to release this commit."
+            exit 1
+          fi
+          echo "skip=false" >> "$GITHUB_OUTPUT"
 
       - uses: shivammathur/setup-php@v2
+        if: steps.plan.outputs.skip != 'true'
         with:
           php-version: '8.3'
           extensions: zip, fileinfo, mbstring, json, pdo_sqlite
           coverage: none
 
-      - name: Check the tag matches the package version
-        run: build/version.sh "${TAG#v}"
-
       - name: Unit tests
+        if: steps.plan.outputs.skip != 'true'
         run: |
           composer install --no-interaction --no-progress --prefer-dist
           vendor/bin/phpunit
 
       - name: Build
+        if: steps.plan.outputs.skip != 'true'
         run: |
+          VERSION="${{ steps.plan.outputs.version }}"
           build/build.sh
-          VERSION="${TAG#v}"
           cp dist/pkg_sitemanager.zip "dist/pkg_sitemanager-$VERSION.zip"
           (cd dist && sha256sum "pkg_sitemanager-$VERSION.zip" > "pkg_sitemanager-$VERSION.zip.sha256")
 
       - name: Release notes from CHANGELOG.md
+        if: steps.plan.outputs.skip != 'true'
         run: |
-          VERSION="${TAG#v}"
+          VERSION="${{ steps.plan.outputs.version }}"
           awk -v v="$VERSION" '
             $0 ~ "^## \\[" v "\\]" {on=1; next}
             on && /^## \[/ {exit}
@@ -62,18 +100,29 @@ jobs:
           printf '\n**Install:** Joomla administrator › System › Install › Extensions › upload `pkg_sitemanager-%s.zip`. Everything stays off until you turn on the master switch in Components › Site Manager.\n' "$VERSION" >> dist/notes.md
           cat dist/notes.md
 
-      - name: Publish release
-        env:
-          GH_TOKEN: ${{ github.token }}
+      - name: Publish the release
+        if: steps.plan.outputs.skip != 'true'
         run: |
-          VERSION="${TAG#v}"
+          VERSION="${{ steps.plan.outputs.version }}"
+          TAG="${{ steps.plan.outputs.tag }}"
+          SHA="${{ steps.plan.outputs.sha }}"
           FILES="dist/pkg_sitemanager-$VERSION.zip dist/pkg_sitemanager-$VERSION.zip.sha256"
-          if gh release view "$TAG" > /dev/null 2>&1; then
+
+          ID="$(gh api "repos/$GITHUB_REPOSITORY/releases?per_page=100" --jq "[.[] | select(.tag_name == \"$TAG\")][0].id // empty")"
+
+          if [ -n "$ID" ]; then
+            # Attach the package (replacing files of the same name); gh finds draft releases by tag too
             gh release upload "$TAG" $FILES --clobber
             # Keep notes written on GitHub; fill them from the changelog only when empty
-            if [ -z "$(gh release view "$TAG" --json body --jq .body)" ]; then
-              gh release edit "$TAG" --notes-file dist/notes.md
+            if [ -z "$(gh api "repos/$GITHUB_REPOSITORY/releases/$ID" --jq '.body // ""')" ]; then
+              gh api -X PATCH "repos/$GITHUB_REPOSITORY/releases/$ID" -F body=@dist/notes.md --jq '"notes set"'
+            fi
+            # Publish a draft: this also creates its tag on the released commit
+            if [ "$(gh api "repos/$GITHUB_REPOSITORY/releases/$ID" --jq .draft)" = "true" ]; then
+              gh api -X PATCH "repos/$GITHUB_REPOSITORY/releases/$ID" -F draft=false -f tag_name="$TAG" -f target_commitish="$SHA" --jq '"published " + .tag_name'
             fi
           else
-            gh release create "$TAG" $FILES --title "Site Manager $VERSION" --notes-file dist/notes.md --verify-tag
+            gh release create "$TAG" $FILES --target "$SHA" --title "pkg_sitemanager-$VERSION" --notes-file dist/notes.md
           fi
+
+          gh api "repos/$GITHUB_REPOSITORY/releases/tags/$TAG" --jq '"\(.html_url) draft=\(.draft) assets=\([.assets[].name] | join(", "))"'

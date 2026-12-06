@@ -10,8 +10,9 @@ carried version 1.0.0 and has no package.
 
 ### Added
 - CI workflow: PHP syntax check and PHPUnit on PHP 8.3 and 8.4, package build and content check.
-- Release workflow: on a `v*` tag or a published GitHub release, checks the version, runs the tests and attaches
-  `pkg_sitemanager-<version>.zip` and its SHA-256 checksum to the release.
+- Release workflow: when a new version reaches `main`, checks the version, runs the tests, creates the tag and
+  publishes the GitHub release with `pkg_sitemanager-<version>.zip` and its SHA-256 checksum (also on a `v*` tag, a
+  release published by hand, or a manual run).
 - `build/version.sh` checks that every version number agrees with the package version (and a release tag).
 
 ### Changed
