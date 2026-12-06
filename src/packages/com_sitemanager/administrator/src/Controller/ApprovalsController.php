@@ -33,7 +33,17 @@ class ApprovalsController extends BaseController
         $this->decide(false);
     }
 
-    private function decide(bool $approve): void
+    public function approveAll(): void
+    {
+        $this->decideAll(true);
+    }
+
+    public function rejectAll(): void
+    {
+        $this->decideAll(false);
+    }
+
+    private function checkAccess(bool $approve): void
     {
         if (!Session::checkToken()) {
             throw new \RuntimeException(Text::_('JINVALID_TOKEN'), 403);
@@ -47,6 +57,39 @@ class ApprovalsController extends BaseController
         if ($approve) {
             AdminSupport::requireSuperUser();
         }
+
+    }
+
+    /**
+     * Decide every request that was on the page when the button was pressed (not ones that arrived since).
+     */
+    private function decideAll(bool $approve): void
+    {
+        $this->checkAccess($approve);
+
+        $ids   = array_values(array_unique(array_filter(array_map('intval', (array) $this->input->post->get('ids', [], 'array')))));
+        $admin = (int) $this->app->getIdentity()->id;
+        $done  = [];
+
+        foreach (\array_slice($ids, 0, 200) as $id) {
+            if (AdminSupport::services()->confirmations()->decide($id, $approve, $admin)) {
+                $done[] = $id;
+            }
+        }
+
+        if ($done) {
+            AdminSupport::log($approve ? 'approval_approved' : 'approval_rejected', 'approval=' . implode(',', $done));
+            $this->setMessage(Text::plural($approve ? 'COM_SITEMANAGER_MSG_N_APPROVED' : 'COM_SITEMANAGER_MSG_N_REJECTED', \count($done)));
+        } else {
+            $this->setMessage(Text::_('COM_SITEMANAGER_MSG_APPROVAL_GONE'), 'warning');
+        }
+
+        $this->setRedirect(Route::_('index.php?option=com_sitemanager&view=approvals', false));
+    }
+
+    private function decide(bool $approve): void
+    {
+        $this->checkAccess($approve);
 
         $id = $this->input->post->getInt('id', 0);
 

@@ -3,6 +3,13 @@
 All notable changes to Site Manager are listed here. The format follows [Keep a Changelog](https://keepachangelog.com/)
 and the project uses [Semantic Versioning](https://semver.org/).
 
+## [0.1.5] - 2026-12-06
+
+### Added
+- Approvals: *Approve all* and *Reject all* buttons when more than one request is waiting. They act on the requests
+  shown on the page (not on ones that arrive afterwards), ask for confirmation first, and follow the same rules as the
+  single buttons: approving needs a Super User.
+
 ## [0.1.4] - 2026-12-06
 
 ### Security
