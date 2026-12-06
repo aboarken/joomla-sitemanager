@@ -3,6 +3,12 @@
 All notable changes to Site Manager are listed here. The format follows [Keep a Changelog](https://keepachangelog.com/)
 and the project uses [Semantic Versioning](https://semver.org/).
 
+## [0.1.6] - 2026-12-06
+
+### Changed
+- Approvals: *Approve all* and *Reject all* moved into the toolbar at the top of the screen, in the same bar as
+  *Options*.
+
 ## [0.1.5] - 2026-12-06
 
 ### Added
