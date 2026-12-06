@@ -131,11 +131,6 @@ class Settings
         return max(0, (int) $this->params->get('backup_copies', 1000));
     }
 
-    public function backupPath(): string
-    {
-        return trim((string) $this->params->get('backup_path', ''));
-    }
-
     public function logDays(): int
     {
         return max(1, (int) $this->params->get('log_days', 90));

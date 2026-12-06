@@ -90,7 +90,7 @@ class Services
     public function backups(): BackupManager
     {
         return $this->once('backups', function () {
-            $b = new BackupManager($this->db, $this->root, $this->settings()->backupPath(), $this->secret);
+            $b = new BackupManager($this->db, $this->root, $this->secret);
             $b->setActionRunner(function (string $action, array $params, object $backup, Context $ctx) {
                 $inner           = clone $ctx;
                 $inner->internal = true;

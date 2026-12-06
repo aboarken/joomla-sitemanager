@@ -40,7 +40,8 @@ return new class () implements InstallerScriptInterface {
             $suffix = substr(hash('sha256', 'sitemanager-backups' . $secret), 0, 12);
             $root   = rtrim(str_replace('\\', '/', (string) (realpath(JPATH_ROOT) ?: JPATH_ROOT)), '/');
             $name   = 'sitemanager-backups-' . $suffix;
-            $dirs   = [\dirname($root) . '/' . $name, $root . '/administrator/' . $name];
+            $dirs   = [\dirname($root) . '/sitemanager', \dirname($root) . '/' . $name, $root . '/administrator/' . $name];
+            // The folder typed in the settings of earlier versions
             $custom = rtrim(str_replace('\\', '/', trim((string) $params->get('backup_path', ''))), '/');
 
             if ($custom !== '' && !preg_match('#(^|/)\.\.(/|$)#', $custom)) {

@@ -17,13 +17,17 @@ use Joomla\Database\ParameterType;
 /**
  * Automatic backups before every change, and Undo.
  *
- * Backups are stored outside the web root when possible, otherwise in a folder protected by .htaccess and web.config.
+ * Backups are stored in the folder "sitemanager" next to the site folder (outside the web root) when possible,
+ * otherwise in a folder inside administrator/ protected by .htaccess and web.config. The place cannot be configured.
  * Backup contents are never returned through the API (only their metadata); downloads are for the Joomla admin.
  */
 class BackupManager
 {
     /** Marks a folder as made by Site Manager for its backups */
     public const MARKER = '.sitemanager-backups';
+
+    /** The name of the backup folder next to the site folder */
+    public const FOLDER = 'sitemanager';
 
     private ?string $dir = null;
 
@@ -33,7 +37,6 @@ class BackupManager
     public function __construct(
         private readonly DatabaseInterface $db,
         private readonly string $root,
-        private readonly string $configuredPath,
         private readonly string $secret
     ) {
     }
@@ -60,36 +63,77 @@ class BackupManager
 
     // ------------------------------------------------------------------ storage folder
 
+    /**
+     * The backup folder. It is fixed and cannot be chosen in the settings, so an administrator can never make
+     * Site Manager write anywhere else on the server:
+     *
+     *  1. "sitemanager" next to the site folder (outside the web root), when it can be made or is already ours;
+     *  2. otherwise administrator/sitemanager-backups-<random> inside the site, protected.
+     */
     public function dir(): string
     {
         if ($this->dir !== null) {
             return $this->dir;
         }
 
+        $root       = self::norm((string) (realpath($this->root) ?: $this->root));
+        $parent     = self::norm(\dirname($root));
         $suffix     = substr(hash('sha256', 'sitemanager-backups' . $this->secret), 0, 12);
         $candidates = [];
 
-        if ($this->configuredPath !== '') {
-            $custom = self::configuredFolder($this->configuredPath, $this->root, $suffix);
+        if ($parent !== '' && $parent !== $root) {
+            $target = $parent . '/' . self::FOLDER;
+            $legacy = $parent . '/sitemanager-backups-' . $suffix;
+            $nested = $target . '/sitemanager-backups-' . $suffix;
 
-            if ($custom !== null) {
-                $candidates[] = $custom;
+            // Earlier versions, with "sitemanager" typed as the backup folder, kept the backups one level deeper
+            // (sitemanager/sitemanager-backups-<random>): they are moved up, so that existing backups and Undo keep
+            // working. Only when that folder is the only thing in "sitemanager".
+            if (is_dir($target) && !is_link($target) && !self::isBackupFolder($target)
+                && is_dir($nested) && !is_link($nested) && self::isBackupFolder($nested)
+                && array_values(array_diff((array) @scandir($target), ['.', '..'])) === [basename($nested)]) {
+                $tmp = $parent . '/.sitemanager-move-' . bin2hex(random_bytes(4));
+
+                if (@rename($nested, $tmp)) {
+                    if (!(@rmdir($target) && @rename($tmp, $target))) {
+                        if (!is_dir($target)) {
+                            @mkdir($target, 0750);
+                        }
+
+                        @rename($tmp, $nested);
+                    }
+                }
+            }
+
+            // The automatic folder of earlier versions is renamed, so that existing backups and Undo keep working
+            if (!file_exists($target) && !is_link($target) && is_dir($legacy) && !is_link($legacy) && self::isBackupFolder($legacy)) {
+                @rename($legacy, $target);
+            }
+
+            if (self::canUse($target)) {
+                $candidates[] = $target;
+            } elseif (is_dir($nested) && !is_link($nested) && self::isBackupFolder($nested)) {
+                // Could not be moved up: keep using it where it is
+                $candidates[] = $nested;
+            }
+
+            if (is_dir($legacy) && !is_link($legacy) && self::isBackupFolder($legacy)) {
+                $candidates[] = $legacy;
             }
         }
 
-        // Outside the web root (one level above the Joomla folder)
-        $parent = \dirname($this->root);
-
-        if ($parent !== $this->root && @is_dir($parent) && @is_writable($parent)) {
-            $candidates[] = $parent . '/sitemanager-backups-' . $suffix;
-        }
-
-        // Inside the site, protected
-        $candidates[] = $this->root . '/administrator/sitemanager-backups-' . $suffix;
+        $candidates[] = $root . '/administrator/sitemanager-backups-' . $suffix;
 
         foreach ($candidates as $c) {
             if ((is_dir($c) || @mkdir($c, 0750, true)) && is_writable($c)) {
-                $this->dir = rtrim(str_replace('\\', '/', (string) realpath($c)), '/');
+                $real = self::norm((string) realpath($c));
+
+                // Only the exact folder chosen above, or a place inside the site: never where a link points outside
+                if ($real === '' || ($real !== $c && !str_starts_with($real . '/', $root . '/'))) {
+                    continue;
+                }
+
+                $this->dir = $real;
                 $this->protect($this->dir);
 
                 return $this->dir;
@@ -100,39 +144,46 @@ class BackupManager
     }
 
     /**
-     * The folder to use for a "Backup folder" setting, or null when the setting cannot be used.
-     *
-     * The setting names a place; the backups go into a folder of their own inside it. An existing folder (images,
-     * the site itself) is never taken over: the protection files written into the backup folder block all web
-     * access, and the uninstaller deletes the backup folder.
+     * The folder next to the site where backups should go, whether or not it can be used on this server.
      */
-    public static function configuredFolder(string $configured, string $root, string $suffix): ?string
+    public function preferredDir(): string
     {
-        $p = rtrim(str_replace('\\', '/', trim($configured)), '/');
+        $root = self::norm((string) (realpath($this->root) ?: $this->root));
 
-        if ($p === '' || str_contains($p, "\0") || preg_match('#(^|/)\.\.(/|$)#', $p)) {
-            return null;
+        return self::norm(\dirname($root)) . '/' . self::FOLDER;
+    }
+
+    /**
+     * Whether the "sitemanager" folder next to the site can hold the backups: it is not a link, and it either does
+     * not exist yet, is empty (made by hand for Site Manager), or was made by Site Manager. A folder with other
+     * content is never taken over.
+     */
+    private static function canUse(string $dir): bool
+    {
+        if (is_link($dir)) {
+            return false;
         }
 
-        $root = rtrim(str_replace('\\', '/', (string) (realpath($root) ?: $root)), '/');
-        $abs  = preg_match('#^(/|[A-Za-z]:/)#', $p) ? $p : $root . '/' . ltrim($p, '/');
-        $real = realpath($abs);
-        $abs  = rtrim(str_replace('\\', '/', $real !== false ? $real : $abs), '/');
-
-        // Never the site folder itself or a folder above it
-        if ($abs === '' || $abs === $root || str_starts_with($root . '/', $abs . '/')) {
-            return null;
+        if (!file_exists($dir)) {
+            return true;
         }
 
-        $name   = 'sitemanager-backups-' . $suffix;
-        $inside = str_starts_with($abs . '/', $root . '/');
-
-        // A folder made for this purpose is used as it is (also the folders of earlier versions)
-        if (basename($abs) === $name || (self::isBackupFolder($abs) && (!$inside || stripos(basename($abs), 'backup') !== false))) {
-            return $abs;
+        if (!is_dir($dir)) {
+            return false;
         }
 
-        return $abs . '/' . $name;
+        if (self::isBackupFolder($dir)) {
+            return true;
+        }
+
+        $items = @scandir($dir);
+
+        return \is_array($items) && array_diff($items, ['.', '..']) === [];
+    }
+
+    private static function norm(string $path): string
+    {
+        return rtrim(str_replace('\\', '/', $path), '/');
     }
 
     /**
@@ -147,34 +198,6 @@ class BackupManager
         $htaccess = $dir . '/.htaccess';
 
         return is_file($htaccess) && str_contains((string) @file_get_contents($htaccess, false, null, 0, 200), 'Site Manager backups');
-    }
-
-    /**
-     * How the "Backup folder" setting is being used: auto (no setting), used, refused (not an allowed place) or
-     * unwritable (the folder cannot be made or written, so the automatic folder is used instead).
-     */
-    public function settingState(): string
-    {
-        if ($this->configuredPath === '') {
-            return 'auto';
-        }
-
-        $suffix = substr(hash('sha256', 'sitemanager-backups' . $this->secret), 0, 12);
-        $custom = self::configuredFolder($this->configuredPath, $this->root, $suffix);
-
-        if ($custom === null) {
-            return 'refused';
-        }
-
-        $dir  = $this->dir();
-        $real = realpath($custom);
-
-        return $real !== false && rtrim(str_replace('\\', '/', $real), '/') === $dir ? 'used' : 'unwritable';
-    }
-
-    public function configuredPath(): string
-    {
-        return $this->configuredPath;
     }
 
     public function isInsideWebRoot(): bool

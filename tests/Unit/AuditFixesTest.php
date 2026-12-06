@@ -7,7 +7,6 @@ namespace Aboarken\Component\Sitemanager\Tests\Unit;
 use Aboarken\Component\Sitemanager\Administrator\Service\ActivityLog;
 use Aboarken\Component\Sitemanager\Administrator\Service\Actions\AbstractActions;
 use Aboarken\Component\Sitemanager\Administrator\Service\ApiException;
-use Aboarken\Component\Sitemanager\Administrator\Service\BackupManager;
 use Aboarken\Component\Sitemanager\Administrator\Service\Confirmations;
 use Aboarken\Component\Sitemanager\Administrator\Service\Context;
 use Aboarken\Component\Sitemanager\Administrator\Service\Features;
@@ -194,41 +193,6 @@ final class AuditFixesTest extends TestCase
         self::assertTrue(ProtectedList::isOwnFile('administrator/manifests/packages/sitemanager/script.php'));
     }
 
-    // ------------------------------------------------------------------ backup folder setting
-
-    public function testBackupFolderSettingNeverTakesOverAnExistingFolder(): void
-    {
-        $base = Fs::tempDir('bf');
-        $root = $base . '/site';
-        mkdir($root . '/images', 0777, true);
-        file_put_contents($root . '/.htaccess', "RewriteEngine On\n");
-        $name = 'sitemanager-backups-abc123abc123';
-
-        // The site folder, folders above it and tricks are refused
-        foreach (['.', '', $root, $base, '/', '../', 'images/../..'] as $bad) {
-            self::assertNull(BackupManager::configuredFolder($bad, $root, 'abc123abc123'), var_export($bad, true));
-        }
-
-        // A folder of the site is a place for the backup folder, never the backup folder itself
-        self::assertSame($root . '/images/' . $name, BackupManager::configuredFolder('images', $root, 'abc123abc123'));
-        self::assertSame($base . '/private/' . $name, BackupManager::configuredFolder($base . '/private', $root, 'abc123abc123'));
-
-        // A folder Site Manager made before is used as it is
-        mkdir($base . '/old-backups');
-        file_put_contents($base . '/old-backups/.htaccess', "# Site Manager backups: no web access\n");
-        self::assertSame($base . '/old-backups', BackupManager::configuredFolder($base . '/old-backups', $root, 'abc123abc123'));
-
-        // End to end: "images" stays reachable
-        $bm  = new BackupManager(Db::create(), $root, 'images', 'secret');
-        $dir = $bm->dir();
-        self::assertStringStartsWith($root . '/images/sitemanager-backups-', $dir);
-        self::assertFileDoesNotExist($root . '/images/.htaccess');
-        self::assertFileExists($dir . '/.htaccess');
-        self::assertFileExists($dir . '/' . BackupManager::MARKER);
-        self::assertTrue(BackupManager::isBackupFolder($dir));
-        self::assertFalse(BackupManager::isBackupFolder($root));
-    }
-
     // ------------------------------------------------------------------ lists and dates
 
     public function testOrderingIsAColumnNameFromTheModelsList(): void
@@ -288,24 +252,5 @@ final class AuditFixesTest extends TestCase
                 self::assertSame('config_forbidden', $e->errorCode);
             }
         }
-    }
-
-    public function testBackupFolderSettingState(): void
-    {
-        $base = sys_get_temp_dir() . '/sm-state-' . bin2hex(random_bytes(4));
-        $root = $base . '/site';
-        mkdir($root . '/administrator', 0777, true);
-
-        self::assertSame('auto', (new BackupManager(Db::create(), $root, '', 'secret'))->settingState());
-        self::assertSame('refused', (new BackupManager(Db::create(), $root, $base, 'secret'))->settingState());
-
-        $used = new BackupManager(Db::create(), $root, $base . '/private', 'secret');
-        self::assertSame('used', $used->settingState());
-        self::assertStringStartsWith(realpath($base . '/private') . '/sitemanager-backups-', $used->dir());
-
-        // A place PHP cannot create: the automatic folder is used and the state says so
-        $bad = new BackupManager(Db::create(), $root, '/proc/sitemanager-nope', 'secret');
-        self::assertSame('unwritable', $bad->settingState());
-        self::assertStringStartsWith(realpath($base) . '/sitemanager-backups-', $bad->dir());
     }
 }

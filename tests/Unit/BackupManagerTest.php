@@ -26,7 +26,7 @@ final class BackupManagerTest extends TestCase
         $this->root = Fs::tempDir('bm') . '/site';
         mkdir($this->root . '/images', 0777, true);
         $this->db = Db::create();
-        $this->bm = new BackupManager($this->db, $this->root, '', 'secret');
+        $this->bm = new BackupManager($this->db, $this->root, 'secret');
     }
 
     protected function tearDown(): void
@@ -38,17 +38,75 @@ final class BackupManagerTest extends TestCase
     {
         $dir = $this->bm->dir();
         self::assertFalse($this->bm->isInsideWebRoot());
-        self::assertStringNotContainsString('/site/', $dir . '/');
+        self::assertSame(\dirname($this->root) . '/sitemanager', $dir);
         self::assertFileExists($dir . '/.htaccess');
         self::assertFileExists($dir . '/web.config');
         self::assertStringContainsString('Require all denied', (string) file_get_contents($dir . '/.htaccess'));
     }
 
-    public function testInsideWebRootWhenConfigured(): void
+    public function testFolderOfEarlierVersionsIsRenamedAndKeepsItsBackups(): void
     {
-        $bm = new BackupManager($this->db, $this->root, 'administrator/my-backups', 'secret');
-        self::assertTrue($bm->isInsideWebRoot());
-        self::assertFileExists($bm->dir() . '/.htaccess');
+        $parent = \dirname($this->root);
+        $legacy = $parent . '/sitemanager-backups-' . substr(hash('sha256', 'sitemanager-backupssecret'), 0, 12);
+        mkdir($legacy . '/2026-01', 0777, true);
+        file_put_contents($legacy . '/' . BackupManager::MARKER, "Site Manager backups\n");
+        file_put_contents($legacy . '/2026-01/x.bin', 'old');
+
+        $dir = $this->bm->dir();
+        self::assertSame($parent . '/sitemanager', $dir);
+        self::assertFileExists($dir . '/2026-01/x.bin');
+        self::assertDirectoryDoesNotExist($legacy);
+    }
+
+    public function testBackupsTypedAsSitemanagerInEarlierVersionsAreMovedUp(): void
+    {
+        $target = \dirname($this->root) . '/sitemanager';
+        $nested = $target . '/sitemanager-backups-' . substr(hash('sha256', 'sitemanager-backupssecret'), 0, 12);
+        mkdir($nested . '/2026-11', 0777, true);
+        file_put_contents($nested . '/' . BackupManager::MARKER, "Site Manager backups\n");
+        file_put_contents($nested . '/2026-11/old.zip', 'old');
+
+        $dir = $this->bm->dir();
+        self::assertSame($target, $dir);
+        self::assertFileExists($target . '/2026-11/old.zip');
+        self::assertDirectoryDoesNotExist($nested);
+
+        // New backups go straight into "sitemanager"
+        file_put_contents($this->root . '/images/b.txt', 'x');
+        $id = $this->bm->backupFile(TestServices::context(), $this->root . '/images/b.txt', 'images/b.txt');
+        self::assertStringStartsWith($target . '/', (string) $this->bm->absolutePath($this->bm->get($id)));
+    }
+
+    public function testAnExistingFolderOfAnotherPurposeIsNeverTakenOver(): void
+    {
+        $other = \dirname($this->root) . '/sitemanager';
+        mkdir($other);
+        file_put_contents($other . '/notes.txt', 'mine');
+
+        $dir = $this->bm->dir();
+        self::assertSame($this->root . '/administrator/sitemanager-backups-' . substr(hash('sha256', 'sitemanager-backupssecret'), 0, 12), $dir);
+        self::assertTrue($this->bm->isInsideWebRoot());
+        self::assertFileDoesNotExist($other . '/.htaccess');
+        self::assertFileExists($dir . '/.htaccess');
+    }
+
+    public function testAnEmptyFolderMadeByHandIsUsed(): void
+    {
+        $made = \dirname($this->root) . '/sitemanager';
+        mkdir($made);
+
+        self::assertSame($made, $this->bm->dir());
+        self::assertTrue(BackupManager::isBackupFolder($made));
+    }
+
+    public function testALinkIsNeverFollowed(): void
+    {
+        $elsewhere = Fs::tempDir('elsewhere');
+        symlink($elsewhere, \dirname($this->root) . '/sitemanager');
+
+        $dir = $this->bm->dir();
+        self::assertStringStartsWith($this->root . '/administrator/', $dir);
+        self::assertFileDoesNotExist($elsewhere . '/.htaccess');
     }
 
     public function testFileUpdateUndo(): void
