@@ -3,7 +3,7 @@
 All notable changes to Site Manager are listed here. The format follows [Keep a Changelog](https://keepachangelog.com/)
 and the project uses [Semantic Versioning](https://semver.org/).
 
-## [1.0.0] - 2026-12-06
+## [0.1.0] - 2026-12-06
 
 ### Added
 - Package `pkg_sitemanager` with the component `com_sitemanager`, the Web Services plugin `plg_webservices_sitemanager`

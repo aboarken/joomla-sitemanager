@@ -1,0 +1,61 @@
+name: CI
+
+on:
+  push:
+    branches: [main, 'claude/**']
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: Tests (PHP ${{ matrix.php }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        php: ['8.3', '8.4']
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: ${{ matrix.php }}
+          extensions: zip, fileinfo, mbstring, json, pdo_sqlite
+          coverage: none
+
+      - name: Install dependencies
+        run: composer install --no-interaction --no-progress --prefer-dist
+
+      - name: Syntax check
+        run: find src build tests -name '*.php' -print0 | xargs -0 -n1 -P4 php -l > /dev/null
+
+      - name: Unit tests
+        run: vendor/bin/phpunit
+
+  package:
+    name: Build package
+    runs-on: ubuntu-latest
+    needs: test
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Check versions
+        run: build/version.sh
+
+      - name: Build pkg_sitemanager.zip
+        run: build/build.sh
+
+      - name: Check package contents
+        run: |
+          unzip -l dist/pkg_sitemanager.zip
+          for f in pkg_sitemanager.xml script.php LICENSE.txt packages/com_sitemanager.zip packages/plg_webservices_sitemanager.zip packages/plg_system_sitemanager.zip; do
+            unzip -l dist/pkg_sitemanager.zip "$f" > /dev/null || { echo "missing $f"; exit 1; }
+          done
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: pkg_sitemanager
+          path: dist/pkg_sitemanager.zip

@@ -44,7 +44,7 @@ Notes for some servers:
 
 ## Install
 
-1. Download `pkg_sitemanager.zip` (from `dist/` in this repository or the release page).
+1. Download `pkg_sitemanager-x.y.z.zip` from the [Releases page](https://github.com/aboarken/joomla-sitemanager/releases) (or build it with `build/build.sh`).
 2. In the Joomla administrator go to **System › Install › Extensions** and upload the zip.
 3. Open **Components › Site Manager**.
 
@@ -356,6 +356,11 @@ vendor/bin/phpunit          # unit tests (no Joomla installation needed)
 build/build.sh              # dist/pkg_sitemanager.zip
 php build/catalog.php /path/to/joomla > /tmp/catalog.json && php build/reference.php /tmp/catalog.json > docs/REFERENCE.md
 ```
+
+**Releasing:** set the new version in `src/pkg_sitemanager.xml`, the three extension manifests,
+`McpServer::SERVER_VERSION` and `media/joomla.asset.json`, add `sql/*/updates/<version>.sql` and a `CHANGELOG.md`
+section (`build/version.sh` checks all of them), then push a tag `v<version>`. The *Release* workflow runs the tests,
+builds the package and publishes a GitHub release with `pkg_sitemanager-<version>.zip` and its SHA-256 checksum.
 
 To add an action, add an `ActionDefinition` in the feature's provider (`Service/Actions/*Actions.php`). It becomes a REST
 route and an MCP tool automatically, and goes through the gateway like every other action.
