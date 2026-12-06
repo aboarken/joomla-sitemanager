@@ -15,6 +15,7 @@ use Aboarken\Component\Sitemanager\Administrator\Service\ApiException;
 use Aboarken\Component\Sitemanager\Administrator\Service\Context;
 use Aboarken\Component\Sitemanager\Administrator\Service\Lang;
 use Aboarken\Component\Sitemanager\Administrator\Service\Schema as S;
+use Aboarken\Component\Sitemanager\Administrator\Service\Security\SecretMask;
 use Joomla\CMS\Form\Form;
 use Joomla\CMS\MVC\Model\AdminModel;
 use Joomla\CMS\MVC\Model\ListModel;
@@ -216,7 +217,8 @@ final class ExtensionsActions extends AbstractActions
             throw ApiException::badRequest('COM_SITEMANAGER_ERR_NOTHING_TO_CHANGE');
         }
 
-        $old = json_decode((string) $row['params'], true) ?: [];
+        $old    = json_decode((string) $row['params'], true) ?: [];
+        $params = SecretMask::restore($params, $old);
 
         if ($row['type'] === 'component') {
             /** @var \Joomla\Component\Config\Administrator\Model\ComponentModel $model */

@@ -3,6 +3,19 @@
 All notable changes to Site Manager are listed here. The format follows [Keep a Changelog](https://keepachangelog.com/)
 and the project uses [Semantic Versioning](https://semver.org/).
 
+## [0.1.4] - 2026-12-06
+
+### Security
+- Settings of template styles, extensions, modules, menu items and tasks no longer show secrets: licence keys, API
+  keys, passwords and tokens come back as `********`, also in change lists, dry runs and database rows. An empty
+  secret stays empty, so "not set" is still visible.
+- A masked value sent back in an update keeps the stored value, so reading settings and saving them again cannot
+  overwrite a key.
+
+### Changed
+- Admin: the *Pending approvals* screen and menu item are now called *Approvals*, and *Activity log* is now
+  called *Logs*.
+
 ## [0.1.3] - 2026-12-06
 
 ### Fixed

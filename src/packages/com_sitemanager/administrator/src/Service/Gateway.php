@@ -13,6 +13,7 @@ namespace Aboarken\Component\Sitemanager\Administrator\Service;
 \defined('_JEXEC') or die;
 use Aboarken\Component\Sitemanager\Administrator\Service\Security\IpMatcher;
 use Aboarken\Component\Sitemanager\Administrator\Service\Security\PathGuard;
+use Aboarken\Component\Sitemanager\Administrator\Service\Security\SecretMask;
 
 /**
  * The gateway: every REST request and every MCP tool call goes through run(), so every check runs in one place.
@@ -194,6 +195,11 @@ class Gateway
             }
 
             $data = ($def->handler)($params, $ctx);
+
+            // Global Configuration has its own "set / not set" display
+            if ($def->feature !== 'config') {
+                $data = SecretMask::mask($data);
+            }
 
             $logId = $this->log($ctx, $def, $ctx->dryRun ? 'dry_run' : 'ok', 200, '', $start);
             $this->services->backups()->linkToLog($ctx->backupIds, $logId);
@@ -408,6 +414,10 @@ class Gateway
 
         try {
             $preview = ($def->handler)($params, $ctx);
+
+            if ($def->feature !== 'config') {
+                $preview = SecretMask::mask($preview);
+            }
         } catch (ApiException $e) {
             throw $e;
         } finally {

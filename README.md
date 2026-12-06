@@ -127,7 +127,7 @@ Always on, cannot be turned off (details in [SECURITY.md](SECURITY.md)):
   groups, downloading or restoring backups and approving pending requests. The password check locks for 15 minutes
   after 5 wrong tries.
 * **Two-step confirmation** for Critical features, install/uninstall, core update, database writes and folder deletion
-  (or approval by an administrator in *Pending approvals*, if you choose that in the settings).
+  (or approval by an administrator in *Approvals*, if you choose that in the settings).
 * **Protected list** and **lock-out protection**.
 * **Automatic backups** before every change and **Undo** (Restore button and `log_restore` tool).
 * **Activity log** of every request, refused ones too; CSV export; not changeable through the API.
