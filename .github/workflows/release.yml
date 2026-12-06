@@ -1,0 +1,79 @@
+name: Release
+
+# Push a tag such as v0.1.0, or publish a release with that tag on GitHub, to release a version. The tag must match
+# the version in the manifests and CHANGELOG.md; the workflow runs the tests, builds the package and attaches
+# pkg_sitemanager-<version>.zip and its checksum to the GitHub release.
+on:
+  push:
+    tags: ['v*.*.*']
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Existing tag to (re)build the release for, e.g. v0.1.0'
+        required: true
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release-${{ github.event.release.tag_name || github.ref_name }}
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    env:
+      TAG: ${{ github.event.inputs.tag || github.event.release.tag_name || github.ref_name }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.TAG }}
+
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          extensions: zip, fileinfo, mbstring, json, pdo_sqlite
+          coverage: none
+
+      - name: Check the tag matches the package version
+        run: build/version.sh "${TAG#v}"
+
+      - name: Unit tests
+        run: |
+          composer install --no-interaction --no-progress --prefer-dist
+          vendor/bin/phpunit
+
+      - name: Build
+        run: |
+          build/build.sh
+          VERSION="${TAG#v}"
+          cp dist/pkg_sitemanager.zip "dist/pkg_sitemanager-$VERSION.zip"
+          (cd dist && sha256sum "pkg_sitemanager-$VERSION.zip" > "pkg_sitemanager-$VERSION.zip.sha256")
+
+      - name: Release notes from CHANGELOG.md
+        run: |
+          VERSION="${TAG#v}"
+          awk -v v="$VERSION" '
+            $0 ~ "^## \\[" v "\\]" {on=1; next}
+            on && /^## \[/ {exit}
+            on {print}
+          ' CHANGELOG.md > dist/notes.md
+          printf '\n**Install:** Joomla administrator › System › Install › Extensions › upload `pkg_sitemanager-%s.zip`. Everything stays off until you turn on the master switch in Components › Site Manager.\n' "$VERSION" >> dist/notes.md
+          cat dist/notes.md
+
+      - name: Publish release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          VERSION="${TAG#v}"
+          FILES="dist/pkg_sitemanager-$VERSION.zip dist/pkg_sitemanager-$VERSION.zip.sha256"
+          if gh release view "$TAG" > /dev/null 2>&1; then
+            gh release upload "$TAG" $FILES --clobber
+            # Keep notes written on GitHub; fill them from the changelog only when empty
+            if [ -z "$(gh release view "$TAG" --json body --jq .body)" ]; then
+              gh release edit "$TAG" --notes-file dist/notes.md
+            fi
+          else
+            gh release create "$TAG" $FILES --title "Site Manager $VERSION" --notes-file dist/notes.md --verify-tag
+          fi
