@@ -3,6 +3,20 @@
 All notable changes to Site Manager are listed here. The format follows [Keep a Changelog](https://keepachangelog.com/)
 and the project uses [Semantic Versioning](https://semver.org/).
 
+## [0.1.1] - 2026-12-06
+
+First published release. The code is the same as 0.1.0; the `v0.1.0` tag points at an earlier commit that still
+carried version 1.0.0 and has no package.
+
+### Added
+- CI workflow: PHP syntax check and PHPUnit on PHP 8.3 and 8.4, package build and content check.
+- Release workflow: on a `v*` tag or a published GitHub release, checks the version, runs the tests and attaches
+  `pkg_sitemanager-<version>.zip` and its SHA-256 checksum to the release.
+- `build/version.sh` checks that every version number agrees with the package version (and a release tag).
+
+### Changed
+- README heading: *Joomla Site Manager (pkg_sitemanager)*; download from the Releases page; how to release.
+
 ## [0.1.0] - 2026-12-06
 
 ### Added
