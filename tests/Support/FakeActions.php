@@ -53,6 +53,11 @@ final class FakeActions implements ActionProviderInterface
                 handler: function (array $p, Context $ctx) use ($f) {
                     $this->calls[] = [$f . '_set', $p, $ctx->dryRun];
 
+                    // A value to make the action fail, as a real action can after it was confirmed
+                    if ($p['value'] === 'fail' && !$ctx->dryRun) {
+                        throw new \RuntimeException('The action failed');
+                    }
+
                     return ['written' => $p['value'], 'dry_run' => $ctx->dryRun];
                 },
                 destructive: true

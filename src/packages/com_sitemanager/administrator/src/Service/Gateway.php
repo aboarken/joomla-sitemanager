@@ -150,8 +150,9 @@ class Gateway
      */
     public function run(string $actionName, array $params, Context $ctx, bool $preflightDone = false): Response
     {
-        $start = microtime(true);
-        $def   = null;
+        $start     = microtime(true);
+        $def       = null;
+        $confirmId = 0;
 
         // One context can serve several calls (MCP batch, nested undo actions): nothing may leak from one to the next
         $ctx->backupIds = [];
@@ -190,7 +191,7 @@ class Gateway
                         throw $this->services->confirmations()->create($ctx, $def->name, $params, $summary);
                     }
 
-                    $this->services->confirmations()->consume($ctx, $def->name, $params, $ctx->confirm);
+                    $confirmId = $this->services->confirmations()->consume($ctx, $def->name, $params, $ctx->confirm);
                 }
             }
 
@@ -203,6 +204,7 @@ class Gateway
 
             $logId = $this->log($ctx, $def, $ctx->dryRun ? 'dry_run' : 'ok', 200, '', $start);
             $this->services->backups()->linkToLog($ctx->backupIds, $logId);
+            $this->services->confirmations()->linkToLog($confirmId, $logId);
             $this->services->state()->resetRefusals();
 
             if ($data instanceof BinaryResult) {
@@ -224,16 +226,16 @@ class Gateway
 
             return new Response(200, $body);
         } catch (ApiException $e) {
-            return $this->fail($e, $ctx, $def, $actionName, $start);
+            return $this->fail($e, $ctx, $def, $actionName, $start, $confirmId);
         } catch (\Throwable $e) {
             $msg = PathGuard::maskPaths($e->getMessage(), JPATH_ROOT, \dirname(JPATH_ROOT));
             $err = new ApiException(500, 'server_error', Lang::t('COM_SITEMANAGER_ERR_SERVER', mb_substr($msg, 0, 300)));
 
-            return $this->fail($err, $ctx, $def, $actionName, $start);
+            return $this->fail($err, $ctx, $def, $actionName, $start, $confirmId);
         }
     }
 
-    private function fail(ApiException $e, Context $ctx, ?ActionDefinition $def, string $actionName, float $start): Response
+    private function fail(ApiException $e, Context $ctx, ?ActionDefinition $def, string $actionName, float $start, int $confirmId = 0): Response
     {
         $result = match (true) {
             \in_array($e->errorCode, ['confirmation_required', 'approval_required'], true)                      => 'confirm',
@@ -246,6 +248,9 @@ class Gateway
 
         // Backups made before a failure stay available for Undo
         $this->services->backups()->linkToLog($ctx->backupIds, $logId);
+
+        // An approved request that was used but then failed: the Approvals screen shows it as failed
+        $this->services->confirmations()->linkToLog($confirmId, $logId);
 
         if ($result === 'refused') {
             $streak = $this->services->state()->incrementRefusals();

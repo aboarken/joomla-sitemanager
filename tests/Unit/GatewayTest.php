@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Aboarken\Component\Sitemanager\Tests\Unit;
 
 use Aboarken\Component\Sitemanager\Administrator\Service\Clock;
+use Aboarken\Component\Sitemanager\Administrator\Service\Confirmations;
 use Aboarken\Component\Sitemanager\Administrator\Service\Features;
 use Aboarken\Component\Sitemanager\Administrator\Service\Response;
 use Aboarken\Component\Sitemanager\Administrator\Service\StateStore;
@@ -272,6 +273,64 @@ final class GatewayTest extends TestCase
         self::assertSame(423, $r2->status);
         $s->confirmations()->decide($r->body['approval_id'], true, 1);
         self::assertSame(200, $s->gateway()->run('database_set', ['value' => 'x', 'confirm' => $code], TestServices::context())->status);
+    }
+
+    public function testApprovalsShowTheDecisionAndWhetherTheRequestWasApplied(): void
+    {
+        Clock::freeze(1_800_000_000);
+        $s   = TestServices::make(['confirm_mode' => 'approval', 'approval_hours' => 1], [$this->fake]);
+        $s->enable(['database' => Features::WRITE]);
+        $c   = $s->confirmations();
+        $ask = static fn (string $value) => $s->gateway()->run('database_set', ['value' => $value], TestServices::context())->body;
+        $use = static fn (string $value, array $body) => $s->gateway()->run('database_set', ['value' => $value, 'confirm' => $body['confirm_code']], TestServices::context());
+
+        $applied  = $ask('a');      // approved, then used: applied
+        $failed   = $ask('fail');   // approved, used, but the action fails
+        $waiting  = $ask('w');      // approved, not used yet
+        $rejected = $ask('r');      // rejected
+        $pending  = $ask('p');      // nobody decides
+
+        foreach ([$applied, $failed, $waiting] as $b) {
+            $c->decide($b['approval_id'], true, 7);
+        }
+
+        $c->decide($rejected['approval_id'], false, 7);
+
+        Clock::freeze(1_800_000_060);
+        self::assertSame(200, $use('a', $applied)->status);
+        self::assertSame(500, $use('fail', $failed)->status);
+
+        $states = static function () use ($c): array {
+            $out = [];
+
+            foreach ($c->recent() as $r) {
+                $out[(int) $r->id] = Confirmations::state($r) + ['log_id' => (int) $r->log_id, 'used' => (string) $r->used];
+            }
+
+            return $out;
+        };
+
+        $now = $states();
+        self::assertSame(['decision' => 'approved', 'applied' => 'applied'], array_slice($now[$applied['approval_id']], 0, 2));
+        self::assertSame(['decision' => 'approved', 'applied' => 'failed'], array_slice($now[$failed['approval_id']], 0, 2));
+        self::assertSame(['decision' => 'approved', 'applied' => 'waiting'], array_slice($now[$waiting['approval_id']], 0, 2));
+        self::assertSame(['decision' => 'rejected', 'applied' => 'none'], array_slice($now[$rejected['approval_id']], 0, 2));
+        self::assertArrayNotHasKey($pending['approval_id'], $now, 'A request still waiting for a decision is not an earlier request');
+
+        // The used ones point at their log entry and carry the time they were applied
+        $log = $s->log()->search([])['items'];
+        self::assertSame('ok', $s->log()->get($now[$applied['approval_id']]['log_id'])->result);
+        self::assertSame('error', $s->log()->get($now[$failed['approval_id']]['log_id'])->result);
+        self::assertSame(Clock::sql(1_800_000_060), $now[$applied['approval_id']]['used']);
+        self::assertNotEmpty($log);
+
+        // After the approval time: the unused approval was not applied, and the undecided request expired
+        Clock::freeze(1_800_000_000 + 3601);
+        $later = $states();
+        self::assertSame(['decision' => 'approved', 'applied' => 'not_applied'], array_slice($later[$waiting['approval_id']], 0, 2));
+        self::assertSame(['decision' => 'expired', 'applied' => 'none'], array_slice($later[$pending['approval_id']], 0, 2));
+        self::assertSame(['decision' => 'approved', 'applied' => 'applied'], array_slice($later[$applied['approval_id']], 0, 2));
+        self::assertSame([], $c->pending());
     }
 
     public function testEveryRequestIsLoggedAlsoRefusedOnes(): void
