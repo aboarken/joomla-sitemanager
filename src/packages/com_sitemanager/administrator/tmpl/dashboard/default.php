@@ -55,7 +55,7 @@ $token  = HTMLHelper::_('form.token');
 					<?php if ($d['master']) : ?>
 						<p class="fs-5"><span class="badge bg-warning text-dark"><?php echo Text::_('COM_SITEMANAGER_DASH_MASTER_IS_ON'); ?></span>
 							<?php if ($d['until'] > 0) : ?>
-								<?php echo Text::sprintf('COM_SITEMANAGER_DASH_UNTIL', HTMLHelper::_('date', gmdate('Y-m-d H:i:s', $d['until']), Text::_('DATE_FORMAT_LC2'))); ?>
+								<?php echo Text::sprintf('COM_SITEMANAGER_DASH_UNTIL', AdminSupport::date(gmdate('Y-m-d H:i:s', $d['until']))); ?>
 							<?php else : ?>
 								<?php echo Text::_('COM_SITEMANAGER_DASH_UNTIL_OFF'); ?>
 							<?php endif; ?>

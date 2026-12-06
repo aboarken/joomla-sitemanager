@@ -286,13 +286,16 @@ final class AdminSupport
         };
     }
 
+    /** How dates are shown on the admin screens: DD-MM-YYYY, in the user's time zone */
+    public const DATE_FORMAT = 'd-m-Y H:i:s';
+
     public static function date(?string $sql): string
     {
         if (!$sql || Clock::fromSql($sql) === 0) {
             return '';
         }
 
-        return \Joomla\CMS\HTML\HTMLHelper::_('date', $sql, 'Y-m-d H:i:s');
+        return \Joomla\CMS\HTML\HTMLHelper::_('date', $sql, self::DATE_FORMAT);
     }
 
     /**
