@@ -13,7 +13,8 @@ and the project uses [Semantic Versioning](https://semver.org/).
   overwrite a key.
 
 ### Changed
-- Admin: the *Pending approvals* screen and menu item are now called *Approvals*.
+- Admin: the *Pending approvals* screen and menu item are now called *Approvals*, and *Activity log* is now
+  called *Logs*.
 
 ## [0.1.3] - 2026-12-06
 
