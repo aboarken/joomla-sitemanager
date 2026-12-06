@@ -340,7 +340,7 @@ abstract class ContentCrudActions extends AbstractActions
         $prep  = $this->saveItem($model, null, $data, $this->formPath($spec), $this->preparer($spec, $p));
 
         if ($ctx->dryRun) {
-            return self::changes(null, $prep['data'], $spec['hide'] ?? []);
+            return self::changes(null, array_diff_key($prep['data'], [$spec['key'] => 0]), $spec['hide'] ?? []);
         }
 
         $id = $this->commitSave($model, $this->fillText($spec, $prep['data']));

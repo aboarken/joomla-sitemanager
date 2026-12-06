@@ -59,7 +59,10 @@ final class MenusActions extends ContentCrudActions
             'map' => static fn (array $r) => self::only($r, ['id', 'menutype', 'title', 'description', 'client_id', 'count_published', 'count_unpublished', 'count_trashed']),
             // Deleting a menu deletes its items too: back them up, and rebuild the tree on Undo
             'beforeChange' => function (Context $ctx, int $id, string $op, array $p, ?array $before): void {
-                if ($op !== 'delete' || !$before) {
+                // Delete removes the menu's items and menu modules; renaming the menutype changes them too
+                $renamed = $op === 'update' && isset($p['data']['menutype']) && (string) $p['data']['menutype'] !== (string) ($before['menutype'] ?? '');
+
+                if (!$before || ($op !== 'delete' && !$renamed)) {
                     return;
                 }
 
