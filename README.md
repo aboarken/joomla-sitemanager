@@ -109,7 +109,7 @@ Critical features show a red warning and need your password to turn on.
 
 | Preset | Turns on |
 |---|---|
-| Look only | Every Low and Medium feature on *Read only*; everything else off |
+| View only | Every Low and Medium feature on *Read only*; everything else off |
 | Content editor | Content, menus, modules, media and files, page builders (and cache) on *Read and write* |
 | Designer | Templates, media and files, page builders, cache on *Read and write*; content, menus, modules *Read only* |
 | Full control | Everything on its highest position — needs your password and shows a summary of what it turns on first |
@@ -164,7 +164,15 @@ curl -X POST "https://example.com/api/index.php/v1/sitemanager/log/42/restore" -
 
 ## Connecting an AI client
 
-The *Connect* screen (Components › Site Manager › Connect) shows these instructions with your own URLs.
+The *Connect* screen (Components › Site Manager › Connect) shows these instructions with your own URLs, explains
+each way to connect (who it is for and what you need) and how to check that the connection works.
+
+| Way | For | What you need |
+|---|---|---|
+| Claude Code | Claude Code in a terminal or code editor | One command |
+| Claude desktop app | The Claude app and other apps that can only start programs on your computer | Node.js and the `mcp-remote` bridge |
+| Other AI apps (remote MCP) | Apps and editors that can add a remote MCP server by address, with a header | The MCP address and the header |
+| REST API | Your own scripts, automation tools and tests | Any HTTP client, such as curl |
 
 * REST base URL: `https://example.com/api/index.php/v1/sitemanager/`
 * MCP endpoint: `https://example.com/api/index.php/v1/sitemanager/mcp` (Streamable HTTP transport)

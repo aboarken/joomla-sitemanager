@@ -3,6 +3,14 @@
 All notable changes to Site Manager are listed here. The format follows [Keep a Changelog](https://keepachangelog.com/)
 and the project uses [Semantic Versioning](https://semver.org/).
 
+## [0.1.9] - 2026-12-06
+
+### Changed
+- Connect screen: explains each way to connect (Claude Code, the Claude desktop app, other AI apps with remote MCP,
+  the REST API): who it is for, what you need and the steps, with a table to choose from. It also says how to keep
+  the token safe and adds a *Check that it works* step with what to do when the connection fails.
+- Features: the *Look only* preset is now called *View only*.
+
 ## [0.1.8] - 2026-12-06
 
 ### Security
