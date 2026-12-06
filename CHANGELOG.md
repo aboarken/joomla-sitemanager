@@ -12,6 +12,9 @@ and the project uses [Semantic Versioning](https://semver.org/).
 - A masked value sent back in an update keeps the stored value, so reading settings and saving them again cannot
   overwrite a key.
 
+### Changed
+- Admin: the *Pending approvals* screen and menu item are now called *Approvals*.
+
 ## [0.1.3] - 2026-12-06
 
 ### Fixed

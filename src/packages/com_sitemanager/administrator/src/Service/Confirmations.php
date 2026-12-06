@@ -21,7 +21,7 @@ use Joomla\Database\ParameterType;
  * Second request: the same request with the code runs the action. The code is bound to the user, the action and the
  * exact parameters, and can be used once.
  *
- * In "approval" mode the code only works after an administrator approved it in the Joomla admin (Pending approvals).
+ * In "approval" mode the code only works after an administrator approved it in the Joomla admin (Approvals).
  */
 class Confirmations
 {
