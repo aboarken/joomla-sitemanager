@@ -62,7 +62,7 @@ Both plugins are enabled during installation. **Nothing is reachable yet**: the 
 
 1. **Create an API token**: *Users › Manage › (your user) › Joomla API Token* tab. Make sure the plugins
    *API Authentication – Web Services Joomla Token* and *User – Joomla API Token* are enabled
-   (*System › Plugins*). The *How to connect* screen of Site Manager shows their state with direct links.
+   (*System › Plugins*). The *Connect* screen of Site Manager shows their state with direct links.
 2. **Choose what the AI may do**: *Components › Site Manager › Features* — pick a preset or set each switch.
 3. **Turn on the master switch** on the Dashboard, with a time limit (1 hour, 4 hours, 1 day, 1 week or until you turn it off).
 4. **Connect your AI client** (see [Connecting an AI client](#connecting-an-ai-client)).
@@ -163,7 +163,7 @@ curl -X POST "https://example.com/api/index.php/v1/sitemanager/log/42/restore" -
 
 ## Connecting an AI client
 
-The *How to connect* screen (Components › Site Manager › How to connect) shows these instructions with your own URLs.
+The *Connect* screen (Components › Site Manager › Connect) shows these instructions with your own URLs.
 
 * REST base URL: `https://example.com/api/index.php/v1/sitemanager/`
 * MCP endpoint: `https://example.com/api/index.php/v1/sitemanager/mcp` (Streamable HTTP transport)
