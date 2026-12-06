@@ -19,14 +19,9 @@ $backups = $this->services->backups();
 $token   = Session::getFormToken();
 ?>
 <div class="sitemanager">
-	<p>
-		<?php echo Text::_('COM_SITEMANAGER_DASH_BACKUP_FOLDER'); ?>: <code><?php echo $this->escape($this->location); ?></code>
-		<?php if ($this->inside === true) : ?>
-			<span class="badge bg-warning text-dark"><?php echo Text::_('COM_SITEMANAGER_BACKUP_INSIDE'); ?></span>
-		<?php elseif ($this->inside === false) : ?>
-			<span class="badge bg-success"><?php echo Text::_('COM_SITEMANAGER_BACKUP_OUTSIDE'); ?></span>
-		<?php endif; ?>
-	</p>
+	<div class="mb-3">
+		<?php echo Text::_('COM_SITEMANAGER_DASH_BACKUP_FOLDER'); ?>: <?php echo AdminSupport::backupLocationHtml(); ?>
+	</div>
 	<form action="<?php echo Route::_('index.php?option=com_sitemanager&view=backups'); ?>" method="post" name="adminForm" id="adminForm">
 		<div class="mb-3 d-flex gap-2 align-items-end">
 			<div>

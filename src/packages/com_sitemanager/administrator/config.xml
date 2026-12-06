@@ -55,8 +55,9 @@
 			<option value="1">JYES</option>
 		</field>
 	</fieldset>
-	<fieldset name="backups" label="COM_SITEMANAGER_CONFIG_BACKUPS">
-		<field name="backup_path" type="text" filter="string"
+	<fieldset name="backups" label="COM_SITEMANAGER_CONFIG_BACKUPS"
+		addfieldprefix="Aboarken\Component\Sitemanager\Administrator\Field">
+		<field name="backup_path" type="backupfolder" filter="string"
 			label="COM_SITEMANAGER_CONFIG_BACKUP_PATH" description="COM_SITEMANAGER_CONFIG_BACKUP_PATH_DESC" />
 		<field name="backup_days" type="number" min="0" default="30" filter="integer"
 			label="COM_SITEMANAGER_CONFIG_BACKUP_DAYS" description="COM_SITEMANAGER_CONFIG_BACKUP_DAYS_DESC" />

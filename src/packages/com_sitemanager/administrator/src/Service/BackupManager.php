@@ -149,6 +149,34 @@ class BackupManager
         return is_file($htaccess) && str_contains((string) @file_get_contents($htaccess, false, null, 0, 200), 'Site Manager backups');
     }
 
+    /**
+     * How the "Backup folder" setting is being used: auto (no setting), used, refused (not an allowed place) or
+     * unwritable (the folder cannot be made or written, so the automatic folder is used instead).
+     */
+    public function settingState(): string
+    {
+        if ($this->configuredPath === '') {
+            return 'auto';
+        }
+
+        $suffix = substr(hash('sha256', 'sitemanager-backups' . $this->secret), 0, 12);
+        $custom = self::configuredFolder($this->configuredPath, $this->root, $suffix);
+
+        if ($custom === null) {
+            return 'refused';
+        }
+
+        $dir  = $this->dir();
+        $real = realpath($custom);
+
+        return $real !== false && rtrim(str_replace('\\', '/', $real), '/') === $dir ? 'used' : 'unwritable';
+    }
+
+    public function configuredPath(): string
+    {
+        return $this->configuredPath;
+    }
+
     public function isInsideWebRoot(): bool
     {
         $root = rtrim(str_replace('\\', '/', (string) realpath($this->root)), '/');

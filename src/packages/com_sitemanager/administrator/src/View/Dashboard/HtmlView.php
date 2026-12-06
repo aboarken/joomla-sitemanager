@@ -34,17 +34,6 @@ class HtmlView extends SitemanagerView
             $state->turnOff();
         }
 
-        $backupDir    = '';
-        $backupInside = null;
-
-        try {
-            $backupDir    = $s->backups()->dir();
-            $backupInside = $s->backups()->isInsideWebRoot();
-            $root         = rtrim(str_replace('\\', '/', JPATH_ROOT), '/');
-            $backupDir    = str_starts_with($backupDir, $root . '/') ? substr($backupDir, \strlen($root) + 1) : '…/' . basename($backupDir);
-        } catch (\Throwable) {
-        }
-
         $builders = [];
 
         foreach ($s->pageBuilders()->detected() as $a) {
@@ -63,8 +52,6 @@ class HtmlView extends SitemanagerView
             'log'         => $s->log()->search([], 10)['items'],
             'pending'     => $s->confirmations()->pending(),
             'urls'        => AdminSupport::urls(),
-            'backupDir'   => $backupDir,
-            'backupInside' => $backupInside,
             'plugins'     => AdminSupport::tokenPlugins(),
             'confirmMode' => $s->settings()->confirmMode(),
         ];
