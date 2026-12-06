@@ -95,6 +95,13 @@ class Services
                 $inner           = clone $ctx;
                 $inner->internal = true;
                 $inner->backupIds = [];
+                // The gateway takes dry_run from the parameters: carry the restore's own dry run over, so that the
+                // summary behind a confirmation (and a dry-run restore) never really runs the undo action.
+                unset($params['confirm'], $params['dry_run']);
+
+                if ($ctx->dryRun && ($this->catalog()->get($action)?->write ?? false)) {
+                    $params['dry_run'] = true;
+                }
                 $response        = $this->gateway()->run($action, $params, $inner, true);
 
                 if ($response->isError()) {

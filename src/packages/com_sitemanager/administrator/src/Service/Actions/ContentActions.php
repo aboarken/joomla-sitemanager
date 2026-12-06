@@ -441,6 +441,11 @@ final class ContentActions extends ContentCrudActions
             $intro = (string) ($data['introtext'] ?? '');
             $full  = trim((string) ($data['fulltext'] ?? ''));
             $data['articletext'] = $full !== '' ? $intro . '<hr id="system-readmore">' . $full : $intro;
+        } elseif (\array_key_exists('articletext', $src)) {
+            // Also fill introtext/fulltext, split at the read-more line like the admin form does
+            $parts             = preg_split('#<hr\s+id=(["\'])system-readmore\1\s*/?>#i', (string) $src['articletext'], 2);
+            $data['introtext'] = $parts[0];
+            $data['fulltext']  = $parts[1] ?? '';
         }
 
         if ($before === null && !isset($data['state'])) {

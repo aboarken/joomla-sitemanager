@@ -32,6 +32,16 @@ without a page builder. Nothing is hard-coded to a site, template or extension.
 * Apache, Nginx or IIS; Linux or Windows hosting
 * **HTTPS** for the API (Site Manager refuses plain HTTP requests)
 
+Notes for some servers:
+
+* **Apache** without Joomla's `.htaccess`: the token header is read directly from the request, so nothing is needed.
+* **Nginx**: `.htaccess` files are ignored. Site Manager keeps its backups outside the web root when it can (the folder
+  above the Joomla folder must then be writable); otherwise it uses `administrator/sitemanager-backups-<random>`.
+  The Dashboard shows which one is used. If it is inside the web root, block it in your server block:
+  `location ~ /sitemanager-backups- { deny all; }` — or set *Settings › Backups › Backup folder* to a path outside
+  the web root.
+* **IIS**: the backups folder gets a `web.config` that denies all requests.
+
 ## Install
 
 1. Download `pkg_sitemanager.zip` (from `dist/` in this repository or the release page).

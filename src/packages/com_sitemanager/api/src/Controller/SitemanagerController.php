@@ -18,6 +18,7 @@ use Aboarken\Component\Sitemanager\Administrator\Service\Context;
 use Aboarken\Component\Sitemanager\Administrator\Service\Lang;
 use Aboarken\Component\Sitemanager\Administrator\Service\Mcp\McpServer;
 use Aboarken\Component\Sitemanager\Administrator\Service\Response;
+use Aboarken\Component\Sitemanager\Administrator\Service\Security\AuthHeader;
 use Aboarken\Component\Sitemanager\Administrator\Service\Services;
 use Joomla\CMS\MVC\Controller\BaseController;
 use Joomla\CMS\Uri\Uri;
@@ -165,17 +166,7 @@ class SitemanagerController extends BaseController
 
     private function token(): string
     {
-        $auth = (string) $this->input->server->get('HTTP_AUTHORIZATION', '', 'string');
-
-        if ($auth === '') {
-            $auth = (string) $this->input->server->get('REDIRECT_HTTP_AUTHORIZATION', '', 'string');
-        }
-
-        if (str_starts_with($auth, 'Bearer ')) {
-            return trim(substr($auth, 7));
-        }
-
-        return (string) $this->input->server->get('HTTP_X_JOOMLA_TOKEN', '', 'string');
+        return AuthHeader::token($this->input->server);
     }
 
     private function isHttps(): bool

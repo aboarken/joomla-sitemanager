@@ -14,6 +14,8 @@ namespace Aboarken\Plugin\System\Sitemanager\Extension;
 
 use Aboarken\Component\Sitemanager\Administrator\Service\Actions\MaintenanceActions;
 use Aboarken\Component\Sitemanager\Administrator\Service\Clock;
+use Aboarken\Component\Sitemanager\Administrator\Service\Lang;
+use Aboarken\Component\Sitemanager\Administrator\Service\Security\AuthHeader;
 use Aboarken\Component\Sitemanager\Administrator\Service\Services;
 use Aboarken\Component\Sitemanager\Administrator\Service\StateStore;
 use Joomla\CMS\Access\Exception\NotAllowed;
@@ -96,13 +98,12 @@ final class Sitemanager extends CMSPlugin implements SubscriberInterface
             // No token at all: answer 401 with a WWW-Authenticate header, as MCP and HTTP clients expect
             $server = $input->server;
 
-            if ($server->getString('HTTP_AUTHORIZATION', '') === '' && $server->getString('REDIRECT_HTTP_AUTHORIZATION', '') === ''
-                && $server->getString('HTTP_X_JOOMLA_TOKEN', '') === '' && $method !== 'OPTIONS') {
+            if (!AuthHeader::present($server) && $method !== 'OPTIONS') {
                 $app->setHeader('Status', '401', true);
                 $app->setHeader('WWW-Authenticate', 'Bearer realm="Site Manager"', true);
                 $app->setHeader('Content-Type', 'application/json; charset=utf-8', true);
                 $app->sendHeaders();
-                echo json_encode(['ok' => false, 'error' => ['status' => 401, 'code' => 'unauthorized', 'message' => 'A Joomla API token is required (Authorization: Bearer ... or X-Joomla-Token).']]);
+                echo json_encode(['ok' => false, 'error' => ['status' => 401, 'code' => 'unauthorized', 'message' => Lang::tr('COM_SITEMANAGER_ERR_TOKEN_REQUIRED', 'A Joomla API token is required (Authorization: Bearer ... or X-Joomla-Token).')]]);
                 $app->close();
             }
 

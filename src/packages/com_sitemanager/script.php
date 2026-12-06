@@ -83,7 +83,8 @@ return new class () implements InstallerScriptInterface {
                 )->loadResult();
 
                 if (!$exists) {
-                    $db->insertObject('#__sitemanager_state', (object) ['name' => $name, 'value' => $value, 'modified' => gmdate('Y-m-d H:i:s')]);
+                    $row = (object) ['name' => $name, 'value' => $value, 'modified' => gmdate('Y-m-d H:i:s')];
+                    $db->insertObject('#__sitemanager_state', $row);
                 }
             }
         }
