@@ -3,6 +3,22 @@
 All notable changes to Site Manager are listed here. The format follows [Keep a Changelog](https://keepachangelog.com/)
 and the project uses [Semantic Versioning](https://semver.org/).
 
+## [0.1.12] - 2026-12-06
+
+### Changed
+- Approvals: the list of earlier requests splits the old *Status* column in two.
+  - *Decision*: Approved, Rejected, or the new **Expired** when nobody decided in time. Before, such a request kept
+    showing as *Pending*, or was not listed at all.
+  - *Applied*: whether the AI assistant then carried out the approved request. It shows **Applied** (with the date and
+    a link to its log entry), **Failed** (carried out but ended in an error), **Waiting for the assistant**, or
+    **Not applied (expired)**.
+- The list also shows who asked and which administrator decided (*Asked by*, *Decided by*), with a short explanation
+  under the table. It is now called *Earlier requests*.
+
+### Database
+- `#__sitemanager_confirmations` gets the columns `used` (when an approved request was carried out) and `log_id` (its
+  log entry). Requests used before this update show as Applied, without a date or a link.
+
 ## [0.1.11] - 2026-12-06
 
 ### Changed

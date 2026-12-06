@@ -12,6 +12,7 @@ namespace Aboarken\Component\Sitemanager\Administrator\View\Approvals;
 
 \defined('_JEXEC') or die;
 
+use Aboarken\Component\Sitemanager\Administrator\Service\Confirmations;
 use Aboarken\Component\Sitemanager\Administrator\View\SitemanagerView;
 use Joomla\CMS\Language\Text;
 
@@ -28,12 +29,30 @@ class HtmlView extends SitemanagerView
 
     public string $mode = 'code';
 
+    /** @var array<int, string>  Names of the administrators who decided, by user id */
+    public array $deciders = [];
+
     protected function prepare(): void
     {
         $c             = $this->services->confirmations();
         $this->pending = $c->pending();
-        $this->recent  = array_values(array_filter($c->recent(30), static fn ($r) => $r->status !== 'pending'));
+        $this->recent  = $c->recent(30);
         $this->mode    = $this->services->settings()->confirmMode();
+
+        foreach ($this->recent as $r) {
+            $r->state = Confirmations::state($r);
+        }
+
+        $ids = array_values(array_unique(array_filter(array_map(static fn ($r) => (int) $r->decided_by, $this->recent))));
+
+        if ($ids) {
+            $db             = $this->services->db();
+            $query          = $db->createQuery()
+                ->select([$db->quoteName('id'), $db->quoteName('name')])
+                ->from($db->quoteName('#__users'))
+                ->whereIn($db->quoteName('id'), $ids);
+            $this->deciders = array_map('strval', (array) $db->setQuery($query)->loadAssocList('id', 'name'));
+        }
     }
 
     /**

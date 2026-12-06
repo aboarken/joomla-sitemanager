@@ -61,6 +61,8 @@ CREATE TABLE IF NOT EXISTS "#__sitemanager_confirmations" (
   "needs_approval" smallint DEFAULT 0 NOT NULL,
   "decided_by" integer DEFAULT 0 NOT NULL,
   "decided" timestamp without time zone,
+  "used" timestamp without time zone,
+  "log_id" integer DEFAULT 0 NOT NULL,
   PRIMARY KEY ("id")
 );
 CREATE INDEX IF NOT EXISTS "#__sitemanager_confirmations_idx_code" ON "#__sitemanager_confirmations" ("code_hash");

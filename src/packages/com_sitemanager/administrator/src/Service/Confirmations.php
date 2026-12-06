@@ -149,12 +149,15 @@ class Confirmations
         }
 
         // Use it up (only if still unused: protects against two parallel requests)
-        $id    = (int) $row->id;
-        $query = $this->db->createQuery()
+        $id     = (int) $row->id;
+        $usedAt = Clock::sql();
+        $query  = $this->db->createQuery()
             ->update($this->db->quoteName('#__sitemanager_confirmations'))
             ->set($this->db->quoteName('status') . ' = ' . $this->db->quote('used'))
+            ->set($this->db->quoteName('used') . ' = :used')
             ->where($this->db->quoteName('id') . ' = :id')
             ->where($this->db->quoteName('status') . ' = :status')
+            ->bind(':used', $usedAt)
             ->bind(':id', $id, ParameterType::INTEGER)
             ->bind(':status', $row->status);
         $this->db->setQuery($query)->execute();
@@ -185,17 +188,67 @@ class Confirmations
     }
 
     /**
+     * Requests that need no decision any more: decided ones, and pending ones that expired. Each row also carries
+     * log_result, the result of the log entry of the request that used it ('' when there is none).
+     *
      * @return list<object>
      */
     public function recent(int $limit = 50): array
     {
+        $now   = Clock::sql();
         $query = $this->db->createQuery()
-            ->select('*')
-            ->from($this->db->quoteName('#__sitemanager_confirmations'))
-            ->where($this->db->quoteName('needs_approval') . ' = 1')
-            ->order($this->db->quoteName('id') . ' DESC');
+            ->select('c.*')
+            ->select('COALESCE(' . $this->db->quoteName('l.result') . ', ' . $this->db->quote('') . ') AS ' . $this->db->quoteName('log_result'))
+            ->from($this->db->quoteName('#__sitemanager_confirmations', 'c'))
+            ->join('LEFT', $this->db->quoteName('#__sitemanager_log', 'l'), $this->db->quoteName('l.id') . ' = ' . $this->db->quoteName('c.log_id'))
+            ->where($this->db->quoteName('c.needs_approval') . ' = 1')
+            ->where('(' . $this->db->quoteName('c.status') . ' <> ' . $this->db->quote('pending') . ' OR ' . $this->db->quoteName('c.expires') . ' <= :now)')
+            ->bind(':now', $now)
+            ->order($this->db->quoteName('c.id') . ' DESC');
 
         return $this->db->setQuery($query, 0, $limit)->loadObjectList();
+    }
+
+    /**
+     * Records the log entry of the request that used a confirmation, so the admin can see what happened.
+     */
+    public function linkToLog(int $id, int $logId): void
+    {
+        if ($id < 1 || $logId < 1) {
+            return;
+        }
+
+        $this->db->setQuery(
+            $this->db->createQuery()
+                ->update($this->db->quoteName('#__sitemanager_confirmations'))
+                ->set($this->db->quoteName('log_id') . ' = :log')
+                ->where($this->db->quoteName('id') . ' = :id')
+                ->bind(':log', $logId, ParameterType::INTEGER)
+                ->bind(':id', $id, ParameterType::INTEGER)
+        )->execute();
+    }
+
+    /**
+     * Where a request stands, in two parts:
+     *  - decision: pending, approved, rejected, or expired (nobody decided in time);
+     *  - applied:  applied (the assistant used it and it worked), failed (used, but the action ended in an error),
+     *              waiting (approved, not used yet), not_applied (approved, expired unused), or none.
+     *
+     * @return array{decision: string, applied: string}
+     */
+    public static function state(object $row, ?int $now = null): array
+    {
+        $now     = $now ?? Clock::now();
+        $status  = (string) $row->status;
+        $expired = Clock::fromSql((string) $row->expires) <= $now;
+        $result  = (string) ($row->log_result ?? '');
+
+        return match ($status) {
+            'used'     => ['decision' => 'approved', 'applied' => \in_array($result, ['error', 'refused'], true) ? 'failed' : 'applied'],
+            'approved' => ['decision' => 'approved', 'applied' => $expired ? 'not_applied' : 'waiting'],
+            'rejected' => ['decision' => 'rejected', 'applied' => 'none'],
+            default    => ['decision' => $expired ? 'expired' : 'pending', 'applied' => 'none'],
+        };
     }
 
     public function decide(int $id, bool $approve, int $adminId): bool

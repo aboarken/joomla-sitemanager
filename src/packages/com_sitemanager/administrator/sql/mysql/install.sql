@@ -61,6 +61,8 @@ CREATE TABLE IF NOT EXISTS `#__sitemanager_confirmations` (
   `needs_approval` tinyint NOT NULL DEFAULT 0,
   `decided_by` int NOT NULL DEFAULT 0,
   `decided` datetime NULL DEFAULT NULL,
+  `used` datetime NULL DEFAULT NULL,
+  `log_id` int NOT NULL DEFAULT 0,
   PRIMARY KEY (`id`),
   KEY `idx_code` (`code_hash`),
   KEY `idx_status` (`status`),

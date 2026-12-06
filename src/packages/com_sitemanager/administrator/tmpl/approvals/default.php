@@ -9,6 +9,7 @@
 \defined('_JEXEC') or die;
 
 use Aboarken\Component\Sitemanager\Administrator\Admin\AdminSupport;
+use Aboarken\Component\Sitemanager\Administrator\Service\Clock;
 use Joomla\CMS\HTML\HTMLHelper;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\Router\Route;
@@ -66,25 +67,56 @@ $action = Route::_('index.php?option=com_sitemanager&view=approvals');
 	<?php if (!$this->recent) : ?>
 		<p class="text-muted"><?php echo Text::_('COM_SITEMANAGER_APPROVALS_NONE_RECENT'); ?></p>
 	<?php else : ?>
-		<table class="table table-sm">
-			<thead><tr>
-				<th scope="col">#</th>
-				<th scope="col"><?php echo Text::_('COM_SITEMANAGER_LOG_ACTION'); ?></th>
-				<th scope="col"><?php echo Text::_('COM_SITEMANAGER_APPROVALS_CREATED'); ?></th>
-				<th scope="col"><?php echo Text::_('COM_SITEMANAGER_APPROVALS_STATUS'); ?></th>
-				<th scope="col"><?php echo Text::_('COM_SITEMANAGER_APPROVALS_DECIDED'); ?></th>
-			</tr></thead>
-			<tbody>
-			<?php foreach ($this->recent as $r) : ?>
-				<tr>
-					<td><?php echo (int) $r->id; ?></td>
-					<td><code><?php echo $this->escape($r->action); ?></code></td>
-					<td><?php echo AdminSupport::date($r->created); ?></td>
-					<td><?php echo Text::_('COM_SITEMANAGER_APPROVAL_STATUS_' . strtoupper($r->status)); ?></td>
-					<td><?php echo AdminSupport::date($r->decided); ?></td>
-				</tr>
-			<?php endforeach; ?>
-			</tbody>
-		</table>
+		<?php
+		$decisionBadge = ['pending' => 'bg-warning text-dark', 'approved' => 'bg-success', 'rejected' => 'bg-danger', 'expired' => 'bg-secondary'];
+		$appliedBadge  = ['applied' => 'bg-success', 'failed' => 'bg-danger', 'waiting' => 'bg-info text-dark', 'not_applied' => 'bg-secondary'];
+		?>
+		<div class="table-responsive">
+			<table class="table table-sm align-middle">
+				<thead><tr>
+					<th scope="col">#</th>
+					<th scope="col"><?php echo Text::_('COM_SITEMANAGER_LOG_ACTION'); ?></th>
+					<th scope="col"><?php echo Text::_('COM_SITEMANAGER_APPROVALS_ASKED_BY'); ?></th>
+					<th scope="col"><?php echo Text::_('COM_SITEMANAGER_APPROVALS_CREATED'); ?></th>
+					<th scope="col"><?php echo Text::_('COM_SITEMANAGER_APPROVALS_DECISION'); ?></th>
+					<th scope="col"><?php echo Text::_('COM_SITEMANAGER_APPROVALS_DECIDED_BY'); ?></th>
+					<th scope="col"><?php echo Text::_('COM_SITEMANAGER_APPROVALS_DECIDED'); ?></th>
+					<th scope="col"><?php echo Text::_('COM_SITEMANAGER_APPROVALS_APPLIED'); ?></th>
+				</tr></thead>
+				<tbody>
+				<?php foreach ($this->recent as $r) : ?>
+					<?php
+					$req      = json_decode((string) $r->request, true) ?: [];
+					$decision = $r->state['decision'];
+					$applied  = $r->state['applied'];
+					$usedDay  = $r->used ? gmdate('Y-m-d', Clock::fromSql((string) $r->used)) : '';
+					?>
+					<tr>
+						<td><?php echo (int) $r->id; ?></td>
+						<td><code><?php echo $this->escape($r->action); ?></code></td>
+						<td><?php echo $this->escape($req['username'] ?? ''); ?></td>
+						<td class="text-nowrap"><?php echo AdminSupport::date($r->created); ?></td>
+						<td><span class="badge <?php echo $decisionBadge[$decision]; ?>"><?php echo Text::_('COM_SITEMANAGER_APPROVAL_STATUS_' . strtoupper($decision)); ?></span></td>
+						<td><?php echo (int) $r->decided_by ? $this->escape($this->deciders[(int) $r->decided_by] ?? ('#' . (int) $r->decided_by)) : '—'; ?></td>
+						<td class="text-nowrap"><?php echo AdminSupport::date($r->decided) ?: '—'; ?></td>
+						<td>
+							<?php if ($applied === 'none') : ?>
+								—
+							<?php else : ?>
+								<span class="badge <?php echo $appliedBadge[$applied]; ?>"><?php echo Text::_('COM_SITEMANAGER_APPROVAL_APPLIED_' . strtoupper($applied)); ?></span>
+								<?php if ($r->used) : ?>
+									<span class="text-nowrap small"><?php echo AdminSupport::date($r->used); ?></span>
+								<?php endif; ?>
+								<?php if ((int) $r->log_id > 0) : ?>
+									<br><a class="small" href="<?php echo Route::_('index.php?option=com_sitemanager&view=logs&filter[search]=&filter[feature]=&filter[action]=' . rawurlencode((string) $r->action) . '&filter[result]=&filter[user_id]=0&filter[from]=' . $usedDay . '&filter[to]=' . $usedDay); ?>"><?php echo Text::sprintf('COM_SITEMANAGER_APPROVALS_OPEN_LOG', (int) $r->log_id); ?></a>
+								<?php endif; ?>
+							<?php endif; ?>
+						</td>
+					</tr>
+				<?php endforeach; ?>
+				</tbody>
+			</table>
+		</div>
+		<p class="small text-muted"><?php echo Text::_('COM_SITEMANAGER_APPROVALS_LEGEND'); ?></p>
 	<?php endif; ?>
 </div>
