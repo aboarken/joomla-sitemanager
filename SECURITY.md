@@ -1,0 +1,87 @@
+# Site Manager – security note
+
+Site Manager gives an AI assistant (or any API client) access to a Joomla site through a REST API and an MCP server.
+**Full control is possible, but every feature is a separate switch.** This note explains what each feature allows, how
+risky it is, and what the package can never do, whatever the switches say.
+
+## Before anything works
+
+After installation **nothing is reachable**:
+
+* The **master switch** is OFF. While it is off, every REST endpoint and the MCP server answer `403`.
+* Only *Site information* and *Health check* are set to *Read only*; every other feature is *Off*.
+* Requests need a valid **Joomla API token** (core *API Authentication – Web Services Joomla Token* plugin) of a user in
+  the **allowed groups** (default: Super Users), over **HTTPS**.
+
+## Always-on safety (cannot be turned off)
+
+| Protection | What it does |
+|---|---|
+| Master switch + time limit | Access for 1 hour / 4 hours / 1 day / 1 week / until turned off. When the time runs out the switch turns itself off (checked on every request and by the system plugin). |
+| Emergency stop | A file named `sitemanager.stop` in the site root, or the **Stop now** button, switches everything off at once. Works even when nobody can log in (create the file by FTP). |
+| Authentication | Joomla API token only (`Authorization: Bearer …` or `X-Joomla-Token`), allowed groups, HTTPS only, optional IP allowlist (addresses and CIDR ranges), rate limit per token (default 120/minute). |
+| Per-feature groups | Each feature has its own user groups on top of the global allowed groups. |
+| Two-step confirmation | Every write of a Critical feature, install/uninstall, core update, database writes and folder deletion: the first request returns a summary and a code valid 5 minutes, bound to the user, the action and the exact parameters, usable once. Optional mode: an administrator must approve the request in *Pending approvals*. |
+| Protected list | Never disabled or uninstalled: this package, authentication/login plugins, the API token plugins, Site Manager's web-services plugin, the default site and administrator templates, all Joomla core extensions. |
+| Lock-out protection | Refuses: deleting/blocking the token user or changing its password or groups, removing the last active Super User, changing the site secret or database settings, turning off the token plugins. |
+| Automatic backups | Before every change to a file, folder, page, setting, extension, user, configuration value or database row. Full-site backup (files + database) before core updates and before installing or uninstalling extensions. Stored outside the web root when possible, otherwise in a folder protected by `.htaccess`, `web.config` and `index.html`. |
+| Undo | Every logged change with a backup has a *Restore* button in the admin and the `log_restore` tool / `POST log/{id}/restore` endpoint. A restore is itself backed up. |
+| Activity log | Every request, refused ones too: time, user, IP, transport, feature, action, target, result, HTTP status, error. Filterable, CSV export, kept 90 days (setting). There is no API to change or delete it. |
+| Dry run | Every write accepts `dry_run` and then only reports what would change. |
+| Path checks | Paths are relative to the Joomla root; `..`, null bytes, absolute paths, drive letters, UNC paths, stream wrappers and trailing dots are refused; the real path (symlinks resolved) must stay inside the allowed area. |
+| Never-written files | `configuration.php` (read-only, secrets masked), `.htaccess` / `web.config` (only with *PHP files* on Read and write, with two-step confirmation), `.user.ini`, `php.ini`, `.htpasswd`, `sitemanager.stop`, and every file of this package. |
+| File types | Allowed list (editable). PHP-type files (`php phtml phar php3-8 pht phps inc ini`) only with the *PHP files* feature. Programs (`exe sh bat cgi pl py …`) never — also when hidden in a double extension such as `x.php.jpg`. Real content type (MIME) checked against the extension; PHP code and executables are refused in non-PHP files; SVG files are cleaned (scripts, event handlers, external references, DOCTYPE/entities); zips are checked file by file before anything is extracted (one bad file rejects the whole zip; no symlinks, no traversal, no zip bombs). Size limits per type, never above the server's upload limit. |
+| PHP syntax check | Every PHP write is checked with `php -l` (or PHP's own parser when no PHP binary can be started) and refused on errors. |
+| Error messages | Never contain secrets, password hashes or full server paths (paths are masked). |
+| E-mail alerts | To Super Users (setting, default on): master switch turned on, a Critical feature turned on, emergency stop, 10 refused requests in a row. |
+| Core web services | The system plugin stops Joomla's own web services from changing Site Manager's settings or switching its plugins off. |
+
+## The features
+
+| # | Feature | Risk | Default | Read only allows | Read and write also allows |
+|---|---|---|---|---|---|
+| 1 | Site information | Low | Read only | Versions, PHP settings, languages, disk space, folder permissions, System Information (no secrets) | – |
+| 2 | Health check | Low | Read only | Joomla's checks (installer warnings, database schema, permissions), outdated extensions, last 200 lines of the PHP/Joomla error logs (paths masked) | – |
+| 3 | Cache | Low | Off | Cache groups and sizes | Clearing Joomla's and page builders' caches |
+| 4 | Media and files | Medium | Off | Listing, reading, searching, zipping files in the allowed areas | Writing, moving, copying, deleting files and folders, unzipping |
+| 5 | Templates | Medium | Off | Templates, styles, their settings and files (non-PHP) | Changing styles and settings, writing template files |
+| 6 | Content | Medium | Off | Articles, categories, tags, fields, contacts, workflows | Creating, changing, deleting them through Joomla's models |
+| 7 | Menus | Medium | Off | Menus and menu items | Creating, changing, deleting them |
+| 8 | Modules | Medium | Off | Site and administrator modules, positions, assignments | Creating, changing, deleting them |
+| 9 | Page builders | Medium | Off | Pages of supported builders | Creating, changing, deleting pages in the builder's own format |
+| 10 | Extension settings | Medium | Off | Extensions and their settings | Changing settings, enabling/disabling (never the protected list) |
+| 11 | Language overrides | Medium | Off | Overrides | Adding, changing, deleting overrides |
+| 12 | Redirects | Medium | Off | Redirect links | Adding, changing, deleting redirects |
+| 13 | Scheduled tasks | Medium | Off | Tasks | Enabling, disabling, running tasks |
+| 14 | Users and groups | High | Off | Users (never password hashes or MFA secrets), groups, access levels, notes | Creating, changing, deleting them (lock-out protection always applies) |
+| 15 | Global configuration | High | Off | Settings (secrets only as "set"/"not set") | Changing allowed settings through Joomla's Global Configuration model |
+| 16 | Maintenance mode | High | Off | Online/offline status | Taking the site offline with a message (optionally for a set time) and back online |
+| 17 | Extension updates | High | Off | Available updates | Installing updates from each extension's own update server |
+| 18 | Install and uninstall | High | Off | Installed extensions | Installing from a zip or URL, uninstalling (full backup + confirmation; never the protected list) |
+| 19 | Joomla core update | High | Off | Available core update | Installing it through Joomla's own updater after a full backup (confirmation) |
+| 20 | PHP files | **Critical** | Off | PHP files in the template folders (and the whole site with feature 21) | Writing PHP files (syntax-checked, confirmation) |
+| 21 | Whole-site file access | **Critical** | Off | Every file of the Joomla folder (configuration.php masked) | Writing outside the allowed areas (confirmation) |
+| 22 | Database | **Critical** | Off | SELECT on the Joomla database (prefix handled, row limit, time limit) | INSERT, UPDATE, DELETE with dry run, row backup and confirmation |
+| 23 | Joomla console commands | **Critical** | Off | Read-only commands the admin ticked | Other ticked commands (confirmation) |
+
+Turning on a Critical feature (or the *Full control* preset) needs the administrator's password, shows a red warning and
+sends an e-mail alert.
+
+## Never possible, whatever the switches say
+
+* Free shell commands on the server. Console commands are only Joomla's own `cli/joomla.php` commands from the ticked
+  list, started without a shell, with checked arguments.
+* Database `DROP`, `TRUNCATE`, `ALTER`, `GRANT`, `CREATE USER` (any `CREATE`), file access (`INTO OUTFILE`,
+  `LOAD_FILE`, `COPY`…), several statements at once, executable comments, or any other database or schema
+  (`information_schema`, `mysql`, `pg_catalog`, `otherdb.table`…).
+* Writing `configuration.php`, or showing its secrets (database password, secret key, SMTP password).
+* Showing password hashes.
+* Disabling or uninstalling the protected list, or locking the administrator out.
+* Changing or deleting the activity log through the API.
+* Contacting any outside service: no phoning home, no tracking, no encoded code. The only outgoing connections are the
+  ones Joomla itself makes when *you* ask for updates (each extension's own update server) or install from a URL you give.
+
+## Reporting a problem
+
+Please report security problems privately to the maintainers (GitHub security advisories of the repository) and not in
+public issues.

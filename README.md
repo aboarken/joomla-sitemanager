@@ -1,1 +1,356 @@
-# joomla-sitemanager
+# Site Manager for Joomla
+
+Site Manager lets an AI assistant (Claude, or any MCP or REST client) manage a Joomla website through a secure
+**REST API** and a remote **MCP server**.
+
+**Full control is possible, but every feature is a separate switch.** The site administrator turns each feature on or
+off, and chooses *Read only* or *Read and write* for it. Risky features are off after installation, and the whole API is
+off until the administrator turns on the master switch.
+
+It works on any Joomla 6 site, with any template (Cassiopeia, Helix Ultimate, YOOtheme, Gantry, T4, Astroid…), with or
+without a page builder. Nothing is hard-coded to a site, template or extension.
+
+* [Requirements](#requirements)
+* [Install](#install)
+* [Quick start](#quick-start)
+* [The switchboard and presets](#the-switchboard-and-presets)
+* [Safety](#safety)
+* [Connecting an AI client](#connecting-an-ai-client)
+* [REST API](#rest-api) and [MCP tools](#mcp-tools) — full reference in [docs/REFERENCE.md](docs/REFERENCE.md)
+* [Files and folders](#files-and-folders)
+* [Page builders and adding an adapter](#page-builders)
+* [Emergency stop](#emergency-stop)
+* [Uninstall](#uninstall)
+* [Development](#development)
+* [Security note](SECURITY.md) · [Changelog](CHANGELOG.md) · [Licence](#licence)
+
+## Requirements
+
+* Joomla **6.0** or newer
+* PHP **8.3** or newer, with the `zip`, `fileinfo`, `json` and `mbstring` extensions (all standard)
+* MySQL/MariaDB or PostgreSQL (whatever Joomla runs on)
+* Apache, Nginx or IIS; Linux or Windows hosting
+* **HTTPS** for the API (Site Manager refuses plain HTTP requests)
+
+## Install
+
+1. Download `pkg_sitemanager.zip` (from `dist/` in this repository or the release page).
+2. In the Joomla administrator go to **System › Install › Extensions** and upload the zip.
+3. Open **Components › Site Manager**.
+
+The package installs:
+
+| Extension | Purpose |
+|---|---|
+| `com_sitemanager` | The service layer, the API controllers (`api/`) and the admin screens (`administrator/`) |
+| `plg_webservices_sitemanager` | Registers the REST routes and the MCP endpoint |
+| `plg_system_sitemanager` | Enforces the time limit, the emergency stop file and the maintenance-mode lock; stops Joomla's own web services from changing Site Manager's settings |
+
+Both plugins are enabled during installation. **Nothing is reachable yet**: the master switch is off.
+
+## Quick start
+
+1. **Create an API token**: *Users › Manage › (your user) › Joomla API Token* tab. Make sure the plugins
+   *API Authentication – Web Services Joomla Token* and *User – Joomla API Token* are enabled
+   (*System › Plugins*). The *How to connect* screen of Site Manager shows their state with direct links.
+2. **Choose what the AI may do**: *Components › Site Manager › Features* — pick a preset or set each switch.
+3. **Turn on the master switch** on the Dashboard, with a time limit (1 hour, 4 hours, 1 day, 1 week or until you turn it off).
+4. **Connect your AI client** (see [Connecting an AI client](#connecting-an-ai-client)).
+5. Ask the assistant to call `describe_site` first: it tells the AI which features are on and what it may touch.
+
+## The switchboard and presets
+
+Every feature has a switch with three positions — **Off / Read only / Read and write** — a **risk label**, the **user
+groups** allowed to use it (default: Super Users) and a short description. When a feature is *Off* its REST endpoints
+answer `403 "This feature is turned off in Site Manager"` and its MCP tools are not listed at all. When it is *Read only*,
+only its read endpoints work and only its read tools are listed.
+
+| # | Feature | Risk | After install |
+|---|---|---|---|
+| 1 | Site information | Low | Read only |
+| 2 | Health check | Low | Read only |
+| 3 | Cache | Low | Off |
+| 4 | Media and files | Medium | Off |
+| 5 | Templates | Medium | Off |
+| 6 | Content (articles, categories, tags, fields, contacts, workflows) | Medium | Off |
+| 7 | Menus | Medium | Off |
+| 8 | Modules | Medium | Off |
+| 9 | Page builders | Medium | Off |
+| 10 | Extension settings | Medium | Off |
+| 11 | Language overrides | Medium | Off |
+| 12 | Redirects | Medium | Off |
+| 13 | Scheduled tasks | Medium | Off |
+| 14 | Users and groups | High | Off |
+| 15 | Global configuration | High | Off |
+| 16 | Maintenance mode | High | Off |
+| 17 | Extension updates | High | Off |
+| 18 | Install and uninstall extensions | High | Off |
+| 19 | Joomla core update | High | Off |
+| 20 | PHP files | **Critical** | Off |
+| 21 | Whole-site file access | **Critical** | Off |
+| 22 | Database | **Critical** | Off |
+| 23 | Joomla console commands | **Critical** | Off |
+
+Critical features show a red warning and need your password to turn on.
+[SECURITY.md](SECURITY.md) explains exactly what each feature allows.
+
+**Presets** (Features screen):
+
+| Preset | Turns on |
+|---|---|
+| Look only | Every Low and Medium feature on *Read only*; everything else off |
+| Content editor | Content, menus, modules, media and files, page builders (and cache) on *Read and write* |
+| Designer | Templates, media and files, page builders, cache on *Read and write*; content, menus, modules *Read only* |
+| Full control | Everything on its highest position — needs your password and shows a summary of what it turns on first |
+
+## Safety
+
+Always on, cannot be turned off (details in [SECURITY.md](SECURITY.md)):
+
+* **Master switch**, off after installation, with a **time limit**; it turns itself off when the time runs out.
+* **Emergency stop**: the big *Stop now* button, or a file named `sitemanager.stop` in the site root.
+* **Authentication**: Joomla API token, allowed user groups, HTTPS only, optional IP allowlist, rate limit
+  (default 120 requests a minute per token).
+* **Two-step confirmation** for Critical features, install/uninstall, core update, database writes and folder deletion
+  (or approval by an administrator in *Pending approvals*, if you choose that in the settings).
+* **Protected list** and **lock-out protection**.
+* **Automatic backups** before every change and **Undo** (Restore button and `log_restore` tool).
+* **Activity log** of every request, refused ones too; CSV export; not changeable through the API.
+* **Dry run** on every write.
+* **Path, file-type, MIME, SVG, zip, PHP-syntax and SQL checks**.
+* **E-mail alerts** to Super Users.
+
+### Two-step confirmation
+
+```bash
+# 1. first request: nothing happens, you get a summary and a code
+curl -X DELETE "https://example.com/api/index.php/v1/sitemanager/folder?path=images/old" -H "Authorization: Bearer $TOKEN"
+# → 409 {"ok":false,"confirmation_required":true,"confirm_code":"7F3A-19C2-B0D4","expires_at":"…","summary":"…"}
+
+# 2. same request with the code (valid 5 minutes, usable once)
+curl -X DELETE "https://example.com/api/index.php/v1/sitemanager/folder?path=images/old&confirm=7F3A-19C2-B0D4" -H "Authorization: Bearer $TOKEN"
+```
+
+In MCP the tool result contains `confirmation_required` and `confirm_code`; the client shows the summary to the user and
+calls the same tool again with `"confirm": "7F3A-19C2-B0D4"`. In *approval* mode the first answer is `202` and the code
+only works after an administrator approved the request.
+
+### Dry run and Undo
+
+```bash
+curl -X PUT "https://example.com/api/index.php/v1/sitemanager/file?path=templates/cassiopeia/css/user.css&dry_run=1" \
+  -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/json" -d '{"content":"body{color:#222}"}'
+# → {"ok":true,"dry_run":true,"data":{"path":"…","action":"update","changed":true,"diff":{…}}}
+
+# every real change returns its log_id; undo it with:
+curl -X POST "https://example.com/api/index.php/v1/sitemanager/log/42/restore" -H "Authorization: Bearer $TOKEN"
+```
+
+## Connecting an AI client
+
+The *How to connect* screen (Components › Site Manager › How to connect) shows these instructions with your own URLs.
+
+* REST base URL: `https://example.com/api/index.php/v1/sitemanager/`
+* MCP endpoint: `https://example.com/api/index.php/v1/sitemanager/mcp` (Streamable HTTP transport)
+* Header: `Authorization: Bearer YOUR_TOKEN` (or `X-Joomla-Token: YOUR_TOKEN`)
+
+### Claude Code
+
+```bash
+claude mcp add --transport http sitemanager https://example.com/api/index.php/v1/sitemanager/mcp --header "Authorization: Bearer YOUR_TOKEN"
+```
+
+### Claude desktop app and other MCP clients
+
+Clients that support remote servers with headers take the URL and the header directly. Clients that only start local
+programs can use the `mcp-remote` bridge:
+
+```json
+{
+  "mcpServers": {
+    "sitemanager": {
+      "command": "npx",
+      "args": ["-y", "mcp-remote", "https://example.com/api/index.php/v1/sitemanager/mcp",
+               "--header", "Authorization: Bearer ${SITEMANAGER_TOKEN}"],
+      "env": { "SITEMANAGER_TOKEN": "YOUR_TOKEN" }
+    }
+  }
+}
+```
+
+### Testing with the MCP Inspector
+
+```bash
+npx @modelcontextprotocol/inspector --cli https://example.com/api/index.php/v1/sitemanager/mcp \
+  --transport http --header "Authorization: Bearer YOUR_TOKEN" --method tools/list
+```
+
+Phase 1 uses the Joomla API token. OAuth 2.1 sign-in for web-based AI apps is planned as a separate phase 2, see
+[docs/OAUTH-PHASE2.md](docs/OAUTH-PHASE2.md).
+
+## REST API
+
+All endpoints live under `/api/index.php/v1/sitemanager/`. Parameters go in the query string or as a JSON body;
+path variables are part of the URL. The style is the same for every feature:
+
+| Method | Path | Meaning |
+|---|---|---|
+| `GET` | `{feature}/{things}` | list (filters, `limit`, `offset`) |
+| `GET` | `{feature}/{things}/{id}` | one item |
+| `POST` | `{feature}/{things}` | create (`{"data": {...}}`) |
+| `PATCH` | `{feature}/{things}/{id}` | update (`{"data": {only the fields to change}}`) |
+| `DELETE` | `{feature}/{things}/{id}` | delete |
+| `POST` | `{feature}/{things}/{id}/{action}` | special actions (publish, run, enable…) |
+
+Answers are JSON: `{"ok": true, "action": "…", "data": …, "log_id": 12}`. Errors use the right HTTP code (400, 401,
+403, 404, 409, 413, 415, 422, 423, 429, 500) and `{"ok": false, "error": {"status", "code", "message"}}`.
+
+**Every endpoint, with its parameters and an example curl request, is listed in [docs/REFERENCE.md](docs/REFERENCE.md).**
+A few examples:
+
+```bash
+TOKEN=your-token
+SM=https://example.com/api/index.php/v1/sitemanager
+
+curl "$SM/site" -H "Authorization: Bearer $TOKEN"                                   # describe_site
+curl "$SM/siteinfo?section=summary" -H "Authorization: Bearer $TOKEN"               # versions
+curl "$SM/files?path=images" -H "Authorization: Bearer $TOKEN"                      # list a folder
+curl -X PUT "$SM/file?path=images/hello.txt" -H "Authorization: Bearer $TOKEN" \
+     -H "Content-Type: application/json" -d '{"content":"Hello"}'                   # write a file
+curl -X PUT "$SM/file?path=images/logo.png" -H "Authorization: Bearer $TOKEN" \
+     -H "Content-Type: image/png" --data-binary @logo.png                           # raw upload
+curl "$SM/content/articles?search=welcome" -H "Authorization: Bearer $TOKEN"        # articles
+curl "$SM/log?limit=10" -H "Authorization: Bearer $TOKEN"                           # activity log
+```
+
+## MCP tools
+
+There is one MCP tool per REST endpoint, with the same name and parameters (for example `files_list`,
+`files_write`, `pages_update`, `users_list`, `config_update`, `db_query`, `extensions_install`, `console_run`).
+Tools carry `readOnlyHint` (reads) and `destructiveHint` (changes and deletes) annotations. The tool list always
+matches the switchboard. `describe_site` returns which features are on, the allowed file areas, the detected templates
+and page builders, so the AI knows what it can do before it starts.
+
+```json
+{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"files_read","arguments":{"path":"templates/cassiopeia/css/user.css"}}}
+```
+
+The complete list with examples is in [docs/REFERENCE.md](docs/REFERENCE.md).
+
+## Files and folders
+
+Features 4 (Media and files), 5 (Templates), 20 (PHP files) and 21 (Whole-site file access) work in **allowed areas**,
+detected automatically and editable in *Settings › Allowed areas*:
+
+* `images/` (the image folder set in the Media component options) and the Media component's file folder, if different
+* every ticked site template: `templates/{template}/` and `media/templates/site/{template}/` (the default template is ticked)
+* extra folders in the site root that you add (for example `files/` or `downloads/`)
+* with *Whole-site file access* on: the whole Joomla folder
+
+Paths are always relative to the Joomla root, e.g. `templates/cassiopeia/css/user.css`.
+
+**Allowed file types** (editable): css, scss, less, js, json, txt, md, html, xml, svg, jpg, jpeg, png, webp, avif, gif,
+ico, mp4, webm, mp3, pdf, woff, woff2, ttf, otf, zip. PHP-type files only with the PHP files feature; programs never.
+**Size limits**: 10 MB for text and images, 200 MB for videos, PDFs and zips (settings), never above the server's
+upload limit.
+
+## Page builders
+
+Feature 9 works through **adapters**: one class per page builder, all implementing
+`Aboarken\Component\Sitemanager\Administrator\Service\PageBuilder\PageBuilderAdapterInterface`:
+
+| Method | Purpose |
+|---|---|
+| `id()`, `name()`, `version()` | Identification (`id` is used in URLs: `page/{builder}/{id}`) |
+| `detect()` | Is the builder installed and enabled? |
+| `list($filters, $limit, $offset)`, `get($id)` | Read pages, in the builder's own format |
+| `create($data)`, `update($id, $data)`, `delete($id)` | Write pages so they stay editable in the builder |
+| `clearCache()` | Clear the builder's generated CSS/cache |
+| `storage()` | Table and key of a page (used for automatic backups and Undo) |
+| `validate($data, $create)` | Check data before writing |
+
+The first adapter is **SP Page Builder** (`Adapter/SpPageBuilderAdapter.php`), which reads and writes SP Page Builder's
+own table and JSON format. If no supported builder is installed, the feature shows "No supported page builder found" and
+its tools are not listed.
+
+### Adding an adapter (YOOtheme Pro, Quix, Gridbox, Page Builder CK, …)
+
+1. Create a class implementing `PageBuilderAdapterInterface`, with a constructor
+   `__construct(DatabaseInterface $db, string $root)`. Use `SpPageBuilderAdapter` as the model.
+2. `detect()`: check the builder's extension is installed and enabled (`#__extensions`) and its storage exists.
+3. Map the builder's storage:
+   * **YOOtheme Pro** stores the layout of an article as JSON in an HTML comment inside the article text
+     (`<!-- {"type":"layout",...} -->`) and template-level layouts in the template style parameters; an adapter reads and
+     writes that JSON through the Content and Templates models.
+   * **Quix** stores pages in `#__quix` (JSON in `data`), **Gridbox** in `#__gridbox_pages` (HTML + JSON items),
+     **Page Builder CK** in `#__pagebuilderck_pages` (HTML in `htmlcode`).
+   Return each page as `id`, `title`, `alias`, `published`, `language`, `modified` plus a `content` key with the
+   builder's own data, and accept the same shape in `create()`/`update()`.
+4. `storage()` returns the table and primary key so Site Manager backs up the row before every change and Undo works.
+5. `clearCache()` deletes the builder's generated CSS/cache files (only inside the builder's own cache folders).
+6. Register it: add the class to `AdapterRegistry::ADAPTERS`, or from your own system plugin call
+   `AdapterRegistry::register(MyAdapter::class)` in `onAfterInitialise`.
+
+Every check (switches, groups, dry run, backups, log, confirmation) is done by Site Manager's gateway, not by the
+adapter.
+
+## Emergency stop
+
+Two ways to switch everything off immediately:
+
+* the big red **Stop now** button on the Site Manager dashboard;
+* a file named **`sitemanager.stop`** in the Joomla root folder (next to `configuration.php`).
+
+The file works even when you cannot log in to the administrator — for example if you lost access or suspect misuse:
+
+1. Connect to your hosting with an FTP/SFTP program (FileZilla, WinSCP, Cyberduck) or the hosting control panel's
+   file manager.
+2. Open the folder that contains `configuration.php`.
+3. Create a new, empty file and name it exactly `sitemanager.stop` (it may contain any text).
+
+From the next request on, every API and MCP call answers `403` and the Super Users get an e-mail. To turn Site Manager
+on again, delete the file, log in to the administrator and turn the master switch on again on the dashboard (a stop is
+never lifted automatically). The API cannot create or delete this file.
+
+## Uninstall
+
+*System › Manage › Extensions*, select **Site Manager** (type *Package*) and click *Uninstall*. The package removes its
+files, its plugins and its database tables. The backups folder is **kept** unless you turned off
+*Settings › Backups › Keep backups when uninstalling*; the uninstaller tells you where it is so you can delete it by hand.
+
+## Development
+
+```
+src/
+  pkg_sitemanager.xml, script.php           package manifest and install script
+  packages/com_sitemanager/
+    administrator/src/Service/              the shared service layer
+      Gateway.php                           every check runs here (REST and MCP)
+      Features.php                          the switchboard definitions
+      Actions/                              one action provider per feature (REST endpoint = MCP tool)
+      Security/                             path, file-type, SVG, zip, PHP, SQL, protected list, lock-out checks
+      Mcp/McpServer.php                     JSON-RPC 2.0 / Streamable HTTP
+      PageBuilder/                          adapter interface, registry, SP Page Builder adapter
+    administrator/src/{Controller,Model,View}, tmpl/   admin screens
+    api/src/Controller/SitemanagerController.php       REST + MCP controller
+  packages/plg_webservices_sitemanager/      routes
+  packages/plg_system_sitemanager/           time limit, stop file, maintenance lock
+tests/                                       PHPUnit
+build/build.sh                               builds dist/pkg_sitemanager.zip
+build/catalog.php, build/reference.php       regenerate docs/REFERENCE.md from the code
+```
+
+```bash
+composer install
+vendor/bin/phpunit          # unit tests (no Joomla installation needed)
+build/build.sh              # dist/pkg_sitemanager.zip
+php build/catalog.php /path/to/joomla > /tmp/catalog.json && php build/reference.php /tmp/catalog.json > docs/REFERENCE.md
+```
+
+To add an action, add an `ActionDefinition` in the feature's provider (`Service/Actions/*Actions.php`). It becomes a REST
+route and an MCP tool automatically, and goes through the gateway like every other action.
+
+## Licence
+
+GNU General Public License version 2 or later; see [LICENSE](LICENSE). Site Manager does not phone home, does not
+track, and contains no encoded code.
