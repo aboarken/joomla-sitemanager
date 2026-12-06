@@ -15,11 +15,13 @@ use Aboarken\Component\Sitemanager\Administrator\Service\RateLimiter;
 use Aboarken\Component\Sitemanager\Administrator\Service\Security\LockoutGuard;
 use Aboarken\Component\Sitemanager\Administrator\Service\Security\PathGuard;
 use Aboarken\Component\Sitemanager\Administrator\Service\Security\ProtectedList;
+use Aboarken\Component\Sitemanager\Administrator\Service\Settings;
 use Aboarken\Component\Sitemanager\Tests\Support\Db;
 use Aboarken\Component\Sitemanager\Tests\Support\FakeActions;
 use Aboarken\Component\Sitemanager\Tests\Support\Fs;
 use Aboarken\Component\Sitemanager\Tests\Support\TestServices;
 use PHPUnit\Framework\Attributes\DataProvider;
+use Joomla\Registry\Registry;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -252,5 +254,24 @@ final class AuditFixesTest extends TestCase
                 self::assertSame('config_forbidden', $e->errorCode);
             }
         }
+    }
+
+    // ------------------------------------------------------------------ defaults
+
+    public function testApprovalInTheAdminAndNoEmailAlertsByDefault(): void
+    {
+        $defaults = new Settings(new Registry([]));
+        self::assertSame('approval', $defaults->confirmMode());
+        self::assertFalse($defaults->emailAlerts());
+
+        // The same defaults in the Options form
+        $xml = (string) file_get_contents(__DIR__ . '/../../src/packages/com_sitemanager/administrator/config.xml');
+        self::assertMatchesRegularExpression('#name="confirm_mode"[^>]*default="approval"#', $xml);
+        self::assertMatchesRegularExpression('#name="email_alerts"[^>]*default="0"#', $xml);
+
+        // A choice saved in Options is kept; an unknown value falls back to the stricter approval
+        self::assertSame('code', (new Settings(new Registry(['confirm_mode' => 'code'])))->confirmMode());
+        self::assertSame('approval', (new Settings(new Registry(['confirm_mode' => 'nonsense'])))->confirmMode());
+        self::assertTrue((new Settings(new Registry(['email_alerts' => 1])))->emailAlerts());
     }
 }

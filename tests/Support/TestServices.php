@@ -33,7 +33,7 @@ class TestServices extends Services
 
     public static function make(array $params = [], array $providers = [], ?string $root = null): self
     {
-        $params += ['allow_http_localhost' => 0, 'email_alerts' => 0, 'rate_limit' => 1000];
+        $params += ['allow_http_localhost' => 0, 'email_alerts' => 0, 'rate_limit' => 1000, 'confirm_mode' => 'code'];
 
         return new self(Db::create(), new Registry($params), $root ?? Fs::tempDir('root'), $providers);
     }
