@@ -1,0 +1,239 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Aboarken\Component\Sitemanager\Tests\Unit;
+
+use Aboarken\Component\Sitemanager\Administrator\Service\ApiException;
+use Aboarken\Component\Sitemanager\Administrator\Service\BackupManager;
+use Aboarken\Component\Sitemanager\Administrator\Service\Clock;
+use Aboarken\Component\Sitemanager\Tests\Support\Db;
+use Aboarken\Component\Sitemanager\Tests\Support\Fs;
+use Aboarken\Component\Sitemanager\Tests\Support\TestServices;
+use Joomla\Database\DatabaseInterface;
+use PHPUnit\Framework\TestCase;
+
+final class BackupManagerTest extends TestCase
+{
+    private string $root;
+
+    private DatabaseInterface $db;
+
+    private BackupManager $bm;
+
+    protected function setUp(): void
+    {
+        $this->root = Fs::tempDir('bm') . '/site';
+        mkdir($this->root . '/images', 0777, true);
+        $this->db = Db::create();
+        $this->bm = new BackupManager($this->db, $this->root, '', 'secret');
+    }
+
+    protected function tearDown(): void
+    {
+        Clock::freeze(null);
+    }
+
+    public function testStoredOutsideWebRootAndProtected(): void
+    {
+        $dir = $this->bm->dir();
+        self::assertFalse($this->bm->isInsideWebRoot());
+        self::assertStringNotContainsString('/site/', $dir . '/');
+        self::assertFileExists($dir . '/.htaccess');
+        self::assertFileExists($dir . '/web.config');
+        self::assertStringContainsString('Require all denied', (string) file_get_contents($dir . '/.htaccess'));
+    }
+
+    public function testInsideWebRootWhenConfigured(): void
+    {
+        $bm = new BackupManager($this->db, $this->root, 'administrator/my-backups', 'secret');
+        self::assertTrue($bm->isInsideWebRoot());
+        self::assertFileExists($bm->dir() . '/.htaccess');
+    }
+
+    public function testFileUpdateUndo(): void
+    {
+        $file = $this->root . '/images/a.txt';
+        file_put_contents($file, 'v1');
+        $ctx = TestServices::context();
+        $id  = $this->bm->backupFile($ctx, $file, 'images/a.txt');
+        file_put_contents($file, 'v2');
+
+        $dry      = clone $ctx;
+        $dry->dryRun = true;
+        $preview  = $this->bm->restore($id, $dry);
+        self::assertSame('write_previous_version', $preview['action']);
+        self::assertSame('v2', file_get_contents($file));
+
+        $this->bm->restore($id, $ctx);
+        self::assertSame('v1', file_get_contents($file));
+
+        // Restoring twice is refused
+        try {
+            $this->bm->restore($id, $ctx);
+            self::fail('Restored twice');
+        } catch (ApiException $e) {
+            self::assertSame(409, $e->status);
+        }
+
+        // The restore itself made a backup (of v2), which can be undone
+        $latest = $this->bm->list(1)['items'][0];
+        self::assertGreaterThan($id, (int) $latest->id);
+        $this->bm->restore((int) $latest->id, $ctx);
+        self::assertSame('v2', file_get_contents($file));
+    }
+
+    public function testFileCreateUndoDeletes(): void
+    {
+        $file = $this->root . '/images/new.txt';
+        $ctx  = TestServices::context();
+        $id   = $this->bm->backupFile($ctx, $file, 'images/new.txt');
+        file_put_contents($file, 'created');
+        $this->bm->restore($id, $ctx);
+        self::assertFileDoesNotExist($file);
+    }
+
+    public function testFileDeleteUndoRecreates(): void
+    {
+        $file = $this->root . '/images/del.txt';
+        file_put_contents($file, 'keep me');
+        $ctx = TestServices::context();
+        $id  = $this->bm->backupFile($ctx, $file, 'images/del.txt');
+        unlink($file);
+        $this->bm->restore($id, $ctx);
+        self::assertSame('keep me', file_get_contents($file));
+    }
+
+    public function testFolderUndo(): void
+    {
+        $dir = $this->root . '/images/gallery';
+        Fs::put($dir . '/a.txt', 'A');
+        Fs::put($dir . '/sub/b.txt', 'B');
+        $ctx = TestServices::context();
+        $id  = $this->bm->backupFolder($ctx, $dir, 'images/gallery');
+        BackupManager::deleteTree($dir);
+        self::assertDirectoryDoesNotExist($dir);
+
+        $this->bm->restore($id, $ctx);
+        self::assertSame('A', file_get_contents($dir . '/a.txt'));
+        self::assertSame('B', file_get_contents($dir . '/sub/b.txt'));
+    }
+
+    public function testFolderCreateUndoDeletes(): void
+    {
+        $dir = $this->root . '/images/newfolder';
+        $ctx = TestServices::context();
+        $id  = $this->bm->backupFolder($ctx, $dir, 'images/newfolder');
+        mkdir($dir);
+        $this->bm->restore($id, $ctx);
+        self::assertDirectoryDoesNotExist($dir);
+    }
+
+    public function testRestoreNeverWritesOutsideRootOrOwnFiles(): void
+    {
+        $ctx = TestServices::context();
+
+        foreach (['../outside.txt', 'configuration.php', 'administrator/components/com_sitemanager/x.txt'] as $rel) {
+            $o = (object) [
+                'created' => Clock::sql(), 'type' => 'file', 'target' => $rel, 'file' => '', 'meta' => json_encode(['path' => $rel, 'existed' => false]),
+            ];
+            $this->db->insertObject('#__sitemanager_backups', $o, 'id');
+            $id = (int) $o->id;
+
+            try {
+                $this->bm->restore($id, $ctx);
+                self::fail('Restore accepted ' . $rel);
+            } catch (ApiException $e) {
+                self::assertContains($e->status, [400, 403]);
+            }
+        }
+    }
+
+    public function testRowsRestoreAndCreatedRowsDeleted(): void
+    {
+        $this->db->setQuery("INSERT INTO #__demo (id, title, hits) VALUES (1, 'One', 5), (2, 'Two', 7)")->execute();
+        $ctx  = TestServices::context();
+        $rows = $this->bm->loadRows('#__demo', 'id', [1, 2]);
+        self::assertCount(2, $rows);
+        $id = $this->bm->backupRows($ctx, '#__demo', 'id', $rows, 'demo 1,2', [3]);
+
+        // The change: edit, delete, create
+        $this->db->setQuery("UPDATE #__demo SET title = 'Changed' WHERE id = 1")->execute();
+        $this->db->setQuery('DELETE FROM #__demo WHERE id = 2')->execute();
+        $this->db->setQuery("INSERT INTO #__demo (id, title) VALUES (3, 'Created')")->execute();
+
+        $this->bm->restore($id, $ctx);
+        $now = $this->db->setQuery('SELECT id, title, hits FROM #__demo ORDER BY id')->loadAssocList();
+        self::assertSame([['id' => 1, 'title' => 'One', 'hits' => 5], ['id' => 2, 'title' => 'Two', 'hits' => 7]], array_map(
+            static fn ($r) => ['id' => (int) $r['id'], 'title' => $r['title'], 'hits' => (int) $r['hits']],
+            $now
+        ));
+    }
+
+    public function testExcludedColumnsNotStored(): void
+    {
+        $this->db->setQuery("INSERT INTO #__demo (id, title, hits) VALUES (1, 'secret-ish', 5)")->execute();
+        $ctx    = TestServices::context();
+        $id     = $this->bm->backupRows($ctx, '#__demo', 'id', $this->bm->loadRows('#__demo', 'id', [1]), 't', [], ['title']);
+        $backup = $this->bm->get($id);
+        self::assertStringNotContainsString('secret-ish', (string) file_get_contents((string) $this->bm->absolutePath($backup)));
+    }
+
+    public function testActionBackupUsesRunner(): void
+    {
+        $ctx   = TestServices::context();
+        $calls = [];
+        $this->bm->setActionRunner(static function (string $action, array $params) use (&$calls) {
+            $calls[] = [$action, $params];
+
+            return ['done' => true];
+        });
+        $id  = $this->bm->backupAction($ctx, 'article 5', 'content_articles_delete', ['id' => 5]);
+        $out = $this->bm->restore($id, $ctx);
+        self::assertSame([['content_articles_delete', ['id' => 5]]], $calls);
+        self::assertSame('content_articles_delete', $out['ran']);
+    }
+
+    public function testLinkToLogAndForLog(): void
+    {
+        $ctx = TestServices::context();
+        $a   = $this->bm->backupFile($ctx, $this->root . '/images/x.txt', 'images/x.txt');
+        $b   = $this->bm->backupFile($ctx, $this->root . '/images/y.txt', 'images/y.txt');
+        $this->bm->linkToLog([$a, $b], 77);
+        $ids = array_map(static fn ($r) => (int) $r->id, $this->bm->forLog(77));
+        self::assertSame([$b, $a], $ids, 'Newest first');
+        self::assertSame([$a, $b], $ctx->backupIds);
+    }
+
+    public function testFullBackupNotRestorableByApi(): void
+    {
+        $row = (object) ['created' => Clock::sql(), 'type' => 'full', 'target' => 'x', 'file' => '', 'meta' => '{}'];
+        $this->db->insertObject('#__sitemanager_backups', $row, 'id');
+        self::assertFalse($this->bm->isRestorable($this->bm->get((int) $row->id)));
+    }
+
+    public function testRetention(): void
+    {
+        $ctx = TestServices::context();
+        Clock::freeze(1_800_000_000);
+        $old = $this->bm->backupFile($ctx, $this->root . '/images/o.txt', 'images/o.txt');
+        Clock::freeze(1_800_000_000 + 40 * 86400);
+
+        $ids = [];
+
+        for ($i = 0; $i < 4; $i++) {
+            file_put_contents($this->root . "/images/f$i.txt", (string) $i);
+            $ids[] = $this->bm->backupFile($ctx, $this->root . "/images/f$i.txt", "images/f$i.txt");
+        }
+
+        $path = $this->bm->absolutePath($this->bm->get($ids[0]));
+        self::assertFileExists((string) $path);
+
+        // 30 days: the old one goes. 3 copies: the oldest of the four new ones goes too.
+        self::assertSame(2, $this->bm->cleanup(30, 3));
+        self::assertNull($this->bm->get($old));
+        self::assertNull($this->bm->get($ids[0]));
+        self::assertFileDoesNotExist((string) $path);
+        self::assertSame(3, $this->bm->list(50)['total']);
+    }
+}

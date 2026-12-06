@@ -1,0 +1,128 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Aboarken\Component\Sitemanager\Tests\Unit;
+
+use Aboarken\Component\Sitemanager\Administrator\Service\ApiException;
+use Aboarken\Component\Sitemanager\Administrator\Service\Clock;
+use Aboarken\Component\Sitemanager\Administrator\Service\Confirmations;
+use Aboarken\Component\Sitemanager\Tests\Support\Db;
+use Aboarken\Component\Sitemanager\Tests\Support\TestServices;
+use PHPUnit\Framework\TestCase;
+
+final class ConfirmationsTest extends TestCase
+{
+    protected function tearDown(): void
+    {
+        Clock::freeze(null);
+    }
+
+    private function fails(callable $fn, int $status, string $code): void
+    {
+        try {
+            $fn();
+            self::fail('Expected ' . $code);
+        } catch (ApiException $e) {
+            self::assertSame($status, $e->status, $e->getMessage());
+            self::assertSame($code, $e->errorCode);
+        }
+    }
+
+    public function testCodeFlow(): void
+    {
+        $c   = new Confirmations(Db::create());
+        $ctx = TestServices::context();
+        $p   = ['sql' => 'DELETE FROM #__content WHERE id = 1'];
+        $e   = $c->create($ctx, 'db_execute', $p, 'Deletes 1 row');
+
+        self::assertSame(409, $e->status);
+        self::assertSame('confirmation_required', $e->errorCode);
+        self::assertTrue($e->details['confirmation_required']);
+        self::assertSame('Deletes 1 row', $e->details['summary']);
+        $code = $e->details['confirm_code'];
+        self::assertMatchesRegularExpression('/^[0-9A-F]{4}-[0-9A-F]{4}-[0-9A-F]{4}$/', $code);
+
+        // confirm and dry_run are not part of the binding; key order does not matter
+        $id = $c->consume($ctx, 'db_execute', $p + ['confirm' => $code, 'dry_run' => false], strtolower($code));
+        self::assertGreaterThan(0, $id);
+
+        // Used once only
+        $this->fails(fn () => $c->consume($ctx, 'db_execute', $p, $code), 409, 'confirmation_used');
+    }
+
+    public function testCodeIsBound(): void
+    {
+        $c    = new Confirmations(Db::create());
+        $ctx  = TestServices::context();
+        $p    = ['path' => 'a', 'recursive' => true];
+        $code = $c->create($ctx, 'folders_delete', $p, 's')->details['confirm_code'];
+
+        $this->fails(fn () => $c->consume(TestServices::context([8], 99), 'folders_delete', $p, $code), 409, 'confirmation_invalid');
+        $this->fails(fn () => $c->consume($ctx, 'files_delete', $p, $code), 409, 'confirmation_invalid');
+        $this->fails(fn () => $c->consume($ctx, 'folders_delete', ['path' => 'b', 'recursive' => true], $code), 409, 'confirmation_mismatch');
+        $this->fails(fn () => $c->consume($ctx, 'folders_delete', $p, 'AAAA-BBBB-CCCC'), 409, 'confirmation_invalid');
+
+        // Different key order is the same request
+        self::assertGreaterThan(0, $c->consume($ctx, 'folders_delete', ['recursive' => true, 'path' => 'a'], $code));
+    }
+
+    public function testExpiresAfterFiveMinutes(): void
+    {
+        Clock::freeze(1_800_000_000);
+        $c    = new Confirmations(Db::create());
+        $ctx  = TestServices::context();
+        $code = $c->create($ctx, 'x', [], 's')->details['confirm_code'];
+        Clock::freeze(1_800_000_000 + Confirmations::TTL + 1);
+        $this->fails(fn () => $c->consume($ctx, 'x', [], $code), 409, 'confirmation_expired');
+    }
+
+    public function testStillValidJustBeforeExpiry(): void
+    {
+        Clock::freeze(1_800_000_000);
+        $c    = new Confirmations(Db::create());
+        $ctx  = TestServices::context();
+        $code = $c->create($ctx, 'x', [], 's')->details['confirm_code'];
+        Clock::freeze(1_800_000_000 + Confirmations::TTL - 1);
+        self::assertGreaterThan(0, $c->consume($ctx, 'x', [], $code));
+    }
+
+    public function testApprovalMode(): void
+    {
+        $c   = new Confirmations(Db::create(), 'approval', 24);
+        $ctx = TestServices::context();
+        $e   = $c->create($ctx, 'extensions_install', ['url' => 'https://example.org/x.zip'], 'Install x');
+        self::assertSame(202, $e->status);
+        self::assertSame('approval_required', $e->errorCode);
+        self::assertTrue($e->details['needs_admin_approval']);
+        $code = $e->details['confirm_code'];
+        $id   = $e->details['approval_id'];
+
+        self::assertCount(1, $c->pending());
+        $this->fails(fn () => $c->consume($ctx, 'extensions_install', ['url' => 'https://example.org/x.zip'], $code), 423, 'approval_pending');
+
+        self::assertTrue($c->decide($id, true, 1));
+        self::assertFalse($c->decide($id, false, 1), 'A decision is final');
+        self::assertCount(0, $c->pending());
+        self::assertSame($id, $c->consume($ctx, 'extensions_install', ['url' => 'https://example.org/x.zip'], $code));
+    }
+
+    public function testApprovalRejected(): void
+    {
+        $c    = new Confirmations(Db::create(), 'approval', 24);
+        $ctx  = TestServices::context();
+        $e    = $c->create($ctx, 'a', [], 's');
+        $c->decide($e->details['approval_id'], false, 1);
+        $this->fails(fn () => $c->consume($ctx, 'a', [], $e->details['confirm_code']), 403, 'approval_rejected');
+    }
+
+    public function testLargeContentNotStored(): void
+    {
+        $db  = Db::create();
+        $c   = new Confirmations($db);
+        $c->create(TestServices::context(), 'files_write', ['content' => str_repeat('x', 5000)], 's');
+        $request = (string) $db->setQuery('SELECT request FROM jos_sitemanager_confirmations')->loadResult();
+        self::assertStringNotContainsString(str_repeat('x', 3000), $request);
+        self::assertStringContainsString('5000 bytes', $request);
+    }
+}

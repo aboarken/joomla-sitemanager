@@ -1,0 +1,317 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Aboarken\Component\Sitemanager\Tests\Unit;
+
+use Aboarken\Component\Sitemanager\Administrator\Service\Clock;
+use Aboarken\Component\Sitemanager\Administrator\Service\Features;
+use Aboarken\Component\Sitemanager\Administrator\Service\Response;
+use Aboarken\Component\Sitemanager\Administrator\Service\StateStore;
+use Aboarken\Component\Sitemanager\Tests\Support\FakeActions;
+use Aboarken\Component\Sitemanager\Tests\Support\TestServices;
+use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\TestCase;
+
+final class GatewayTest extends TestCase
+{
+    private FakeActions $fake;
+
+    private TestServices $s;
+
+    protected function setUp(): void
+    {
+        $this->fake = new FakeActions();
+        $this->s    = TestServices::make([], [$this->fake]);
+    }
+
+    protected function tearDown(): void
+    {
+        Clock::freeze(null);
+    }
+
+    private function call(string $action, array $params = [], ?\Aboarken\Component\Sitemanager\Administrator\Service\Context $ctx = null): Response
+    {
+        return $this->s->gateway()->run($action, $params, $ctx ?? TestServices::context());
+    }
+
+    private function assertError(Response $r, int $status, string $code): void
+    {
+        self::assertSame($status, $r->status, json_encode($r->body));
+        self::assertFalse($r->body['ok']);
+        self::assertSame($code, $r->body['error']['code']);
+    }
+
+    // ------------------------------------------------------------------ master switch, stop, time limit
+
+    public function testEverythingOffAfterInstall(): void
+    {
+        $r = $this->call('sys_ping');
+        $this->assertError($r, 403, 'api_off');
+        self::assertSame('COM_SITEMANAGER_ERR_API_OFF', $r->body['error']['message']);
+    }
+
+    public function testMasterOn(): void
+    {
+        $this->s->enable();
+        $r = $this->call('sys_ping');
+        self::assertSame(200, $r->status);
+        self::assertTrue($r->body['ok']);
+        self::assertSame(['pong' => true], $r->body['data']);
+        self::assertGreaterThan(0, $r->body['log_id']);
+    }
+
+    public function testTimeLimitTurnsTheSwitchOff(): void
+    {
+        Clock::freeze(1_800_000_000);
+        $this->s->state()->turnOn(3600);
+        self::assertSame(200, $this->call('sys_ping')->status);
+
+        Clock::freeze(1_800_000_000 + 3601);
+        $this->assertError($this->call('sys_ping'), 403, 'api_off');
+        // The switch really turned itself off
+        self::assertSame(0, $this->s->state()->getInt(StateStore::MASTER));
+
+        // Even when the clock would go back, it stays off
+        Clock::freeze(1_800_000_000 + 10);
+        $this->assertError($this->call('sys_ping'), 403, 'api_off');
+    }
+
+    public function testEmergencyStopFile(): void
+    {
+        $this->s->enable();
+        touch($this->s->root() . '/sitemanager.stop');
+        $this->assertError($this->call('sys_ping'), 403, 'emergency_stop');
+        // The stop is recorded and the master switch is off
+        self::assertGreaterThan(0, $this->s->state()->getInt(StateStore::STOPPED));
+        self::assertSame(0, $this->s->state()->getInt(StateStore::MASTER));
+
+        // Removing the file is not enough: the admin must turn the switch on again
+        unlink($this->s->root() . '/sitemanager.stop');
+        $this->assertError($this->call('sys_ping'), 403, 'emergency_stop');
+        $this->s->state()->turnOn(0);
+        self::assertSame(200, $this->call('sys_ping')->status);
+    }
+
+    public function testEmergencyStopButton(): void
+    {
+        $this->s->enable();
+        $this->s->state()->emergencyStop();
+        $this->assertError($this->call('sys_ping'), 403, 'emergency_stop');
+    }
+
+    // ------------------------------------------------------------------ request checks
+
+    public function testHttpsRequired(): void
+    {
+        $this->s->enable();
+        $this->assertError($this->call('sys_ping', [], TestServices::context([8], 42, false)), 403, 'https_required');
+        // Even from localhost unless the setting allows it
+        $this->assertError($this->call('sys_ping', [], TestServices::context([8], 42, false, '127.0.0.1')), 403, 'https_required');
+
+        $s = TestServices::make(['allow_http_localhost' => 1], [$this->fake]);
+        $s->enable();
+        self::assertSame(200, $s->gateway()->run('sys_ping', [], TestServices::context([8], 42, false, '127.0.0.1'))->status);
+        self::assertSame(403, $s->gateway()->run('sys_ping', [], TestServices::context([8], 42, false, '203.0.113.9'))->status);
+    }
+
+    public function testIpAllowlist(): void
+    {
+        $s = TestServices::make(['ip_allowlist' => "10.0.0.0/8\n2001:db8::/32"], [$this->fake]);
+        $s->enable();
+        self::assertSame(200, $s->gateway()->run('sys_ping', [], TestServices::context([8], 42, true, '10.2.3.4'))->status);
+        self::assertSame(200, $s->gateway()->run('sys_ping', [], TestServices::context([8], 42, true, '2001:db8::5'))->status);
+        $r = $s->gateway()->run('sys_ping', [], TestServices::context([8], 42, true, '203.0.113.5'));
+        self::assertSame('ip_not_allowed', $r->body['error']['code']);
+    }
+
+    public function testAllowedGroups(): void
+    {
+        $this->s->enable();
+        // Registered users (group 2) are not in the default allowed groups (Super Users)
+        $this->assertError($this->call('sys_ping', [], TestServices::context([1, 2])), 403, 'group_not_allowed');
+
+        $s = TestServices::make(['allowed_groups' => [7, 8]], [$this->fake]);
+        $s->enable(['content' => Features::WRITE], [7]);
+        self::assertSame(200, $s->gateway()->run('content_get', [], TestServices::context([1, 6, 7]))->status);
+        // A Super User who is not in the feature's groups cannot use the feature
+        $r = $s->gateway()->run('content_get', [], TestServices::context([1, 8]));
+        self::assertSame('feature_group', $r->body['error']['code']);
+    }
+
+    public function testRateLimit(): void
+    {
+        $s = TestServices::make(['rate_limit' => 2], [$this->fake]);
+        $s->enable();
+        self::assertSame(200, $s->gateway()->run('sys_ping', [], TestServices::context())->status);
+        self::assertSame(200, $s->gateway()->run('sys_ping', [], TestServices::context())->status);
+        $r = $s->gateway()->run('sys_ping', [], TestServices::context());
+        self::assertSame(429, $r->status);
+        self::assertArrayHasKey('Retry-After', $r->headers);
+    }
+
+    // ------------------------------------------------------------------ feature switches
+
+    public static function switches(): array
+    {
+        return [
+            'off: read'           => [Features::OFF, 'content_get', 403, 'feature_off'],
+            'off: write'          => [Features::OFF, 'content_set', 403, 'feature_off'],
+            'read only: read'     => [Features::READ, 'content_get', 200, null],
+            'read only: write'    => [Features::READ, 'content_set', 403, 'feature_read_only'],
+            'read and write: read'  => [Features::WRITE, 'content_get', 200, null],
+            'read and write: write' => [Features::WRITE, 'content_set', 200, null],
+        ];
+    }
+
+    #[DataProvider('switches')]
+    public function testFeatureSwitch(int $mode, string $action, int $status, ?string $code): void
+    {
+        $this->s->enable(['content' => $mode]);
+        $r = $this->call($action, $action === 'content_set' ? ['value' => 'x'] : []);
+        self::assertSame($status, $r->status, json_encode($r->body));
+
+        if ($code !== null) {
+            self::assertSame($code, $r->body['error']['code']);
+            self::assertSame($code === 'feature_off' ? 'COM_SITEMANAGER_ERR_FEATURE_OFF' : 'COM_SITEMANAGER_ERR_FEATURE_READ_ONLY', $r->body['error']['message']);
+            self::assertSame([], $this->fake->calls, 'The handler must not run');
+        } else {
+            self::assertCount(1, $this->fake->calls);
+        }
+    }
+
+    public function testEveryFeatureDefaultsMatchTheSpec(): void
+    {
+        $this->s->enable();
+        $providers = new FakeActions(array_keys(Features::DEFINITIONS));
+        $s         = TestServices::make([], [$providers]);
+        $s->enable();
+
+        foreach (array_keys(Features::DEFINITIONS) as $feature) {
+            $read  = $s->gateway()->run($feature . '_get', [], TestServices::context());
+            $write = $s->gateway()->run($feature . '_set', ['value' => 'v'], TestServices::context());
+            $expectRead = \in_array($feature, ['siteinfo', 'health'], true) ? 200 : 403;
+            self::assertSame($expectRead, $read->status, $feature);
+            self::assertSame(403, $write->status, $feature);
+        }
+    }
+
+    public function testUnavailableAction(): void
+    {
+        $this->s->enable(['pages' => Features::WRITE]);
+        $this->assertError($this->call('pages_hidden'), 404, 'unavailable');
+    }
+
+    public function testUnknownAction(): void
+    {
+        $this->s->enable();
+        $this->assertError($this->call('nope'), 404, 'unknown_action');
+    }
+
+    // ------------------------------------------------------------------ parameters
+
+    public function testParameterValidation(): void
+    {
+        $this->s->enable(['content' => Features::WRITE]);
+        $this->assertError($this->call('content_set', []), 400, 'missing_parameter');
+        $this->assertError($this->call('content_set', ['value' => 'x', 'evil' => 1]), 400, 'unknown_parameter');
+        $this->assertError($this->call('content_get', ['id' => 'abc']), 400, 'invalid_parameter');
+        $this->assertError($this->call('content_set', ['value' => ['array']]), 400, 'invalid_parameter');
+
+        // Strings are coerced for REST query strings; route variables are ignored
+        $r = $this->call('content_get', ['id' => '12', 'option' => 'com_sitemanager', 'sm_action' => 'content_get']);
+        self::assertSame(12, $r->body['data']['id']);
+    }
+
+    // ------------------------------------------------------------------ dry run, confirmation, logging
+
+    public function testDryRun(): void
+    {
+        $this->s->enable(['content' => Features::WRITE]);
+        $r = $this->call('content_set', ['value' => 'x', 'dry_run' => '1']);
+        self::assertTrue($r->body['dry_run']);
+        self::assertTrue($this->fake->calls[0][2]);
+        $entry = $this->s->log()->get($r->body['log_id']);
+        self::assertSame('dry_run', $entry->result);
+    }
+
+    public function testCriticalWriteNeedsTwoStepConfirmation(): void
+    {
+        $this->s->enable(['database' => Features::WRITE]);
+        $r = $this->call('database_set', ['value' => 'x']);
+        self::assertSame(409, $r->status);
+        self::assertTrue($r->body['confirmation_required']);
+        self::assertNotEmpty($r->body['summary']);
+        $code = $r->body['confirm_code'];
+        // The summary was made with a dry run only
+        self::assertSame([['database_set', ['value' => 'x'], true]], $this->fake->calls);
+
+        // Wrong parameters with the code: refused
+        $r2 = $this->call('database_set', ['value' => 'other', 'confirm' => $code]);
+        self::assertSame('confirmation_mismatch', $r2->body['error']['code']);
+
+        $r3 = $this->call('database_set', ['value' => 'x', 'confirm' => $code]);
+        self::assertSame(200, $r3->status, json_encode($r3->body));
+        self::assertSame([false], array_column(\array_slice($this->fake->calls, 1), 2));
+
+        // A dry run of a critical write needs no confirmation
+        self::assertSame(200, $this->call('database_set', ['value' => 'x', 'dry_run' => true])->status);
+
+        // Reads of critical features need none either
+        self::assertSame(200, $this->call('database_get')->status);
+    }
+
+    public function testApprovalModeThroughGateway(): void
+    {
+        $s = TestServices::make(['confirm_mode' => 'approval'], [$this->fake]);
+        $s->enable(['database' => Features::WRITE]);
+        $r = $s->gateway()->run('database_set', ['value' => 'x'], TestServices::context());
+        self::assertSame(202, $r->status);
+        $code = $r->body['confirm_code'];
+        $r2   = $s->gateway()->run('database_set', ['value' => 'x', 'confirm' => $code], TestServices::context());
+        self::assertSame(423, $r2->status);
+        $s->confirmations()->decide($r->body['approval_id'], true, 1);
+        self::assertSame(200, $s->gateway()->run('database_set', ['value' => 'x', 'confirm' => $code], TestServices::context())->status);
+    }
+
+    public function testEveryRequestIsLoggedAlsoRefusedOnes(): void
+    {
+        $this->call('sys_ping');                       // refused: api off
+        $this->s->enable(['content' => Features::READ]);
+        $this->call('content_set', ['value' => 'x']);  // refused: read only
+        $this->call('content_get');                    // ok
+        $this->call('content_get', ['id' => 'x']);     // error: bad parameter
+
+        $items = $this->s->log()->search([])['items'];
+        self::assertCount(4, $items);
+        $results = array_map(static fn ($i) => $i->result, array_reverse($items));
+        self::assertSame(['refused', 'refused', 'ok', 'error'], $results);
+        self::assertSame('content_set', array_reverse($items)[1]->action);
+        self::assertSame('203.0.113.5', $items[0]->ip);
+    }
+
+    public function testRefusalStreak(): void
+    {
+        for ($i = 0; $i < 10; $i++) {
+            $this->call('sys_ping');
+        }
+
+        self::assertSame(10, $this->s->state()->getInt(StateStore::REFUSAL_STREAK));
+        $this->s->enable();
+        $this->call('sys_ping');
+        self::assertSame(0, $this->s->state()->getInt(StateStore::REFUSAL_STREAK));
+    }
+
+    public function testAllows(): void
+    {
+        $this->s->enable(['files' => Features::READ]);
+        $ctx = TestServices::context();
+        $g   = $this->s->gateway();
+        self::assertTrue($g->allows($ctx, 'files', Features::READ));
+        self::assertFalse($g->allows($ctx, 'files', Features::WRITE));
+        self::assertFalse($g->allows($ctx, 'php', Features::READ));
+        self::assertFalse($g->allows($ctx, 'nope', Features::READ));
+        self::assertTrue($g->allows($ctx, 'system', Features::WRITE));
+        self::assertFalse($g->allows(TestServices::context([2]), 'files', Features::READ));
+    }
+}
