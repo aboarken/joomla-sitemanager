@@ -11,11 +11,165 @@ declare(strict_types=1);
 namespace Aboarken\Component\Sitemanager\Administrator\Service\Actions;
 
 \defined('_JEXEC') or die;
-/** STUB */
+use Aboarken\Component\Sitemanager\Administrator\Service\ApiException;
+use Aboarken\Component\Sitemanager\Administrator\Service\Context;
+use Aboarken\Component\Sitemanager\Administrator\Service\Lang;
+use Aboarken\Component\Sitemanager\Administrator\Service\Schema as S;
+use Joomla\CMS\MVC\Model\AdminModel;
+use Joomla\CMS\MVC\Model\ListModel;
+use Joomla\Component\Scheduler\Administrator\Scheduler\Scheduler;
+
+/**
+ * Feature 13 - Scheduled tasks: list, enable, disable and run Joomla's scheduled tasks (com_scheduler).
+ */
 final class TasksActions extends AbstractActions
 {
+    private const FIELDS = ['id', 'title', 'type', 'safeTypeTitle', 'state', 'last_execution', 'next_execution', 'last_exit_code',
+        'times_executed', 'times_failed', 'locked', 'priority', 'note', 'cli_exclusive', 'execution_rules', 'cron_rules', 'params'];
+
     public function actions(): array
     {
-        return [];
+        $id = ['pathVars' => ['id' => '(\d+)']];
+
+        return [
+            $this->action('tasks_list', 'tasks', false, 'GET', 'tasks', 'List Joomla\'s scheduled tasks with their type, state, last and next run and last result.', [
+                'state'  => S::enum('1 enabled, 0 disabled, -2 trashed, * all (default: enabled and disabled).', ['1', '0', '-2', '*']),
+                'type'   => S::str('Only this task type (routine id).'),
+                'search' => S::str('Text in the title.'),
+            ] + S::paging(), [], [$this, 'list']),
+            $this->action('tasks_get', 'tasks', false, 'GET', 'tasks/:id', 'Read one scheduled task with its settings.', ['id' => S::int('Task ID.')], [], [$this, 'get'], $id),
+            $this->action('tasks_enable', 'tasks', true, 'POST', 'tasks/:id/enable', 'Enable a scheduled task.', ['id' => S::int('Task ID.')], [], fn ($p, $c) => $this->publish($p, $c, 1), $id + ['idempotent' => true]),
+            $this->action('tasks_disable', 'tasks', true, 'POST', 'tasks/:id/disable', 'Disable a scheduled task.', ['id' => S::int('Task ID.')], [], fn ($p, $c) => $this->publish($p, $c, 0), $id + ['idempotent' => true]),
+            $this->action('tasks_run', 'tasks', true, 'POST', 'tasks/:id/run', 'Run a scheduled task now (what it does depends on the task; a run cannot be undone).', [
+                'id'             => S::int('Task ID.'),
+                'allow_disabled' => S::bool('Also run the task when it is disabled (default false).'),
+            ], [], [$this, 'run'], $id + ['destructive' => false]),
+        ];
+    }
+
+    private function taskModel(): AdminModel
+    {
+        /** @var AdminModel $m */
+        $m = $this->model('com_scheduler', 'Task');
+
+        return $m;
+    }
+
+    /**
+     * @param  array<string, mixed>  $r
+     *
+     * @return array<string, mixed>
+     */
+    private static function clean(array $r): array
+    {
+        $out = self::only($r, self::FIELDS);
+
+        if (isset($out['safeTypeTitle'])) {
+            $out['type_title'] = $out['safeTypeTitle'];
+            unset($out['safeTypeTitle']);
+        }
+
+        foreach (['id', 'state', 'last_exit_code', 'times_executed', 'times_failed', 'priority'] as $k) {
+            if (isset($out[$k])) {
+                $out[$k] = (int) $out[$k];
+            }
+        }
+
+        foreach (['execution_rules', 'cron_rules', 'params'] as $k) {
+            if (isset($out[$k]) && \is_string($out[$k])) {
+                $out[$k] = json_decode($out[$k], true) ?? $out[$k];
+            }
+        }
+
+        return $out;
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    public function list(array $p, Context $ctx): array
+    {
+        /** @var ListModel $model */
+        $model = $this->model('com_scheduler', 'Tasks');
+        $model->getState();
+        $model->setState('filter.state', (string) ($p['state'] ?? ''));
+        $model->setState('filter.orphaned', 0);
+
+        return $this->listFromModel($model, ['type' => $p['type'] ?? null, 'search' => $p['search'] ?? null], $p, static fn ($r) => self::clean($r));
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    public function get(array $p, Context $ctx): array
+    {
+        return self::clean($this->getItem($this->taskModel(), (int) $p['id']));
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    public function publish(array $p, Context $ctx, int $value): array
+    {
+        $id   = (int) $p['id'];
+        $task = $this->get($p, $ctx);
+        $out  = ['id' => $id, 'title' => $task['title'], 'state_before' => $task['state'], 'state' => $value];
+
+        if ($ctx->dryRun || (int) $task['state'] === $value) {
+            return $out + ['changed' => (int) $task['state'] !== $value];
+        }
+
+        $this->backupRecords($ctx, '#__scheduler_tasks', 'id', [$id], 'task=' . $id);
+        $model = $this->taskModel();
+        $pks   = [$id];
+
+        if (!$model->publish($pks, $value)) {
+            throw new ApiException(422, 'save_failed', $this->modelError($model));
+        }
+
+        return $out + ['changed' => true];
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    public function run(array $p, Context $ctx): array
+    {
+        $id   = (int) $p['id'];
+        $task = $this->get($p, $ctx);
+        $allowDisabled = (bool) ($p['allow_disabled'] ?? false);
+
+        if ((int) $task['state'] !== 1 && !$allowDisabled) {
+            throw new ApiException(409, 'task_disabled', Lang::t('COM_SITEMANAGER_ERR_TASK_DISABLED'));
+        }
+
+        if ($ctx->dryRun) {
+            return ['id' => $id, 'title' => $task['title'], 'type' => $task['type'], 'would_run' => true];
+        }
+
+        @set_time_limit(300);
+        $this->model('com_scheduler', 'Tasks');
+
+        try {
+            $result = (new Scheduler())->runTask(['id' => $id, 'allowDisabled' => $allowDisabled, 'allowConcurrent' => false]);
+        } catch (\Throwable $e) {
+            throw new ApiException(422, 'task_failed', $e->getMessage());
+        }
+
+        if ($result === null) {
+            throw new ApiException(409, 'task_not_run', Lang::t('COM_SITEMANAGER_ERR_TASK_NOT_RUN'));
+        }
+
+        $snap = $result->getContent();
+
+        return [
+            'id'          => $id,
+            'title'       => $task['title'],
+            'status'      => (int) ($snap['status'] ?? -1),
+            'success'     => $result->isSuccess(),
+            'duration_s'  => round((float) ($snap['netDuration'] ?? 0), 3),
+            'output'      => isset($snap['output']) && \is_string($snap['output']) ? mb_substr($snap['output'], 0, 5000) : null,
+            'error'       => isset($snap['exception']) && $snap['exception'] instanceof \Throwable ? $snap['exception']->getMessage() : null,
+        ];
     }
 }

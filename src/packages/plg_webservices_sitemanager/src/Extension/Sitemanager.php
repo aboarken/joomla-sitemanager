@@ -57,7 +57,8 @@ final class Sitemanager extends CMSPlugin implements SubscriberInterface
                 [$def->method],
                 self::BASE . '/' . $def->path,
                 'sitemanager.run',
-                $def->pathVars,
+                // Joomla's router wraps every rule in its own group: an extra group would shift the variables.
+                array_map(static fn (string $rule): string => preg_match('/^\((?!\?)(.*)\)$/s', $rule, $m) && !str_contains($m[1], ')(') ? $m[1] : $rule, $def->pathVars),
                 $defaults + ['sm_action' => $def->name]
             );
         }

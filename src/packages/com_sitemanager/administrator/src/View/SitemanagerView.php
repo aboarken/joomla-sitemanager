@@ -1,0 +1,62 @@
+<?php
+
+/**
+ * @package     Site Manager
+ * @copyright   (C) 2026 Site Manager contributors
+ * @license     GNU General Public License version 2 or later; see LICENSE.txt
+ */
+
+declare(strict_types=1);
+
+namespace Aboarken\Component\Sitemanager\Administrator\View;
+
+\defined('_JEXEC') or die;
+
+use Aboarken\Component\Sitemanager\Administrator\Service\Services;
+use Joomla\CMS\Factory;
+use Joomla\CMS\Language\Text;
+use Joomla\CMS\MVC\View\HtmlView;
+use Joomla\CMS\Toolbar\ToolbarHelper;
+
+/**
+ * Common base of the Site Manager admin views.
+ */
+abstract class SitemanagerView extends HtmlView
+{
+    protected Services $services;
+
+    protected bool $canAdmin = false;
+
+    /** Title language key suffix, e.g. DASHBOARD */
+    protected string $titleKey = 'DASHBOARD';
+
+    protected string $icon = 'robot';
+
+    public function display($tpl = null)
+    {
+        $this->services = Services::joomla();
+        $this->canAdmin = Factory::getApplication()->getIdentity()->authorise('core.admin', 'com_sitemanager');
+        $this->prepare();
+
+        $wa = $this->getDocument()->getWebAssetManager();
+        $wa->getRegistry()->addExtensionRegistryFile('com_sitemanager');
+        $wa->useStyle('com_sitemanager.admin')->useScript('com_sitemanager.admin');
+        $this->getDocument()->addScriptOptions('com_sitemanager', ['confirmStop' => Text::_('COM_SITEMANAGER_STOP_CONFIRM')]);
+
+        ToolbarHelper::title(Text::_('COM_SITEMANAGER') . ': ' . Text::_('COM_SITEMANAGER_TITLE_' . $this->titleKey), $this->icon);
+        $this->toolbar();
+
+        if ($this->canAdmin) {
+            ToolbarHelper::preferences('com_sitemanager');
+        }
+
+        parent::display($tpl);
+    }
+
+    /** Load the data for the template */
+    abstract protected function prepare(): void;
+
+    protected function toolbar(): void
+    {
+    }
+}

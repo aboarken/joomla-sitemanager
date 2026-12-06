@@ -11,11 +11,282 @@ declare(strict_types=1);
 namespace Aboarken\Component\Sitemanager\Administrator\Service\Actions;
 
 \defined('_JEXEC') or die;
-/** STUB */
-final class TemplatesActions extends AbstractActions
+use Aboarken\Component\Sitemanager\Administrator\Service\ApiException;
+use Aboarken\Component\Sitemanager\Administrator\Service\Context;
+use Aboarken\Component\Sitemanager\Administrator\Service\Lang;
+use Aboarken\Component\Sitemanager\Administrator\Service\Schema as S;
+use Joomla\CMS\MVC\Model\AdminModel;
+use Joomla\CMS\MVC\Model\ListModel;
+
+/**
+ * Feature 5 - Templates: template styles and their settings, and the (non-PHP) files in the site templates' folders.
+ *
+ * The file tools reuse the Media and files handlers, limited to the template areas (templates/{t}/ and
+ * media/templates/site/{t}/). PHP files there need the PHP files feature too.
+ */
+final class TemplatesActions extends FilesActions
 {
+    protected string $via = 'templates';
+
+    protected string $feature = 'templates';
+
+    protected string $prefix = 'templates_files';
+
+    protected string $folderPrefix = 'templates_folders';
+
+    protected string $base = 'templates/';
+
     public function actions(): array
     {
-        return [];
+        $id = ['pathVars' => ['id' => '(\d+)']];
+
+        return array_merge([
+            $this->action('templates_list', 'templates', false, 'GET', 'templates', 'List the installed templates and their styles (site by default), with the default style marked.', [
+                'client' => S::enum('site (default) or administrator.', ['site', 'administrator']),
+                'search' => S::str('Text in the style title.'),
+            ], [], [$this, 'list']),
+            $this->action('templates_styles_get', 'templates', false, 'GET', 'templates/styles/:id', 'Read a template style with all its settings (params) and menu assignments.', [
+                'id' => S::int('Template style ID.'),
+            ], [], [$this, 'get'], $id),
+            $this->action('templates_styles_update', 'templates', true, 'PATCH', 'templates/styles/:id', 'Change a template style: title and/or settings (params, only the keys to change). The previous version is backed up.', [
+                'id'   => S::int('Template style ID.'),
+            ] + self::dataParam('template style (title, params, assigned menu item IDs)'), ['data'], [$this, 'update'], $id),
+            $this->action('templates_styles_duplicate', 'templates', true, 'POST', 'templates/styles/:id/duplicate', 'Make a copy of a template style (to try changes safely).', [
+                'id' => S::int('Template style ID to copy.'),
+            ], [], [$this, 'duplicate'], $id),
+            $this->action('templates_styles_set_default', 'templates', true, 'POST', 'templates/styles/:id/default', 'Make this style the default style of its client (site or administrator).', [
+                'id' => S::int('Template style ID.'),
+            ], [], [$this, 'setDefault'], $id),
+            $this->action('templates_styles_delete', 'templates', true, 'DELETE', 'templates/styles/:id', 'Delete a template style. The default style cannot be deleted.', [
+                'id' => S::int('Template style ID.'),
+            ], [], [$this, 'delete'], $id),
+        ], parent::actions());
+    }
+
+    private function styleModel(): AdminModel
+    {
+        /** @var AdminModel $m */
+        $m = $this->model('com_templates', 'Style');
+
+        return $m;
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    public function list(array $p, Context $ctx): array
+    {
+        $clientId = ($p['client'] ?? 'site') === 'administrator' ? 1 : 0;
+
+        /** @var ListModel $model */
+        $model = $this->model('com_templates', 'Styles');
+        $model->getState();
+        $model->setState('client_id', $clientId);
+        $res = $this->listFromModel($model, ['search' => $p['search'] ?? null], ['limit' => 500], static fn ($r) => [
+            'id' => (int) $r['id'], 'template' => $r['template'], 'title' => $r['title'], 'default' => (string) $r['home'] === '1',
+            'home' => $r['home'], 'client_id' => (int) $r['client_id'], 'assigned_menu_items' => (int) ($r['assigned'] ?? 0),
+        ]);
+
+        $templates = $clientId === 0 ? $this->services->areas()->siteTemplates() : [];
+        $ticked    = $clientId === 0 ? $this->services->areas()->tickedTemplates() : [];
+
+        foreach ($templates as &$t) {
+            $t['file_area'] = \in_array($t['element'], $ticked, true);
+            $t['folders']   = ['templates/' . $t['element'], 'media/templates/site/' . $t['element']];
+        }
+
+        unset($t);
+
+        return ['client' => $clientId ? 'administrator' : 'site', 'templates' => $templates, 'styles' => $res['items'], 'total_styles' => $res['total']];
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    public function get(array $p, Context $ctx): array
+    {
+        $item = array_diff_key($this->getItem($this->styleModel(), (int) $p['id']), ['typeAlias' => 1, 'xml' => 1]);
+        $item['default'] = (string) ($item['home'] ?? '0') !== '0';
+
+        return $item;
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    public function update(array $p, Context $ctx): array
+    {
+        $id      = (int) $p['id'];
+        $changes = self::only(self::data($p), ['title', 'params', 'assigned', 'inheritable', 'parent']);
+
+        if (!$changes) {
+            throw ApiException::badRequest('COM_SITEMANAGER_ERR_NOTHING_TO_CHANGE');
+        }
+
+        $model = $this->styleModel();
+        $prep  = $this->saveItem($model, $id, $changes, JPATH_ADMINISTRATOR . '/components/com_templates/forms', static function (array $data, ?array $before): array {
+            // Keep "home" as it is: use templates_styles_set_default to change it
+            if ($before !== null) {
+                $data['home'] = $before['home'];
+            }
+
+            return $data;
+        });
+
+        if ($ctx->dryRun) {
+            return ['id' => $id] + self::styleChanges($prep['before'], $prep['data']);
+        }
+
+        $this->backupRecords($ctx, '#__template_styles', 'id', [$id], 'template_style=' . $id);
+
+        if (\array_key_exists('assigned', $changes)) {
+            // Menu assignments live in the menu items
+            $db    = $this->services->db();
+            $menus = array_map('intval', $db->setQuery(
+                $db->createQuery()->select($db->quoteName('id'))->from($db->quoteName('#__menu'))
+                    ->where($db->quoteName('template_style_id') . ' = ' . $id)
+            )->loadColumn());
+            $menus = array_values(array_unique(array_merge($menus, array_map('intval', (array) $changes['assigned']))));
+            $this->backupRecords($ctx, '#__menu', 'id', $menus, 'template_style_assignments=' . $id);
+        }
+
+        $this->commitSave($model, $prep['data']);
+
+        return ['id' => $id] + self::styleChanges($prep['before'], $this->getItem($this->styleModel(), $id));
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    public function duplicate(array $p, Context $ctx): array
+    {
+        $id     = (int) $p['id'];
+        $source = $this->getItem($this->styleModel(), $id);
+
+        if ($ctx->dryRun) {
+            return ['would_copy' => $id, 'template' => $source['template'], 'title' => $source['title']];
+        }
+
+        $db     = $this->services->db();
+        $before = (int) $db->setQuery($db->createQuery()->select('MAX(' . $db->quoteName('id') . ')')->from($db->quoteName('#__template_styles')))->loadResult();
+        $pks    = [$id];
+        $model  = $this->styleModel();
+
+        try {
+            $ok = $model->duplicate($pks);
+        } catch (\Throwable $e) {
+            throw new ApiException(422, 'save_failed', $e->getMessage());
+        }
+
+        if (!$ok) {
+            throw new ApiException(422, 'save_failed', $this->modelError($model));
+        }
+
+        $newId = (int) $db->setQuery($db->createQuery()->select('MAX(' . $db->quoteName('id') . ')')->from($db->quoteName('#__template_styles')))->loadResult();
+
+        if ($newId <= $before) {
+            throw new ApiException(422, 'save_failed', Lang::t('COM_SITEMANAGER_ERR_SAVE_FAILED'));
+        }
+
+        $this->backupCreate($ctx, 'template_style=' . $newId, 'templates_styles_delete', ['id' => $newId]);
+        $copy = $this->getItem($this->styleModel(), $newId);
+
+        return ['id' => $newId, 'title' => $copy['title'], 'template' => $copy['template'], 'copied_from' => $id];
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    public function setDefault(array $p, Context $ctx): array
+    {
+        $id    = (int) $p['id'];
+        $style = $this->getItem($this->styleModel(), $id);
+        $db    = $this->services->db();
+        $client = (int) $style['client_id'];
+
+        $current = $db->setQuery(
+            $db->createQuery()->select($db->quoteName(['id', 'title']))->from($db->quoteName('#__template_styles'))
+                ->where($db->quoteName('client_id') . ' = ' . $client)
+                ->where($db->quoteName('home') . ' = ' . $db->quote('1'))
+        )->loadAssoc();
+
+        $result = ['id' => $id, 'title' => $style['title'], 'template' => $style['template'], 'client' => $client ? 'administrator' : 'site',
+            'previous_default' => $current ? ['id' => (int) $current['id'], 'title' => $current['title']] : null];
+
+        if ($ctx->dryRun) {
+            return $result;
+        }
+
+        $ids = array_map('intval', $db->setQuery(
+            $db->createQuery()->select($db->quoteName('id'))->from($db->quoteName('#__template_styles'))
+                ->where($db->quoteName('client_id') . ' = ' . $client)
+        )->loadColumn());
+        $this->backupRecords($ctx, '#__template_styles', 'id', $ids, 'template_default=' . ($client ? 'administrator' : 'site'));
+
+        try {
+            $this->styleModel()->setHome($id);
+        } catch (\Throwable $e) {
+            throw new ApiException(422, 'save_failed', $e->getMessage());
+        }
+
+        return $result;
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    public function delete(array $p, Context $ctx): array
+    {
+        $id    = (int) $p['id'];
+        $style = $this->getItem($this->styleModel(), $id);
+
+        if ((string) $style['home'] !== '0') {
+            throw new ApiException(403, 'protected', Lang::t('COM_SITEMANAGER_ERR_DEFAULT_STYLE'));
+        }
+
+        if ($ctx->dryRun) {
+            return ['id' => $id, 'title' => $style['title'], 'deleted' => true];
+        }
+
+        $this->backupRecords($ctx, '#__template_styles', 'id', [$id], 'template_style=' . $id);
+        $pks   = [$id];
+        $model = $this->styleModel();
+
+        try {
+            $ok = $model->delete($pks);
+        } catch (\Throwable $e) {
+            throw new ApiException(422, 'delete_failed', $e->getMessage());
+        }
+
+        if (!$ok) {
+            throw new ApiException(422, 'delete_failed', $this->modelError($model));
+        }
+
+        return ['id' => $id, 'title' => $style['title'], 'deleted' => true];
+    }
+
+    /**
+     * Like changes(), but lists template parameters one by one.
+     *
+     * @return array<string, mixed>
+     */
+    private static function styleChanges(?array $before, array $after): array
+    {
+        $out = self::changes($before, array_diff_key($after, ['xml' => 1, 'typeAlias' => 1]));
+
+        if (isset($out['changes']['params']) && \is_array($before['params'] ?? null) && \is_array($after['params'] ?? null)) {
+            unset($out['changes']['params']);
+            $p = self::changes((array) $before['params'], (array) $after['params']);
+
+            foreach ($p['changes'] ?? [] as $k => $v) {
+                $out['changes']['params.' . $k] = $v;
+            }
+
+            foreach (array_diff_key((array) $before['params'], (array) $after['params']) as $k => $v) {
+                $out['changes']['params.' . $k] = ['from' => $v, 'to' => null];
+            }
+        }
+
+        return $out;
     }
 }

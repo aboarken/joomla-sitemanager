@@ -1,1 +1,230 @@
-<?php \defined("_JEXEC") or die; echo "Site Manager";
+<?php
+
+/**
+ * @package     Site Manager
+ * @copyright   (C) 2026 Site Manager contributors
+ * @license     GNU General Public License version 2 or later; see LICENSE.txt
+ */
+
+\defined('_JEXEC') or die;
+
+use Aboarken\Component\Sitemanager\Administrator\Admin\AdminSupport;
+use Aboarken\Component\Sitemanager\Administrator\Service\Features;
+use Joomla\CMS\HTML\HTMLHelper;
+use Joomla\CMS\Language\Text;
+use Joomla\CMS\Router\Route;
+
+/** @var \Aboarken\Component\Sitemanager\Administrator\View\Dashboard\HtmlView $this */
+$d      = $this->data;
+$action = Route::_('index.php?option=com_sitemanager');
+$token  = HTMLHelper::_('form.token');
+?>
+<div class="sitemanager">
+	<?php if ($d['stopped']) : ?>
+		<div class="alert alert-danger" role="alert">
+			<h2 class="alert-heading h4"><span class="icon-exclamation-triangle" aria-hidden="true"></span> <?php echo Text::_('COM_SITEMANAGER_DASH_STOPPED'); ?></h2>
+			<p><?php echo Text::_('COM_SITEMANAGER_DASH_STOPPED_DESC'); ?></p>
+			<?php if ($d['stopFile']) : ?>
+				<p class="mb-2"><strong><?php echo Text::_('COM_SITEMANAGER_DASH_STOP_FILE_PRESENT'); ?></strong></p>
+			<?php endif; ?>
+			<?php if ($this->canAdmin) : ?>
+				<form action="<?php echo $action; ?>" method="post" class="d-inline">
+					<button type="submit" class="btn btn-outline-danger"><?php echo Text::_('COM_SITEMANAGER_DASH_CLEAR_STOP'); ?></button>
+					<input type="hidden" name="task" value="dashboard.clearStop"><?php echo $token; ?>
+				</form>
+			<?php endif; ?>
+		</div>
+	<?php endif; ?>
+
+	<?php foreach ($d['plugins'] as $p) : ?>
+		<?php if (!$p['enabled']) : ?>
+			<div class="alert alert-warning"><?php echo Text::sprintf('COM_SITEMANAGER_WARN_PLUGIN_OFF', Text::_($p['name'])); ?>
+				<a href="<?php echo Route::_('index.php?option=com_plugins&view=plugins&filter[folder]=' . $p['folder'] . '&filter[search]=' . $p['element']); ?>"><?php echo Text::_('COM_SITEMANAGER_OPEN_PLUGINS'); ?></a>
+			</div>
+		<?php endif; ?>
+	<?php endforeach; ?>
+	<?php if (!$d['urls']['https']) : ?>
+		<div class="alert alert-warning"><?php echo Text::_('COM_SITEMANAGER_WARN_NO_HTTPS'); ?></div>
+	<?php endif; ?>
+
+	<div class="row g-3">
+		<div class="col-lg-7">
+			<div class="card sm-master <?php echo $d['master'] ? 'border-warning' : ''; ?>">
+				<div class="card-body">
+					<h2 class="card-title h4"><?php echo Text::_('COM_SITEMANAGER_DASH_MASTER'); ?></h2>
+					<?php if ($d['master']) : ?>
+						<p class="fs-5"><span class="badge bg-warning text-dark"><?php echo Text::_('COM_SITEMANAGER_DASH_MASTER_IS_ON'); ?></span>
+							<?php if ($d['until'] > 0) : ?>
+								<?php echo Text::sprintf('COM_SITEMANAGER_DASH_UNTIL', HTMLHelper::_('date', gmdate('Y-m-d H:i:s', $d['until']), Text::_('DATE_FORMAT_LC2'))); ?>
+							<?php else : ?>
+								<?php echo Text::_('COM_SITEMANAGER_DASH_UNTIL_OFF'); ?>
+							<?php endif; ?>
+						</p>
+						<div class="alert alert-warning py-2"><?php echo Text::_('COM_SITEMANAGER_WARN_MASTER_ON'); ?></div>
+						<?php if ($this->canAdmin) : ?>
+							<form action="<?php echo $action; ?>" method="post" class="d-inline">
+								<button type="submit" class="btn btn-secondary"><?php echo Text::_('COM_SITEMANAGER_DASH_TURN_OFF'); ?></button>
+								<input type="hidden" name="task" value="dashboard.masterOff"><?php echo $token; ?>
+							</form>
+						<?php endif; ?>
+					<?php else : ?>
+						<p class="fs-5"><span class="badge bg-secondary"><?php echo Text::_('COM_SITEMANAGER_DASH_MASTER_IS_OFF'); ?></span></p>
+						<p><?php echo Text::_('COM_SITEMANAGER_DASH_MASTER_OFF_DESC'); ?></p>
+					<?php endif; ?>
+					<?php if ($this->canAdmin && !$d['stopped']) : ?>
+						<form action="<?php echo $action; ?>" method="post" class="row g-2 align-items-end mt-2">
+							<div class="col-auto">
+								<label for="sm-duration" class="form-label"><?php echo Text::_($d['master'] ? 'COM_SITEMANAGER_DASH_EXTEND' : 'COM_SITEMANAGER_DASH_TURN_ON_FOR'); ?></label>
+								<select id="sm-duration" name="duration" class="form-select">
+									<?php foreach ([3600, 14400, 86400, 604800, 0] as $sec) : ?>
+										<option value="<?php echo $sec; ?>"><?php echo Text::_('COM_SITEMANAGER_DURATION_' . $sec); ?></option>
+									<?php endforeach; ?>
+								</select>
+							</div>
+							<div class="col-auto">
+								<button type="submit" class="btn btn-primary"><?php echo Text::_('COM_SITEMANAGER_DASH_TURN_ON'); ?></button>
+							</div>
+							<input type="hidden" name="task" value="dashboard.masterOn"><?php echo $token; ?>
+						</form>
+					<?php endif; ?>
+				</div>
+			</div>
+		</div>
+		<div class="col-lg-5">
+			<div class="card border-danger h-100">
+				<div class="card-body text-center">
+					<h2 class="card-title h4"><?php echo Text::_('COM_SITEMANAGER_DASH_EMERGENCY'); ?></h2>
+					<p><?php echo Text::_('COM_SITEMANAGER_DASH_EMERGENCY_DESC'); ?></p>
+					<form action="<?php echo $action; ?>" method="post" class="sm-stop-form">
+						<button type="submit" class="btn btn-danger btn-lg sm-stop-button">
+							<span class="icon-power-off" aria-hidden="true"></span> <?php echo Text::_('COM_SITEMANAGER_STOP_NOW'); ?>
+						</button>
+						<input type="hidden" name="task" value="dashboard.stop"><?php echo $token; ?>
+					</form>
+					<p class="small text-muted mt-2"><?php echo Text::_('COM_SITEMANAGER_DASH_STOP_FILE_HINT'); ?></p>
+				</div>
+			</div>
+		</div>
+	</div>
+
+	<div class="row g-3 mt-1">
+		<div class="col-lg-7">
+			<div class="card">
+				<div class="card-body">
+					<h2 class="card-title h4"><?php echo Text::_('COM_SITEMANAGER_DASH_FEATURES'); ?>
+						<a class="btn btn-sm btn-outline-primary float-end" href="<?php echo Route::_('index.php?option=com_sitemanager&view=features'); ?>"><?php echo Text::_('COM_SITEMANAGER_DASH_EDIT_FEATURES'); ?></a>
+					</h2>
+					<ul class="list-unstyled sm-feature-grid">
+						<?php foreach ($d['features'] as $key => $f) : ?>
+							<?php $risk = Features::risk($key); ?>
+							<li class="sm-risk-<?php echo $risk; ?>">
+								<span class="badge bg-<?php echo AdminSupport::riskClass($risk); ?> sm-risk-badge"><?php echo Text::_('COM_SITEMANAGER_RISK_' . strtoupper($risk)); ?></span>
+								<span class="sm-feature-name"><?php echo Text::_('COM_SITEMANAGER_FEATURE_' . strtoupper($key)); ?></span>
+								<span class="badge bg-<?php echo AdminSupport::modeClass($f['mode']); ?> float-end"><?php echo Text::_('COM_SITEMANAGER_MODE_' . strtoupper(Features::modeName($f['mode']))); ?></span>
+							</li>
+						<?php endforeach; ?>
+					</ul>
+				</div>
+			</div>
+		</div>
+		<div class="col-lg-5">
+			<div class="card mb-3">
+				<div class="card-body">
+					<h2 class="card-title h4"><?php echo Text::_('COM_SITEMANAGER_DASH_CONNECTION'); ?></h2>
+					<dl class="mb-0">
+						<dt><?php echo Text::_('COM_SITEMANAGER_REST_URL'); ?></dt>
+						<dd><code class="user-select-all"><?php echo $this->escape($d['urls']['rest']); ?></code></dd>
+						<dt><?php echo Text::_('COM_SITEMANAGER_MCP_URL'); ?></dt>
+						<dd><code class="user-select-all"><?php echo $this->escape($d['urls']['mcp']); ?></code></dd>
+						<dt><?php echo Text::_('COM_SITEMANAGER_DASH_BACKUP_FOLDER'); ?></dt>
+						<dd><code><?php echo $this->escape($d['backupDir']); ?></code>
+							<?php if ($d['backupInside'] === true) : ?>
+								<span class="badge bg-warning text-dark"><?php echo Text::_('COM_SITEMANAGER_BACKUP_INSIDE'); ?></span>
+							<?php elseif ($d['backupInside'] === false) : ?>
+								<span class="badge bg-success"><?php echo Text::_('COM_SITEMANAGER_BACKUP_OUTSIDE'); ?></span>
+							<?php endif; ?>
+						</dd>
+					</dl>
+					<a href="<?php echo Route::_('index.php?option=com_sitemanager&view=connect'); ?>"><?php echo Text::_('COM_SITEMANAGER_DASH_HOW_TO_CONNECT'); ?></a>
+				</div>
+			</div>
+			<div class="card">
+				<div class="card-body">
+					<h2 class="card-title h4"><?php echo Text::_('COM_SITEMANAGER_DASH_DETECTED'); ?></h2>
+					<h3 class="h6"><?php echo Text::_('COM_SITEMANAGER_DASH_TEMPLATES'); ?></h3>
+					<ul>
+						<?php foreach ($d['templates'] as $t) : ?>
+							<li><?php echo $this->escape($t['element']); ?><?php if ($t['default']) : ?> <span class="badge bg-info"><?php echo Text::_('COM_SITEMANAGER_DEFAULT'); ?></span><?php endif; ?></li>
+						<?php endforeach; ?>
+					</ul>
+					<h3 class="h6"><?php echo Text::_('COM_SITEMANAGER_DASH_BUILDERS'); ?></h3>
+					<?php if ($d['builders']) : ?>
+						<ul>
+							<?php foreach ($d['builders'] as $b) : ?>
+								<li><?php echo $this->escape($b['name'] . ' ' . $b['version']); ?></li>
+							<?php endforeach; ?>
+						</ul>
+					<?php else : ?>
+						<p class="text-muted"><?php echo Text::_('COM_SITEMANAGER_NO_BUILDER'); ?></p>
+					<?php endif; ?>
+				</div>
+			</div>
+		</div>
+	</div>
+
+	<div class="row g-3 mt-1">
+		<div class="col-lg-7">
+			<div class="card">
+				<div class="card-body">
+					<h2 class="card-title h4"><?php echo Text::_('COM_SITEMANAGER_DASH_LAST_ACTIONS'); ?>
+						<a class="btn btn-sm btn-outline-primary float-end" href="<?php echo Route::_('index.php?option=com_sitemanager&view=logs'); ?>"><?php echo Text::_('COM_SITEMANAGER_DASH_FULL_LOG'); ?></a>
+					</h2>
+					<?php if (!$d['log']) : ?>
+						<p class="text-muted"><?php echo Text::_('COM_SITEMANAGER_LOG_EMPTY'); ?></p>
+					<?php else : ?>
+						<div class="table-responsive">
+							<table class="table table-sm">
+								<thead><tr>
+									<th scope="col"><?php echo Text::_('COM_SITEMANAGER_LOG_DATE'); ?></th>
+									<th scope="col"><?php echo Text::_('COM_SITEMANAGER_LOG_USER'); ?></th>
+									<th scope="col"><?php echo Text::_('COM_SITEMANAGER_LOG_ACTION'); ?></th>
+									<th scope="col"><?php echo Text::_('COM_SITEMANAGER_LOG_RESULT'); ?></th>
+								</tr></thead>
+								<tbody>
+								<?php foreach ($d['log'] as $r) : ?>
+									<tr>
+										<td class="text-nowrap"><?php echo AdminSupport::date($r->created); ?></td>
+										<td><?php echo $this->escape($r->username); ?></td>
+										<td><code><?php echo $this->escape($r->action); ?></code> <small class="text-muted"><?php echo $this->escape(mb_substr($r->target, 0, 60)); ?></small></td>
+										<td><span class="badge sm-result-<?php echo $this->escape($r->result); ?>"><?php echo Text::_('COM_SITEMANAGER_RESULT_' . strtoupper((string) $r->result)); ?></span></td>
+									</tr>
+								<?php endforeach; ?>
+								</tbody>
+							</table>
+						</div>
+					<?php endif; ?>
+				</div>
+			</div>
+		</div>
+		<div class="col-lg-5">
+			<div class="card">
+				<div class="card-body">
+					<h2 class="card-title h4"><?php echo Text::_('COM_SITEMANAGER_DASH_PENDING'); ?> <span class="badge bg-<?php echo $d['pending'] ? 'warning text-dark' : 'secondary'; ?>"><?php echo \count($d['pending']); ?></span></h2>
+					<?php if ($d['confirmMode'] !== 'approval') : ?>
+						<p class="text-muted small"><?php echo Text::_('COM_SITEMANAGER_APPROVALS_MODE_CODE'); ?></p>
+					<?php endif; ?>
+					<?php if ($d['pending']) : ?>
+						<ul>
+							<?php foreach (\array_slice($d['pending'], 0, 5) as $p) : ?>
+								<li><code><?php echo $this->escape($p->action); ?></code> — <?php echo AdminSupport::date($p->created); ?></li>
+							<?php endforeach; ?>
+						</ul>
+						<a class="btn btn-sm btn-warning" href="<?php echo Route::_('index.php?option=com_sitemanager&view=approvals'); ?>"><?php echo Text::_('COM_SITEMANAGER_DASH_REVIEW_APPROVALS'); ?></a>
+					<?php else : ?>
+						<p class="text-muted"><?php echo Text::_('COM_SITEMANAGER_APPROVALS_NONE'); ?></p>
+					<?php endif; ?>
+				</div>
+			</div>
+		</div>
+	</div>
+</div>

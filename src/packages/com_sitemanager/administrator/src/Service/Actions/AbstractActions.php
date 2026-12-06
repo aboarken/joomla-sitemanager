@@ -97,6 +97,13 @@ abstract class AbstractActions implements ActionProviderInterface
             || $app->getLanguage()->load($component, JPATH_ADMINISTRATOR . '/components/' . $component);
         $app->getLanguage()->load('lib_joomla', JPATH_ADMINISTRATOR);
 
+        // In the API application Joomla does not look in other components' forms folders: add them.
+        foreach (['/forms', '/models/forms'] as $folder) {
+            if (is_dir(JPATH_ADMINISTRATOR . '/components/' . $component . $folder)) {
+                \Joomla\CMS\Form\Form::addFormPath(JPATH_ADMINISTRATOR . '/components/' . $component . $folder);
+            }
+        }
+
         $model = $app->bootComponent($component)->getMVCFactory()->createModel($name, $prefix, $config);
 
         if (!$model) {

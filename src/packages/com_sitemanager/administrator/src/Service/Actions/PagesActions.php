@@ -11,11 +11,189 @@ declare(strict_types=1);
 namespace Aboarken\Component\Sitemanager\Administrator\Service\Actions;
 
 \defined('_JEXEC') or die;
-/** STUB */
+use Aboarken\Component\Sitemanager\Administrator\Service\ApiException;
+use Aboarken\Component\Sitemanager\Administrator\Service\Context;
+use Aboarken\Component\Sitemanager\Administrator\Service\PageBuilder\PageBuilderAdapterInterface;
+use Aboarken\Component\Sitemanager\Administrator\Service\Schema as S;
+
+/**
+ * Feature 9 - Pages made with a page builder (SP Page Builder and other adapters).
+ * The tools exist only when at least one builder is installed.
+ */
 final class PagesActions extends AbstractActions
 {
     public function actions(): array
     {
-        return [];
+        $available = fn (Context $ctx): bool => $this->services->pageBuilders()->detected() !== [];
+        $one       = ['pathVars' => ['builder' => '[a-z0-9_]+', 'id' => '\d+'], 'available' => $available];
+        $builder   = ['builder' => S::str('Page builder id from pages_builders, e.g. sppagebuilder.')];
+        $contentDoc = 'content is the layout in the builder\'s own format (SP Page Builder: list of rows, each {settings, columns: [{settings, addons: [{name, settings}]}]}; read a page first and keep its structure).';
+
+        return [
+            $this->action('pages_builders', 'pages', false, 'GET', 'builders', 'List the page builders installed on this site.', [], [], [$this, 'builders'], ['available' => $available]),
+            $this->action('pages_list', 'pages', false, 'GET', 'pages', 'List pages of a page builder.', [
+                'builder'   => S::str('Page builder id (optional when only one is installed).'),
+                'search'    => S::str('Text in the title.'),
+                'published' => S::enum('1 published, 0 unpublished, -2 trashed (default: all but trashed).', ['1', '0', '-2']),
+                'language'  => S::str('Language code, or * for all languages.'),
+            ] + S::paging(), [], [$this, 'list'], ['available' => $available]),
+            $this->action('pages_get', 'pages', false, 'GET', 'page/:builder/:id', 'Read a page with its full layout and a summary of its sections and add-ons.', $builder + ['id' => S::int('Page ID.')], [], [$this, 'get'], $one),
+            $this->action('pages_update', 'pages', true, 'PUT', 'page/:builder/:id', 'Change a page (only the fields you send): title, content, published, language, access, css, og_title, og_image, og_description, attribs. ' . $contentDoc, $builder + ['id' => S::int('Page ID.')] + self::dataParam('page'), ['data'], [$this, 'update'], $one),
+            $this->action('pages_create', 'pages', true, 'POST', 'page/:builder', 'Create a page: title (required), content, published, language, access... ' . $contentDoc, $builder + self::dataParam('page'), ['data'], [$this, 'create'], ['pathVars' => ['builder' => '[a-z0-9_]+'], 'available' => $available]),
+            $this->action('pages_delete', 'pages', true, 'DELETE', 'page/:builder/:id', 'Delete a page (backed up first; Undo puts it back).', $builder + ['id' => S::int('Page ID.')], [], [$this, 'delete'], $one),
+        ];
+    }
+
+    private function builder(array $p): PageBuilderAdapterInterface
+    {
+        $detected = $this->services->pageBuilders()->detected();
+        $id       = (string) ($p['builder'] ?? '');
+
+        if ($id === '' && \count($detected) === 1) {
+            return reset($detected);
+        }
+
+        if ($id === '') {
+            throw ApiException::badRequest('COM_SITEMANAGER_ERR_PAGE_BUILDER_REQUIRED', implode(', ', array_keys($detected)));
+        }
+
+        return $detected[$id] ?? throw ApiException::notFound('COM_SITEMANAGER_ERR_PAGE_BUILDER', $id);
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    private function page(PageBuilderAdapterInterface $b, int $id): array
+    {
+        return $b->get($id) ?? throw ApiException::notFound('COM_SITEMANAGER_ERR_PAGE_NOT_FOUND', (string) $id);
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    public function builders(array $p, Context $ctx): array
+    {
+        $out = [];
+
+        foreach ($this->services->pageBuilders()->detected() as $b) {
+            $out[] = ['id' => $b->id(), 'name' => $b->name(), 'version' => $b->version(), 'storage' => $b->storage()];
+        }
+
+        return ['items' => $out];
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    public function list(array $p, Context $ctx): array
+    {
+        $b      = $this->builder($p);
+        $limit  = max(1, min(100, (int) ($p['limit'] ?? 20)));
+        $offset = max(0, (int) ($p['offset'] ?? 0));
+        $r      = $b->list(['search' => $p['search'] ?? '', 'published' => $p['published'] ?? '', 'language' => $p['language'] ?? ''], $limit, $offset);
+
+        return ['builder' => $b->id(), 'items' => $r['items'], 'total' => $r['total'], 'limit' => $limit, 'offset' => $offset];
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    public function get(array $p, Context $ctx): array
+    {
+        $b = $this->builder($p);
+
+        return ['builder' => $b->id()] + $this->page($b, (int) $p['id']);
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    public function update(array $p, Context $ctx): array
+    {
+        $b    = $this->builder($p);
+        $id   = (int) $p['id'];
+        $data = self::data($p);
+
+        if (!$data) {
+            throw ApiException::badRequest('COM_SITEMANAGER_ERR_NOTHING_TO_CHANGE');
+        }
+
+        $before = $this->page($b, $id);
+        $b->validate($data, false);
+
+        $compare = array_intersect_key($before, $data);
+        $after   = $data;
+
+        if (isset($after['content']) && \is_string($after['content'])) {
+            $after['content'] = json_decode($after['content'], true);
+        }
+
+        unset($compare['content']);
+        $changes = self::changes($compare, array_diff_key($after, ['content' => 1]));
+
+        if (\array_key_exists('content', $after)) {
+            $was = json_decode((string) json_encode($before['content'] ?? []), true);
+
+            if (json_encode($was) !== json_encode($after['content'])) {
+                $changes['changes']['content'] = [
+                    'from' => ['rows' => \count((array) $was), 'summary' => $before['summary'] ?? null],
+                    'to'   => ['rows' => \count((array) $after['content'])],
+                ];
+            }
+        }
+
+        if ($ctx->dryRun) {
+            return ['builder' => $b->id(), 'id' => $id, 'changes' => $changes];
+        }
+
+        $s = $b->storage();
+        $this->backupRecords($ctx, $s['table'], $s['key'], [$id], 'page=' . $b->id() . '/' . $id);
+        $b->update($id, $data);
+        $cache = $b->clearCache();
+        $page  = $this->page($b, $id);
+
+        return ['builder' => $b->id(), 'id' => $id, 'changes' => $changes, 'title' => $page['title'] ?? '', 'summary' => $page['summary'] ?? null, 'cache_cleared' => $cache];
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    public function create(array $p, Context $ctx): array
+    {
+        $b    = $this->builder($p);
+        $data = self::data($p);
+        $b->validate($data, true);
+
+        if ($ctx->dryRun) {
+            return ['builder' => $b->id(), 'would_create' => array_diff_key($data, ['content' => 1]) + ['content_rows' => \is_array($data['content'] ?? null) ? \count($data['content']) : 0]];
+        }
+
+        $id = $b->create($data);
+        $this->backupCreate($ctx, 'page=' . $b->id() . '/' . $id, 'pages_delete', ['builder' => $b->id(), 'id' => $id]);
+        $page = $this->page($b, $id);
+
+        return ['builder' => $b->id(), 'id' => $id, 'title' => $page['title'] ?? '', 'summary' => $page['summary'] ?? null];
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    public function delete(array $p, Context $ctx): array
+    {
+        $b    = $this->builder($p);
+        $id   = (int) $p['id'];
+        $page = $this->page($b, $id);
+        $out  = ['builder' => $b->id(), 'id' => $id, 'title' => $page['title'] ?? ''];
+
+        if ($ctx->dryRun) {
+            return $out + ['would_delete' => true];
+        }
+
+        $s = $b->storage();
+        $this->backupRecords($ctx, $s['table'], $s['key'], [$id], 'page=' . $b->id() . '/' . $id);
+        $b->delete($id);
+        $b->clearCache();
+
+        return $out + ['deleted' => true];
     }
 }
