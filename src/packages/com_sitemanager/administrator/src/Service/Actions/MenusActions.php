@@ -11,11 +11,239 @@ declare(strict_types=1);
 namespace Aboarken\Component\Sitemanager\Administrator\Service\Actions;
 
 \defined('_JEXEC') or die;
-/** STUB */
-final class MenusActions extends AbstractActions
+use Aboarken\Component\Sitemanager\Administrator\Service\Actions\Support\ContentCrudActions;
+use Aboarken\Component\Sitemanager\Administrator\Service\ApiException;
+use Aboarken\Component\Sitemanager\Administrator\Service\Context;
+use Aboarken\Component\Sitemanager\Administrator\Service\Lang;
+use Aboarken\Component\Sitemanager\Administrator\Service\Schema as S;
+use Joomla\CMS\Component\ComponentHelper;
+use Joomla\CMS\Language\Text;
+use Joomla\CMS\MVC\Model\AdminModel;
+
+/**
+ * Feature 7 - Menus: menus (menu types) and menu items, through com_menus' own models.
+ */
+final class MenusActions extends ContentCrudActions
 {
     public function actions(): array
     {
-        return [];
+        return array_merge(
+            $this->crud($this->menus()),
+            $this->crud($this->items()),
+            [
+                $this->action('menus_types_list', 'menus', false, 'GET', 'menus/types', 'List the menu item types that can be created (component views, URL, alias, separator, heading), with the link to use for each.', [
+                    'client_id' => S::enum('0 = site (default), 1 = administrator.', [0, 1], 'integer'),
+                ], [], [$this, 'types']),
+            ]
+        );
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    private function menus(): array
+    {
+        $client = ['client_id' => S::enum('0 = site menus (default), 1 = administrator menus.', [0, 1], 'integer')];
+
+        return [
+            'tool' => 'menus', 'path' => 'menus', 'label' => 'menu', 'feature' => 'menus',
+            'component' => 'com_menus', 'list' => 'Menus', 'item' => 'Menu',
+            'table' => '#__menu_types', 'key' => 'id', 'states' => false,
+            'params' => $client,
+            'filters' => ['search' => [S::str('Text in the title or menu type.'), 'search']],
+            'listStates' => fn (array $p) => ['client_id' => (int) ($p['client_id'] ?? 0)],
+            'itemStates' => static fn (AdminModel $m, array $p) => $m->setState('client_id', (int) ($p['client_id'] ?? 0)),
+            'defaults' => fn (array $p) => ['client_id' => (int) ($p['client_id'] ?? 0)],
+            'forced'   => ['client_id'],
+            'scope'    => fn (array $p) => ['client_id', \array_key_exists('client_id', $p) ? (int) $p['client_id'] : null],
+            'map' => static fn (array $r) => self::only($r, ['id', 'menutype', 'title', 'description', 'client_id', 'count_published', 'count_unpublished', 'count_trashed']),
+            // Deleting a menu deletes its items too: back them up, and rebuild the tree on Undo
+            'beforeChange' => function (Context $ctx, int $id, string $op, array $p, ?array $before): void {
+                if ($op !== 'delete' || !$before) {
+                    return;
+                }
+
+                $db   = $this->services->db();
+                $rows = $db->setQuery(
+                    $db->createQuery()->select('*')->from($db->quoteName('#__menu'))
+                        ->where($db->quoteName('menutype') . ' = ' . $db->quote((string) $before['menutype']))
+                )->loadAssocList();
+
+                if ($rows) {
+                    $this->services->backups()->backupAction($ctx, 'menu ' . $id . ' tree', 'menus_items_rebuild', []);
+                    $this->services->backups()->backupRows($ctx, '#__menu', 'id', $rows, 'menu ' . $id . ' items');
+                }
+
+                // Joomla also deletes the menu modules (mod_menu) that show this menu
+                $modules = $db->setQuery(
+                    $db->createQuery()->select('*')->from($db->quoteName('#__modules'))
+                        ->where($db->quoteName('module') . ' = ' . $db->quote('mod_menu'))
+                        ->where($db->quoteName('params') . ' LIKE ' . $db->quote('%"menutype":' . json_encode((string) $before['menutype']) . '%'))
+                )->loadAssocList();
+
+                if ($modules) {
+                    $this->services->backups()->backupRows($ctx, '#__modules', 'id', $modules, 'menu ' . $id . ' modules');
+                }
+            },
+        ];
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    private function items(): array
+    {
+        return [
+            'tool' => 'menus_items', 'path' => 'menus/items', 'label' => 'menu item', 'feature' => 'menus',
+            'component' => 'com_menus', 'list' => 'Items', 'item' => 'Item',
+            'table' => '#__menu', 'key' => 'id', 'stateField' => 'published', 'deleteNeedsTrash' => true, 'rebuild' => true,
+            'filters' => [
+                'menutype'  => [S::str('Only items of this menu (menu type, e.g. mainmenu).'), 'menutype'],
+                'client_id' => [S::enum('0 = site (default), 1 = administrator.', [0, 1], 'integer'), 'client_id'],
+                'search'    => [S::str('Text in the title, alias or link.'), 'search'],
+                'published' => [S::enum('State.', ['published', 'unpublished', 'trashed', 'all']), 'published'],
+                'level'     => [S::int('Maximum depth.'), 'level'],
+                'parent_id' => [S::int('Only children of this item.'), 'parent_id'],
+                'language'  => [S::str('Language tag.'), 'language'],
+                'access'    => [S::int('Only this access level.'), 'access'],
+            ],
+            'listStates' => static fn (array $p) => ['filter.client_id' => (int) ($p['client_id'] ?? 0)],
+            'itemStates' => fn (AdminModel $m, array $p, ?int $id) => $this->itemState($m, $p, $id),
+            'defaults' => fn () => ['parent_id' => 1, 'published' => 1, 'language' => '*', 'type' => 'component', 'browserNav' => 0],
+            'prepare'  => fn (array $data, ?array $before) => $this->prepareItem($data, $before),
+            'map' => static fn (array $r) => self::only($r, ['id', 'menutype', 'menutype_title', 'title', 'alias', 'path', 'link', 'type', 'published', 'parent_id',
+                'level', 'lft', 'home', 'language', 'access', 'access_level', 'component_id', 'browserNav', 'client_id', 'checked_out']),
+            // Joomla merges the link's request arguments into params when it loads an item; show params as stored
+            'clean' => static function (array $item): array {
+                if (\is_array($item['params'] ?? null) && \is_array($item['request'] ?? null)) {
+                    $item['params'] = array_diff_key($item['params'], $item['request'] + ['option' => 1]);
+                }
+
+                return $item;
+            },
+        ];
+    }
+
+    /**
+     * The menu item model reads its type, link, menu and client from its state (normally from the request).
+     */
+    private function itemState(AdminModel $m, array $p, ?int $id): void
+    {
+        $data = \is_array($p['data'] ?? null) ? $p['data'] : [];
+        $row  = null;
+
+        if ($id) {
+            $table = $m->getTable();
+
+            if ($table->load($id)) {
+                $row = $table;
+            }
+        }
+
+        $menutype = (string) ($data['menutype'] ?? $row->menutype ?? '');
+        $clientId = $row->client_id ?? null;
+        $typeId   = 0;
+
+        if ($menutype !== '') {
+            $db  = $this->services->db();
+            $obj = $db->setQuery(
+                $db->createQuery()->select($db->quoteName(['id', 'client_id']))->from($db->quoteName('#__menu_types'))
+                    ->where($db->quoteName('menutype') . ' = ' . $db->quote($menutype))
+            )->loadObject();
+
+            if (!$obj && !$row) {
+                throw new ApiException(422, 'validation_failed', Lang::t('COM_SITEMANAGER_ERR_MENUTYPE', $menutype));
+            }
+
+            if ($obj) {
+                $typeId   = (int) $obj->id;
+                $clientId ??= (int) $obj->client_id;
+            }
+        }
+
+        $m->setState('item.id', $id ?: 0);
+        $m->setState('item.menutype', $menutype);
+        $m->setState('item.menutypeid', $typeId);
+        $m->setState('item.client_id', (int) ($clientId ?? ($data['client_id'] ?? 0)));
+        $m->setState('item.parent_id', (int) ($data['parent_id'] ?? $row->parent_id ?? 1));
+
+        $type = $data['type'] ?? ($row->type ?? 'component');
+        $m->setState('item.type', $type);
+
+        $link = $data['link'] ?? ($row->link ?? null);
+
+        if ($link) {
+            $m->setState('item.link', $link);
+        }
+    }
+
+    /**
+     * @param  array<string, mixed>  $data
+     * @param  array<string, mixed>|null  $before
+     *
+     * @return array<string, mixed>
+     */
+    private function prepareItem(array $data, ?array $before): array
+    {
+        $type = (string) ($data['type'] ?? 'component');
+
+        if ($type === 'component' && !empty($data['link'])) {
+            parse_str((string) parse_url(htmlspecialchars_decode((string) $data['link']), PHP_URL_QUERY), $args);
+
+            if (empty($args['option'])) {
+                throw new ApiException(422, 'validation_failed', Lang::t('COM_SITEMANAGER_ERR_MENU_LINK'));
+            }
+
+            $component = ComponentHelper::getComponent((string) $args['option'], true);
+
+            if (empty($component->id)) {
+                throw new ApiException(422, 'validation_failed', Lang::t('COM_SITEMANAGER_ERR_MENU_LINK'));
+            }
+
+            $data['component_id'] = (int) $component->id;
+
+            // A new link replaces the stored request variables
+            if ($before !== null && ($before['link'] ?? '') !== $data['link']) {
+                $data['request'] = $args;
+            } elseif ($before === null) {
+                $data['request'] = $args;
+            }
+        }
+
+        return $data;
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    public function types(array $p, Context $ctx): array
+    {
+        /** @var \Joomla\Component\Menus\Administrator\Model\MenutypesModel $model */
+        $model = $this->model('com_menus', 'Menutypes');
+        $model->setState('client_id', (int) ($p['client_id'] ?? 0));
+        $out  = [];
+        $lang = \Joomla\CMS\Factory::getApplication()->getLanguage();
+
+        foreach ((array) $model->getTypeOptions() as $component => $options) {
+            $lang->load($component . '.sys', JPATH_ADMINISTRATOR) || $lang->load($component . '.sys', JPATH_ADMINISTRATOR . '/components/' . $component);
+            $lang->load($component, JPATH_SITE) || $lang->load($component, JPATH_SITE . '/components/' . $component);
+
+            foreach ((array) $options as $o) {
+                $request = (array) ($o->request ?? []);
+                $out[]   = [
+                    'component'   => (string) $component,
+                    'title'       => Text::_((string) ($o->title ?? '')),
+                    'description' => trim(strip_tags(Text::_((string) ($o->description ?? '')))),
+                    'type'        => 'component',
+                    'link'        => $request ? 'index.php?' . http_build_query($request) : '',
+                ];
+            }
+        }
+
+        foreach (['url', 'alias', 'separator', 'heading'] as $special) {
+            $out[] = ['component' => 'system', 'title' => $special, 'description' => '', 'type' => $special, 'link' => $special === 'url' ? 'https://...' : ''];
+        }
+
+        return ['items' => $out, 'total' => \count($out)];
     }
 }

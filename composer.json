@@ -1,0 +1,23 @@
+{
+    "name": "aboarken/joomla-sitemanager",
+    "description": "Site Manager for Joomla 6: secure REST API and MCP server with a feature switchboard",
+    "type": "project",
+    "license": "GPL-2.0-or-later",
+    "require": {
+        "php": "^8.3"
+    },
+    "require-dev": {
+        "phpunit/phpunit": "^11.5",
+        "joomla/database": "^4.0",
+        "joomla/registry": "^4.0"
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "Aboarken\\Component\\Sitemanager\\Administrator\\": "src/packages/com_sitemanager/administrator/src/",
+            "Aboarken\\Component\\Sitemanager\\Tests\\": "tests/"
+        }
+    },
+    "config": {
+        "sort-packages": true
+    }
+}

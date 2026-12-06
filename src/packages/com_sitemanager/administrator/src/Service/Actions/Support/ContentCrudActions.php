@@ -1,0 +1,562 @@
+<?php
+
+/**
+ * @package     Site Manager
+ * @copyright   (C) 2026 Site Manager contributors
+ * @license     GNU General Public License version 2 or later; see LICENSE.txt
+ */
+
+declare(strict_types=1);
+
+namespace Aboarken\Component\Sitemanager\Administrator\Service\Actions\Support;
+
+\defined('_JEXEC') or die;
+use Aboarken\Component\Sitemanager\Administrator\Service\Actions\AbstractActions;
+use Aboarken\Component\Sitemanager\Administrator\Service\ApiException;
+use Aboarken\Component\Sitemanager\Administrator\Service\Context;
+use Aboarken\Component\Sitemanager\Administrator\Service\Lang;
+use Aboarken\Component\Sitemanager\Administrator\Service\Schema as S;
+use Joomla\CMS\Factory;
+use Joomla\CMS\MVC\Model\AdminModel;
+use Joomla\CMS\MVC\Model\ListModel;
+
+/**
+ * Generic list / get / create / update / delete / state / check-in actions for records that Joomla manages with a
+ * list model and an admin model (articles, categories, menus, modules...). Used by the Content, Menus and Modules
+ * features, so every Joomla rule, event and plugin trigger still runs.
+ *
+ * A spec is an array with these keys:
+ * - tool        Tool name prefix, e.g. content_articles
+ * - path        REST path, e.g. content/articles
+ * - label       Name of one record, e.g. article
+ * - feature     Feature key
+ * - component   e.g. com_content
+ * - list, item  List model and admin model names, e.g. Articles, Article
+ * - table, key  Database table and key, e.g. #__content, id
+ * - filters     param => [schema, state key]
+ * - params      Extra parameters for every action (e.g. extension, context, client_id): param => schema
+ * - listStates  fn(array $p): array state => value (extra states of the list model)
+ * - itemStates  fn(AdminModel $model, array $p, ?int $id): void (prepare the admin model)
+ * - defaults    fn(array $p): array (values added to "data" on create)
+ * - prepare     fn(array $data, ?array $before, array $p): array (adjust data before validation)
+ * - map         fn(array $row): array (list rows)
+ * - clean       fn(array $item): array (single items)
+ * - formPath    Extra form path
+ * - states      bool: add a state action (publish / unpublish / archive / trash) and a check-in action
+ * - beforeChange fn(Context $ctx, int $id, string $op, array $p, ?array $before): void (extra backups, before the row backup)
+ * - scope       fn(array $p): [field, value] records must match (e.g. extension, context, client_id)
+ * - forced      Keys of defaults() that always win over the client's data
+ * - deleteNeedsTrash  bool (Joomla only deletes trashed records): delete trashes first
+ * - rebuild     bool: the table is a nested set (categories, tags, menu items). Adds a rebuild action, and every
+ *               update/delete records a rebuild as part of its Undo, so restored rows get valid tree values.
+ */
+abstract class ContentCrudActions extends AbstractActions
+{
+    public const STATE_VALUES = ['published' => 1, 'unpublished' => 0, 'archived' => 2, 'trashed' => -2];
+
+    /**
+     * @param  array<string, mixed>  $spec
+     *
+     * @return list<\Aboarken\Component\Sitemanager\Administrator\Service\ActionDefinition>
+     */
+    protected function crud(array $spec): array
+    {
+        $t      = $spec['tool'];
+        $path   = $spec['path'];
+        $label  = $spec['label'];
+        $f      = $spec['feature'];
+        $extra  = $spec['params'] ?? [];
+        $filters = [];
+
+        foreach ($spec['filters'] ?? [] as $name => $def) {
+            $filters[$name] = $def[0];
+        }
+
+        $idVar = ['pathVars' => ['id' => '(\d+)']];
+        $id    = ['id' => S::int('ID of the ' . $label . '.')];
+
+        $actions = [
+            $this->action($t . '_list', $f, false, 'GET', $path, 'List ' . $label . ' records with filters.', $extra + $filters + [
+                'ordering'  => S::str('Column to sort on (as in the Joomla admin list).'),
+                'direction' => S::enum('Sort direction.', ['asc', 'desc']),
+            ] + S::paging(), [], fn ($p, $c) => $this->crudList($spec, $p)),
+            $this->action($t . '_get', $f, false, 'GET', $path . '/:id', 'Get one ' . $label . ' with all its fields.', $extra + $id, ['id'],
+                fn ($p, $c) => $this->crudGet($spec, $p), $idVar),
+            $this->action($t . '_create', $f, true, 'POST', $path, 'Create a ' . $label . ' through Joomla\'s own model (validation, events and plugins run).', $extra + self::dataParam($label), ['data'],
+                fn ($p, $c) => $this->crudCreate($spec, $p, $c)),
+            $this->action($t . '_update', $f, true, 'PATCH', $path . '/:id', 'Change a ' . $label . '. Send only the fields to change in "data"; the old version is backed up.', $extra + $id + self::dataParam($label), ['id', 'data'],
+                fn ($p, $c) => $this->crudUpdate($spec, $p, $c), $idVar + ['idempotent' => true]),
+            $this->action($t . '_delete', $f, true, 'DELETE', $path . '/:id', 'Delete a ' . $label . ($spec['deleteNeedsTrash'] ?? false ? ' (it is trashed first, as Joomla requires)' : '') . '. It is backed up first.', $extra + $id, ['id'],
+                fn ($p, $c) => $this->crudDelete($spec, $p, $c), $idVar),
+        ];
+
+        if ($spec['states'] ?? true) {
+            $actions[] = $this->action($t . '_state', $f, true, 'PATCH', $path . '/state', 'Publish, unpublish, archive or trash ' . $label . ' records.', $extra + [
+                'ids'   => S::arr('IDs of the records.', ['type' => 'integer']),
+                'state' => S::enum('New state.', array_keys(self::STATE_VALUES)),
+            ], ['ids', 'state'], fn ($p, $c) => $this->crudState($spec, $p, $c), ['target' => 'state', 'idempotent' => true]);
+            $actions[] = $this->action($t . '_checkin', $f, true, 'PATCH', $path . '/checkin', 'Check in (unlock) ' . $label . ' records left checked out.', $extra + [
+                'ids' => S::arr('IDs of the records.', ['type' => 'integer']),
+            ], ['ids'], fn ($p, $c) => $this->crudCheckin($spec, $p, $c), ['idempotent' => true]);
+        }
+
+        if ($spec['rebuild'] ?? false) {
+            $actions[] = $this->action($t . '_rebuild', $f, true, 'PATCH', $path . '/rebuild', 'Rebuild the ' . $label . ' tree (repairs the nested-set values, like the Rebuild button in the Joomla admin).', $extra, [],
+                fn ($p, $c) => $this->crudRebuild($spec, $p, $c), ['idempotent' => true]);
+        }
+
+        return $actions;
+    }
+
+    /**
+     * @param  array<string, mixed>  $spec
+     *
+     * @return array<string, mixed>
+     */
+    protected function crudRebuild(array $spec, array $p, Context $ctx): array
+    {
+        if ($ctx->dryRun) {
+            return ['would_rebuild' => $spec['label'] . ' tree'];
+        }
+
+        $model = $this->itemModel($spec, $p, null);
+
+        if (!$model->rebuild()) {
+            throw new ApiException(422, 'rebuild_failed', $this->modelError($model));
+        }
+
+        return ['rebuilt' => true];
+    }
+
+    /**
+     * Nested sets: Undo restores rows, then rebuilds the tree.
+     *
+     * @param  array<string, mixed>  $spec
+     */
+    protected function backupRebuild(array $spec, array $p, Context $ctx, string $target): void
+    {
+        if (!($spec['rebuild'] ?? false) || $ctx->dryRun) {
+            return;
+        }
+
+        $params = array_intersect_key($p, $spec['params'] ?? []);
+        $this->services->backups()->backupAction($ctx, $target, $spec['tool'] . '_rebuild', $params);
+    }
+
+    // ------------------------------------------------------------------ models
+
+    /**
+     * @param  array<string, mixed>  $spec
+     */
+    protected function itemModel(array $spec, array $p, ?int $id = null): AdminModel
+    {
+        /** @var AdminModel $model */
+        $model = $this->model($spec['component'], $spec['item']);
+        $model->setState($model->getName() . '.id', $id ?: 0);
+
+        if (isset($spec['itemStates'])) {
+            $spec['itemStates']($model, $p, $id);
+        }
+
+        return $model;
+    }
+
+    /**
+     * @param  array<string, mixed>  $spec
+     */
+    /**
+     * Why Joomla refused: the model error, or else the error messages plugins put in the message queue.
+     */
+    protected function reason(object $model, string $fallbackKey): string
+    {
+        $msg = $this->modelError($model);
+
+        if ($msg !== Lang::t('COM_SITEMANAGER_ERR_SAVE_FAILED')) {
+            return $msg;
+        }
+
+        $out = [];
+
+        foreach (Factory::getApplication()->getMessageQueue(true) as $m) {
+            if (\in_array($m['type'] ?? '', ['error', 'danger', 'warning'], true)) {
+                $out[] = trim(strip_tags((string) $m['message']));
+            }
+        }
+
+        return $out ? implode(' ', array_unique($out)) : Lang::t($fallbackKey);
+    }
+
+    /**
+     * @param  array<string, mixed>  $spec
+     * @param  array<string, mixed>|null  $item
+     *
+     * @return array<string, mixed>|null
+     */
+    protected function view(array $spec, ?array $item): ?array
+    {
+        if ($item === null) {
+            return null;
+        }
+
+        unset($item['typeAlias'], $item['tagsHelper']);
+
+        return isset($spec['clean']) ? $spec['clean']($item) : $item;
+    }
+
+    /**
+     * The admin forms always post every text field, at least as an empty string. Clients of the API send only what
+     * they need, so fill empty strings into text columns that do not allow NULL (PostgreSQL refuses NULL there).
+     *
+     * @param  array<string, mixed>  $spec
+     * @param  array<string, mixed>  $data
+     *
+     * @return array<string, mixed>
+     */
+    protected function fillText(array $spec, array $data): array
+    {
+        $db = $this->services->db();
+
+        foreach ($db->getTableColumns($spec['table'], false) as $name => $col) {
+            $col  = (array) $col;
+            $type = strtolower((string) ($col['Type'] ?? $col['type'] ?? ''));
+
+            if (($data[$name] ?? null) === null && strtoupper((string) ($col['Null'] ?? $col['null'] ?? 'YES')) === 'NO' && ($col['Default'] ?? null) === null
+                && preg_match('/char|text/', $type)) {
+                $data[$name] = '';
+            }
+        }
+
+        return $data;
+    }
+
+    /**
+     * The API application does not know the administrator form folder of the component, so add it.
+     *
+     * @param  array<string, mixed>  $spec
+     */
+    protected function formPath(array $spec): string
+    {
+        return $spec['formPath'] ?? JPATH_ADMINISTRATOR . '/components/' . $spec['component'] . '/forms';
+    }
+
+    /**
+     * @param  array<string, mixed>  $spec
+     */
+    protected function listModel(array $spec): ListModel
+    {
+        /** @var ListModel $model */
+        $model = $this->model($spec['component'], $spec['list']);
+
+        return $model;
+    }
+
+    // ------------------------------------------------------------------ handlers
+
+    /**
+     * @param  array<string, mixed>  $spec
+     *
+     * @return array<string, mixed>
+     */
+    protected function crudList(array $spec, array $p): array
+    {
+        $states = isset($spec['listStates']) ? $spec['listStates']($p) : [];
+
+        foreach ($spec['filters'] ?? [] as $name => $def) {
+            if (\array_key_exists($name, $p) && $p[$name] !== null && $p[$name] !== '') {
+                $value = $p[$name];
+
+                if (\is_bool($value)) {
+                    $value = (int) $value;
+                }
+
+                if ($name === 'state' || $name === 'published') {
+                    $value = $value === 'all' ? '*' : (\is_string($value) && isset(self::STATE_VALUES[$value]) ? self::STATE_VALUES[$value] : $value);
+                }
+
+                $states[$def[1]] = $value;
+            }
+        }
+
+        // listFromModel prefixes "filter." when the key has no dot
+        return $this->listFromModel($this->listModel($spec), $states, $p, $spec['map'] ?? null);
+    }
+
+    /**
+     * @param  array<string, mixed>  $spec
+     *
+     * @return array<string, mixed>
+     */
+    protected function crudGet(array $spec, array $p): array
+    {
+        $id   = (int) $p['id'];
+        $item = $this->getItem($this->itemModel($spec, $p, $id), $id);
+        $this->assertScope($spec, $item, $p);
+
+        return $this->view($spec, $item);
+    }
+
+    /**
+     * Records of another extension/context/client must not be reached through the wrong tool.
+     *
+     * @param  array<string, mixed>  $spec
+     * @param  array<string, mixed>  $item
+     */
+    protected function assertScope(array $spec, array $item, array $p): void
+    {
+        if (isset($spec['scope'])) {
+            [$field, $value] = $spec['scope']($p);
+
+            if ($value !== null && isset($item[$field]) && (string) $item[$field] !== (string) $value) {
+                throw ApiException::notFound();
+            }
+        }
+    }
+
+    /**
+     * @param  array<string, mixed>  $spec
+     *
+     * @return array<string, mixed>
+     */
+    protected function crudCreate(array $spec, array $p, Context $ctx): array
+    {
+        $data = self::data($p);
+        unset($data['id']);
+
+        if (isset($spec['defaults'])) {
+            $defaults = $spec['defaults']($p);
+            $data     = array_merge($data + $defaults, array_intersect_key($defaults, array_flip($spec['forced'] ?? [])));
+        }
+
+        $model = $this->itemModel($spec, $p, null);
+        $prep  = $this->saveItem($model, null, $data, $this->formPath($spec), $this->preparer($spec, $p));
+
+        if ($ctx->dryRun) {
+            return self::changes(null, $prep['data'], $spec['hide'] ?? []);
+        }
+
+        $id = $this->commitSave($model, $this->fillText($spec, $prep['data']));
+
+        if ($id < 1) {
+            throw new ApiException(422, 'save_failed', Lang::t('COM_SITEMANAGER_ERR_SAVE_FAILED'));
+        }
+
+        $undo = ['id' => $id];
+
+        foreach (array_keys($spec['params'] ?? []) as $k) {
+            if (isset($p[$k])) {
+                $undo[$k] = $p[$k];
+            }
+        }
+
+        $this->backupCreate($ctx, $spec['label'] . ' ' . $id, $spec['tool'] . '_delete', $undo);
+        $item = $this->getItem($this->itemModel($spec, $p, $id), $id);
+
+        return ['id' => $id, 'created' => true, 'item' => $this->view($spec, $item)];
+    }
+
+    /**
+     * @param  array<string, mixed>  $spec
+     *
+     * @return array<string, mixed>
+     */
+    protected function crudUpdate(array $spec, array $p, Context $ctx): array
+    {
+        $id      = (int) $p['id'];
+        $changes = self::data($p);
+        unset($changes['id']);
+
+        $model = $this->itemModel($spec, $p, $id);
+        $this->assertScope($spec, $this->getItem($this->itemModel($spec, $p, $id), $id), $p);
+        $prep = $this->saveItem($model, $id, $changes, $this->formPath($spec), $this->preparer($spec, $p, $changes));
+
+        if ($ctx->dryRun) {
+            return ['id' => $id] + self::changes($this->view($spec, $prep['before']), array_intersect_key($this->view($spec, $prep['data']), $changes), $spec['hide'] ?? []);
+        }
+
+        if (isset($spec['beforeChange'])) {
+            $spec['beforeChange']($ctx, $id, 'update', $p, $prep['before']);
+        }
+
+        $this->backupRebuild($spec, $p, $ctx, $spec['label'] . ' ' . $id);
+
+        $this->backupRecords($ctx, $spec['table'], $spec['key'], [$id], $spec['label'] . ' ' . $id);
+        $this->commitSave($model, $prep['data']);
+        $item = $this->getItem($this->itemModel($spec, $p, $id), $id);
+
+        return ['id' => $id, 'updated' => true, 'changes' => self::changes($this->view($spec, $prep['before']), array_intersect_key($this->view($spec, $item), $changes), $spec['hide'] ?? [])['changes'] ?? [], 'item' => $this->view($spec, $item)];
+    }
+
+    /**
+     * @param  array<string, mixed>  $spec
+     *
+     * @return array<string, mixed>
+     */
+    protected function crudDelete(array $spec, array $p, Context $ctx): array
+    {
+        $id     = (int) $p['id'];
+        $model  = $this->itemModel($spec, $p, $id);
+        $before = $this->getItem($model, $id);
+        $this->assertScope($spec, $before, $p);
+        $title  = (string) ($before['title'] ?? $before['name'] ?? '');
+        $stateField = $spec['stateField'] ?? 'published';
+
+        if ($ctx->dryRun) {
+            return ['id' => $id, 'title' => $title, 'would_delete' => true, 'trashed_first' => ($spec['deleteNeedsTrash'] ?? false) && (int) ($before[$stateField] ?? 0) !== -2];
+        }
+
+        // Joomla deletes the record's permissions asset too. Undo restores the row, then saves the record once
+        // through the update action, which makes Joomla create a fresh asset (with default permissions).
+        $nameField = isset($before['title']) ? 'title' : (isset($before['name']) ? 'name' : null);
+
+        if (!empty($before['asset_id']) && $nameField) {
+            $this->services->backups()->backupAction($ctx, $spec['label'] . ' ' . $id . ' permissions', $spec['tool'] . '_update',
+                array_intersect_key($p, $spec['params'] ?? []) + ['id' => $id, 'data' => [$nameField => $before[$nameField]]]);
+        }
+
+        if (isset($spec['beforeChange'])) {
+            $spec['beforeChange']($ctx, $id, 'delete', $p, $before);
+        }
+
+        $this->backupRebuild($spec, $p, $ctx, $spec['label'] . ' ' . $id);
+
+        $this->backupRecords($ctx, $spec['table'], $spec['key'], [$id], $spec['label'] . ' ' . $id);
+
+        if (($spec['deleteNeedsTrash'] ?? false) && (int) ($before[$stateField] ?? 0) !== -2) {
+            $pks = [$id];
+
+            if (!$model->publish($pks, -2)) {
+                throw new ApiException(422, 'delete_failed', $this->modelError($model));
+            }
+
+            $model = $this->itemModel($spec, $p, $id);
+        }
+
+        $pks = [$id];
+
+        $ok = $model->delete($pks);
+
+        // AdminModel::delete() can also return true when the record was skipped for lack of permission
+        if (!$ok || $this->recordExists($spec, $id)) {
+            throw new ApiException(409, 'delete_refused', $this->reason($model, 'COM_SITEMANAGER_ERR_DELETE_REFUSED'));
+        }
+
+        return ['id' => $id, 'title' => $title, 'deleted' => true];
+    }
+
+    /**
+     * @param  array<string, mixed>  $spec
+     *
+     * @return array<string, mixed>
+     */
+    protected function crudState(array $spec, array $p, Context $ctx): array
+    {
+        $ids   = $this->ids($p);
+        $value = self::STATE_VALUES[(string) $p['state']];
+        $model = $this->itemModel($spec, $p, null);
+
+        foreach ($ids as $id) {
+            $this->assertScope($spec, $this->getItem($this->itemModel($spec, $p, $id), $id), $p);
+        }
+
+        if ($ctx->dryRun) {
+            return ['ids' => $ids, 'state' => $p['state'], 'would_change' => \count($ids)];
+        }
+
+        $this->backupRecords($ctx, $spec['table'], $spec['key'], $ids, $spec['label'] . ' state');
+        $pks = $ids;
+
+        if (!$model->publish($pks, $value)) {
+            throw new ApiException(409, 'state_refused', $this->reason($model, 'COM_SITEMANAGER_ERR_STATE_REFUSED'));
+        }
+
+        return ['ids' => $ids, 'state' => $p['state'], 'changed' => true];
+    }
+
+    /**
+     * @param  array<string, mixed>  $spec
+     *
+     * @return array<string, mixed>
+     */
+    protected function crudCheckin(array $spec, array $p, Context $ctx): array
+    {
+        $ids = $this->ids($p);
+
+        if ($ctx->dryRun) {
+            return ['ids' => $ids, 'would_check_in' => \count($ids)];
+        }
+
+        $this->backupRecords($ctx, $spec['table'], $spec['key'], $ids, $spec['label'] . ' check-in');
+        $model = $this->itemModel($spec, $p, null);
+        $count = $model->checkin($ids);
+
+        if ($count === false) {
+            throw new ApiException(422, 'checkin_failed', $this->modelError($model));
+        }
+
+        return ['ids' => $ids, 'checked_in' => (int) $count];
+    }
+
+    // ------------------------------------------------------------------ helpers
+
+    /**
+     * @return list<int>
+     */
+    protected function ids(array $p): array
+    {
+        $ids = array_values(array_unique(array_filter(array_map('intval', (array) ($p['ids'] ?? [])))));
+
+        if (!$ids) {
+            throw ApiException::badRequest('COM_SITEMANAGER_ERR_PARAM_REQUIRED', 'ids');
+        }
+
+        if (\count($ids) > 500) {
+            throw ApiException::badRequest('COM_SITEMANAGER_ERR_TOO_MANY_IDS', 500);
+        }
+
+        return $ids;
+    }
+
+    /**
+     * @param  array<string, mixed>  $spec
+     */
+    protected function recordExists(array $spec, int $id): bool
+    {
+        $db = $this->services->db();
+
+        return (int) $db->setQuery(
+            $db->createQuery()->select('COUNT(*)')->from($db->quoteName($spec['table']))
+                ->where($db->quoteName($spec['key']) . ' = ' . $id)
+        )->loadResult() > 0;
+    }
+
+    /**
+     * @param  array<string, mixed>  $spec
+     * @param  array<string, mixed>  $changes
+     */
+    protected function preparer(array $spec, array $p, array $changes = []): ?\Closure
+    {
+        if (!isset($spec['prepare'])) {
+            return null;
+        }
+
+        return static fn (array $data, ?array $before) => $spec['prepare']($data, $before, $p, $changes);
+    }
+
+    /**
+     * Comma separated id list or list of ids → list<int>.
+     *
+     * @return list<int>
+     */
+    protected static function intList(mixed $value): array
+    {
+        if (\is_string($value)) {
+            $value = explode(',', $value);
+        }
+
+        if (\is_array($value) && isset($value['tags']) && \is_string($value['tags'])) {
+            $value = explode(',', $value['tags']);
+        }
+
+        return \is_array($value) ? array_values(array_filter(array_map('intval', $value))) : [];
+    }
+}
