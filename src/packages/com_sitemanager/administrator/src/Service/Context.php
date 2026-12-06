@@ -1,0 +1,53 @@
+<?php
+
+/**
+ * @package     Site Manager
+ * @copyright   (C) 2026 Site Manager contributors
+ * @license     GNU General Public License version 2 or later; see LICENSE.txt
+ */
+
+declare(strict_types=1);
+
+namespace Aboarken\Component\Sitemanager\Administrator\Service;
+
+\defined('_JEXEC') or die;
+/**
+ * Who is calling, from where, and how. Created once per request and passed to every action.
+ */
+final class Context
+{
+    /** Short description of what the request touches, for the activity log */
+    public string $target = '';
+
+    /** @var list<int> Backups made during this request */
+    public array $backupIds = [];
+
+    /** The action being run */
+    public string $action = '';
+
+    public string $feature = '';
+
+    /** Set while a restore runs, so nested actions skip confirmation */
+    public bool $internal = false;
+
+    /**
+     * @param  list<int>  $groups  The user's authorised groups
+     */
+    public function __construct(
+        public readonly int $userId,
+        public readonly string $username,
+        public readonly array $groups,
+        public readonly string $ip,
+        public readonly string $transport,
+        public readonly string $tokenHash = '',
+        public bool $dryRun = false,
+        public ?string $confirm = null,
+        public readonly bool $https = true
+    ) {
+    }
+
+    public function isSuperUser(): bool
+    {
+        return \in_array(8, $this->groups, true);
+    }
+}
