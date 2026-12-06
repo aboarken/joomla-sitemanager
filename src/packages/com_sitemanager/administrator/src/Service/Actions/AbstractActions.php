@@ -136,7 +136,7 @@ abstract class AbstractActions implements ActionProviderInterface
         }
 
         if (!empty($params['ordering'])) {
-            $model->setState('list.ordering', (string) $params['ordering']);
+            $model->setState('list.ordering', self::safeOrdering($model, (string) $params['ordering']));
         }
 
         if (!empty($params['direction'])) {
@@ -149,7 +149,8 @@ abstract class AbstractActions implements ActionProviderInterface
         $items = $model->getItems();
 
         if ($items === false) {
-            throw new ApiException(500, 'model_error', $this->modelError($model));
+            // Database error texts are never sent to the client
+            throw new ApiException(500, 'model_error', Lang::t('COM_SITEMANAGER_ERR_LIST_FAILED'), [], new \RuntimeException($this->modelError($model)));
         }
 
         $out = [];
@@ -160,6 +161,97 @@ abstract class AbstractActions implements ActionProviderInterface
         }
 
         return ['items' => $out, 'total' => (int) $model->getTotal(), 'limit' => $limit, 'offset' => $offset];
+    }
+
+    /**
+     * A sort column for a Joomla list model.
+     *
+     * Joomla checks the column against the model's list of sortable fields only when it reads the request itself.
+     * Here the value is set directly, and the core models put it into ORDER BY as it is: so it is checked here.
+     */
+    public static function safeOrdering(object $model, string $ordering): string
+    {
+        $ordering = trim($ordering);
+
+        if (!preg_match('/^[A-Za-z_][A-Za-z0-9_]*(\.[A-Za-z_][A-Za-z0-9_]*)?$/', $ordering)) {
+            throw ApiException::badRequest('COM_SITEMANAGER_ERR_ORDERING', mb_substr($ordering, 0, 60));
+        }
+
+        $allowed = [];
+
+        try {
+            $prop = new \ReflectionProperty($model, 'filter_fields');
+            $allowed = array_map('strval', (array) $prop->getValue($model));
+        } catch (\Throwable) {
+        }
+
+        if ($allowed && !\in_array($ordering, $allowed, true)) {
+            throw ApiException::badRequest('COM_SITEMANAGER_ERR_ORDERING', $ordering);
+        }
+
+        return $ordering;
+    }
+
+    // ------------------------------------------------------------------ Joomla permissions (ACL)
+
+    /**
+     * Joomla's own permission check for the token's user. The switches of Site Manager decide what the API offers;
+     * Joomla's permissions still decide what this user may do, exactly as in the Joomla administrator.
+     */
+    protected function can(string $action, string $asset): bool
+    {
+        $user = Factory::getApplication()->getIdentity();
+
+        return $user !== null && (bool) $user->authorise($action, $asset);
+    }
+
+    protected function requireAcl(string $action, string $asset): void
+    {
+        if (!$this->can($action, $asset)) {
+            throw ApiException::forbidden('acl_denied', 'COM_SITEMANAGER_ERR_ACL', $action, $asset);
+        }
+    }
+
+    /**
+     * Create or edit permission for a record, as Joomla's form controllers check it.
+     *
+     * @param  array<string, mixed>|null  $before  The stored record (null = create)
+     * @param  array<string, mixed>       $data    The new values
+     */
+    protected function requireSaveAcl(string $component, ?array $before, array $data): void
+    {
+        $catid = (int) ($data['catid'] ?? $before['catid'] ?? 0);
+
+        if ($before === null) {
+            $this->requireAcl('core.create', $catid > 0 && $component !== 'com_categories' ? $component . '.category.' . $catid : $component);
+
+            return;
+        }
+
+        $asset = $component;
+
+        if (!empty($before['asset_id'])) {
+            $db   = $this->services->db();
+            $name = (string) $db->setQuery(
+                $db->createQuery()->select($db->quoteName('name'))->from($db->quoteName('#__assets'))->where($db->quoteName('id') . ' = ' . (int) $before['asset_id'])
+            )->loadResult();
+            $asset = $name !== '' ? $name : $asset;
+        } elseif ($catid > 0 && $component !== 'com_categories') {
+            $asset = $component . '.category.' . $catid;
+        }
+
+        if ($this->can('core.edit', $asset)) {
+            return;
+        }
+
+        $owner = (int) ($before['created_by'] ?? $before['created_user_id'] ?? 0);
+        $user  = Factory::getApplication()->getIdentity();
+
+        if ($owner > 0 && $user && $owner === (int) $user->id && $this->can('core.edit.own', $asset)) {
+            return;
+        }
+
+        throw ApiException::forbidden('acl_denied', 'COM_SITEMANAGER_ERR_ACL', 'core.edit', $asset);
     }
 
     /**
@@ -224,17 +316,41 @@ abstract class AbstractActions implements ActionProviderInterface
             throw new ApiException(422, 'validation_failed', $this->modelError($model));
         }
 
-        // Stored dates are already UTC: do not let the form filter convert them a second time
-        if ($before) {
-            foreach ($before as $field => $value) {
-                if (!\array_key_exists($field, $changes) && \array_key_exists($field, $valid)
-                    && \in_array(strtoupper((string) $form->getFieldAttribute($field, 'filter', '')), ['SERVER_UTC', 'USER_UTC'], true)) {
-                    $valid[$field] = $value;
+        // Dates in the API are UTC, in both directions. Joomla's form filter reads them as the user's or the
+        // server's local time: put the stored value back (not sent) or the client's own UTC value (sent).
+        foreach (array_keys($valid) as $field) {
+            if (!\in_array(strtoupper((string) $form->getFieldAttribute((string) $field, 'filter', '')), ['SERVER_UTC', 'USER_UTC'], true)) {
+                continue;
+            }
+
+            if (\array_key_exists($field, $changes)) {
+                $utc = self::utcDate($changes[$field]);
+
+                if ($utc !== null) {
+                    $valid[$field] = $utc;
                 }
+            } elseif ($before && \array_key_exists($field, $before)) {
+                $valid[$field] = $before[$field];
             }
         }
 
         return ['id' => (int) ($id ?: 0), 'before' => $before, 'data' => $valid];
+    }
+
+    /**
+     * A date sent by the client, read as UTC. Null for empty or unreadable values (Joomla's result is kept then).
+     */
+    public static function utcDate(mixed $value): ?string
+    {
+        if (!\is_string($value) || trim($value) === '' || str_starts_with($value, '0000-00-00')) {
+            return null;
+        }
+
+        try {
+            return (new \DateTimeImmutable(trim($value), new \DateTimeZone('UTC')))->setTimezone(new \DateTimeZone('UTC'))->format('Y-m-d H:i:s');
+        } catch (\Throwable) {
+            return null;
+        }
     }
 
     /**

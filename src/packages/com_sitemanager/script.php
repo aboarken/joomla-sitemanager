@@ -38,25 +38,47 @@ return new class () implements InstallerScriptInterface {
             $keep   = (bool) $params->get('keep_backups_on_uninstall', 1);
             $secret = (string) Factory::getApplication()->get('secret');
             $suffix = substr(hash('sha256', 'sitemanager-backups' . $secret), 0, 12);
-            $root   = rtrim(str_replace('\\', '/', JPATH_ROOT), '/');
-            $dirs   = [\dirname($root) . '/sitemanager-backups-' . $suffix, $root . '/administrator/sitemanager-backups-' . $suffix];
-            $custom = trim((string) $params->get('backup_path', ''));
+            $root   = rtrim(str_replace('\\', '/', (string) (realpath(JPATH_ROOT) ?: JPATH_ROOT)), '/');
+            $name   = 'sitemanager-backups-' . $suffix;
+            $dirs   = [\dirname($root) . '/' . $name, $root . '/administrator/' . $name];
+            $custom = rtrim(str_replace('\\', '/', trim((string) $params->get('backup_path', ''))), '/');
 
-            if ($custom !== '') {
-                $dirs[] = preg_match('#^(/|[A-Za-z]:[/\\\\])#', $custom) ? $custom : $root . '/' . trim($custom, '/');
+            if ($custom !== '' && !preg_match('#(^|/)\.\.(/|$)#', $custom)) {
+                $custom = preg_match('#^(/|[A-Za-z]:/)#', $custom) ? $custom : $root . '/' . ltrim($custom, '/');
+                $dirs[] = $custom . '/' . $name;
+                $dirs[] = $custom;
             }
 
-            foreach ($dirs as $dir) {
-                if (!is_dir($dir)) {
+            foreach (array_unique($dirs) as $dir) {
+                $real = realpath($dir);
+
+                if ($real === false || !is_dir($real)) {
+                    continue;
+                }
+
+                $real = rtrim(str_replace('\\', '/', $real), '/');
+
+                // Only folders that Site Manager made for its backups: they carry its marker or its own
+                // protection file. Never the site folder, a folder above it, or a folder with another purpose.
+                $ours = is_file($real . '/.sitemanager-backups')
+                    || (is_file($real . '/.htaccess') && str_contains((string) @file_get_contents($real . '/.htaccess', false, null, 0, 200), 'Site Manager backups'));
+                $inside = str_starts_with($real . '/', $root . '/');
+
+                if (!$ours || $real === $root || str_starts_with($root . '/', $real . '/')
+                    || ($inside && basename($real) !== $name && stripos(basename($real), 'backup') === false)) {
                     continue;
                 }
 
                 if ($keep) {
-                    Factory::getApplication()->enqueueMessage(Text::sprintf('COM_SITEMANAGER_UNINSTALL_BACKUPS_KEPT', basename($dir)), 'notice');
-                } elseif (is_file($dir . '/.htaccess')) {
-                    // Only folders created by Site Manager (they always contain our .htaccess)
-                    Folder::delete($dir);
+                    Factory::getApplication()->enqueueMessage(Text::sprintf('COM_SITEMANAGER_UNINSTALL_BACKUPS_KEPT', basename($real)), 'notice');
+                } else {
+                    Folder::delete($real);
                 }
+            }
+
+            // The emergency stop file belongs to this package
+            if (is_file($root . '/sitemanager.stop')) {
+                @unlink($root . '/sitemanager.stop');
             }
         } catch (\Throwable) {
         }

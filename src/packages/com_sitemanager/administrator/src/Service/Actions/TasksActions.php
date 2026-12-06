@@ -64,6 +64,15 @@ final class TasksActions extends AbstractActions
     {
         $out = self::only($r, self::FIELDS);
 
+        // Task settings can hold keys and passwords (e.g. the authorisation of a "requests" task)
+        if (\is_array($out['params'] ?? null)) {
+            array_walk_recursive($out['params'], static function (&$value, $key): void {
+                if (\is_string($value) && $value !== '' && preg_match('/(auth|key|token|secret|pass|credential)/i', (string) $key)) {
+                    $value = '***';
+                }
+            });
+        }
+
         if (isset($out['safeTypeTitle'])) {
             $out['type_title'] = $out['safeTypeTitle'];
             unset($out['safeTypeTitle']);
@@ -137,6 +146,7 @@ final class TasksActions extends AbstractActions
     {
         $id   = (int) $p['id'];
         $task = $this->get($p, $ctx);
+        $this->requireAcl('core.testrun', 'com_scheduler');
         $allowDisabled = (bool) ($p['allow_disabled'] ?? false);
 
         if ((int) $task['state'] !== 1 && !$allowDisabled) {
@@ -153,7 +163,7 @@ final class TasksActions extends AbstractActions
         try {
             $result = (new Scheduler())->runTask(['id' => $id, 'allowDisabled' => $allowDisabled, 'allowConcurrent' => false]);
         } catch (\Throwable $e) {
-            throw new ApiException(422, 'task_failed', $e->getMessage());
+            throw new ApiException(422, 'task_failed', Lang::t('COM_SITEMANAGER_ERR_TASK_FAILED'), [], $e);
         }
 
         if ($result === null) {

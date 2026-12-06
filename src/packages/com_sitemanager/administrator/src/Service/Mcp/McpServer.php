@@ -31,13 +31,16 @@ class McpServer
 {
     public const SERVER_NAME = 'joomla-sitemanager';
 
-    public const SERVER_VERSION = '0.1.1';
+    public const SERVER_VERSION = '0.1.2';
 
     /** Newest first */
     public const PROTOCOL_VERSIONS = ['2025-11-25', '2025-06-18', '2025-03-26', '2024-11-05'];
 
     /** Largest binary answer sent through MCP (base64) */
     public const MAX_BINARY = 20 * 1048576;
+
+    /** Most messages in one JSON-RPC batch */
+    public const MAX_BATCH = 20;
 
     public function __construct(private readonly Services $services)
     {
@@ -58,9 +61,23 @@ class McpServer
 
         // Batch (JSON-RPC 2.0 / protocol 2025-03-26)
         if (array_is_list($message) && $message !== []) {
+            if (\count($message) > self::MAX_BATCH) {
+                return ['status' => 400, 'body' => self::error(null, -32600, 'Batch too large: at most ' . self::MAX_BATCH . ' messages')];
+            }
+
             $out = [];
 
-            foreach ($message as $m) {
+            foreach ($message as $i => $m) {
+                // Every message of a batch counts for the rate limit (the first was counted with the request)
+                if ($i > 0 && \is_array($m) && isset($m['method']) && \array_key_exists('id', $m)) {
+                    try {
+                        $this->services->gateway()->countRequest($ctx);
+                    } catch (ApiException $e) {
+                        $out[] = self::error(\is_string($m['id']) || \is_int($m['id']) ? $m['id'] : null, -32000, $e->getMessage(), ['code' => $e->errorCode] + $e->details);
+                        continue;
+                    }
+                }
+
                 $r = \is_array($m) ? $this->handleOne($m, $ctx) : self::error(null, -32600, 'Invalid Request');
 
                 if ($r !== null) {

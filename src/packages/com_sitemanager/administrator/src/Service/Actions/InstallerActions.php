@@ -100,6 +100,9 @@ final class InstallerActions extends AbstractActions
                 throw ApiException::invalid('COM_SITEMANAGER_ERR_INSTALLER_URL');
             }
 
+            // Never this server, its local network or a cloud metadata address
+            \Aboarken\Component\Sitemanager\Administrator\Service\Security\UrlGuard::assertPublic($url);
+
             $ctx->target = mb_substr($url, 0, 255);
 
             if ($ctx->dryRun) {
@@ -168,6 +171,19 @@ final class InstallerActions extends AbstractActions
                 throw ApiException::forbidden('protected', 'COM_SITEMANAGER_ERR_INSTALLER_OWN');
             }
 
+            // A package must not replace Joomla's own extensions or the ones needed to sign in
+            $xml    = $installer->getManifest();
+            $reason = $this->services->protectedList()->reason([
+                'type'      => (string) ($info['type'] ?? ''),
+                'element'   => (string) ($info['element'] ?? ''),
+                'folder'    => strtolower((string) ($xml['group'] ?? '')),
+                'client_id' => strtolower((string) ($xml['client'] ?? 'site')) === 'administrator' ? 1 : 0,
+            ]);
+
+            if (\in_array($reason, ['own', 'login', 'core'], true)) {
+                throw ApiException::forbidden('protected', 'COM_SITEMANAGER_ERR_INSTALLER_PROTECTED', (string) ($info['element'] ?? ''));
+            }
+
             $ctx->target = $info['name'] ?? $ctx->target;
         }
 
@@ -227,6 +243,7 @@ final class InstallerActions extends AbstractActions
 
             if ($download && !empty($download->_data)) {
                 $url = trim((string) $download->_data);
+                \Aboarken\Component\Sitemanager\Administrator\Service\Security\UrlGuard::assertPublic($url);
             }
         }
 

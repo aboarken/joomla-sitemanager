@@ -86,6 +86,13 @@ final class PathGuard
                 throw ApiException::badRequest('COM_SITEMANAGER_ERR_PATH_INVALID');
             }
 
+            // Windows: reserved characters (also alternate data streams "a.php:.jpg"), 8.3 short names
+            // ("CONFIG~1.PHP" is configuration.php) and device names would get around every name rule.
+            if (preg_match('/[:*?"<>|]/', $segment) || preg_match('/~\d/', $segment)
+                || preg_match('/^(con|prn|aux|nul|com\d|lpt\d)(\.|$)/i', $segment)) {
+                throw ApiException::badRequest('COM_SITEMANAGER_ERR_PATH_INVALID');
+            }
+
             $parts[] = $segment;
         }
 

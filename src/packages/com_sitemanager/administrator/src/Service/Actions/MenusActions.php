@@ -55,7 +55,7 @@ final class MenusActions extends ContentCrudActions
             'itemStates' => static fn (AdminModel $m, array $p) => $m->setState('client_id', (int) ($p['client_id'] ?? 0)),
             'defaults' => fn (array $p) => ['client_id' => (int) ($p['client_id'] ?? 0)],
             'forced'   => ['client_id'],
-            'scope'    => fn (array $p) => ['client_id', \array_key_exists('client_id', $p) ? (int) $p['client_id'] : null],
+            'scope'    => fn (array $p) => ['client_id', (int) ($p['client_id'] ?? 0)],
             'map' => static fn (array $r) => self::only($r, ['id', 'menutype', 'title', 'description', 'client_id', 'count_published', 'count_unpublished', 'count_trashed']),
             // Deleting a menu deletes its items too: back them up, and rebuild the tree on Undo
             'beforeChange' => function (Context $ctx, int $id, string $op, array $p, ?array $before): void {
@@ -113,6 +113,8 @@ final class MenusActions extends ContentCrudActions
             'listStates' => static fn (array $p) => ['filter.client_id' => (int) ($p['client_id'] ?? 0)],
             'itemStates' => fn (AdminModel $m, array $p, ?int $id) => $this->itemState($m, $p, $id),
             'defaults' => fn () => ['parent_id' => 1, 'published' => 1, 'language' => '*', 'type' => 'component', 'browserNav' => 0],
+            // The administrator's built-in component menu is protected in Joomla and not shown in its menu manager
+            'protect'  => static fn (array $item) => (string) ($item['menutype'] ?? '') === 'main',
             'prepare'  => fn (array $data, ?array $before) => $this->prepareItem($data, $before),
             'map' => static fn (array $r) => self::only($r, ['id', 'menutype', 'menutype_title', 'title', 'alias', 'path', 'link', 'type', 'published', 'parent_id',
                 'level', 'lft', 'home', 'language', 'access', 'access_level', 'component_id', 'browserNav', 'client_id', 'checked_out']),

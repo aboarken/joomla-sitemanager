@@ -81,6 +81,7 @@ final class RedirectsActions extends AbstractActions
     {
         $data  = self::only(self::data($p), ['old_url', 'new_url', 'comment', 'published', 'header', 'referer']);
         $data += ['published' => 1];
+        $this->requireAcl('core.create', 'com_redirect');
         $model = $this->linkModel();
         $prep  = $this->saveItem($model, null, $data, JPATH_ADMINISTRATOR . '/components/com_redirect/forms');
 
@@ -101,6 +102,7 @@ final class RedirectsActions extends AbstractActions
     {
         $id      = (int) $p['id'];
         $changes = self::only(self::data($p), ['old_url', 'new_url', 'comment', 'published', 'header', 'referer']);
+        $this->requireAcl('core.edit', 'com_redirect');
 
         if (!$changes) {
             throw ApiException::badRequest('COM_SITEMANAGER_ERR_NOTHING_TO_CHANGE');
@@ -148,6 +150,14 @@ final class RedirectsActions extends AbstractActions
         $model = $this->linkModel();
 
         if (!$model->delete($pks)) {
+            // Not deleted: the link must not stay trashed because of this call
+            $db = $this->services->db();
+            $db->setQuery(
+                $db->createQuery()->update($db->quoteName('#__redirect_links'))
+                    ->set($db->quoteName('published') . ' = ' . (int) $item['published'])
+                    ->where($db->quoteName('id') . ' = ' . $id)
+            )->execute();
+
             throw new ApiException(422, 'delete_failed', $this->modelError($model) ?: Lang::t('COM_SITEMANAGER_ERR_SAVE_FAILED'));
         }
 

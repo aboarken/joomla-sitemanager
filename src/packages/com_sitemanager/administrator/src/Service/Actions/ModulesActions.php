@@ -70,7 +70,7 @@ final class ModulesActions extends ContentCrudActions
             },
             'defaults' => fn (array $p) => ['client_id' => (int) ($p['client_id'] ?? 0), 'published' => 1, 'language' => '*', 'assignment' => '0', 'assigned' => [], 'showtitle' => 1],
             'forced'   => ['client_id'],
-            'scope'    => fn (array $p) => ['client_id', \array_key_exists('client_id', $p) ? (int) $p['client_id'] : null],
+            'scope'    => fn (array $p) => ['client_id', (int) ($p['client_id'] ?? 0)],
             'prepare'  => fn (array $data, ?array $before, array $p, array $changes) => $this->prepareModule($data, $before, $changes),
             'beforeChange' => function (Context $ctx, int $id, string $op, array $p, ?array $before): void {
                 $changes = \is_array($p['data'] ?? null) ? $p['data'] : [];

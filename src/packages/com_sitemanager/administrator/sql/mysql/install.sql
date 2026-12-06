@@ -25,7 +25,8 @@ CREATE TABLE IF NOT EXISTS `#__sitemanager_log` (
   KEY `idx_created` (`created`),
   KEY `idx_feature` (`feature`),
   KEY `idx_result` (`result`),
-  KEY `idx_user` (`user_id`)
+  KEY `idx_user` (`user_id`),
+  KEY `idx_action` (`action`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 DEFAULT COLLATE=utf8mb4_unicode_ci;
 
 CREATE TABLE IF NOT EXISTS `#__sitemanager_backups` (
@@ -62,7 +63,8 @@ CREATE TABLE IF NOT EXISTS `#__sitemanager_confirmations` (
   `decided` datetime NULL DEFAULT NULL,
   PRIMARY KEY (`id`),
   KEY `idx_code` (`code_hash`),
-  KEY `idx_status` (`status`)
+  KEY `idx_status` (`status`),
+  KEY `idx_expires` (`expires`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 DEFAULT COLLATE=utf8mb4_unicode_ci;
 
 CREATE TABLE IF NOT EXISTS `#__sitemanager_ratelimit` (

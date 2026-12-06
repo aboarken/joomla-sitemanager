@@ -21,6 +21,7 @@
 			<option value="0">JNO</option>
 			<option value="1">JYES</option>
 		</field>
+		<field name="settings_saved" type="hidden" default="1" filter="integer" />
 		<field name="area_templates" type="sitetemplates"
 			label="COM_SITEMANAGER_CONFIG_AREA_TEMPLATES" description="COM_SITEMANAGER_CONFIG_AREA_TEMPLATES_DESC" />
 		<field name="area_extra" type="textarea" rows="4" filter="string"

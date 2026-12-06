@@ -49,7 +49,17 @@ final class SystemActions extends AbstractActions
                 'confirm'  => function (array $p, Context $ctx): bool {
                     $entry = $this->services->log()->get((int) ($p['id'] ?? 0));
 
-                    return $entry && Features::exists((string) $entry->feature) && \in_array(Features::risk((string) $entry->feature), [Features::RISK_HIGH, Features::RISK_CRITICAL], true);
+                    if (!$entry) {
+                        return false;
+                    }
+
+                    foreach ($this->restoreFeatures($entry) as $feature) {
+                        if (!Features::exists($feature) || \in_array(Features::risk($feature), [Features::RISK_HIGH, Features::RISK_CRITICAL], true)) {
+                            return true;
+                        }
+                    }
+
+                    return false;
                 },
             ]),
         ];
@@ -160,7 +170,8 @@ final class SystemActions extends AbstractActions
     {
         $limit  = max(1, min(500, (int) ($p['limit'] ?? 20)));
         $offset = max(0, (int) ($p['offset'] ?? 0));
-        $res    = $this->services->backups()->list($limit, $offset, (string) ($p['type'] ?? ''));
+        // Like the activity log: other users' backups are for Super Users only
+        $res    = $this->services->backups()->list($limit, $offset, (string) ($p['type'] ?? ''), $ctx->isSuperUser() ? null : $ctx->userId);
         $items  = array_map(fn ($b) => [
             'id' => (int) $b->id, 'created' => gmdate('c', Clock::fromSql($b->created)), 'feature' => $b->feature, 'action' => $b->action,
             'type' => $b->type, 'target' => $b->target, 'size' => (int) $b->size, 'log_id' => (int) $b->log_id,
@@ -169,6 +180,22 @@ final class SystemActions extends AbstractActions
         ], $res['items']);
 
         return ['items' => $items, 'total' => $res['total'], 'limit' => $limit, 'offset' => $offset];
+    }
+
+    /**
+     * The features behind a log entry's backups (an undo of an undo keeps the original feature).
+     *
+     * @return list<string>
+     */
+    private function restoreFeatures(object $entry): array
+    {
+        $features = (string) $entry->feature === 'system' ? [] : [(string) $entry->feature];
+
+        foreach ($this->services->backups()->forLog((int) $entry->id) as $b) {
+            $features[] = (string) $b->feature;
+        }
+
+        return array_values(array_unique($features));
     }
 
     /**
@@ -189,8 +216,13 @@ final class SystemActions extends AbstractActions
             throw new ApiException(409, 'not_restorable', Lang::t('COM_SITEMANAGER_ERR_NOT_RESTORABLE'));
         }
 
-        if ($feature !== 'system') {
-            $this->requireFeature($ctx, $feature, Features::WRITE);
+        // Every feature whose change is undone must be on Read and write for this user, today
+        foreach ($this->restoreFeatures($entry) as $f) {
+            if (!Features::exists($f)) {
+                throw new ApiException(409, 'not_restorable', Lang::t('COM_SITEMANAGER_ERR_NOT_RESTORABLE'));
+            }
+
+            $this->requireFeature($ctx, $f, Features::WRITE);
         }
 
         if ($entry->restored) {

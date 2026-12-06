@@ -76,15 +76,72 @@ final class AdminSupport
         ]);
     }
 
-    public static function verifyPassword(string $password): bool
+    /** Wrong passwords in a row before the password question is locked */
+    public const PASSWORD_TRIES = 5;
+
+    /** Seconds the password question stays locked */
+    public const PASSWORD_LOCK = 900;
+
+    /**
+     * Site-wide administrator rights (Super User), not only "may configure this component".
+     * Needed for everything that can expose or change the whole site.
+     */
+    public static function isSuperUser(): bool
     {
         $user = Factory::getApplication()->getIdentity();
 
-        if ($password === '' || !$user || !$user->id) {
+        return $user !== null && (bool) $user->authorise('core.admin');
+    }
+
+    public static function requireSuperUser(): void
+    {
+        if (!self::isSuperUser()) {
+            throw new \RuntimeException(\Joomla\CMS\Language\Text::_('JERROR_ALERTNOAUTHOR'), 403);
+        }
+    }
+
+    /**
+     * The password question is locked after too many wrong answers (an unattended or stolen session must not
+     * be able to guess).
+     */
+    public static function passwordLocked(): bool
+    {
+        $fails = (array) Factory::getApplication()->getSession()->get('com_sitemanager.pwfails', []);
+
+        return (int) ($fails['count'] ?? 0) >= self::PASSWORD_TRIES && (int) ($fails['time'] ?? 0) > time() - self::PASSWORD_LOCK;
+    }
+
+    public static function verifyPassword(string $password): bool
+    {
+        $app  = Factory::getApplication();
+        $user = $app->getIdentity();
+
+        if ($password === '' || !$user || !$user->id || self::passwordLocked()) {
             return false;
         }
 
-        return UserHelper::verifyPassword($password, (string) $user->password, (int) $user->id);
+        $session = $app->getSession();
+
+        if (UserHelper::verifyPassword($password, (string) $user->password, (int) $user->id)) {
+            $session->set('com_sitemanager.pwfails', []);
+
+            return true;
+        }
+
+        $fails = (array) $session->get('com_sitemanager.pwfails', []);
+        $count = ((int) ($fails['time'] ?? 0) > time() - self::PASSWORD_LOCK ? (int) ($fails['count'] ?? 0) : 0) + 1;
+        $session->set('com_sitemanager.pwfails', ['count' => $count, 'time' => time()]);
+
+        if ($count === self::PASSWORD_TRIES) {
+            self::log('password_locked', (string) $user->username, 'refused', 'system', 'password');
+
+            try {
+                self::services()->alerts()->send('COM_SITEMANAGER_ALERT_PASSWORD_SUBJECT', 'COM_SITEMANAGER_ALERT_PASSWORD_BODY', (string) $user->username, (string) IpHelper::getIp());
+            } catch (\Throwable) {
+            }
+        }
+
+        return false;
     }
 
     /**

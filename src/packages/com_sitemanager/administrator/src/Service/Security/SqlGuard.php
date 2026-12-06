@@ -109,7 +109,16 @@ final class SqlGuard
             throw new ApiException(403, 'feature_read_only', Lang::t('COM_SITEMANAGER_ERR_SQL_READONLY'));
         }
 
+        if ($first === 'SHOW') {
+            $this->checkShow($tokens);
+        }
+
         foreach ($tokens as $i => $t) {
+            // MySQL system and user variables (@@datadir, @x := ...) show server details and carry state
+            if ($this->mysql && $t['t'] === 'sym' && $t['v'] === '@') {
+                throw $this->reject('COM_SITEMANAGER_ERR_SQL_FORBIDDEN', '@');
+            }
+
             if ($t['t'] !== 'word') {
                 continue;
             }
@@ -121,6 +130,12 @@ final class SqlGuard
 
             if (\in_array($t['u'], self::FORBIDDEN_SCHEMAS, true)) {
                 throw $this->reject('COM_SITEMANAGER_ERR_SQL_OTHER_DB');
+            }
+
+            // PostgreSQL: system tables and functions (pg_shadow, pg_settings, pg_read_file ...), large objects,
+            // and the functions that run a query given as text (query_to_xml, ts_stat ...)
+            if (preg_match('/^(PG_|LO_|DBLINK)|_TO_XML|^(TS_STAT|TS_REWRITE)$/', $t['u'])) {
+                throw $this->reject('COM_SITEMANAGER_ERR_SQL_FORBIDDEN', $t['u']);
             }
 
             // Write statements hidden inside a read statement (e.g. WITH x AS (DELETE ...) SELECT)
@@ -223,6 +238,51 @@ final class SqlGuard
 
                     if ($tokens[$i + 2]['v'] !== '*' && !\in_array($name, $tables, true)) {
                         throw $this->reject('COM_SITEMANAGER_ERR_SQL_UNKNOWN_TABLE', $tokens[$i + 2]['v']);
+                    }
+                }
+            }
+
+            // Tables listed with commas: FROM a, b (every name after a comma in the FROM list is a table too)
+            if ($t['t'] === 'word' && \in_array($t['u'], ['FROM', 'USING'], true)) {
+                for ($k = $i + 1; $k < $n; $k++) {
+                    $x = $tokens[$k];
+
+                    if ($x['d'] < $t['d'] || ($x['d'] === $t['d'] && $x['t'] === 'word'
+                        && \in_array($x['u'], ['WHERE', 'GROUP', 'ORDER', 'LIMIT', 'HAVING', 'UNION', 'INTERSECT', 'EXCEPT', 'WINDOW', 'RETURNING', 'FOR', 'FETCH', 'OFFSET', 'SET', 'VALUES', 'SELECT'], true))) {
+                        break;
+                    }
+
+                    if ($x['d'] !== $t['d'] || $x['v'] !== ',' || !isset($tokens[$k + 1])) {
+                        continue;
+                    }
+
+                    $j = $k + 1;
+
+                    if ($tokens[$j]['t'] === 'word' && $tokens[$j]['u'] === 'LATERAL') {
+                        $j++;
+                    }
+
+                    if (!isset($tokens[$j]) || $tokens[$j]['v'] === '(') {
+                        continue; // sub-query
+                    }
+
+                    if ($tokens[$j]['t'] !== 'word' && $tokens[$j]['t'] !== 'ident') {
+                        throw $this->reject('COM_SITEMANAGER_ERR_SQL_INVALID');
+                    }
+
+                    while (isset($tokens[$j + 1], $tokens[$j + 2]) && $tokens[$j + 1]['v'] === '.') {
+                        $j += 2;
+                    }
+
+                    $name = strtolower($tokens[$j]['v']);
+
+                    // A function used as a table (generate_series(...), unnest(...)) is not a table name
+                    if (($tokens[$j + 1]['v'] ?? '') === '(') {
+                        continue;
+                    }
+
+                    if (!\in_array($name, $tables, true) && !\in_array($name, $aliases, true)) {
+                        throw $this->reject('COM_SITEMANAGER_ERR_SQL_UNKNOWN_TABLE', $tokens[$j]['v']);
                     }
                 }
             }
@@ -453,19 +513,35 @@ final class SqlGuard
                 continue;
             }
 
+            // Text in double quotes is a string on MySQL and a name on PostgreSQL (and on MySQL in ANSI mode).
+            // A guard that guesses wrong can be made to overlook part of the statement, so on MySQL it is refused.
+            if ($c === '"' && $this->mysql) {
+                throw $this->reject('COM_SITEMANAGER_ERR_SQL_DOUBLE_QUOTES');
+            }
+
             // Strings
-            if ($c === "'" || ($c === '"' && false)) {
+            if ($c === "'") {
                 $start = $i;
                 $i++;
+                $slashes = 0;
 
                 while ($i < $len) {
                     if ($sql[$i] === '\\') {
-                        $i += 2;
+                        $slashes++;
+                        $i++;
                         continue;
                     }
 
                     if ($sql[$i] === "'") {
+                        // MySQL reads \' as a quote inside the string, PostgreSQL as the end of the string
+                        // (and both can be configured the other way). Where the string ends must never be
+                        // a matter of opinion: a quote after an odd number of backslashes is refused.
+                        if ($slashes % 2 === 1) {
+                            throw $this->reject('COM_SITEMANAGER_ERR_SQL_BACKSLASH_QUOTE');
+                        }
+
                         if (($sql[$i + 1] ?? '') === "'") {
+                            $slashes = 0;
                             $i += 2;
                             continue;
                         }
@@ -473,6 +549,7 @@ final class SqlGuard
                         break;
                     }
 
+                    $slashes = 0;
                     $i++;
                 }
 
@@ -492,18 +569,23 @@ final class SqlGuard
                 throw $this->reject('COM_SITEMANAGER_ERR_SQL_INVALID');
             }
 
-            // Quoted identifiers
-            if ($c === '`' || $c === '"' || $c === '[') {
-                $close = $c === '[' ? ']' : $c;
-                $endPos = strpos($sql, $close, $i + 1);
+            // Quoted identifiers: `name` (MySQL) and "name" (PostgreSQL). Only plain names: no quote characters,
+            // no doubled quotes, nothing that could carry SQL. "[" is not a quote here (PostgreSQL arrays).
+            if ($c === '`' || $c === '"') {
+                $endPos = strpos($sql, $c, $i + 1);
 
                 if ($endPos === false) {
                     throw $this->reject('COM_SITEMANAGER_ERR_SQL_INVALID');
                 }
 
-                $name     = substr($sql, $i + 1, $endPos - $i - 1);
+                $name = substr($sql, $i + 1, $endPos - $i - 1);
+
+                if (($sql[$endPos + 1] ?? '') === $c || !preg_match('/^[A-Za-z0-9_$#][A-Za-z0-9_$# .-]*$/', $name) || ($c === '`' && !$this->mysql)) {
+                    throw $this->reject('COM_SITEMANAGER_ERR_SQL_IDENTIFIER');
+                }
+
                 $name     = str_replace('#__', $this->prefix, $name);
-                $quoted   = $c . $name . $close;
+                $quoted   = $c . $name . $c;
                 $tokens[] = ['t' => 'ident', 'v' => $name, 'u' => strtoupper($name), 'o' => \strlen($out), 'd' => $depth];
                 $out .= $quoted;
                 $i = $endPos + 1;
@@ -563,6 +645,76 @@ final class SqlGuard
         }
 
         return [$out, $tokens];
+    }
+
+    /**
+     * SHOW is for looking at the Joomla tables only: not at accounts, other databases, or what other sessions run.
+     *
+     * @param  list<array<string, mixed>>  $tokens
+     */
+    private function checkShow(array $tokens): void
+    {
+        $words = [];
+
+        foreach (\array_slice($tokens, 1, 3) as $t) {
+            $words[] = $t['t'] === 'word' ? $t['u'] : '';
+        }
+
+        $w = array_values(array_filter($words, static fn ($v) => !\in_array($v, ['FULL', 'EXTENDED'], true)));
+        $a = $w[0] ?? '';
+        $b = $w[1] ?? '';
+        $ok = \in_array($a, ['TABLES', 'COLUMNS', 'FIELDS', 'INDEX', 'INDEXES', 'KEYS'], true)
+            || ($a === 'TABLE' && $b === 'STATUS');
+
+        if (!$ok) {
+            throw $this->reject('COM_SITEMANAGER_ERR_SQL_FORBIDDEN', trim('SHOW ' . $a));
+        }
+    }
+
+    /**
+     * The row count of a top-level LIMIT (or FETCH FIRST n), null when there is none.
+     * Anything but plain numbers is refused: the limit is what keeps a result small.
+     *
+     * @param  list<array<string, mixed>>  $tokens
+     */
+    public function topLevelLimit(array $tokens): ?int
+    {
+        foreach ($tokens as $i => $t) {
+            if ($t['d'] !== 0 || $t['t'] !== 'word') {
+                continue;
+            }
+
+            $n1 = $tokens[$i + 1] ?? null;
+            $n2 = $tokens[$i + 2] ?? null;
+            $n3 = $tokens[$i + 3] ?? null;
+
+            if ($t['u'] === 'LIMIT') {
+                if (($n1['t'] ?? '') !== 'num' || !ctype_digit((string) $n1['v'])) {
+                    throw $this->reject('COM_SITEMANAGER_ERR_SQL_LIMIT');
+                }
+
+                // MySQL: LIMIT offset, count
+                if (($n2['v'] ?? '') === ',') {
+                    if (($n3['t'] ?? '') !== 'num' || !ctype_digit((string) $n3['v'])) {
+                        throw $this->reject('COM_SITEMANAGER_ERR_SQL_LIMIT');
+                    }
+
+                    return (int) $n3['v'];
+                }
+
+                return (int) $n1['v'];
+            }
+
+            if ($t['u'] === 'FETCH') {
+                if (!\in_array($n1['u'] ?? '', ['FIRST', 'NEXT'], true) || ($n2['t'] ?? '') !== 'num' || !ctype_digit((string) $n2['v'])) {
+                    throw $this->reject('COM_SITEMANAGER_ERR_SQL_LIMIT');
+                }
+
+                return (int) $n2['v'];
+            }
+        }
+
+        return null;
     }
 
     private function reject(string $key, mixed ...$args): ApiException

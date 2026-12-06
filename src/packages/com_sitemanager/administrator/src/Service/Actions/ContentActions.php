@@ -195,6 +195,15 @@ final class ContentActions extends ContentCrudActions
             'defaults' => fn (array $p) => ['context' => self::context($p), 'state' => 1, 'language' => '*'],
             'forced'   => ['context'],
             'scope'    => fn (array $p) => ['context', self::context($p)],
+            // An "sql" field runs its own database query on the site: that belongs to the Database feature, not here
+            'prepare'  => static function (array $data, ?array $before, array $p, array $changes): array {
+                if (strtolower((string) ($data['type'] ?? '')) === 'sql'
+                    && ($before === null || strtolower((string) ($before['type'] ?? '')) !== 'sql' || array_intersect_key($changes, ['type' => 1, 'fieldparams' => 1]))) {
+                    throw ApiException::forbidden('sql_field', 'COM_SITEMANAGER_ERR_SQL_FIELD');
+                }
+
+                return $data;
+            },
             'map' => static fn (array $r) => self::only($r, ['id', 'title', 'name', 'label', 'type', 'context', 'group_id', 'group_title', 'state', 'access', 'language', 'required', 'ordering']),
         ];
     }
@@ -257,11 +266,20 @@ final class ContentActions extends ContentCrudActions
         $ids      = $this->ids($p);
         $featured = (bool) $p['featured'];
 
+        foreach ($ids as $id) {
+            $this->requireAcl('core.edit.state', 'com_content.article.' . $id);
+        }
+
         if ($ctx->dryRun) {
             return ['ids' => $ids, 'featured' => $featured, 'would_change' => \count($ids)];
         }
 
         $this->backupRecords($ctx, '#__content', 'id', $ids, 'article featured');
+
+        // The featured row holds the order and the featured dates: it goes when an article is un-featured
+        if ($rows = $this->services->backups()->loadRows('#__content_frontpage', 'content_id', $ids)) {
+            $this->services->backups()->backupRows($ctx, '#__content_frontpage', 'content_id', $rows, 'articles featured rows');
+        }
 
         /** @var \Joomla\Component\Content\Administrator\Model\ArticleModel $model */
         $model = $this->model('com_content', 'Article');

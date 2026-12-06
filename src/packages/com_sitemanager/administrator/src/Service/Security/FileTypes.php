@@ -209,7 +209,8 @@ final class FileTypes
                 throw new ApiException(415, 'mime_mismatch', Lang::t('COM_SITEMANAGER_ERR_MIME', $mime, $ext));
             }
 
-            if (!\in_array($ext, self::TEXT_TYPES, true) && preg_match('/<\?(php|=)/i', $data)) {
+            // Also inside text files (a stylesheet or a picture with PHP code runs as soon as something includes it)
+            if (preg_match('/<\?(php|=)/i', $data) || !\in_array($ext, self::TEXT_TYPES, true) && preg_match('/<\?\s/', $data)) {
                 throw new ApiException(415, 'mime_mismatch', Lang::t('COM_SITEMANAGER_ERR_MIME', 'php', $ext));
             }
         }

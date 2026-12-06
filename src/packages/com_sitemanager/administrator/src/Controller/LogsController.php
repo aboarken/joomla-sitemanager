@@ -50,11 +50,12 @@ class LogsController extends BaseController
             throw new \RuntimeException(Text::_('JERROR_ALERTNOAUTHOR'), 403);
         }
 
+        AdminSupport::requireSuperUser();
         $id     = $this->input->post->getInt('id', 0);
         $result = AdminSupport::restoreLog($id);
 
         if ($result['errors']) {
-            $this->setMessage(Text::sprintf('COM_SITEMANAGER_MSG_RESTORE_FAILED', implode(' ', $result['errors'])), 'error');
+            $this->setMessage(Text::sprintf('COM_SITEMANAGER_MSG_RESTORE_FAILED', htmlspecialchars(implode(' ', $result['errors']), ENT_QUOTES, 'UTF-8')), 'error');
         } elseif ($result['restored'] === 0) {
             $this->setMessage(Text::_('COM_SITEMANAGER_MSG_NOTHING_TO_RESTORE'), 'warning');
         } else {

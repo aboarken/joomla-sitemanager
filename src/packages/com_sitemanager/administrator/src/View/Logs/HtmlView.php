@@ -46,6 +46,11 @@ class HtmlView extends SitemanagerView
         $filters  = (array) $app->getUserStateFromRequest('com_sitemanager.logs.filter', 'filter', $defaults, 'array');
         $filters  = array_intersect_key(array_merge($defaults, $filters), $defaults);
 
+        // Only plain text values: an array here would break the page for the rest of the session
+        foreach ($filters as $name => $value) {
+            $filters[$name] = \is_scalar($value) ? mb_substr(trim((string) $value), 0, 200) : '';
+        }
+
         foreach (['from', 'to'] as $d) {
             if ($filters[$d] !== '' && !preg_match('/^\d{4}-\d{2}-\d{2}$/', (string) $filters[$d])) {
                 $filters[$d] = '';

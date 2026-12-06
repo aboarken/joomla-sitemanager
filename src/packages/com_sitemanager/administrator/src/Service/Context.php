@@ -42,7 +42,9 @@ final class Context
         public readonly string $tokenHash = '',
         public bool $dryRun = false,
         public ?string $confirm = null,
-        public readonly bool $https = true
+        public readonly bool $https = true,
+        /** True when the address was taken from a proxy header: never treated as "localhost" */
+        public readonly bool $forwarded = false
     ) {
     }
 
