@@ -127,16 +127,21 @@ Always on, cannot be turned off (details in [SECURITY.md](SECURITY.md)):
 * **Super Users only** in the admin: turning on a Critical feature or the Full control preset, widening its user
   groups, downloading or restoring backups and approving pending requests. The password check locks for 15 minutes
   after 5 wrong tries.
-* **Two-step confirmation** for Critical features, install/uninstall, core update, database writes and folder deletion
-  (or approval by an administrator in *Approvals*, if you choose that in the settings).
+* **Two-step confirmation** for Critical features, install/uninstall, core update, database writes and folder deletion:
+  by default an administrator approves each request in *Approvals*; in the settings you can choose a confirmation code
+  that the assistant repeats instead.
 * **Protected list** and **lock-out protection**.
 * **Automatic backups** before every change and **Undo** (Restore button and `log_restore` tool).
 * **Activity log** of every request, refused ones too; CSV export; not changeable through the API.
 * **Dry run** on every write.
 * **Path, file-type, MIME, SVG, zip, PHP-syntax and SQL checks**.
-* **E-mail alerts** to Super Users.
+* **E-mail alerts** to Super Users (off by default; turn them on in the settings).
 
 ### Two-step confirmation
+
+By default (*Approval in the Joomla admin*), the first request answers `202`: an administrator approves or rejects it
+in *Components › Site Manager › Approvals*, and the code only works after approval. With *Confirmation code
+(5 minutes)* in the settings, the assistant shows you the summary and repeats the request with the code itself:
 
 ```bash
 # 1. first request: nothing happens, you get a summary and a code
@@ -148,8 +153,7 @@ curl -X DELETE "https://example.com/api/index.php/v1/sitemanager/folder?path=ima
 ```
 
 In MCP the tool result contains `confirmation_required` and `confirm_code`; the client shows the summary to the user and
-calls the same tool again with `"confirm": "7F3A-19C2-B0D4"`. In *approval* mode the first answer is `202` and the code
-only works after an administrator approved the request.
+calls the same tool again with `"confirm": "7F3A-19C2-B0D4"`.
 
 ### Dry run and Undo
 
@@ -334,7 +338,7 @@ The file works even when you cannot log in to the administrator — for example 
 2. Open the folder that contains `configuration.php`.
 3. Create a new, empty file and name it exactly `sitemanager.stop` (it may contain any text).
 
-From the next request on, every API and MCP call answers `403` and the Super Users get an e-mail. To turn Site Manager
+From the next request on, every API and MCP call answers `403` (and the Super Users get an e-mail if e-mail alerts are on). To turn Site Manager
 on again, delete the file, log in to the administrator and turn the master switch on again on the dashboard (a stop is
 never lifted automatically). The API cannot create or delete this file.
 

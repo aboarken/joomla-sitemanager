@@ -138,13 +138,13 @@ class Settings
 
     public function emailAlerts(): bool
     {
-        return (bool) $this->params->get('email_alerts', 1);
+        return (bool) $this->params->get('email_alerts', 0);
     }
 
     /** 'code' (two-step code) or 'approval' (admin approves in the Joomla admin) */
     public function confirmMode(): string
     {
-        return $this->params->get('confirm_mode', 'code') === 'approval' ? 'approval' : 'code';
+        return $this->params->get('confirm_mode', 'approval') === 'code' ? 'code' : 'approval';
     }
 
     public function approvalHours(): int

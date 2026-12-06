@@ -3,6 +3,16 @@
 All notable changes to Site Manager are listed here. The format follows [Keep a Changelog](https://keepachangelog.com/)
 and the project uses [Semantic Versioning](https://semver.org/).
 
+## [0.1.11] - 2026-12-06
+
+### Changed
+- Two-step confirmation: *Approval in the Joomla admin* is now the default. Risky requests wait in
+  Components › Site Manager › Approvals until an administrator approves them. *Confirmation code (5 minutes)* can
+  still be chosen in Options.
+- Email alerts to Super Users are now off by default. They can be turned on in Options.
+- Sites that already saved their Options keep the choices saved there; the new defaults apply to new installs and to
+  sites that never saved Options.
+
 ## [0.1.10] - 2026-12-06
 
 ### Changed
