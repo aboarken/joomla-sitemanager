@@ -71,21 +71,69 @@ $native = json_encode([
 			<a class="btn btn-outline-primary btn-sm" href="<?php echo Route::_('index.php?option=com_sitemanager&view=dashboard'); ?>"><?php echo Text::_('COM_SITEMANAGER_TITLE_DASHBOARD'); ?></a>
 		</li>
 		<li>
-			<h2 class="h5"><?php echo Text::_('COM_SITEMANAGER_CONNECT_STEP_REST'); ?></h2>
-			<p><?php echo Text::_('COM_SITEMANAGER_REST_URL'); ?>: <code class="user-select-all"><?php echo $this->escape($rest); ?></code></p>
-			<pre class="sm-pre user-select-all">curl -H "Authorization: Bearer YOUR_TOKEN" <?php echo $this->escape($rest); ?>site</pre>
-		</li>
-		<li>
-			<h2 class="h5"><?php echo Text::_('COM_SITEMANAGER_CONNECT_STEP_CLAUDE_CODE'); ?></h2>
-			<p><?php echo Text::_('COM_SITEMANAGER_MCP_URL'); ?>: <code class="user-select-all"><?php echo $this->escape($mcp); ?></code></p>
+			<h2 class="h5"><?php echo Text::_('COM_SITEMANAGER_CONNECT_STEP_WAYS'); ?></h2>
+			<p><?php echo Text::_('COM_SITEMANAGER_CONNECT_WAYS_INTRO'); ?></p>
+			<div class="table-responsive">
+				<table class="table table-sm">
+					<thead>
+						<tr>
+							<th scope="col"><?php echo Text::_('COM_SITEMANAGER_CONNECT_WAY'); ?></th>
+							<th scope="col"><?php echo Text::_('COM_SITEMANAGER_CONNECT_WAY_FOR'); ?></th>
+							<th scope="col"><?php echo Text::_('COM_SITEMANAGER_CONNECT_WAY_NEEDS'); ?></th>
+						</tr>
+					</thead>
+					<tbody>
+						<?php foreach (['CLAUDE_CODE', 'DESKTOP', 'OTHER', 'REST'] as $way) : ?>
+							<tr>
+								<th scope="row"><a href="#sm-way-<?php echo strtolower($way); ?>"><?php echo Text::_('COM_SITEMANAGER_CONNECT_WAY_' . $way); ?></a></th>
+								<td><?php echo Text::_('COM_SITEMANAGER_CONNECT_WAY_' . $way . '_FOR'); ?></td>
+								<td><?php echo Text::_('COM_SITEMANAGER_CONNECT_WAY_' . $way . '_NEEDS'); ?></td>
+							</tr>
+						<?php endforeach; ?>
+					</tbody>
+				</table>
+			</div>
+			<p><?php echo Text::_('COM_SITEMANAGER_CONNECT_WAYS_SAME'); ?></p>
+			<ul>
+				<li><?php echo Text::_('COM_SITEMANAGER_MCP_URL'); ?>: <code class="user-select-all"><?php echo $this->escape($mcp); ?></code></li>
+				<li><?php echo Text::_('COM_SITEMANAGER_REST_URL'); ?>: <code class="user-select-all"><?php echo $this->escape($rest); ?></code></li>
+				<li><?php echo Text::_('COM_SITEMANAGER_CONNECT_HEADER'); ?>: <code class="user-select-all">Authorization: Bearer YOUR_TOKEN</code></li>
+			</ul>
+			<div class="alert alert-info"><?php echo Text::_('COM_SITEMANAGER_CONNECT_TOKEN_NOTE'); ?></div>
+
+			<h3 class="h6 mt-4" id="sm-way-claude_code"><?php echo Text::_('COM_SITEMANAGER_CONNECT_WAY_CLAUDE_CODE'); ?></h3>
+			<p><?php echo Text::_('COM_SITEMANAGER_CONNECT_CLAUDE_CODE_DESC'); ?></p>
 			<pre class="sm-pre user-select-all">claude mcp add --transport http <?php echo $this->escape($name); ?> <?php echo $this->escape($mcp); ?> --header "Authorization: Bearer YOUR_TOKEN"</pre>
+			<p><?php echo Text::sprintf('COM_SITEMANAGER_CONNECT_CLAUDE_CODE_AFTER', $this->escape($name)); ?></p>
+
+			<h3 class="h6 mt-4" id="sm-way-desktop"><?php echo Text::_('COM_SITEMANAGER_CONNECT_WAY_DESKTOP'); ?></h3>
+			<p><?php echo Text::_('COM_SITEMANAGER_CONNECT_DESKTOP_DESC'); ?></p>
+			<ol>
+				<li><?php echo Text::_('COM_SITEMANAGER_CONNECT_DESKTOP_1'); ?></li>
+				<li><?php echo Text::_('COM_SITEMANAGER_CONNECT_DESKTOP_2'); ?></li>
+				<li><?php echo Text::_('COM_SITEMANAGER_CONNECT_DESKTOP_3'); ?></li>
+				<li><?php echo Text::_('COM_SITEMANAGER_CONNECT_DESKTOP_4'); ?></li>
+			</ol>
+			<pre class="sm-pre user-select-all"><?php echo $this->escape($desktop); ?></pre>
+
+			<h3 class="h6 mt-4" id="sm-way-other"><?php echo Text::_('COM_SITEMANAGER_CONNECT_WAY_OTHER'); ?></h3>
+			<p><?php echo Text::_('COM_SITEMANAGER_CONNECT_OTHER_DESC'); ?></p>
+			<pre class="sm-pre user-select-all"><?php echo $this->escape($native); ?></pre>
+			<p><?php echo Text::_('COM_SITEMANAGER_CONNECT_OTHER_AFTER'); ?></p>
+
+			<h3 class="h6 mt-4" id="sm-way-rest"><?php echo Text::_('COM_SITEMANAGER_CONNECT_WAY_REST'); ?></h3>
+			<p><?php echo Text::_('COM_SITEMANAGER_CONNECT_REST_DESC'); ?></p>
+			<pre class="sm-pre user-select-all">curl -H "Authorization: Bearer YOUR_TOKEN" <?php echo $this->escape($rest); ?>site</pre>
+			<p><?php echo Text::_('COM_SITEMANAGER_CONNECT_REST_AFTER'); ?></p>
 		</li>
 		<li>
-			<h2 class="h5"><?php echo Text::_('COM_SITEMANAGER_CONNECT_STEP_DESKTOP'); ?></h2>
-			<p><?php echo Text::_('COM_SITEMANAGER_CONNECT_STEP_DESKTOP_DESC'); ?></p>
-			<pre class="sm-pre user-select-all"><?php echo $this->escape($desktop); ?></pre>
-			<p><?php echo Text::_('COM_SITEMANAGER_CONNECT_STEP_OTHER_DESC'); ?></p>
-			<pre class="sm-pre user-select-all"><?php echo $this->escape($native); ?></pre>
+			<h2 class="h5"><?php echo Text::_('COM_SITEMANAGER_CONNECT_STEP_CHECK'); ?></h2>
+			<p><?php echo Text::_('COM_SITEMANAGER_CONNECT_CHECK_DESC'); ?></p>
+			<ul>
+				<li><?php echo Text::_('COM_SITEMANAGER_CONNECT_CHECK_401'); ?></li>
+				<li><?php echo Text::_('COM_SITEMANAGER_CONNECT_CHECK_403'); ?></li>
+				<li><?php echo Text::_('COM_SITEMANAGER_CONNECT_CHECK_NONE'); ?></li>
+			</ul>
 		</li>
 		<li>
 			<h2 class="h5"><?php echo Text::_('COM_SITEMANAGER_CONNECT_STEP_STOP'); ?></h2>
