@@ -35,7 +35,7 @@ use Joomla\CMS\MVC\Model\ListModel;
  * - table, key  Database table and key, e.g. #__content, id
  * - filters     param => [schema, state key]
  * - params      Extra parameters for every action (e.g. extension, context, client_id): param => schema
- * - listStates  fn(array $p): array state => value (extra states of the list model)
+ * - listStates  fn(array $p): array state => value (extra states of the list model, set as given)
  * - itemStates  fn(AdminModel $model, array $p, ?int $id): void (prepare the admin model)
  * - defaults    fn(array $p): array (values added to "data" on create)
  * - prepare     fn(array $data, ?array $before, array $p): array (adjust data before validation)
@@ -259,7 +259,16 @@ abstract class ContentCrudActions extends AbstractActions
      */
     protected function crudList(array $spec, array $p): array
     {
-        $states = isset($spec['listStates']) ? $spec['listStates']($p) : [];
+        $model = $this->listModel($spec);
+
+        // Populate the model's default state, then set the raw states (e.g. client_id, filter.extension)
+        $model->getState();
+
+        foreach (isset($spec['listStates']) ? $spec['listStates']($p) : [] as $key => $value) {
+            $model->setState($key, $value);
+        }
+
+        $states = [];
 
         foreach ($spec['filters'] ?? [] as $name => $def) {
             if (\array_key_exists($name, $p) && $p[$name] !== null && $p[$name] !== '') {
@@ -278,7 +287,7 @@ abstract class ContentCrudActions extends AbstractActions
         }
 
         // listFromModel prefixes "filter." when the key has no dot
-        return $this->listFromModel($this->listModel($spec), $states, $p, $spec['map'] ?? null);
+        return $this->listFromModel($model, $states, $p, $spec['map'] ?? null);
     }
 
     /**

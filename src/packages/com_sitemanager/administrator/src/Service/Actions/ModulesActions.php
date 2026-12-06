@@ -82,6 +82,8 @@ final class ModulesActions extends ContentCrudActions
             'map' => static fn (array $r) => self::only($r, ['id', 'title', 'note', 'module', 'name', 'position', 'published', 'ordering', 'access', 'access_level',
                 'language', 'client_id', 'pages', 'publish_up', 'publish_down', 'checked_out']),
             'clean' => static function (array $item): array {
+                unset($item['xml']);
+
                 if (isset($item['assignment'])) {
                     $item['assignment_mode'] = array_search((string) $item['assignment'], self::ASSIGNMENT, true) ?: 'all';
                 }
@@ -113,6 +115,15 @@ final class ModulesActions extends ContentCrudActions
 
         if (isset($data['assigned'])) {
             $data['assigned'] = array_values(array_map(static fn ($v) => abs((int) $v), (array) $data['assigned']));
+        }
+
+        // The layout field refuses an empty value; the admin form sends its default
+        if (!\is_array($data['params'] ?? null)) {
+            $data['params'] = [];
+        }
+
+        if (($data['params']['layout'] ?? '') === '') {
+            $data['params']['layout'] = '_:default';
         }
 
         if ($before === null && empty($data['module'])) {
