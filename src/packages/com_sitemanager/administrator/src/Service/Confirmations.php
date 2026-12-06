@@ -162,7 +162,7 @@ class Confirmations
             throw new ApiException(409, 'confirmation_used', Lang::t('COM_SITEMANAGER_ERR_CONFIRM_USED'));
         }
 
-        return $id;
+        return (int) $row->id;
     }
 
     /**

@@ -34,7 +34,7 @@ class SitemanagerController extends BaseController
     public function run(): void
     {
         $services = Services::joomla();
-        $action   = (string) $this->input->get('sm_action', '', 'cmd');
+        $action   = (string) $this->routeVar('sm_action', 'cmd');
         $ctx      = $this->context('rest');
         $def      = $services->catalog()->get($action);
 
@@ -66,7 +66,7 @@ class SitemanagerController extends BaseController
 
         if ($def !== null) {
             foreach (array_keys($def->pathVars) as $var) {
-                $value = $this->input->get($var, null, 'raw');
+                $value = $this->routeVar($var, 'raw');
 
                 if ($value !== null) {
                     $params[$var] = $value;
@@ -131,6 +131,20 @@ class SitemanagerController extends BaseController
         }
 
         $this->sendJson($result['status'], $result['body']);
+    }
+
+    /**
+     * Route variables: Joomla puts them in the POST data for POST requests, in the request data otherwise.
+     */
+    private function routeVar(string $name, string $filter): mixed
+    {
+        $value = $this->input->get($name, null, $filter);
+
+        if ($value === null || $value === '') {
+            $value = $this->input->post->get($name, null, $filter);
+        }
+
+        return $value;
     }
 
     private function context(string $transport): Context

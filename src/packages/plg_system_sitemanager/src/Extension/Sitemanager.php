@@ -86,12 +86,32 @@ final class Sitemanager extends CMSPlugin implements SubscriberInterface
         $app    = $this->getApplication();
         $input  = $app->getInput();
         $method = strtoupper($input->getMethod());
+        $option = (string) $input->get('option', '', 'cmd');
+
+        if ($option === 'com_sitemanager') {
+            // Errors raised by Joomla before our controller runs (e.g. a wrong token) must keep their HTTP status:
+            // the JSON:API error renderer does that, the plain JSON one answers 500.
+            $input->set('format', 'jsonapi');
+
+            // No token at all: answer 401 with a WWW-Authenticate header, as MCP and HTTP clients expect
+            $server = $input->server;
+
+            if ($server->getString('HTTP_AUTHORIZATION', '') === '' && $server->getString('REDIRECT_HTTP_AUTHORIZATION', '') === ''
+                && $server->getString('HTTP_X_JOOMLA_TOKEN', '') === '' && $method !== 'OPTIONS') {
+                $app->setHeader('Status', '401', true);
+                $app->setHeader('WWW-Authenticate', 'Bearer realm="Site Manager"', true);
+                $app->setHeader('Content-Type', 'application/json; charset=utf-8', true);
+                $app->sendHeaders();
+                echo json_encode(['ok' => false, 'error' => ['status' => 401, 'code' => 'unauthorized', 'message' => 'A Joomla API token is required (Authorization: Bearer ... or X-Joomla-Token).']]);
+                $app->close();
+            }
+
+            return;
+        }
 
         if ($method === 'GET' || $method === 'OPTIONS') {
             return;
         }
-
-        $option = (string) $input->get('option', '', 'cmd');
 
         if ($option === 'com_config' && strtolower((string) $input->get('component_name', '', 'cmd')) === 'com_sitemanager') {
             $this->refuse();
