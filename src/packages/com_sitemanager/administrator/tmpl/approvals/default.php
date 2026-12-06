@@ -25,7 +25,7 @@ $action = Route::_('index.php?option=com_sitemanager&view=approvals');
 	<?php if (!$this->pending) : ?>
 		<p class="text-muted"><?php echo Text::_('COM_SITEMANAGER_APPROVALS_NONE'); ?></p>
 	<?php endif; ?>
-	<?php if ($this->canAdmin && \count($this->pending) > 1) : ?>
+	<?php if ($this->canAdmin) : ?>
 		<?php // Submitted by the Approve all and Reject all buttons in the toolbar ?>
 		<form action="<?php echo $action; ?>" method="post" id="sm-approvals-all" class="d-none">
 			<input type="hidden" name="task" value="">

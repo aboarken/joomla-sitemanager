@@ -38,27 +38,28 @@ class HtmlView extends SitemanagerView
 
     /**
      * Approve all and Reject all sit in the toolbar, next to Options. They submit the hidden form in the template.
+     * They are always shown, so the admin can find them; with nothing waiting they only say so.
      */
     protected function toolbar(): void
     {
-        $count = \count($this->pending);
-
-        if (!$this->canAdmin || $count < 2) {
+        if (!$this->canAdmin) {
             return;
         }
 
+        $count   = \count($this->pending);
         $toolbar = $this->getDocument()->getToolbar();
-        $toolbar->confirmButton('approve-all', 'COM_SITEMANAGER_APPROVE_ALL', 'approvals.approveAll')
-            ->message(Text::plural('COM_SITEMANAGER_APPROVE_ALL_CONFIRM', $count))
-            ->form('#sm-approvals-all')
-            ->listCheck(false)
-            ->icon('icon-check')
-            ->buttonClass('btn btn-success');
-        $toolbar->confirmButton('reject-all', 'COM_SITEMANAGER_REJECT_ALL', 'approvals.rejectAll')
-            ->message(Text::plural('COM_SITEMANAGER_REJECT_ALL_CONFIRM', $count))
-            ->form('#sm-approvals-all')
-            ->listCheck(false)
-            ->icon('icon-times')
-            ->buttonClass('btn btn-danger');
+
+        foreach (['approve' => ['icon-check', 'btn btn-success'], 'reject' => ['icon-times', 'btn btn-danger']] as $what => [$icon, $class]) {
+            $label = 'COM_SITEMANAGER_' . strtoupper($what) . '_ALL';
+            $task  = 'approvals.' . $what . 'All';
+
+            if ($count === 0) {
+                $button = $toolbar->standardButton($what . '-all', $label, $task);
+            } else {
+                $button = $toolbar->confirmButton($what . '-all', $label, $task)->message(Text::plural($label . '_CONFIRM', $count));
+            }
+
+            $button->form('#sm-approvals-all')->listCheck(false)->icon($icon)->buttonClass($class);
+        }
     }
 }

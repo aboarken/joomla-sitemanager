@@ -77,7 +77,9 @@ class ApprovalsController extends BaseController
             }
         }
 
-        if ($done) {
+        if (!$ids) {
+            $this->setMessage(Text::_('COM_SITEMANAGER_APPROVALS_NONE'), 'info');
+        } elseif ($done) {
             AdminSupport::log($approve ? 'approval_approved' : 'approval_rejected', 'approval=' . implode(',', $done));
             $this->setMessage(Text::plural($approve ? 'COM_SITEMANAGER_MSG_N_APPROVED' : 'COM_SITEMANAGER_MSG_N_REJECTED', \count($done)));
         } else {
