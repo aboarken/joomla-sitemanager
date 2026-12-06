@@ -9,6 +9,9 @@ and the project uses [Semantic Versioning](https://semver.org/).
 - Extensions list: the `core` filter (`true`: only Joomla core, `false`: only third-party) was ignored and every
   extension was returned.
 
+### Changed
+- Admin: the *How to connect* screen and menu item are now called *Connect*.
+
 ## [0.1.2] - 2026-12-06
 
 Security and code audit. Upgrading keeps every setting, switch, log entry and backup; the update only adds indexes.
