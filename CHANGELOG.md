@@ -3,6 +3,15 @@
 All notable changes to Site Manager are listed here. The format follows [Keep a Changelog](https://keepachangelog.com/)
 and the project uses [Semantic Versioning](https://semver.org/).
 
+## [0.1.16] - 2026-12-07
+
+### Fixed
+- Template styles of Helix Ultimate: a change to a setting was still reported as saved while nothing changed. The
+  framework puts its stored settings back whenever a style is saved through Joomla, so that Joomla's own Save button
+  cannot empty them. After the save, Site Manager now stores the settings the request changed itself. This only
+  covers settings that were already stored and that Joomla's form does not know; the style is backed up first, as
+  before.
+
 ## [0.1.15] - 2026-12-07
 
 ### Fixed

@@ -172,8 +172,70 @@ final class TemplatesActions extends FilesActions
         $this->backupRecords($ctx, '#__menu', 'id', $menus, 'template_style_assignments=' . $id);
 
         $this->commitSave($model, $prep['data']);
+        $this->writeGuardedSettings($id, $changes, $prep);
 
         return ['id' => $id] + self::styleChanges($prep['before'], $this->getItem($this->styleModel(), $id));
+    }
+
+    /**
+     * Stores changed settings that the save through Joomla's model did not keep.
+     *
+     * A template framework (Helix Ultimate) puts its stored settings back whenever a style is saved through Joomla,
+     * so that Joomla's own Save button cannot empty them. A change the request asked for is then lost without an
+     * error. Only settings that were already stored and that Joomla's form does not know are written here: settings
+     * of the form went through its filter and rules and stay as the model saved them.
+     *
+     * @param  array<string, mixed>  $changes  What the request sent
+     * @param  array{before: ?array<string, mixed>, data: array<string, mixed>}  $prep  The result of saveItem()
+     */
+    private function writeGuardedSettings(int $id, array $changes, array $prep): void
+    {
+        $sent   = \is_array($changes['params'] ?? null) ? $changes['params'] : [];
+        $before = \is_array($prep['before']['params'] ?? null) ? $prep['before']['params'] : [];
+        $wanted = \is_array($prep['data']['params'] ?? null) ? $prep['data']['params'] : [];
+
+        if (!$sent || !$before) {
+            return;
+        }
+
+        $db    = $this->services->db();
+        $query = $db->createQuery()
+            ->select($db->quoteName('params'))
+            ->from($db->quoteName('#__template_styles'))
+            ->where($db->quoteName('id') . ' = ' . $id);
+        $stored = json_decode((string) $db->setQuery($query)->loadResult(), true);
+
+        if (!\is_array($stored)) {
+            return;
+        }
+
+        $form  = $this->styleModel()->getForm($prep['before'] ?? [], false);
+        $write = false;
+
+        foreach (array_keys($sent) as $name) {
+            if (!\array_key_exists($name, $before) || !\array_key_exists($name, $wanted) || !\array_key_exists($name, $stored)) {
+                continue;
+            }
+
+            if ($form && $form->getField((string) $name, 'params')) {
+                continue;
+            }
+
+            if ($stored[$name] !== $wanted[$name]) {
+                $stored[$name] = $wanted[$name];
+                $write         = true;
+            }
+        }
+
+        if (!$write) {
+            return;
+        }
+
+        $query = $db->createQuery()
+            ->update($db->quoteName('#__template_styles'))
+            ->set($db->quoteName('params') . ' = ' . $db->quote(json_encode($stored)))
+            ->where($db->quoteName('id') . ' = ' . $id);
+        $db->setQuery($query)->execute();
     }
 
     /**
