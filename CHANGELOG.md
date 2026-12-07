@@ -3,6 +3,16 @@
 All notable changes to Site Manager are listed here. The format follows [Keep a Changelog](https://keepachangelog.com/)
 and the project uses [Semantic Versioning](https://semver.org/).
 
+## [0.1.13] - 2026-12-07
+
+### Fixed
+- Saving a menu item, module, article or other item through Site Manager no longer drops the settings that other
+  extensions keep inside it. Joomla only keeps the settings its own form knows, so a change to one setting (for
+  example hiding a search box on a menu item) removed a template framework's settings for that item, such as the mega
+  menu layout and the page title options of Helix Ultimate. Site Manager now puts back every stored setting that the
+  request did not mention, and changes such a stored setting when the request names it. Settings that are neither
+  stored nor known to Joomla's form are still left out.
+
 ## [0.1.12] - 2026-12-06
 
 ### Changed
