@@ -21,11 +21,11 @@ $f = $this->filters;
 	<form action="<?php echo Route::_('index.php?option=com_sitemanager&view=logs'); ?>" method="post" name="adminForm" id="adminForm">
 		<div class="card mb-3">
 			<div class="card-body row g-2 align-items-end">
-				<div class="col-md-3">
+				<div class="col-md">
 					<label class="form-label" for="filter_search"><?php echo Text::_('JSEARCH_FILTER'); ?></label>
 					<input type="search" class="form-control" id="filter_search" name="filter[search]" value="<?php echo $this->escape($f['search']); ?>" placeholder="<?php echo $this->escape(Text::_('COM_SITEMANAGER_LOG_SEARCH_HINT')); ?>">
 				</div>
-				<div class="col-md-2">
+				<div class="col-md">
 					<label class="form-label" for="filter_feature"><?php echo Text::_('COM_SITEMANAGER_FEATURE'); ?></label>
 					<select class="form-select" id="filter_feature" name="filter[feature]">
 						<option value=""><?php echo Text::_('JALL'); ?></option>
@@ -35,7 +35,7 @@ $f = $this->filters;
 						<?php endforeach; ?>
 					</select>
 				</div>
-				<div class="col-md-2">
+				<div class="col-md">
 					<label class="form-label" for="filter_action"><?php echo Text::_('COM_SITEMANAGER_LOG_ACTION'); ?></label>
 					<input type="text" class="form-control" id="filter_action" name="filter[action]" value="<?php echo $this->escape($f['action']); ?>">
 				</div>
@@ -57,15 +57,15 @@ $f = $this->filters;
 						<?php endforeach; ?>
 					</select>
 				</div>
-				<div class="col-md-1">
+				<div class="col-md-auto sm-date-filter">
 					<label class="form-label" for="filter_from"><?php echo Text::_('COM_SITEMANAGER_LOG_FROM'); ?></label>
-					<input type="date" class="form-control" id="filter_from" name="filter[from]" value="<?php echo $this->escape($f['from']); ?>">
+					<?php echo HTMLHelper::_('calendar', $f['from'], 'filter[from]', 'filter_from', '%d-%m-%Y', ['class' => 'form-control', 'placeholder' => 'dd-mm-yyyy', 'todayBtn' => 'true', 'weekNumbers' => 'false']); ?>
 				</div>
-				<div class="col-md-1">
+				<div class="col-md-auto sm-date-filter">
 					<label class="form-label" for="filter_to"><?php echo Text::_('COM_SITEMANAGER_LOG_TO'); ?></label>
-					<input type="date" class="form-control" id="filter_to" name="filter[to]" value="<?php echo $this->escape($f['to']); ?>">
+					<?php echo HTMLHelper::_('calendar', $f['to'], 'filter[to]', 'filter_to', '%d-%m-%Y', ['class' => 'form-control', 'placeholder' => 'dd-mm-yyyy', 'todayBtn' => 'true', 'weekNumbers' => 'false']); ?>
 				</div>
-				<div class="col-md-1 d-flex gap-1">
+				<div class="col-md-auto d-flex gap-1">
 					<button type="submit" class="btn btn-primary" title="<?php echo $this->escape(Text::_('JSEARCH_FILTER_SUBMIT')); ?>"><span class="icon-search" aria-hidden="true"></span><span class="visually-hidden"><?php echo Text::_('JSEARCH_FILTER_SUBMIT'); ?></span></button>
 					<a class="btn btn-secondary" href="<?php echo Route::_('index.php?option=com_sitemanager&view=logs&filter[search]=&filter[feature]=&filter[action]=&filter[result]=&filter[user_id]=0&filter[from]=&filter[to]='); ?>" title="<?php echo $this->escape(Text::_('JSEARCH_FILTER_CLEAR')); ?>"><span class="icon-times" aria-hidden="true"></span><span class="visually-hidden"><?php echo Text::_('JSEARCH_FILTER_CLEAR'); ?></span></a>
 				</div>
