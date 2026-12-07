@@ -52,9 +52,7 @@ class HtmlView extends SitemanagerView
         }
 
         foreach (['from', 'to'] as $d) {
-            if ($filters[$d] !== '' && !preg_match('/^\d{4}-\d{2}-\d{2}$/', (string) $filters[$d])) {
-                $filters[$d] = '';
-            }
+            $filters[$d] = AdminSupport::filterDate((string) $filters[$d]);
         }
 
         $filters['user_id'] = (int) $filters['user_id'];

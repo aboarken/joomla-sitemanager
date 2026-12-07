@@ -24,3 +24,18 @@
 .sitemanager .sm-result-refused { background: var(--bs-warning, #ffc107); color: #000; }
 .sitemanager .sm-result-error { background: var(--bs-danger, #dc3545); }
 .sitemanager .sm-steps > li { margin-bottom: 1.5rem; }
+
+/* Logs: date filters wide enough for dd-mm-yyyy and the calendar button */
+.sitemanager .sm-date-filter {
+  flex: 0 0 auto;
+  width: 11rem;
+}
+
+.sitemanager .sm-date-filter .input-group {
+  flex-wrap: nowrap;
+}
+
+.sitemanager .sm-date-filter .form-control {
+  min-width: 0;
+  padding-inline: .5rem;
+}

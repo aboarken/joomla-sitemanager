@@ -287,6 +287,22 @@ final class AdminSupport
     }
 
     /** How dates are shown on the admin screens: DD-MM-YYYY, in the user's time zone */
+    /**
+     * A date of the filter as yyyy-mm-dd. The screen shows and sends dd-mm-yyyy; yyyy-mm-dd is accepted too.
+     */
+    public static function filterDate(string $value): string
+    {
+        if (preg_match('/^(\d{1,2})-(\d{1,2})-(\d{4})$/', $value, $m)) {
+            [$day, $month, $year] = [(int) $m[1], (int) $m[2], (int) $m[3]];
+        } elseif (preg_match('/^(\d{4})-(\d{2})-(\d{2})$/', $value, $m)) {
+            [$year, $month, $day] = [(int) $m[1], (int) $m[2], (int) $m[3]];
+        } else {
+            return '';
+        }
+
+        return checkdate($month, $day, $year) ? \sprintf('%04d-%02d-%02d', $year, $month, $day) : '';
+    }
+
     public const DATE_FORMAT = 'd-m-Y H:i:s';
 
     public static function date(?string $sql): string

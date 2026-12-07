@@ -3,6 +3,12 @@
 All notable changes to Site Manager are listed here. The format follows [Keep a Changelog](https://keepachangelog.com/)
 and the project uses [Semantic Versioning](https://semver.org/).
 
+## [0.1.17] - 2026-12-07
+
+### Changed
+- Logs: the *From* and *To* filters are date pickers in the form dd-mm-yyyy, the same form as the dates in the list.
+  Before, they were the browser's own date boxes, which show mm/dd/yyyy in many browsers.
+
 ## [0.1.16] - 2026-12-07
 
 ### Fixed
