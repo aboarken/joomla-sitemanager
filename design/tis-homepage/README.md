@@ -5,6 +5,7 @@ Design work for the Thamer International Schools homepage body (SP Page Builder)
 | Version | Folder | Summary |
 |---|---|---|
 | 2 | `v2/` | Admin Portal (admin.tis.edu.sa) design language: navy bands, showreel hero with gold quick-access bar, dotted-ring eyebrows, journey timeline, "Pick who you are" role cards. |
+| 3 | `v3/` | "Campus collage": photo-led layout (32 tis.edu.sa photos) with elements that break out of their frames (overhanging hero stack and dock, crossing ribbons, bleeding mosaic and photos, overlapping cards and polaroids); almost-transparent header on this page only. `v3_build.py` reuses the helpers from `v2/source/v2_build.py`. |
 
 Each version folder holds:
 - `tis-homepage-redesign.json`: import-ready SP Page Builder page export.
