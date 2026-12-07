@@ -336,7 +336,58 @@ abstract class AbstractActions implements ActionProviderInterface
             }
         }
 
+        $valid = self::keepStoredSettings($valid, $before, $changes);
+
         return ['id' => (int) ($id ?: 0), 'before' => $before, 'data' => $valid];
+    }
+
+    /** Fields that hold a set of named settings */
+    private const SETTINGS_FIELDS = ['params', 'attribs', 'metadata'];
+
+    /**
+     * Puts back stored settings that Joomla's form filter removed because the form does not know them.
+     *
+     * Other extensions keep their own settings in the same field (a template framework stores its menu layout and
+     * page title options in a menu item's params). They are not in the form this request is checked against, so the
+     * filter drops them and a save would delete them. A stored setting is put back, with the value the request sent
+     * for it if it sent one. Settings that are neither stored nor in the form stay out.
+     *
+     * @param  array<string, mixed>       $valid    The data after the form filter
+     * @param  array<string, mixed>|null  $before   The stored item
+     * @param  array<string, mixed>       $changes  What the request sent
+     *
+     * @return array<string, mixed>
+     */
+    public static function keepStoredSettings(array $valid, ?array $before, array $changes): array
+    {
+        if ($before === null) {
+            return $valid;
+        }
+
+        foreach (self::SETTINGS_FIELDS as $field) {
+            $stored = $before[$field] ?? null;
+
+            if (\is_string($stored) && $stored !== '') {
+                $stored = json_decode($stored, true);
+            }
+
+            if (!\is_array($stored) || !\array_key_exists($field, $valid) || !\is_array($valid[$field])) {
+                continue;
+            }
+
+            $sent = isset($changes[$field]) && \is_array($changes[$field]) ? $changes[$field] : [];
+
+            foreach ($stored as $name => $value) {
+                if (\array_key_exists($name, $valid[$field])) {
+                    continue;
+                }
+
+                // Not a setting of Joomla's form: keep it, or change it when the request names it
+                $valid[$field][$name] = \array_key_exists($name, $sent) ? $sent[$name] : $value;
+            }
+        }
+
+        return $valid;
     }
 
     /**
