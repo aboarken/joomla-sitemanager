@@ -59,4 +59,16 @@ final class KeepStoredSettingsTest extends TestCase
         self::assertSame(['title' => 'x'], AbstractActions::keepStoredSettings(['title' => 'x'], ['params' => ['a' => '1']], []));
         self::assertSame(['params' => 'text'], AbstractActions::keepStoredSettings(['params' => 'text'], ['params' => ['a' => '1']], []));
     }
+
+    public function testAFormWithoutTheFieldStillTakesChangesToStoredSettings(): void
+    {
+        // A template framework's style: the form has no params at all, so the filter returns none
+        $before = ['params' => ['logo_height' => '97', 'h1_font' => '{"fontSize":"72px"}']];
+        $out    = AbstractActions::keepStoredSettings(['title' => 'x'], $before, ['params' => ['logo_height' => '50', 'brand_new' => 'y']]);
+
+        self::assertSame(['logo_height' => '50', 'h1_font' => '{"fontSize":"72px"}'], $out['params']);
+
+        // Nothing stored is named: the field stays out, as before
+        self::assertSame(['title' => 'x'], AbstractActions::keepStoredSettings(['title' => 'x'], $before, ['params' => ['brand_new' => 'y']]));
+    }
 }
