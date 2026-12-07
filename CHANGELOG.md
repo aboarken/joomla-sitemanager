@@ -3,6 +3,13 @@
 All notable changes to Site Manager are listed here. The format follows [Keep a Changelog](https://keepachangelog.com/)
 and the project uses [Semantic Versioning](https://semver.org/).
 
+## [0.1.14] - 2026-12-07
+
+### Fixed
+- Database feature on MySQL servers: every read and write ended with "This command is not supported in the prepared
+  statement protocol yet". MySQL refuses to prepare `START TRANSACTION`, and Joomla prepares every statement. Site
+  Manager now sends the transaction commands directly. MariaDB and PostgreSQL sites were not affected.
+
 ## [0.1.13] - 2026-12-07
 
 ### Fixed
