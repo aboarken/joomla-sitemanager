@@ -371,11 +371,21 @@ abstract class AbstractActions implements ActionProviderInterface
                 $stored = json_decode($stored, true);
             }
 
-            if (!\is_array($stored) || !\array_key_exists($field, $valid) || !\is_array($valid[$field])) {
+            if (!\is_array($stored)) {
                 continue;
             }
 
             $sent = isset($changes[$field]) && \is_array($changes[$field]) ? $changes[$field] : [];
+
+            if (!\array_key_exists($field, $valid) || !\is_array($valid[$field])) {
+                // The form has no such field at all (a template framework's style): Joomla would keep what is
+                // stored. Only step in when the request changes a stored setting.
+                if (!array_intersect_key($sent, $stored)) {
+                    continue;
+                }
+
+                $valid[$field] = [];
+            }
 
             foreach ($stored as $name => $value) {
                 if (\array_key_exists($name, $valid[$field])) {
