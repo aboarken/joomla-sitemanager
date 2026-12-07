@@ -445,16 +445,16 @@ final class DatabaseActions extends AbstractActions
         } catch (\Throwable) {
         }
 
-        $db->setQuery('START TRANSACTION READ ONLY')->execute();
+        $this->transactionCommand('START TRANSACTION READ ONLY');
 
         try {
             $result = $fn();
-            $db->setQuery('COMMIT')->execute();
+            $this->transactionCommand('COMMIT');
 
             return $result;
         } catch (\Throwable $e) {
             try {
-                $db->setQuery('ROLLBACK')->execute();
+                $this->transactionCommand('ROLLBACK');
             } catch (\Throwable) {
             }
 
@@ -502,16 +502,16 @@ final class DatabaseActions extends AbstractActions
             }
         }
 
-        $db->setQuery('START TRANSACTION')->execute();
+        $this->transactionCommand('START TRANSACTION');
 
         try {
             $result = $fn();
-            $db->setQuery('COMMIT')->execute();
+            $this->transactionCommand('COMMIT');
 
             return $result;
         } catch (\Throwable $e) {
             try {
-                $db->setQuery('ROLLBACK')->execute();
+                $this->transactionCommand('ROLLBACK');
             } catch (\Throwable) {
             }
 
@@ -540,6 +540,35 @@ final class DatabaseActions extends AbstractActions
         $timeout = stripos($msg, 'statement timeout') !== false || stripos($msg, 'max_statement_time') !== false || stripos($msg, 'maximum statement execution time') !== false;
 
         return new ApiException($timeout ? 408 : 422, $timeout ? 'sql_timeout' : 'sql_error', Lang::t($timeout ? 'COM_SITEMANAGER_ERR_DB_TIMEOUT' : 'COM_SITEMANAGER_ERR_DB_ERROR', mb_substr($msg, 0, 500)));
+    }
+
+    /**
+     * Sends START TRANSACTION, COMMIT or ROLLBACK to a MySQL or MariaDB server without preparing it.
+     *
+     * Joomla's drivers prepare every statement, and MySQL refuses to prepare START TRANSACTION ("This command is not
+     * supported in the prepared statement protocol yet"). MariaDB accepts it, so the fault only shows on MySQL.
+     */
+    private function transactionCommand(string $sql): void
+    {
+        $db = $this->db();
+        $db->connect();
+        $connection = $db->getConnection();
+
+        if ($connection instanceof \mysqli) {
+            if ($connection->query($sql) === false) {
+                throw new \RuntimeException($connection->error, $connection->errno);
+            }
+
+            return;
+        }
+
+        if ($connection instanceof \PDO) {
+            $connection->exec($sql);
+
+            return;
+        }
+
+        $db->setQuery($sql)->execute();
     }
 
     /**
