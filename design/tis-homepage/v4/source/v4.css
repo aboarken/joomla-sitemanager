@@ -126,7 +126,7 @@ body #sp-main-body{padding-top:0}
 .sp-page-builder .tis-ribbon li{display:flex;align-items:center;gap:26px;padding:20px 0 20px 26px;font-size:clamp(18px,2vw,26px);font-weight:700;white-space:nowrap}
 .sp-page-builder .tis-ribbon li::after{font-family:"Font Awesome 6 Free";font-weight:900;content:"\f005";color:var(--tis-gold);font-size:.7em}
 .sp-page-builder .tis-ribbon{position:relative}
-.sp-page-builder .tis-ribbon .tis-stop{position:absolute;right:var(--tis-gut);bottom:-66px;z-index:2;width:40px;height:40px;font-size:11px;background:transparent;color:#fff;border-color:rgba(255,255,255,.6)}
+.sp-page-builder .tis-ribbon .tis-stop{position:absolute;right:var(--tis-gut);bottom:-66px;z-index:2;width:40px;height:40px;font-size:11px;background:var(--tis-green);color:#fff;border-color:#fff;box-shadow:0 6px 16px rgba(16,48,79,.25)}
 .sp-page-builder :is(.tis-ribbon,.tis-marq):hover .tis-track{animation-play-state:paused}
 @keyframes tis-marquee{to{transform:translateX(-50%)}}
 
@@ -170,7 +170,7 @@ body #sp-main-body{padding-top:0}
 .sp-page-builder .tis-figs ul{display:grid;grid-template-columns:1fr 1fr;gap:24px 30px}
 .sp-page-builder .tis-figs li{color:rgba(255,255,255,.85);font-size:14px;line-height:1.45}
 .sp-page-builder .tis-figs strong{display:block;color:var(--tis-gold);font-size:clamp(34px,3.6vw,48px);font-weight:900;line-height:1.05;font-variant-numeric:tabular-nums}
-.sp-page-builder .sppb-section.tis-r-prog{margin-top:-100px;background:linear-gradient(180deg,transparent 100px,#fff 100px)}
+.sp-page-builder .sppb-section.tis-r-prog{background:#fff}
 
 /* ===== 6 PROGRAMMES ===== */
 .sp-page-builder .tis-r-prog .sppb-column-addons{display:grid;grid-template-columns:1.25fr repeat(4,1fr);gap:16px;align-items:stretch}
