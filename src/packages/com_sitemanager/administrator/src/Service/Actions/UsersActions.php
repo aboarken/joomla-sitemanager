@@ -267,7 +267,21 @@ final class UsersActions extends AbstractActions
     {
         $users = $this->reachableUsers($ctx);
 
-        return $users === null ? null : static fn (array $r) => \in_array((int) ($r['user_id'] ?? 0), $users, true);
+        if ($users === null) {
+            return null;
+        }
+
+        // Joomla's list of notes does not carry the user id: look the notes of the reachable users up
+        $notes = [];
+
+        if ($users) {
+            $db    = $this->services->db();
+            $notes = array_map('intval', $db->setQuery(
+                $db->createQuery()->select($db->quoteName('id'))->from($db->quoteName('#__user_notes'))->whereIn($db->quoteName('user_id'), $users)
+            )->loadColumn());
+        }
+
+        return static fn (array $r) => \in_array((int) ($r['id'] ?? 0), $notes, true);
     }
 
     /**

@@ -145,7 +145,7 @@ $current  = array_values(array_filter($this->groups, fn ($g) => $g['id'] === $th
 				</div>
 
 				<?php if ($this->canAdmin) : ?>
-					<button type="submit" class="btn btn-success"><span class="icon-save" aria-hidden="true"></span> <?php echo Text::_('JSAVE'); ?></button>
+					<button type="submit" class="btn btn-success"><span class="icon-save" aria-hidden="true"></span> <?php echo Text::_('JAPPLY'); ?></button>
 				<?php endif; ?>
 				<input type="hidden" name="group" value="<?php echo (int) $this->group; ?>">
 				<input type="hidden" name="task" value="features.save">
@@ -182,6 +182,16 @@ $current  = array_values(array_filter($this->groups, fn ($g) => $g['id'] === $th
 					<?php endforeach; ?>
 				</p>
 				<p class="small text-muted"><?php echo Text::_('COM_SITEMANAGER_CHECK_USER_INHERITED_NOTE'); ?></p>
+
+				<h4 class="h6 mt-3"><?php echo Text::_('COM_SITEMANAGER_CHECK_USER_CONNECT'); ?></h4>
+				<ul class="list-unstyled small mb-3">
+					<?php foreach ($u['connect'] as $check => $fine) : ?>
+						<li class="<?php echo $fine ? '' : 'text-danger'; ?>">
+							<span class="icon-<?php echo $fine ? 'check text-success' : 'times'; ?>" aria-hidden="true"></span>
+							<?php echo Text::_('COM_SITEMANAGER_CHECK_USER_CONNECT_' . strtoupper($check) . ($fine ? '_OK' : '_MISSING')); ?>
+						</li>
+					<?php endforeach; ?>
+				</ul>
 
 				<?php if (!$u['access']) : ?>
 					<div class="alert alert-secondary mb-0"><?php echo Text::_('COM_SITEMANAGER_CHECK_USER_NOTHING'); ?></div>

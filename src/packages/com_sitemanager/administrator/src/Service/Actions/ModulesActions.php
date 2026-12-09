@@ -242,7 +242,8 @@ final class ModulesActions extends ContentCrudActions
         $out = [];
 
         foreach (array_unique(array_merge(array_keys($declared), array_keys($used))) as $pos) {
-            if ($pos === '') {
+            // "Limited to": only the chosen positions
+            if ($pos === '' || !$this->services->gateway()->allowsItem($ctx, 'modules', Features::READ, self::positionKey($clientId, (string) $pos))) {
                 continue;
             }
 

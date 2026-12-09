@@ -3,6 +3,21 @@
 All notable changes to Site Manager are listed here. The format follows [Keep a Changelog](https://keepachangelog.com/)
 and the project uses [Semantic Versioning](https://semver.org/).
 
+## [0.3.2] - 2026-12-09
+
+Found by testing every permission on a real Joomla 6.2 site (Off, Read only, Read and write, and each kind of
+*Limited to* list, through the API and the Permissions screen).
+
+### Added
+- **Check a user** now also answers "Can this user connect?": whether both Joomla token plugins are on, the user has
+  an active API token, Joomla's token plugin accepts the user's groups (Super Users only by default) and the user has
+  the Joomla permission *Use the Site Manager API and MCP server*.
+
+### Fixed
+- The list of user notes was empty for a group limited to chosen user groups, although its notes could be opened.
+- `modules_positions` listed every module position to a group limited to chosen positions.
+- The save button on the Permissions screen said "Save & Close"; it says "Save" now, because the screen stays open.
+
 ## [0.3.1] - 2026-12-09
 
 ### Security
