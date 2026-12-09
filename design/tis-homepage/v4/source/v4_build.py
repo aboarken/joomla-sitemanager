@@ -78,7 +78,7 @@ S.append(section('news','12',[column('news-c',W12,[
 # 10 ADMISSIONS (version 3 layout; a photo in place of the video)
 SCRIPT=open('/tmp/claude-0/s/203032586177/scratchpad/work/v4_script.js').read()
 S.append(section('admit','6,6',[
- column('adm-a',W6,[tb('adm-pic','tis-pic','<p class="tis-pframe">'+P(A('about-58'),'A smiling pupil wearing a paper whale hat on a school activity day')+'</p><p class="tis-chip"><strong>Within a day</strong> Expect a reply to your enquiry</p>')],'col-md-6'),
+ column('adm-a',W6,[tb('adm-pic','tis-pic','<p class="tis-pframe">'+P(A('about-61'),'A young pupil smiling beside a chalkboard drawing that reads “It’s crazy hair in the air”')+'</p><p class="tis-chip"><strong>Within a day</strong> Expect a reply to your enquiry</p>')],'col-md-6'),
  column('adm-b',W6,[tb('adm-text','tis-admit','<p class="tis-k">Admissions</p><h2>Your child’s journey to excellence starts here</h2>'
    '<p>Discover an inspiring learning environment where knowledge, character and leadership come together to prepare students for a successful future.</p>'
    '<p>Complete the online enquiry form and we will send you information about your child’s study options. You can expect to hear from us within a day; detailed questions may take a little longer.</p>'
