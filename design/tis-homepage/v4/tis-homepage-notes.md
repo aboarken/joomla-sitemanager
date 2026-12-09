@@ -11,7 +11,7 @@ Version 4 is version 3 revised to the school's feedback. The JSON has not been i
 | Moving slider: green background | One solid green ribbon with gold stars (the gold ribbon is removed). |
 | Journey slider: move left, full screen | The card row now runs the full width of the screen from the left edge. On wide screens all four stages fit, and the arrows only appear when the row is too wide to fit. |
 | Remove Our Campus | Removed. |
-| Why Choose T.I.S.: redesign | A full-width split. On the left, the text on deep navy with gold "highest priority". On the right, four photo tiles each carrying one figure (25+, 15,000+, 50+, 450+), with counters that animate. |
+| Why Choose T.I.S.: use the version 3 design | Restored from version 3. A football photo bleeds to the left edge, a framed Student Council photo overlaps it, and the navy figures panel (25+, 15,000+, 50+, 450+, with counters that animate) overlaps from the right. The programme cards are pulled up over the foot of the section, as in version 3. |
 | News and achievements: keep; add about 10 accreditation logos, moving | News is unchanged. A moving strip of **9** accreditation logos now ends the section. |
 | Remove Quick Access Hub | Removed. Its parent links moved into the new Parents section; the staff and student platforms remain reachable from the site menu. |
 | Admissions: image slider on the left, keep the right | The left side is now a photo slideshow (5 photos, fading) with arrows, position markers, a caption and a pause button. The right card is unchanged. |
@@ -84,7 +84,7 @@ On this page only, the header is almost transparent over the hero, and frosted n
 | One H1; no skipped heading levels | Pass |
 | 33 images, all with an `alt`. Six are intentionally empty (decorative): the four figure tiles, whose text is beside them, the phone logo and the photo behind the phone | Pass |
 | 7 new-tab links, all with `rel="noopener"` and a hidden "(opens in a new tab)" label | Pass |
-| Contrast | Pass. White on the green tiles 6.4, gold on deep navy 8.3, white on deep navy 13.5, body text on pale green 5.9, navy on soft grey 9.5 |
+| Contrast | Pass. gold on navy 6.3, white on navy 10.3, body text on pale green 5.9, navy on soft grey 9.5 |
 | Tabs: arrow keys move focus and selection; one panel visible at a time | Pass (scripted test) |
 | Slideshow: arrows, dots and pause work | Pass (scripted test) |
 | Reduced motion: no marquee copies, no animation, video not loaded | Pass (scripted test) |

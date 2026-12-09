@@ -62,7 +62,6 @@ body #sp-main-body{padding-top:0}
 .sp-page-builder .tis-paused :is(.tis-track){animation-play-state:paused!important}
 
 /* ===== 1 HERO: full-screen video, H1, and the Admin Portal quick-links strip along its foot ===== */
-#sp-page-builder .sppb-section.tis-r-why{background-color:#10304f}
 #sp-page-builder .sppb-section.tis-r-hero{color:#fff;background-color:var(--tis-navy);overflow:hidden}
 .sp-page-builder .tis-r-hero :has(.tis-reel){position:static;z-index:auto;transform:none}
 .sp-page-builder .tis-r-hero .tis-reel{position:absolute;inset:0;z-index:0;width:100%;height:100%;object-fit:cover;display:block;max-width:none}
@@ -154,26 +153,24 @@ body #sp-main-body{padding-top:0}
 .sp-page-builder .tis-nav button:first-child::before{content:"\f060"}
 .sp-page-builder .tis-nav button:last-child::before{content:"\f061"}
 
-/* ===== 5 WHY: full-width split; navy text on the left, four photo tiles carrying the figures on the right ===== */
-.sp-page-builder .tis-r-why .sppb-row-container{max-width:none;padding:0}
-.sp-page-builder .tis-r-why .sppb-row{margin:0;align-items:stretch}
-.sp-page-builder .tis-r-why [id^=column-wrap-id]{padding:0}
-.sp-page-builder .tis-why .sppb-addon-content{padding:clamp(64px,8vw,120px) clamp(32px,5vw,80px) clamp(64px,8vw,120px) var(--tis-gut);position:relative;height:100%;display:flex;flex-direction:column;justify-content:center}
-.sp-page-builder .tis-r-why .sppb-addon-wrapper:has(.tis-why),.sp-page-builder .tis-r-why .sppb-addon-wrapper:has(.tis-why)>.clearfix,.sp-page-builder .tis-why{height:100%}
-.sp-page-builder .tis-why .sppb-addon-content::after{content:"";position:absolute;right:-60px;top:50%;width:120px;height:120px;margin-top:-60px;border-radius:50%;border:3px dotted var(--tis-gold);z-index:3}
-.sp-page-builder .tis-why .sppb-addon-content> p:not(.tis-k,.tis-btns){color:rgba(255,255,255,.85);max-width:52ch}
-.sp-page-builder .tis-why .sppb-addon-content h2{font-size:clamp(32px,3.8vw,52px)}
-.sp-page-builder .tis-why .sppb-addon-content h2 span{color:var(--tis-gold)}
-.sp-page-builder .tis-r-why .sppb-addon-wrapper:has(.tis-figs){height:100%}
-.sp-page-builder .tis-figs,.sp-page-builder .tis-figs .sppb-addon-content,.sp-page-builder .tis-r-why .sppb-addon-wrapper:has(.tis-figs)>.clearfix{height:100%}
-.sp-page-builder .tis-figs ul{display:grid;grid-template-columns:1fr 1fr;grid-auto-rows:minmax(280px,1fr);height:100%}
-.sp-page-builder .tis-figs li{position:relative;overflow:hidden;display:flex;flex-direction:column;justify-content:flex-end;padding:28px;color:#fff;font-size:15px;font-weight:500;line-height:1.35;isolation:isolate}
-.sp-page-builder .tis-figs img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-2;transition:transform 1s var(--tis-ease)}
-.sp-page-builder .tis-figs li::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(0deg,rgba(16,48,79,.92) 10%,rgba(16,48,79,.35) 70%,rgba(16,48,79,.2));transition:background-color .4s}
-.sp-page-builder .tis-figs li:nth-child(2)::before,.sp-page-builder .tis-figs li:nth-child(3)::before{background:linear-gradient(0deg,rgba(43,104,67,.92) 10%,rgba(43,104,67,.35) 70%,rgba(43,104,67,.2))}
-.sp-page-builder .tis-figs li:hover img{transform:scale(1.07)}
-.sp-page-builder .tis-figs strong{display:block;color:var(--tis-gold);font-size:clamp(40px,4.4vw,64px);font-weight:900;line-height:1;margin-bottom:6px;font-variant-numeric:tabular-nums;text-shadow:0 2px 18px rgba(0,0,0,.25)}
-.sp-page-builder .tis-figs li:nth-child(2) strong,.sp-page-builder .tis-figs li:nth-child(3) strong{color:#fff}
+/* ===== 5 WHY (from version 3): photo bleeding to the left edge, second photo and the navy figures panel overlapping it; programme cards pulled up over its foot ===== */
+/* ===== 6 WHY: photo bleeding to the left edge, second photo and the navy figures panel overlapping it ===== */
+.sp-page-builder .sppb-section.tis-r-why{background:var(--tis-tint)}
+.sp-page-builder .tis-r-why :has(.tis-shot){position:static;z-index:auto}
+.sp-page-builder .tis-r-why .sppb-addon-wrapper:has(.tis-shot){position:static}
+.sp-page-builder .tis-shot .sppb-addon-content{position:absolute;left:0;top:0;bottom:120px;width:calc(50% - 30px)}
+.sp-page-builder .tis-shot img:nth-child(1){width:100%;height:100%;object-fit:cover;border-radius:0 0 40px 0}
+.sp-page-builder .tis-shot img:nth-child(2){position:absolute;right:-70px;bottom:24px;width:clamp(170px,16vw,240px);aspect-ratio:2/3;object-fit:cover;transform:rotate(4deg);z-index:2}
+.sp-page-builder .tis-shot p{height:100%}
+.sp-page-builder .tis-r-why [id^=column-wrap-id]:last-child .sppb-column{position:relative;z-index:3}
+.sp-page-builder .tis-r-why [id^=column-wrap-id]:first-child{min-height:620px}
+.sp-page-builder .tis-why .sppb-addon-content{padding-left:clamp(0px,3vw,40px)}
+.sp-page-builder .tis-figs .sppb-addon-content{margin:36px 0 0 -110px;background:var(--tis-navy);border-radius:24px;padding:30px;box-shadow:var(--tis-deep);position:relative}
+.sp-page-builder .tis-figs .sppb-addon-content::before{content:"";position:absolute;top:-16px;right:30px;width:64px;height:64px;border-radius:50%;border:3px dotted var(--tis-gold)}
+.sp-page-builder .tis-figs ul{display:grid;grid-template-columns:1fr 1fr;gap:24px 30px}
+.sp-page-builder .tis-figs li{color:rgba(255,255,255,.85);font-size:14px;line-height:1.45}
+.sp-page-builder .tis-figs strong{display:block;color:var(--tis-gold);font-size:clamp(34px,3.6vw,48px);font-weight:900;line-height:1.05;font-variant-numeric:tabular-nums}
+.sp-page-builder .sppb-section.tis-r-prog{margin-top:-100px;background:linear-gradient(180deg,transparent 100px,#fff 100px)}
 
 /* ===== 6 PROGRAMMES ===== */
 .sp-page-builder .tis-r-prog .sppb-column-addons{display:grid;grid-template-columns:1.25fr repeat(4,1fr);gap:16px;align-items:stretch}
@@ -340,6 +337,7 @@ body #sp-main-body{padding-top:0}
 @media (max-width:1199px){
  .sp-page-builder .tis-r-prog .sppb-column-addons{grid-template-columns:repeat(2,1fr)}
  .sp-page-builder .tis-r-prog .sppb-addon-wrapper:has(.tis-progt){grid-column:1 / -1}
+ .sp-page-builder .tis-figs .sppb-addon-content{margin-left:-70px}
  .sp-page-builder .tis-quick ul{display:grid;grid-template-columns:repeat(12,1fr)}
  .sp-page-builder .tis-quick li{grid-column:span 3}
  .sp-page-builder .tis-quick li:nth-child(n+5){grid-column:span 4}
@@ -364,9 +362,12 @@ body #sp-main-body{padding-top:0}
  .sp-page-builder .tis-r-hero .sppb-column-addons{min-height:0}
  .sp-page-builder .tis-grid .sppb-addon-content{margin-bottom:44px}
  .sp-page-builder .tis-grid .sppb-addon-content> p:first-child{height:min(92vw,520px)}
- .sp-page-builder .tis-why .sppb-addon-content{padding:72px var(--tis-gut) 64px}
- .sp-page-builder .tis-why .sppb-addon-content::after{right:var(--tis-gut);top:auto;bottom:-60px;margin:0}
- .sp-page-builder .tis-figs ul{grid-auto-rows:minmax(240px,1fr)}
+ .sp-page-builder .tis-r-why .sppb-addon-wrapper:has(.tis-shot){position:relative}
+ .sp-page-builder .tis-r-why [id^=column-wrap-id]:first-child{min-height:0}
+ .sp-page-builder .tis-shot .sppb-addon-content{position:relative;width:auto;height:min(80vw,460px);margin:0 0 70px calc(-1 * max(15px,(100vw - 720px)/2 + 15px));bottom:auto}
+ .sp-page-builder .tis-shot img:nth-child(2){right:4%;bottom:-60px}
+ .sp-page-builder .tis-why .sppb-addon-content{padding-left:0}
+ .sp-page-builder .tis-figs .sppb-addon-content{margin-left:0}
  .sp-page-builder .tis-pp,.sp-page-builder .tis-pp.tis-on{grid-template-columns:1fr}
  .sp-page-builder .tis-phone{margin:10px auto 0;transform:none}
  .sp-page-builder .tis-stage2> img{display:none}
@@ -388,13 +389,13 @@ body #sp-main-body{padding-top:0}
  .sp-page-builder .tis-quick li:first-child a{justify-content:center}
  .sp-page-builder .tis-quick a::before{font-size:20px}
  .sp-page-builder .tis-r-prog .sppb-column-addons{grid-template-columns:1fr}
+ .sp-page-builder .tis-figs .sppb-addon-content::before{top:-22px;right:18px;width:44px;height:44px}
  .sp-page-builder .tis-intro ul.tis-ticks{grid-template-columns:1fr}
  .sp-page-builder .tis-grid .tis-badge{width:104px;height:104px;font-size:11px}
  .sp-page-builder .tis-grid .tis-badge strong{font-size:30px}
  .sp-page-builder .tis-strip li:nth-child(even){margin-top:0}
  .sp-page-builder .tis-strip li{flex-basis:78vw}
- .sp-page-builder .tis-figs ul{grid-template-columns:1fr 1fr;grid-auto-rows:210px}
- .sp-page-builder .tis-figs li{padding:18px}
+ .sp-page-builder .tis-figs ul{grid-template-columns:1fr 1fr}
  .sp-page-builder .tis-pola li{flex-basis:68vw}
  .sp-page-builder .tis-pg ul{grid-template-columns:1fr 1fr}
  .sp-page-builder .tis-phone{width:100%;max-width:340px;height:640px}
