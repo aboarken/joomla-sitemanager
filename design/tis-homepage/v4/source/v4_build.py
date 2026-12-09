@@ -15,8 +15,8 @@ S.append(section('hero','12',[column('hero-c',W12,[
  tb('hero-text','tis-hero','<p class="tis-k">Welcome to T.I.S.</p><h1>Inspiring Excellence. <span>Shaping Tomorrow.</span></h1>'
     '<p>Empowering students with knowledge, character, creativity and the confidence to shape a better future.</p>'
     f'<p class="tis-btns">{lnk(URL["enquiry"],"Admissions Enquiry")} {lnk(URL["about"],"Explore Our School")}</p>'),
- tb('hero-quick','tis-quick','<ul>'+''.join(f'<li>{x}</li>' for x in [ext(URL['portal'],'Schools’ Portal'),ext(URL['m365'],'Microsoft 365'),lnk(URL['calendar'],'Academic Calendar'),
-    lnk(URL['enquiry'],'Admissions Enquiry'),lnk(URL['contact'],'Contact Us')])+'</ul>'),
+ tb('hero-quick','tis-quick','<ul>'+''.join(f'<li>{x}</li>' for x in [ext(URL['portal'],'Schools’ Portal'),ext(URL['m365'],'Microsoft 365'),lnk(URL['admissions'],'Admissions'),lnk(URL['enquiry'],'Enquiry'),
+    lnk(URL['calendar'],'Academic Calendar'),lnk(URL['news'],'News'),lnk(URL['events'],'Events'),lnk(URL['contact'],'Contact Us')])+'</ul>'),
 ],'col-md-12')],'tis-r-hero',bg='#17426f',pad=R('0px 0px 0px 0px'),label='Hero: video + quick links (Admin Portal style)'))
 # 2 WELCOME
 S.append(section('welcome','6,6',[
