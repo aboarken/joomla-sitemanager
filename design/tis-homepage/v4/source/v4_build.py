@@ -64,7 +64,7 @@ stages=[('Kindergarten','Early years',A('about-60'),'Kindergarten pupils playing
  ('Upper Secondary','Grades 9–12',N('trip-to-spain-2025'),'Students on a school trip in Spain',URL['upper'],'Two programmes, British and American; each learner chooses to be placed in one of them.')]
 S.append(section('journey','12',[column('jour-c',W12,[tb('jour-head','tis-head','<p class="tis-k">Our Educational Journey</p><h2>From first steps to graduation</h2><p>T.I.S. initiates learners on an exciting journey to acquire academic knowledge through a well-studied curriculum, one connected stage at a time.</p>'),
  tb('jour-strip','tis-strip','<ul>'+''.join(f'<li>{P(img,alt)}<div class="tis-card3"><p class="tis-tag">{tag}</p><h3>{t}</h3><p>{tx}</p>{lnk(u,"Explore "+t)}</div></li>' for t,tag,img,alt,u,tx in stages)+'</ul>')],'col-md-12')],
- 'tis-r-journey tis-dark',bg='#17426f',pad=R('130px 0px 80px 0px','120px 0px 70px 0px','100px 0px 60px 0px','84px 0px 50px 0px','76px 0px 46px 0px'),label='Our Educational Journey (full-width cards)'))
+ 'tis-r-journey tis-dark',bg='#17426f',pad=R('64px 0px 80px 0px','60px 0px 70px 0px','52px 0px 60px 0px','44px 0px 50px 0px','40px 0px 46px 0px'),label='Our Educational Journey (full-width cards)'))
 # 8 NEWS
 art=copy.deepcopy(find('6a4b9990-40fa-44a5-9ef2-3879f66f1238')); s=art['settings']
 s.update(article_heading_selector='h3',show_intro=1,intro_limit=120,intro_color='#4b5f77',article_title_text_color='#17426f',article_title_text_color_hover='#2b6843',
