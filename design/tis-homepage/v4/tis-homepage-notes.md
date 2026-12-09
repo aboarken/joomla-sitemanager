@@ -18,6 +18,7 @@ Version 4 is version 3 revised to the school's feedback. The JSON has not been i
 | Admissions: use the version 3 section, with an image in place of the video | The version 3 layout is restored. On the left, the school-building photo sits in the same rounded frame and at the same size the video occupied, with the enquiry card overlapping it from the right and a tilted kindergarten photo hanging below. There is no play button. The right card is unchanged. |
 | Remove For Parents | Removed (it had been added in this version). Parent links remain in the hero quick links, the site menu and the Admissions card. |
 | Move Why Choose T.I.S. below the slider | Moved directly under the green ribbon, above Our Educational Journey. Academic Programmes now sits on its own (it no longer overlaps the section above), and the ribbon's pause button is now solid green so it stays visible on the pale background. |
+| Remove the small picture from Why Choose T.I.S. | Removed the tilted Student Council photo; the football photo and the figures panel remain. The Student Council button still links to its page. |
 
 ## Accreditation logos
 The site has no separate logo files, so the strip uses the existing banner `images/about/accreditation.jpg`. Each card shows just one logo from that image (CSS cropping), so no new files are needed.
