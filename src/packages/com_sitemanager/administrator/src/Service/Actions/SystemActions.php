@@ -16,6 +16,7 @@ use Aboarken\Component\Sitemanager\Administrator\Service\Clock;
 use Aboarken\Component\Sitemanager\Administrator\Service\Context;
 use Aboarken\Component\Sitemanager\Administrator\Service\Features;
 use Aboarken\Component\Sitemanager\Administrator\Service\Lang;
+use Aboarken\Component\Sitemanager\Administrator\Service\Permissions;
 use Aboarken\Component\Sitemanager\Administrator\Service\Schema as S;
 use Aboarken\Component\Sitemanager\Administrator\Service\StateStore;
 use Joomla\CMS\Factory;
@@ -31,7 +32,7 @@ final class SystemActions extends AbstractActions
     public function actions(): array
     {
         return [
-            $this->action('describe_site', 'system', false, 'GET', 'site', 'Describe this site and what Site Manager allows: features and their positions, allowed file areas, templates, page builders and limits. Call this first.', [], [], [$this, 'describe']),
+            $this->action('describe_site', 'system', false, 'GET', 'site', 'Describe this site and what Site Manager allows: your permissions and what they are limited to, allowed file areas, templates, page builders and limits. Call this first.', [], [], [$this, 'describe']),
             $this->action('log_list', 'system', false, 'GET', 'log', 'Read the activity log (newest first). The log cannot be changed or deleted through the API.', [
                 'feature' => S::str('Only this feature.'),
                 'action'  => S::str('Only this action (tool name).'),
@@ -76,14 +77,14 @@ final class SystemActions extends AbstractActions
         $settings = $this->services->settings();
         $app      = Factory::getApplication();
         $features = [];
+        $perms    = $this->services->permissions();
 
         foreach ($catalog->byFeature() as $feature => $defs) {
             if ($feature === 'system') {
                 continue;
             }
 
-            $mode  = $state->mode($feature);
-            $inGroup = (bool) array_intersect($ctx->groups, $state->groups($feature));
+            $mode  = $perms->mode($ctx->groups, $feature);
             $tools = [];
 
             foreach ($defs as $def) {
@@ -96,9 +97,17 @@ final class SystemActions extends AbstractActions
                 'label'     => Lang::t('COM_SITEMANAGER_FEATURE_' . strtoupper($feature)),
                 'risk'      => Features::risk($feature),
                 'position'  => Features::modeName($mode),
-                'available_to_you' => $inGroup && $mode > Features::OFF,
+                'available_to_you' => $mode > Features::OFF,
                 'tools'     => $tools,
             ];
+
+            if ($mode > Features::OFF && Permissions::isScoped($feature)) {
+                // null: every folder, template, extension or table; otherwise only these
+                $features[$feature]['limited_to'] = [
+                    'read'  => $perms->items($ctx->groups, $feature, Features::READ),
+                    'write' => $mode >= Features::WRITE ? $perms->items($ctx->groups, $feature, Features::WRITE) : [],
+                ];
+            }
         }
 
         $templates = $this->services->areas()->siteTemplates();

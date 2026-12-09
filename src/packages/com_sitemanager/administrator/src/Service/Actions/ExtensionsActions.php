@@ -13,6 +13,7 @@ namespace Aboarken\Component\Sitemanager\Administrator\Service\Actions;
 \defined('_JEXEC') or die;
 use Aboarken\Component\Sitemanager\Administrator\Service\ApiException;
 use Aboarken\Component\Sitemanager\Administrator\Service\Context;
+use Aboarken\Component\Sitemanager\Administrator\Service\Features;
 use Aboarken\Component\Sitemanager\Administrator\Service\Lang;
 use Aboarken\Component\Sitemanager\Administrator\Service\Schema as S;
 use Aboarken\Component\Sitemanager\Administrator\Service\Security\SecretMask;
@@ -132,7 +133,33 @@ final class ExtensionsActions extends AbstractActions
             $model->setState('filter.' . $k, '');
         }
 
-        return $this->listFromModel($model, $filters, $p + ['ordering' => 'name'], fn ($r) => $this->describe($r));
+        $reach = $this->services->permissions()->items($ctx->groups, 'extensions', Features::READ);
+
+        if ($reach === null) {
+            return $this->listFromModel($model, $filters, $p + ['ordering' => 'name'], fn ($r) => $this->describe($r));
+        }
+
+        // Limited to chosen extensions: read every page, keep those, then cut the requested page
+        $limit  = max(1, min(500, (int) ($p['limit'] ?? 20)));
+        $offset = max(0, (int) ($p['offset'] ?? 0));
+        $all    = [];
+        $start  = 0;
+
+        do {
+            $page  = $this->listFromModel($model, $filters, ['limit' => 500, 'offset' => $start] + $p + ['ordering' => 'name'], fn ($r) => $this->describe($r));
+            $all   = array_merge($all, array_filter($page['items'], static fn ($e) => \in_array((string) $e['id'], $reach, true)));
+            $start += 500;
+        } while ($start < $page['total'] && $start < 20000);
+
+        return ['items' => \array_slice(array_values($all), $offset, $limit), 'total' => \count($all), 'limit' => $limit, 'offset' => $offset];
+    }
+
+    /**
+     * The extension must be one the user's Extensions permission reaches.
+     */
+    private function checkExtension(Context $ctx, int $id, bool $write, string $label = ''): void
+    {
+        $this->services->gateway()->requireItem($ctx, 'extensions', $write ? Features::WRITE : Features::READ, (string) $id, $label);
     }
 
     /**
@@ -140,6 +167,7 @@ final class ExtensionsActions extends AbstractActions
      */
     public function get(array $p, Context $ctx): array
     {
+        $this->checkExtension($ctx, (int) $p['id'], false);
         $row  = $this->row((int) $p['id']);
         $out  = $this->describe($row);
         $out['params'] = json_decode((string) $row['params'], true) ?: [];
@@ -201,6 +229,7 @@ final class ExtensionsActions extends AbstractActions
     public function update(array $p, Context $ctx): array
     {
         $id     = (int) $p['id'];
+        $this->checkExtension($ctx, $id, true);
         $row    = $this->row($id);
         $params = (array) $p['params'];
         unset($params['rules']);
@@ -291,6 +320,7 @@ final class ExtensionsActions extends AbstractActions
     public function publish(array $p, Context $ctx, int $value): array
     {
         $id  = (int) $p['id'];
+        $this->checkExtension($ctx, $id, true);
         $row = $this->row($id);
         $out = $this->describe($row);
 

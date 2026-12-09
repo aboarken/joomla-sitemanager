@@ -13,6 +13,7 @@ namespace Aboarken\Component\Sitemanager\Administrator\Service\Actions;
 \defined('_JEXEC') or die;
 use Aboarken\Component\Sitemanager\Administrator\Service\ApiException;
 use Aboarken\Component\Sitemanager\Administrator\Service\Context;
+use Aboarken\Component\Sitemanager\Administrator\Service\Features;
 use Aboarken\Component\Sitemanager\Administrator\Service\Lang;
 use Aboarken\Component\Sitemanager\Administrator\Service\Schema as S;
 use Aboarken\Component\Sitemanager\Administrator\Service\Security\SqlGuard;
@@ -89,7 +90,21 @@ final class DatabaseActions extends AbstractActions
         return array_values(array_filter($this->db()->getTableList(), static fn ($t) => $prefix === '' || str_starts_with(strtolower((string) $t), $prefix)));
     }
 
-    private function guard(): SqlGuard
+    /**
+     * Joomla tables the user's Database permission reaches at a position. The tables a statement names must all be
+     * among them: the SQL check refuses any other table.
+     *
+     * @return list<string>
+     */
+    private function reachableTables(Context $ctx, int $mode): array
+    {
+        $prefix  = $this->db()->getPrefix();
+        $gateway = $this->services->gateway();
+
+        return array_values(array_filter($this->joomlaTables(), static fn ($t) => $gateway->allowsItem($ctx, 'database', $mode, '#__' . substr((string) $t, \strlen($prefix)))));
+    }
+
+    private function guard(Context $ctx, int $mode): SqlGuard
     {
         $schemas = [];
 
@@ -102,7 +117,7 @@ final class DatabaseActions extends AbstractActions
             }
         }
 
-        return new SqlGuard((string) Factory::getApplication()->get('db'), $this->db()->getPrefix(), $this->joomlaTables(), array_values(array_unique(array_filter($schemas))), !str_contains(strtolower($this->db()->getServerType()), 'postgres'));
+        return new SqlGuard((string) Factory::getApplication()->get('db'), $this->db()->getPrefix(), $this->reachableTables($ctx, $mode), array_values(array_unique(array_filter($schemas))), !str_contains(strtolower($this->db()->getServerType()), 'postgres'));
     }
 
     /**
@@ -173,7 +188,7 @@ final class DatabaseActions extends AbstractActions
         $prefix = $db->getPrefix();
         $items  = [];
 
-        foreach ($this->joomlaTables() as $t) {
+        foreach ($this->reachableTables($ctx, Features::READ) as $t) {
             $items[] = [
                 'table'        => '#__' . substr($t, \strlen($prefix)),
                 'name'         => $t,
@@ -190,6 +205,7 @@ final class DatabaseActions extends AbstractActions
     public function describe(array $p, Context $ctx): array
     {
         $table   = $this->table((string) $p['table']);
+        $this->services->gateway()->requireItem($ctx, 'database', Features::READ, '#__' . substr($table, \strlen($this->db()->getPrefix())));
         $columns = [];
 
         foreach ($this->db()->getTableColumns($table, false) as $name => $c) {
@@ -214,7 +230,7 @@ final class DatabaseActions extends AbstractActions
         $settings = $this->services->settings();
         $max      = $settings->dbRowLimit();
         $limit    = max(1, min($max, (int) ($p['limit'] ?? $max)));
-        $guard    = $this->guard();
+        $guard    = $this->guard($ctx, Features::READ);
         $info     = $guard->analyse((string) $p['sql'], false);
         $sql      = rtrim(trim($info['sql']), ';');
         $this->checkSensitive($guard, $sql, false);
@@ -255,7 +271,7 @@ final class DatabaseActions extends AbstractActions
     public function execute(array $p, Context $ctx): array
     {
         $db    = $this->db();
-        $guard = $this->guard();
+        $guard = $this->guard($ctx, Features::WRITE);
         $info  = $guard->analyse((string) $p['sql'], true);
         $sql   = rtrim(trim($info['sql']), ';');
         $this->checkSensitive($guard, $sql, true);

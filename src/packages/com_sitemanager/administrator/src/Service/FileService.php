@@ -59,9 +59,20 @@ class FileService
         $areas    = $this->services->areas()->all($withRoot);
         $out      = [];
 
+        $gateway = $this->services->gateway();
+
         foreach ($areas as $id => $area) {
             if ($id === 'root' || \in_array($via, $area['features'], true)) {
                 if ($via === 'php' && $area['kind'] !== 'template' && $id !== 'root') {
+                    continue;
+                }
+
+                // The permission may be limited to chosen folders (Files) or templates (Templates)
+                if ($id !== 'root' && $via === 'files' && !$gateway->allowsItem($ctx, 'files', $mode, $id)) {
+                    continue;
+                }
+
+                if ($id !== 'root' && $via === 'templates' && !$gateway->allowsItem($ctx, 'templates', $mode, (string) ($area['template'] ?? ''))) {
                     continue;
                 }
 
@@ -223,6 +234,8 @@ class FileService
     {
         $out = [];
 
+        $writable = $this->areasFor($ctx, $via, true);
+
         foreach ($this->areasFor($ctx, $via, false) as $id => $area) {
             $abs   = $this->root . ($area['path'] === '' ? '' : '/' . $area['path']);
             $out[] = [
@@ -230,7 +243,7 @@ class FileService
                 'path'     => $area['path'] === '' ? '/' : $area['path'],
                 'kind'     => $area['kind'],
                 'exists'   => is_dir($abs),
-                'writable' => $this->allows($ctx, $id === 'root' ? 'wholesite' : $via, Features::WRITE) && is_dir($abs) && is_writable($abs),
+                'writable' => isset($writable[$id]) && is_dir($abs) && is_writable($abs),
             ];
         }
 

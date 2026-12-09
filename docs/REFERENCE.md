@@ -41,14 +41,14 @@ Errors: `{"ok": false, "error": {"status": 403, "code": "feature_off", "message"
 
 | Tool | REST | Access | Description |
 |---|---|---|---|
-| `describe_site` | `GET site` | read | Describe this site and what Site Manager allows: features and their positions, allowed file areas, templates, page builders and limits. Call this first. |
+| `describe_site` | `GET site` | read | Describe this site and what Site Manager allows: your permissions and what they are limited to, allowed file areas, templates, page builders and limits. Call this first. |
 | `log_list` | `GET log` | read | Read the activity log (newest first). The log cannot be changed or deleted through the API. |
 | `backups_list` | `GET backups` | read | List the automatic backups made before changes (metadata only). |
 | `log_restore` | `POST log/:id/restore` | write, confirmation in some cases | Undo a logged change: restores every backup made by that request. Needs Read and write on the feature that made the change. |
 
 ### `describe_site`
 
-Describe this site and what Site Manager allows: features and their positions, allowed file areas, templates, page builders and limits. Call this first.
+Describe this site and what Site Manager allows: your permissions and what they are limited to, allowed file areas, templates, page builders and limits. Call this first.
 
 ```bash
 curl -X GET "https://example.com/api/index.php/v1/sitemanager/site" \

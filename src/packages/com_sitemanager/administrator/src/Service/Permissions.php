@@ -1,0 +1,340 @@
+<?php
+
+/**
+ * @package     Site Manager
+ * @copyright   (C) 2026 Site Manager contributors
+ * @license     GNU General Public License version 2 or later; see LICENSE.txt
+ */
+
+declare(strict_types=1);
+
+namespace Aboarken\Component\Sitemanager\Administrator\Service;
+
+\defined('_JEXEC') or die;
+
+/**
+ * Permissions per Joomla user group.
+ *
+ * Every user group has its own position (Off / Read only / Read and write) for every permission. Some permissions can
+ * also be limited to chosen items (folders, templates, extensions, database tables): a group then reaches only those.
+ * A user who is in several groups gets, for every permission and item, the highest position any of their groups gives.
+ *
+ * Stored in the state table as {"<group id>": {"<permission>": {"mode": 0|1|2, "scope": null|list<string>}}}.
+ * A scope of null means every item. A group or permission that is missing is Off.
+ */
+class Permissions
+{
+    public const STATE_KEY = 'permissions';
+
+    /**
+     * Permissions that can be limited to chosen items, and the kind of item.
+     *
+     * @var array<string, string>
+     */
+    public const SCOPED = [
+        'files'      => 'folders',
+        'templates'  => 'templates',
+        'extensions' => 'extensions',
+        'database'   => 'tables',
+    ];
+
+    /** @var array<int, array<string, array{mode: int, scope: ?list<string>}>>|null */
+    private ?array $cache = null;
+
+    /**
+     * @param  list<int>  $legacyGroups  The "allowed user groups" of versions before 0.2.0, used once to convert
+     */
+    public function __construct(private readonly StateStore $state, private readonly array $legacyGroups = Features::DEFAULT_GROUPS)
+    {
+    }
+
+    public static function isScoped(string $permission): bool
+    {
+        return isset(self::SCOPED[$permission]);
+    }
+
+    // ------------------------------------------------------------------ reading
+
+    /**
+     * Every group's permissions (only groups that have something stored).
+     *
+     * @return array<int, array<string, array{mode: int, scope: ?list<string>}>>
+     */
+    public function all(): array
+    {
+        if ($this->cache !== null) {
+            return $this->cache;
+        }
+
+        $raw = $this->state->get(self::STATE_KEY);
+
+        if ($raw === null) {
+            $out = $this->convertLegacy();
+            $this->state->set(self::STATE_KEY, (string) json_encode($out));
+
+            return $this->cache = $out;
+        }
+
+        $stored = json_decode($raw, true);
+
+        return $this->cache = self::normalise(\is_array($stored) ? $stored : []);
+    }
+
+    /**
+     * One group's permissions, with every permission present (Off when not stored).
+     *
+     * @return array<string, array{mode: int, scope: ?list<string>}>
+     */
+    public function forGroup(int $groupId): array
+    {
+        $stored = $this->all()[$groupId] ?? [];
+        $out    = [];
+
+        foreach (Features::keys() as $key) {
+            $out[$key] = $stored[$key] ?? ['mode' => Features::OFF, 'scope' => null];
+        }
+
+        return $out;
+    }
+
+    /**
+     * The highest position the groups give for a permission, whatever the items.
+     *
+     * @param  list<int>  $groups
+     */
+    public function mode(array $groups, string $permission): int
+    {
+        if (!Features::exists($permission)) {
+            return Features::OFF;
+        }
+
+        $all  = $this->all();
+        $best = Features::OFF;
+
+        foreach (array_unique(array_map('intval', $groups)) as $g) {
+            $best = max($best, $all[$g][$permission]['mode'] ?? Features::OFF);
+        }
+
+        return $best;
+    }
+
+    /**
+     * The highest position the groups give for one item of a permission.
+     *
+     * @param  list<int>  $groups
+     */
+    public function modeFor(array $groups, string $permission, string $item): int
+    {
+        if (!self::isScoped($permission)) {
+            return $this->mode($groups, $permission);
+        }
+
+        $all  = $this->all();
+        $best = Features::OFF;
+        $item = self::itemKey($permission, $item);
+
+        foreach (array_unique(array_map('intval', $groups)) as $g) {
+            $p = $all[$g][$permission] ?? null;
+
+            if ($p === null || $p['mode'] === Features::OFF) {
+                continue;
+            }
+
+            if ($p['scope'] === null || \in_array($item, $p['scope'], true)) {
+                $best = max($best, $p['mode']);
+            }
+        }
+
+        return $best;
+    }
+
+    /**
+     * The items the groups reach at a position: null means every item.
+     *
+     * @param  list<int>  $groups
+     *
+     * @return list<string>|null
+     */
+    public function items(array $groups, string $permission, int $mode): ?array
+    {
+        if (!self::isScoped($permission)) {
+            return $this->mode($groups, $permission) >= $mode ? null : [];
+        }
+
+        $all = $this->all();
+        $out = [];
+
+        foreach (array_unique(array_map('intval', $groups)) as $g) {
+            $p = $all[$g][$permission] ?? null;
+
+            if ($p === null || $p['mode'] < $mode || $p['mode'] === Features::OFF) {
+                continue;
+            }
+
+            if ($p['scope'] === null) {
+                return null;
+            }
+
+            $out = array_merge($out, $p['scope']);
+        }
+
+        return array_values(array_unique($out));
+    }
+
+    /**
+     * The groups have at least one permission on: they may use the API at all.
+     *
+     * @param  list<int>  $groups
+     */
+    public function hasAny(array $groups): bool
+    {
+        foreach (Features::keys() as $key) {
+            if ($this->mode($groups, $key) > Features::OFF) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /**
+     * Groups that have a permission on (for the Dashboard).
+     *
+     * @return array<int, int>  group id => position
+     */
+    public function groupsWith(string $permission): array
+    {
+        $out = [];
+
+        foreach ($this->all() as $g => $perms) {
+            if (($perms[$permission]['mode'] ?? Features::OFF) > Features::OFF) {
+                $out[$g] = $perms[$permission]['mode'];
+            }
+        }
+
+        return $out;
+    }
+
+    // ------------------------------------------------------------------ writing
+
+    /**
+     * Replace one group's permissions.
+     *
+     * @param  array<string, array{mode?: int, scope?: ?list<string>}>  $permissions
+     */
+    public function saveGroup(int $groupId, array $permissions): void
+    {
+        if ($groupId < 1) {
+            return;
+        }
+
+        $all           = $this->all();
+        $all[$groupId] = self::normalise([$groupId => $permissions])[$groupId] ?? [];
+
+        if ($all[$groupId] === []) {
+            unset($all[$groupId]);
+        }
+
+        ksort($all);
+        $this->state->set(self::STATE_KEY, (string) json_encode($all));
+        $this->cache = null;
+    }
+
+    // ------------------------------------------------------------------ helpers
+
+    /**
+     * Item keys are compared case-insensitively for tables (MySQL table names) and templates.
+     */
+    public static function itemKey(string $permission, string $item): string
+    {
+        $item = trim($item);
+
+        return match (self::SCOPED[$permission] ?? '') {
+            'tables', 'templates' => strtolower($item),
+            default               => $item,
+        };
+    }
+
+    /**
+     * @param  array<mixed>  $stored
+     *
+     * @return array<int, array<string, array{mode: int, scope: ?list<string>}>>
+     */
+    private static function normalise(array $stored): array
+    {
+        $out = [];
+
+        foreach ($stored as $g => $perms) {
+            $g = (int) $g;
+
+            if ($g < 1 || !\is_array($perms)) {
+                continue;
+            }
+
+            foreach ($perms as $key => $p) {
+                $key = (string) $key;
+
+                if (!Features::exists($key) || !\is_array($p)) {
+                    continue;
+                }
+
+                $mode = Features::clampMode($key, (int) ($p['mode'] ?? Features::OFF));
+
+                if ($mode === Features::OFF) {
+                    continue;
+                }
+
+                $scope = null;
+
+                if (self::isScoped($key) && isset($p['scope']) && \is_array($p['scope'])) {
+                    $scope = array_values(array_unique(array_filter(
+                        array_map(static fn ($i) => self::itemKey($key, (string) $i), $p['scope']),
+                        static fn ($i) => $i !== ''
+                    )));
+                }
+
+                $out[$g][$key] = ['mode' => $mode, 'scope' => $scope];
+            }
+        }
+
+        ksort($out);
+
+        return $out;
+    }
+
+    /**
+     * Versions before 0.2.0 had one position per feature plus the user groups that could use it, and a list of user
+     * groups allowed to use the API at all. Each group that was allowed both ways gets the feature's position.
+     * A new installation gets the default positions for Super Users.
+     *
+     * @return array<int, array<string, array{mode: int, scope: ?list<string>}>>
+     */
+    private function convertLegacy(): array
+    {
+        $legacy = $this->state->get(StateStore::FEATURES);
+        $old    = $legacy === null ? null : json_decode($legacy, true);
+        $old    = \is_array($old) ? $old : null;
+        $out    = [];
+
+        foreach (Features::defaults() as $key => $def) {
+            $mode   = $def['mode'];
+            $groups = $def['groups'];
+
+            if ($old !== null && isset($old[$key]) && \is_array($old[$key])) {
+                $mode   = (int) ($old[$key]['mode'] ?? $mode);
+                $groups = array_map('intval', (array) ($old[$key]['groups'] ?? $groups)) ?: $groups;
+            }
+
+            if ($old !== null) {
+                // Only groups that the old "allowed user groups" setting let in at all
+                $groups = array_intersect($groups, $this->legacyGroups);
+            }
+
+            foreach ($groups as $g) {
+                $out[(int) $g][$key] = ['mode' => $mode, 'scope' => null];
+            }
+        }
+
+        return self::normalise($out);
+    }
+}

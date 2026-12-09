@@ -1,0 +1,1 @@
+-- 0.2.0: no database changes (the switchboard is converted to per-group permissions by PHP on first use)

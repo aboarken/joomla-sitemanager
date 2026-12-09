@@ -22,7 +22,7 @@ and dynamic client registration. Phase 2 adds that as a separate, optional piece
 * **Token endpoint**: short-lived access tokens (1 hour, bound to the resource URL — the `resource` parameter of
   RFC 8707) and rotating refresh tokens, stored hashed in a new `#__sitemanager_oauth_tokens` table.
 * The access token resolves to the Joomla user; from there **everything goes through the same Gateway** as phase 1:
-  master switch, time limit, emergency stop, allowed groups, IP allowlist, rate limit, feature switches, two-step
+  master switch, time limit, emergency stop, permissions per user group, IP allowlist, rate limit, two-step
   confirmation and the activity log. Turning the master switch off or the emergency stop also revokes nothing but blocks
   all use, exactly like today.
 * A new setting turns OAuth on (off by default); the emergency stop also disables the OAuth endpoints.

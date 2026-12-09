@@ -30,16 +30,53 @@
       });
     });
 
-    // Switchboard: ask for the password when a Critical feature is raised
+    // Permissions: "Limited to" shows the list of folders, templates,
+    // extensions or tables only when "Only the ones I choose" is selected
+    document.querySelectorAll('.sm-limit').forEach((select) => {
+      const items = select.parentElement.querySelector('.sm-scope-items');
+      if (!items) {
+        return;
+      }
+      const sync = () => { items.hidden = select.value !== 'some'; };
+      select.addEventListener('change', sync);
+      sync();
+    });
+
+    // A filter box above long lists
+    document.querySelectorAll('.sm-scope-filter').forEach((input) => {
+      const list = input.parentElement.querySelector('.sm-scope-list');
+      input.addEventListener('input', () => {
+        const q = input.value.trim().toLowerCase();
+        list.querySelectorAll('.form-check').forEach((row) => {
+          row.hidden = q !== '' && !row.textContent.toLowerCase().includes(q);
+        });
+      });
+    });
+
+    // Permissions: ask for the password when a Critical permission is raised
+    // or, while it is on, reaches more folders, templates, extensions or tables
     const box = document.getElementById('sm-password-box');
     const board = document.querySelector('.sm-switchboard');
 
     if (box && board) {
+      const widened = (row) => {
+        const select = row.querySelector('.sm-limit');
+        if (!select) {
+          return false;
+        }
+        const wasAll = Array.from(select.options).some((o) => o.defaultSelected && o.value === 'all');
+        if (select.value === 'all') {
+          return !wasAll;
+        }
+        return !wasAll && Array.from(row.querySelectorAll('.sm-scope-list input[type=checkbox]'))
+          .some((c) => c.checked && !c.defaultChecked);
+      };
       const update = () => {
         let raised = false;
         board.querySelectorAll('tr[data-critical="1"]').forEach((row) => {
           const checked = row.querySelector('input[type=radio]:checked');
-          if (checked && parseInt(checked.value, 10) > parseInt(row.dataset.initial, 10)) {
+          const mode = checked ? parseInt(checked.value, 10) : 0;
+          if (mode > parseInt(row.dataset.initial, 10) || (mode > 0 && widened(row))) {
             raised = true;
           }
         });

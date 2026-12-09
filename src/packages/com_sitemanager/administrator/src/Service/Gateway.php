@@ -19,7 +19,8 @@ use Aboarken\Component\Sitemanager\Administrator\Service\Security\SecretMask;
  * The gateway: every REST request and every MCP tool call goes through run(), so every check runs in one place.
  *
  * Order of checks: emergency stop, master switch and time limit, HTTPS, IP allowlist, user groups, rate limit,
- * the action, the feature switch (Off / Read only / Read and write) and its groups, parameters, two-step confirmation.
+ * the action, the permission of the user's groups (Off / Read only / Read and write, and the items it is limited to),
+ * parameters, two-step confirmation.
  * Every request is logged, refused ones too.
  */
 class Gateway
@@ -33,7 +34,7 @@ class Gateway
     // ------------------------------------------------------------------ permission helpers
 
     /**
-     * The user may use a feature at the given level.
+     * The user's groups give this permission at the given level (for at least one item).
      */
     public function allows(Context $ctx, string $feature, int $mode): bool
     {
@@ -41,17 +42,19 @@ class Gateway
             return true;
         }
 
-        $state = $this->services->state();
-
-        if (!Features::exists($feature) || $state->mode($feature) < $mode) {
-            return false;
-        }
-
-        return (bool) array_intersect($ctx->groups, $state->groups($feature));
+        return $this->services->permissions()->mode($ctx->groups, $feature) >= $mode;
     }
 
     /**
-     * Throws when the feature does not allow the access.
+     * The user's groups give this permission at the given level for this item (folder, template, extension, table).
+     */
+    public function allowsItem(Context $ctx, string $feature, int $mode, string $item): bool
+    {
+        return $this->services->permissions()->modeFor($ctx->groups, $feature, $item) >= $mode;
+    }
+
+    /**
+     * Throws when the user's groups do not give the access.
      */
     public function requireFeature(Context $ctx, string $feature, int $mode): void
     {
@@ -59,17 +62,37 @@ class Gateway
             return;
         }
 
-        $state = $this->services->state();
+        $this->refusePermission($ctx, $feature);
+    }
 
-        if (Features::exists($feature) && $state->mode($feature) >= $mode) {
-            throw new ApiException(403, 'feature_group', Lang::t('COM_SITEMANAGER_ERR_FEATURE_GROUP', Lang::t('COM_SITEMANAGER_FEATURE_' . strtoupper($feature))));
+    /**
+     * Throws when the user's groups do not give the access to this item.
+     *
+     * @param  string  $label  How the item is shown in the message (for example the template name)
+     */
+    public function requireItem(Context $ctx, string $feature, int $mode, string $item, string $label = ''): void
+    {
+        if ($this->allowsItem($ctx, $feature, $mode, $item)) {
+            return;
         }
 
-        if (Features::exists($feature) && $state->mode($feature) === Features::READ) {
-            throw new ApiException(403, 'feature_read_only', Lang::t('COM_SITEMANAGER_ERR_FEATURE_READ_ONLY'), ['feature' => $feature]);
+        $this->requireFeature($ctx, $feature, $mode);
+
+        // The permission is on, but not for this item (or only Read only for it)
+        if ($mode === Features::WRITE && $this->allowsItem($ctx, $feature, Features::READ, $item)) {
+            throw new ApiException(403, 'item_read_only', Lang::t('COM_SITEMANAGER_ERR_ITEM_READ_ONLY', $label !== '' ? $label : $item), ['permission' => $feature, 'item' => $item]);
         }
 
-        throw new ApiException(403, 'feature_off', Lang::t('COM_SITEMANAGER_ERR_FEATURE_OFF'), ['feature' => $feature]);
+        throw new ApiException(403, 'outside_permission', Lang::t('COM_SITEMANAGER_ERR_ITEM_NOT_ALLOWED', $label !== '' ? $label : $item, Lang::t('COM_SITEMANAGER_FEATURE_' . strtoupper($feature))), ['permission' => $feature, 'item' => $item]);
+    }
+
+    private function refusePermission(Context $ctx, string $feature): never
+    {
+        if (Features::exists($feature) && $this->services->permissions()->mode($ctx->groups, $feature) === Features::READ) {
+            throw new ApiException(403, 'feature_read_only', Lang::t('COM_SITEMANAGER_ERR_FEATURE_READ_ONLY'), ['permission' => $feature, 'feature' => $feature]);
+        }
+
+        throw new ApiException(403, 'feature_off', Lang::t('COM_SITEMANAGER_ERR_FEATURE_OFF'), ['permission' => $feature, 'feature' => $feature]);
     }
 
     /**
@@ -128,7 +151,8 @@ class Gateway
             throw new ApiException(403, 'ip_not_allowed', Lang::t('COM_SITEMANAGER_ERR_IP'));
         }
 
-        if (!array_intersect($ctx->groups, $settings->allowedGroups())) {
+        // A user may use the API only when one of their user groups has at least one permission on
+        if (!$this->services->permissions()->hasAny($ctx->groups)) {
             throw new ApiException(403, 'group_not_allowed', Lang::t('COM_SITEMANAGER_ERR_GROUP'));
         }
 
@@ -288,19 +312,8 @@ class Gateway
             return;
         }
 
-        $state = $this->services->state();
-        $mode  = $state->mode($def->feature);
-
-        if ($mode === Features::OFF) {
-            throw new ApiException(403, 'feature_off', Lang::t('COM_SITEMANAGER_ERR_FEATURE_OFF'), ['feature' => $def->feature]);
-        }
-
-        if ($def->write && $mode < Features::WRITE) {
-            throw new ApiException(403, 'feature_read_only', Lang::t('COM_SITEMANAGER_ERR_FEATURE_READ_ONLY'), ['feature' => $def->feature]);
-        }
-
-        if (!array_intersect($ctx->groups, $state->groups($def->feature))) {
-            throw new ApiException(403, 'feature_group', Lang::t('COM_SITEMANAGER_ERR_FEATURE_GROUP', Lang::t('COM_SITEMANAGER_FEATURE_' . strtoupper($def->feature))));
+        if (!$this->allows($ctx, $def->feature, $def->write ? Features::WRITE : Features::READ)) {
+            $this->refusePermission($ctx, $def->feature);
         }
 
         if ($def->available !== null && !($def->available)($ctx)) {

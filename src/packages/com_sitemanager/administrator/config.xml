@@ -2,8 +2,6 @@
 <config>
 	<inlinehelp button="show"/>
 	<fieldset name="access" label="COM_SITEMANAGER_CONFIG_ACCESS" description="COM_SITEMANAGER_CONFIG_ACCESS_DESC">
-		<field name="allowed_groups" type="usergrouplist" multiple="true" layout="joomla.form.field.list-fancy-select"
-			label="COM_SITEMANAGER_CONFIG_ALLOWED_GROUPS" description="COM_SITEMANAGER_CONFIG_ALLOWED_GROUPS_DESC" default="8" />
 		<field name="ip_allowlist" type="textarea" rows="4" filter="string"
 			label="COM_SITEMANAGER_CONFIG_IP_ALLOWLIST" description="COM_SITEMANAGER_CONFIG_IP_ALLOWLIST_DESC" />
 		<field name="rate_limit" type="number" min="1" max="10000" default="120" filter="integer"

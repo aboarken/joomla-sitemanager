@@ -13,6 +13,7 @@ namespace Aboarken\Component\Sitemanager\Administrator\Service\Actions;
 \defined('_JEXEC') or die;
 use Aboarken\Component\Sitemanager\Administrator\Service\ApiException;
 use Aboarken\Component\Sitemanager\Administrator\Service\Context;
+use Aboarken\Component\Sitemanager\Administrator\Service\Features;
 use Aboarken\Component\Sitemanager\Administrator\Service\Lang;
 use Aboarken\Component\Sitemanager\Administrator\Service\Schema as S;
 use Joomla\CMS\MVC\Model\AdminModel;
@@ -63,6 +64,23 @@ final class TemplatesActions extends FilesActions
         ], parent::actions());
     }
 
+    /**
+     * The template of a style must be one the user's Templates permission reaches.
+     */
+    private function checkStyle(Context $ctx, int $id, bool $write): void
+    {
+        $db       = $this->services->db();
+        $template = (string) $db->setQuery(
+            $db->createQuery()->select($db->quoteName('template'))->from($db->quoteName('#__template_styles'))
+                ->where($db->quoteName('id') . ' = ' . $id)
+        )->loadResult();
+
+        // An unknown style is reported by the model as "not found"
+        if ($template !== '') {
+            $this->services->gateway()->requireItem($ctx, 'templates', $write ? Features::WRITE : Features::READ, $template);
+        }
+    }
+
     private function styleModel(): AdminModel
     {
         /** @var AdminModel $m */
@@ -87,8 +105,13 @@ final class TemplatesActions extends FilesActions
             'home' => $r['home'], 'client_id' => (int) $r['client_id'], 'assigned_menu_items' => (int) ($r['assigned'] ?? 0),
         ]);
 
-        $templates = $clientId === 0 ? $this->services->areas()->siteTemplates() : [];
-        $ticked    = $clientId === 0 ? $this->services->areas()->tickedTemplates() : [];
+        // Only the templates the user's Templates permission reaches
+        $gateway       = $this->services->gateway();
+        $reach         = static fn (string $t) => $gateway->allowsItem($ctx, 'templates', Features::READ, $t);
+        $res['items']  = array_values(array_filter($res['items'], static fn ($r) => $reach((string) $r['template'])));
+        $res['total']  = \count($res['items']);
+        $templates     = $clientId === 0 ? array_values(array_filter($this->services->areas()->siteTemplates(), static fn ($t) => $reach($t['element']))) : [];
+        $ticked        = $clientId === 0 ? $this->services->areas()->tickedTemplates() : [];
 
         foreach ($templates as &$t) {
             $t['file_area'] = \in_array($t['element'], $ticked, true);
@@ -105,6 +128,7 @@ final class TemplatesActions extends FilesActions
      */
     public function get(array $p, Context $ctx): array
     {
+        $this->checkStyle($ctx, (int) $p['id'], false);
         $item = array_diff_key($this->getItem($this->styleModel(), (int) $p['id']), ['typeAlias' => 1, 'xml' => 1]);
         $item['default']  = (string) ($item['home'] ?? '0') !== '0';
         $item['assigned'] = $this->assignedMenus((int) $p['id']);
@@ -132,6 +156,7 @@ final class TemplatesActions extends FilesActions
      */
     public function update(array $p, Context $ctx): array
     {
+        $this->checkStyle($ctx, (int) $p['id'], true);
         $id      = (int) $p['id'];
         $changes = self::only(self::data($p), ['title', 'params', 'assigned', 'inheritable', 'parent']);
 
@@ -243,6 +268,7 @@ final class TemplatesActions extends FilesActions
      */
     public function duplicate(array $p, Context $ctx): array
     {
+        $this->checkStyle($ctx, (int) $p['id'], true);
         $id     = (int) $p['id'];
         $source = $this->getItem($this->styleModel(), $id);
 
@@ -282,6 +308,7 @@ final class TemplatesActions extends FilesActions
      */
     public function setDefault(array $p, Context $ctx): array
     {
+        $this->checkStyle($ctx, (int) $p['id'], true);
         $id    = (int) $p['id'];
         $style = $this->getItem($this->styleModel(), $id);
         $db    = $this->services->db();
@@ -320,6 +347,7 @@ final class TemplatesActions extends FilesActions
      */
     public function delete(array $p, Context $ctx): array
     {
+        $this->checkStyle($ctx, (int) $p['id'], true);
         $id    = (int) $p['id'];
         $style = $this->getItem($this->styleModel(), $id);
 

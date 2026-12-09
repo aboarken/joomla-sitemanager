@@ -9,9 +9,10 @@ risky it is, and what the package can never do, whatever the switches say.
 After installation **nothing is reachable**:
 
 * The **master switch** is OFF. While it is off, every REST endpoint and the MCP server answer `403`.
-* Only *Site information* and *Health check* are set to *Read only*; every other feature is *Off*.
+* Only **Super Users** have permissions: *Site information* and *Health check* on *Read only*; everything else is
+  *Off*, and every other user group has no access.
 * Requests need a valid **Joomla API token** (core *API Authentication – Web Services Joomla Token* plugin) of a user in
-  the **allowed groups** (default: Super Users), over **HTTPS**.
+  a group with at least one permission, over **HTTPS**.
 
 ## Always-on safety (cannot be turned off)
 
@@ -19,11 +20,11 @@ After installation **nothing is reachable**:
 |---|---|
 | Master switch + time limit | Access for 1 hour / 4 hours / 1 day / 1 week / until turned off. When the time runs out the switch turns itself off (checked on every request and by the system plugin). |
 | Emergency stop | A file named `sitemanager.stop` in the site root, or the **Stop now** button, switches everything off at once. Works even when nobody can log in (create the file by FTP). |
-| Authentication | Joomla API token only (`Authorization: Bearer …` or `X-Joomla-Token`), allowed groups, HTTPS only, optional IP allowlist (addresses and CIDR ranges), rate limit per user (default 120/minute; every message of an MCP batch counts, at most 20 per batch). The client address is taken from the connection; `X-Forwarded-For` is only read when *Behind Load Balancer* is on in the Global Configuration, and then only its last entry. |
-| Per-feature groups | Each feature has its own user groups on top of the global allowed groups. |
+| Authentication | Joomla API token only (`Authorization: Bearer …` or `X-Joomla-Token`), at least one permission for one of the user's groups, HTTPS only, optional IP allowlist (addresses and CIDR ranges), rate limit per user (default 120/minute; every message of an MCP batch counts, at most 20 per batch). The client address is taken from the connection; `X-Forwarded-For` is only read when *Behind Load Balancer* is on in the Global Configuration, and then only its last entry. |
+| Permissions per user group | Each Joomla user group has its own position (Off / Read only / Read and write) for every permission; a user gets the highest of their groups. Files, templates, extensions and database tables can be limited to chosen folders, templates, extensions and tables; anything else is refused (`outside_permission`), including the tables a SQL statement names. |
 | Joomla permissions | On top of the switches, Joomla's own ACL is checked on the server for every content, menu, module, template-style, redirect, override and task change (`core.create`, `core.edit`, `core.edit.state`, `core.delete` on the item or its category). Joomla 6.2.1+ also asks for `core.api` on the component. |
-| Super User actions | Only a Super User, after typing the password again, can turn on a Critical feature or the Full control preset or widen its groups. Only Super Users download or restore backups and approve pending requests in the admin. Five wrong passwords lock the check for 15 minutes and send an alert. |
-| Two-step confirmation | Every write of a Critical feature, install/uninstall, core update, database writes and folder deletion: by default an administrator must approve the request in *Approvals* first (setting *Approval in the Joomla admin*). Optional mode: the first request returns a summary and a code valid 5 minutes, bound to the user, the action and the exact parameters, usable once. |
+| Super User actions | Only a Super User, after typing the password again, can turn on a Critical permission for a user group or widen what it is limited to. Only Super Users download or restore backups and approve pending requests in the admin. Five wrong passwords lock the check for 15 minutes and send an alert. |
+| Two-step confirmation | Every write of a Critical permission, install/uninstall, core update, database writes and folder deletion: by default an administrator must approve the request in *Approvals* first (setting *Approval in the Joomla admin*). Optional mode: the first request returns a summary and a code valid 5 minutes, bound to the user, the action and the exact parameters, usable once. |
 | Protected list | Never disabled or uninstalled: this package, authentication/login plugins, the API token plugins, Site Manager's web-services plugin, the default site and administrator templates, all Joomla core extensions. |
 | Lock-out protection | Refuses: deleting/blocking the token user or changing its password or groups, removing the last active Super User, changing the site secret or database settings, turning off the token plugins. |
 | Automatic backups | Before every change to a file, folder, page, setting, extension, user, configuration value or database row. Full-site backup (files + database) before core updates and before installing or uninstalling extensions. Stored in the folder `sitemanager` next to the site folder (outside the web root) when possible, otherwise in a folder inside `administrator/` protected by `.htaccess`, `web.config` and `index.html`. The place is fixed and cannot be set in the options, so an administrator cannot make Site Manager write backups anywhere else on the server; links are not followed, and an existing `sitemanager` folder with other content is never taken over. Uninstalling only deletes folders that carry the Site Manager mark. The backup folder cannot be read, zipped, copied or changed through the API. |
@@ -38,7 +39,7 @@ After installation **nothing is reachable**:
 | Outgoing addresses | Install from URL and update downloads only go to public `http(s)` addresses; private, loopback and link-local addresses are refused. |
 | Secrets in settings | Licence keys, API keys, passwords and tokens in the settings of template styles, extensions, modules, menu items and tasks are shown as `********`. Sending that value back in an update leaves the stored secret unchanged. |
 | Error messages | Never contain secrets, password hashes or full server paths (paths are masked). |
-| E-mail alerts | To Super Users (setting, default off): master switch turned on, a Critical feature turned on, emergency stop, 10 refused requests in a row. |
+| E-mail alerts | To Super Users (setting, default off): master switch turned on, a Critical permission turned on or widened, emergency stop, 10 refused requests in a row. |
 | Core web services | The system plugin stops Joomla's own web services from changing Site Manager's settings or switching its plugins off. |
 
 ## The features
@@ -69,7 +70,7 @@ After installation **nothing is reachable**:
 | 22 | Database | **Critical** | Off | SELECT on the Joomla database (prefix handled, row limit, time limit) | INSERT, UPDATE, DELETE with dry run, row backup and confirmation |
 | 23 | Joomla console commands | **Critical** | Off | Read-only commands the admin ticked | Other ticked commands (confirmation) |
 
-Turning on a Critical feature (or the *Full control* preset) needs the administrator's password, shows a red warning and
+Turning on a Critical permission for a user group, or widening what it is limited to, needs the administrator's password, shows a red warning and
 sends an e-mail alert when e-mail alerts are on.
 
 ## Never possible, whatever the switches say

@@ -82,6 +82,11 @@ class Services
         return $this->once('state', fn () => new StateStore($this->db, $this->root . '/sitemanager.stop'));
     }
 
+    public function permissions(): Permissions
+    {
+        return $this->once('permissions', fn () => new Permissions($this->state(), $this->settings()->legacyAllowedGroups()));
+    }
+
     public function log(): ActivityLog
     {
         return $this->once('log', fn () => new ActivityLog($this->db));

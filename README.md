@@ -3,9 +3,10 @@
 Site Manager lets an AI assistant (Claude, or any MCP or REST client) manage a Joomla website through a secure
 **REST API** and a remote **MCP server**.
 
-**Full control is possible, but every feature is a separate switch.** The site administrator turns each feature on or
-off, and chooses *Read only* or *Read and write* for it. Risky features are off after installation, and the whole API is
-off until the administrator turns on the master switch.
+**Full control is possible, but every permission is set per Joomla user group.** For each user group the site
+administrator sets each permission to *Off*, *Read only* or *Read and write*, and can limit files, templates,
+extensions and database tables to the ones they choose. Risky permissions are off after installation, and the whole API
+is off until the administrator turns on the master switch.
 
 It works on any Joomla 6 site, with any template (Cassiopeia, Helix Ultimate, YOOtheme, Gantry, T4, Astroid…), with or
 without a page builder. Nothing is hard-coded to a site, template or extension.
@@ -13,7 +14,7 @@ without a page builder. Nothing is hard-coded to a site, template or extension.
 * [Requirements](#requirements)
 * [Install](#install)
 * [Quick start](#quick-start)
-* [The switchboard and presets](#the-switchboard-and-presets)
+* [Permissions per user group](#permissions-per-user-group)
 * [Safety](#safety)
 * [Connecting an AI client](#connecting-an-ai-client)
 * [REST API](#rest-api) and [MCP tools](#mcp-tools) — full reference in [docs/REFERENCE.md](docs/REFERENCE.md)
@@ -64,19 +65,38 @@ Both plugins are enabled during installation. **Nothing is reachable yet**: the 
 1. **Create an API token**: *Users › Manage › (your user) › Joomla API Token* tab. Make sure the plugins
    *API Authentication – Web Services Joomla Token* and *User – Joomla API Token* are enabled
    (*System › Plugins*). The *Connect* screen of Site Manager shows their state with direct links.
-2. **Choose what the AI may do**: *Components › Site Manager › Features* — pick a preset or set each switch.
+2. **Choose what the AI may do**: *Components › Site Manager › Permissions* — pick the user group of the token's user
+   and set its permissions.
 3. **Turn on the master switch** on the Dashboard, with a time limit (1 hour, 4 hours, 1 day, 1 week or until you turn it off).
 4. **Connect your AI client** (see [Connecting an AI client](#connecting-an-ai-client)).
-5. Ask the assistant to call `describe_site` first: it tells the AI which features are on and what it may touch.
+5. Ask the assistant to call `describe_site` first: it tells the AI which permissions it has and what it may touch.
 
-## The switchboard and presets
+## Permissions per user group
 
-Every feature has a switch with three positions — **Off / Read only / Read and write** — a **risk label**, the **user
-groups** allowed to use it (default: Super Users) and a short description. When a feature is *Off* its REST endpoints
-answer `403 "This feature is turned off in Site Manager"` and its MCP tools are not listed at all. When it is *Read only*,
-only its read endpoints work and only its read tools are listed.
+The *Permissions* screen lists **every Joomla user group**. Choose a group, then set each permission to
+**Off / Read only / Read and write**. Each permission has a **risk label** and a short description.
 
-| # | Feature | Risk | After install |
+* A user gets, for each permission, the **highest position of all their groups**.
+* A group with every permission *Off* has **no access** to the API; a user none of whose groups has a permission gets
+  `403 group_not_allowed`.
+* When a permission is *Off* for the user, its REST endpoints answer `403 feature_off` and its MCP tools are not listed.
+  When it is *Read only*, only its read endpoints work and only its read tools are listed.
+* Four permissions can be **limited** (*Limited to*: *All* or *Chosen … only*):
+
+| Permission | Limited to | What the limit does |
+|---|---|---|
+| Media and files | Folders (allowed areas: media, template folders, extra folders) | Only the ticked folders are listed, read or written |
+| Templates | Installed templates | Only the ticked templates, their styles and their files |
+| Extension settings | Installed extensions | Only the ticked extensions are listed, read, changed or enabled/disabled |
+| Database | Joomla tables | Queries may only name the ticked tables (protected tables stay blocked) |
+
+  An item outside the list answers `403 outside_permission`; an item that is *Read only* for every group of the user
+  answers `403 item_read_only` to a write.
+
+After installation only **Super Users** have permissions (the two below on *Read only*). Sites updated from 0.1.x keep
+their switches: each group that was allowed both by *Allowed user groups* and by a feature gets that feature's position.
+
+| # | Permission | Risk | Super Users after install |
 |---|---|---|---|
 | 1 | Site information | Low | Read only |
 | 2 | Health check | Low | Read only |
@@ -102,17 +122,8 @@ only its read endpoints work and only its read tools are listed.
 | 22 | Database | **Critical** | Off |
 | 23 | Joomla console commands | **Critical** | Off |
 
-Critical features show a red warning and need your password to turn on.
-[SECURITY.md](SECURITY.md) explains exactly what each feature allows.
-
-**Presets** (Features screen):
-
-| Preset | Turns on |
-|---|---|
-| View only | Every Low and Medium feature on *Read only*; everything else off |
-| Content editor | Content, menus, modules, media and files, page builders (and cache) on *Read and write* |
-| Designer | Templates, media and files, page builders, cache on *Read and write*; content, menus, modules *Read only* |
-| Full control | Everything on its highest position — needs your password and shows a summary of what it turns on first |
+Critical permissions show a red warning and need your password to turn on, or to widen what they are limited to.
+[SECURITY.md](SECURITY.md) explains exactly what each permission allows.
 
 ## Safety
 
@@ -120,14 +131,14 @@ Always on, cannot be turned off (details in [SECURITY.md](SECURITY.md)):
 
 * **Master switch**, off after installation, with a **time limit**; it turns itself off when the time runs out.
 * **Emergency stop**: the big *Stop now* button, or a file named `sitemanager.stop` in the site root.
-* **Authentication**: Joomla API token, allowed user groups, HTTPS only, optional IP allowlist, rate limit
+* **Authentication**: Joomla API token, permissions per user group, HTTPS only, optional IP allowlist, rate limit
   (default 120 requests a minute per user). Users who are not Super Users also need Joomla's own permissions:
   *Use the Site Manager API* (`core.api`, Joomla 6.2.1+) on the component, and the normal create / edit / delete /
   edit-state permissions for what they change.
-* **Super Users only** in the admin: turning on a Critical feature or the Full control preset, widening its user
-  groups, downloading or restoring backups and approving pending requests. The password check locks for 15 minutes
+* **Super Users only** in the admin: turning on a Critical permission for a user group, or widening what it is
+  limited to, downloading or restoring backups and approving pending requests. The password check locks for 15 minutes
   after 5 wrong tries.
-* **Two-step confirmation** for Critical features, install/uninstall, core update, database writes and folder deletion:
+* **Two-step confirmation** for Critical permissions, install/uninstall, core update, database writes and folder deletion:
   by default an administrator approves each request in *Approvals*; in the settings you can choose a confirmation code
   that the assistant repeats instead.
 * **Protected list** and **lock-out protection**.
@@ -256,7 +267,7 @@ curl "$SM/log?limit=10" -H "Authorization: Bearer $TOKEN"                       
 There is one MCP tool per REST endpoint, with the same name and parameters (for example `files_list`,
 `files_write`, `pages_update`, `users_list`, `config_update`, `db_query`, `extensions_install`, `console_run`).
 Tools carry `readOnlyHint` (reads) and `destructiveHint` (changes and deletes) annotations. The tool list always
-matches the switchboard. `describe_site` returns which features are on, the allowed file areas, the detected templates
+matches the switchboard. `describe_site` returns your permissions and what they are limited to, the allowed file areas, the detected templates
 and page builders, so the AI knows what it can do before it starts.
 
 ```json
@@ -356,7 +367,8 @@ src/
   packages/com_sitemanager/
     administrator/src/Service/              the shared service layer
       Gateway.php                           every check runs here (REST and MCP)
-      Features.php                          the switchboard definitions
+      Features.php                          the permission definitions (risk, positions)
+      Permissions.php                       permissions per user group and their limits
       Actions/                              one action provider per feature (REST endpoint = MCP tool)
       Security/                             path, file-type, SVG, zip, PHP, SQL, protected list, lock-out checks
       Mcp/McpServer.php                     JSON-RPC 2.0 / Streamable HTTP
