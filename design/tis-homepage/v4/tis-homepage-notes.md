@@ -56,6 +56,7 @@ Version 4 is version 3 revised to the school's feedback. The JSON has not been i
 | Journey images 2, 3 and 4 | As requested: Primary uses slide 22 (girls on a garden bench), Lower Secondary slide 7 (two pupils in costume with wands), Upper Secondary slide 27 (students in lab coats). The cards are portrait (4:5), so each shows the middle of the wide slide, centred on the pupils. |
 | Why Choose T.I.S. photo looked low quality | Cause: the online preview shrank every photo to 1100 px and compressed it, to keep the page small. The JSON always used the original HD file. The online preview now ships the original photo files untouched (slide 5 at 1920×900). On high-density (retina) screens a 1920×900 photo shown in a 780 px tall frame is still enlarged slightly, because the file itself is 900 px tall. |
 | News and achievements fed by two Joomla categories | Kept exactly as in the export: the original Articles addon (same ID) with `catid` 93 and 96, subcategories included, latest 4 articles. Only its colours, radius and intro length were styled. The preview shows placeholder cards; the live site fills them from those categories. |
+| 25+ badge green again | The Who We Are badge is green (#2b6843) again, with a gold "25+" and white text. |
 
 ## Accreditation logos
 The site has no separate logo files, so the strip uses the existing banner `images/about/accreditation.jpg`. Each card shows just one logo from that image (CSS cropping), so no new files are needed.
