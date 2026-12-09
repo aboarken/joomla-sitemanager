@@ -13,3 +13,18 @@ Each version folder holds:
 - `tis-homepage-preview.html`: self-contained preview; open in a browser.
 - `tis-homepage-notes.md`: design summary, go-live checklist and validation report.
 - `source/`: the stylesheet, page script and the scripts that generated the JSON and preview.
+
+## Native SP Page Builder designs on www.tis.edu.sa
+
+Four homepage designs built from native SP Page Builder 6.10 addons, with styling in the page CSS. All share the same video hero.
+
+| Page | Folder | Design |
+|---|---|---|
+| 165 (`/home-2`) | `v5/` | Approved design: green ribbon, logo carousel, 1140px sections. |
+| 166 | `v6/` | Copy of 165 with wider sections (1320px), an Academic Programmes bar instead of the ribbon and a 3x3 accreditation grid. |
+| 167 | `v7/` | "Editorial": white space, large type, bento Why grid, arched journey photos, horizontal admissions timeline, photo call to action. |
+| 168 | `v8/` | "Bold": navy and green colour blocks, photo collage, stacking journey cards, sticky columns. |
+
+Pages 166-168 have no menu item; open them with `index.php?option=com_sppagebuilder&view=page&id=N`.
+No yellow backgrounds in v7 and v8 (gold is used for text, icons and lines only).
+`v7_build.py` and `v8_build.py` reuse the helpers and hero from `v6/source/v6_build.py`; the build scripts expect the working folder layout they were written in.
