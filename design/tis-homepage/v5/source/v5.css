@@ -601,6 +601,9 @@ body #sp-main-body{padding-top:0}
 
 /* ===== quick links: green underline on hover ===== */
 .sp-page-builder .tis-r-hero .tis-quick:hover .sppb-addon-content{box-shadow:inset 0 -4px 0 var(--tis-green)!important}
+/* the icon lifts and grows on hover: SP Page Builder clips .sppb-media, which cut its top and side off */
+.sp-page-builder .tis-r-hero .tis-quick .sppb-media,.sp-page-builder .tis-r-hero .tis-quick .sppb-media-body,.sp-page-builder .tis-r-hero .tis-quick .pull-left,.sp-page-builder .tis-r-hero .tis-quick .sppb-icon{overflow:visible!important}
+.sp-page-builder .tis-r-hero .tis-quick .sppb-icon-container i{display:inline-block;line-height:1.15;transform-origin:50% 60%}
 
 /* ===== news: space between the cards and the buttons ===== */
 .sp-page-builder .sppb-section.tis-r-news .tis-news{margin-bottom:0!important}
