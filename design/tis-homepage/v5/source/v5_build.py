@@ -96,7 +96,7 @@ def clients(key, logos, cls='tis-logos'):
         s.pop(k, None)
     s.update(title='', heading_selector='h2', create_carousel=1, randomize_carousel=0, carousel_autoplay=1, pause_on_hover=1, loop=1,
              carousel_arrow=0, carousel_bullet=0, carousel_speed=900, carousel_interval=2200, carousel_margin=R('24'),
-             carousel_item_number_xl=6, carousel_item_number_lg=5, carousel_item_number_md=4, carousel_item_number_sm=3, carousel_item_number_xs=2,
+             carousel_item_number_xl=9, carousel_item_number_lg=7, carousel_item_number_md=5, carousel_item_number_sm=4, carousel_item_number_xs=2,
              count='', add_css_filder='', remove_filter=1, scale_on_hover=1, scale_value=1.06, alignment='sppb-text-center')
     s['sp_clients_item'] = [{"title": t, "image": {"src": LOGO(f), "alt": t, "width": w, "height": h}, "url": link(URL['accred']), "item_visibility": 1}
                             for f, t, w, h in logos]
