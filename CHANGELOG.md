@@ -3,6 +3,25 @@
 All notable changes to Site Manager are listed here. The format follows [Keep a Changelog](https://keepachangelog.com/)
 and the project uses [Semantic Versioning](https://semver.org/).
 
+## [0.3.0] - 2026-12-09
+
+### Added
+- **Every permission can now be limited** on the Permissions screen (*Limited to*), per user group:
+  Site information (sections), Health check, Redirects, Maintenance mode, Install and uninstall and Joomla core update
+  (tools), Cache (site, administrator, page builders), Content (categories, tags, custom fields, workflows), Menus
+  (menus), Modules (positions), Page builders (builders), Language overrides (languages), Scheduled tasks (tasks),
+  Users and groups (user groups, access levels, user notes), Global configuration (groups of settings), Extension
+  updates (extensions), PHP files and Whole-site file access (folders of the site, two levels deep) and Joomla
+  console commands (commands).
+- A chosen category includes its subcategories; a chosen folder includes the folders inside it.
+- Users: an account can be changed only when all its groups are chosen, so a limited group never reaches a
+  Super User; groups given to users must be chosen too.
+
+### Security
+- PHP files limited to folders are enforced for every file tool, not only the PHP tools.
+- Whole-table actions (rebuilding a category or menu tree, recursive listing, zipping or searching of the whole site)
+  need the permission without a limit.
+
 ## [0.2.0] - 2026-12-09
 
 ### Changed

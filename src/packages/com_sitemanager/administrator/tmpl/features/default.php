@@ -124,7 +124,7 @@ $current  = array_values(array_filter($this->groups, fn ($g) => $g['id'] === $th
 														</div>
 													<?php endforeach; ?>
 												</div>
-												<div class="small text-muted mt-1"><?php echo Text::_('COM_SITEMANAGER_SCOPE_HINT_' . strtoupper(Permissions::SCOPED[$key])); ?></div>
+												<div class="small text-muted mt-1"><?php echo Text::_('COM_SITEMANAGER_SCOPE_HINT_' . strtoupper($key)); ?></div>
 											<?php else : ?>
 												<div class="small text-warning"><?php echo Text::_('COM_SITEMANAGER_SCOPE_NOTHING_' . strtoupper(Permissions::SCOPED[$key])); ?></div>
 											<?php endif; ?>

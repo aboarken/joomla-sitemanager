@@ -71,6 +71,24 @@ final class PermissionsTest extends TestCase
         self::assertSame(Features::WRITE, $this->permissions([6, 8])->mode([6], 'content'));
     }
 
+    public function testChosenFoldersIncludeTheFoldersInside(): void
+    {
+        $scope = ['templates/cassiopeia', '/'];
+
+        self::assertTrue(Permissions::matches('wholesite', 'templates/cassiopeia', $scope));
+        self::assertTrue(Permissions::matches('wholesite', 'templates/cassiopeia/html/com_content', $scope));
+        self::assertTrue(Permissions::matches('php', '/', $scope));
+        self::assertFalse(Permissions::matches('php', 'templates/cassiopeia2', $scope));
+        self::assertFalse(Permissions::matches('php', 'templates', $scope));
+        self::assertFalse(Permissions::matches('wholesite', 'images', ['/']));
+        self::assertFalse(Permissions::matches('wholesite', '*', $scope));
+
+        // Only folders work like this: other items must match exactly
+        self::assertFalse(Permissions::matches('content', 'cat:12/x', ['cat:12']));
+        self::assertSame('templates/x', Permissions::itemKey('php', '/templates/x/'));
+        self::assertSame('/', Permissions::itemKey('wholesite', ''));
+    }
+
     public function testSavingClampsPositionsAndDropsWhatIsOff(): void
     {
         $p = $this->permissions();
@@ -79,7 +97,7 @@ final class PermissionsTest extends TestCase
             'database' => ['mode' => 99],                               // clamped to Read and write
             'content'  => ['mode' => Features::OFF],                    // off: not stored
             'unknown'  => ['mode' => Features::WRITE],                  // not a permission: dropped
-            'cache'    => ['mode' => Features::WRITE, 'scope' => ['x']], // not limitable: scope ignored
+            'cache'    => ['mode' => Features::WRITE, 'scope' => ['site']], // limited to the site cache
         ]);
 
         $p  = $this->permissions();
@@ -87,7 +105,7 @@ final class PermissionsTest extends TestCase
         self::assertSame(Features::READ, $g7['siteinfo']['mode']);
         self::assertSame(Features::WRITE, $g7['database']['mode']);
         self::assertSame(Features::OFF, $g7['content']['mode']);
-        self::assertNull($g7['cache']['scope']);
+        self::assertSame(['site'], $g7['cache']['scope']);
         self::assertArrayNotHasKey('unknown', $g7);
         self::assertEqualsCanonicalizing(['cache', 'database', 'siteinfo'], array_keys($p->all()[7]));
 

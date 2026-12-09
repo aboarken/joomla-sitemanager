@@ -13,6 +13,7 @@ namespace Aboarken\Component\Sitemanager\Administrator\Service\Actions;
 \defined('_JEXEC') or die;
 use Aboarken\Component\Sitemanager\Administrator\Service\ApiException;
 use Aboarken\Component\Sitemanager\Administrator\Service\Context;
+use Aboarken\Component\Sitemanager\Administrator\Service\Features;
 use Aboarken\Component\Sitemanager\Administrator\Service\Lang;
 use Aboarken\Component\Sitemanager\Administrator\Service\Schema as S;
 use Aboarken\Component\Sitemanager\Administrator\Service\Security\LockoutGuard;
@@ -36,7 +37,7 @@ final class ConfigActions extends AbstractActions
     private const NOT_VALUES = ['rules', 'filters', 'asset_id'];
 
     /** Group => key prefixes or names. Anything not matched is "server". */
-    private const GROUPS = [
+    public const GROUPS = [
         'site'     => ['offline', 'offline_message', 'display_offline_message', 'offline_image', 'sitename', 'editor', 'captcha',
             'list_limit', 'access', 'frontediting', 'feed_limit', 'feed_email'],
         'metadata' => ['MetaDesc', 'MetaKeys', 'MetaRights', 'MetaAuthor', 'MetaVersion', 'robots'],
@@ -59,7 +60,7 @@ final class ConfigActions extends AbstractActions
                 'Read the Global Configuration, grouped as site, seo, metadata, cache, session, mail, logging and server. Secrets are shown only as "set" or "not set".',
                 ['group' => S::enum('Only one group', array_merge(array_keys(self::GROUPS), ['server']))],
                 [],
-                fn (array $p, Context $c) => $this->get($p)
+                fn (array $p, Context $c) => $this->get($p, $c)
             ),
             $this->action(
                 'config_update',
@@ -81,8 +82,15 @@ final class ConfigActions extends AbstractActions
     /**
      * @return array<string, mixed>
      */
-    private function get(array $p): array
+    private function get(array $p, ?Context $ctx = null): array
     {
+        $gateway = $this->services->gateway();
+
+        // "Limited to": only the chosen groups of settings
+        if ($ctx !== null && !empty($p['group'])) {
+            $gateway->requireItem($ctx, 'config', Features::READ, (string) $p['group']);
+        }
+
         $model  = self::configModel();
         $data   = $model->getData();
         $out    = [];
@@ -96,6 +104,10 @@ final class ConfigActions extends AbstractActions
             $group = self::groupOf((string) $key);
 
             if (!empty($p['group']) && $p['group'] !== $group) {
+                continue;
+            }
+
+            if ($ctx !== null && !$gateway->allowsItem($ctx, 'config', Features::READ, $group)) {
                 continue;
             }
 
@@ -139,6 +151,10 @@ final class ConfigActions extends AbstractActions
             if (\is_object($changes[$key]) || (\is_array($changes[$key]) && $key !== 'log_priorities')) {
                 throw ApiException::invalid('COM_SITEMANAGER_ERR_CONFIG_VALUE', (string) $key);
             }
+        }
+
+        foreach (array_keys($changes) as $key) {
+            $this->services->gateway()->requireItem($ctx, 'config', Features::WRITE, self::groupOf((string) $key), (string) $key);
         }
 
         $this->services->lockout($ctx)->checkConfigChange($changes);

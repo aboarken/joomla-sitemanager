@@ -13,6 +13,7 @@ namespace Aboarken\Component\Sitemanager\Administrator\Service\Actions;
 \defined('_JEXEC') or die;
 use Aboarken\Component\Sitemanager\Administrator\Service\ApiException;
 use Aboarken\Component\Sitemanager\Administrator\Service\Context;
+use Aboarken\Component\Sitemanager\Administrator\Service\Features;
 use Aboarken\Component\Sitemanager\Administrator\Service\Lang;
 use Aboarken\Component\Sitemanager\Administrator\Service\Schema as S;
 use Joomla\CMS\MVC\Model\AdminModel;
@@ -104,7 +105,12 @@ final class TasksActions extends AbstractActions
         $model->setState('filter.state', (string) ($p['state'] ?? ''));
         $model->setState('filter.orphaned', 0);
 
-        return $this->listFromModel($model, ['type' => $p['type'] ?? null, 'search' => $p['search'] ?? null], $p, static fn ($r) => self::clean($r));
+        $gateway = $this->services->gateway();
+        $keep    = $this->services->permissions()->items($ctx->groups, 'tasks', Features::READ) === null
+            ? null
+            : static fn (array $r) => $gateway->allowsItem($ctx, 'tasks', Features::READ, (string) (int) ($r['id'] ?? 0));
+
+        return $this->listFromModel($model, ['type' => $p['type'] ?? null, 'search' => $p['search'] ?? null], $p, static fn ($r) => self::clean($r), $keep);
     }
 
     /**
@@ -112,7 +118,10 @@ final class TasksActions extends AbstractActions
      */
     public function get(array $p, Context $ctx): array
     {
-        return self::clean($this->getItem($this->taskModel(), (int) $p['id']));
+        $task = $this->getItem($this->taskModel(), (int) $p['id']);
+        $this->services->gateway()->requireItem($ctx, 'tasks', Features::READ, (string) (int) $p['id'], (string) ($task['title'] ?? ''));
+
+        return self::clean($task);
     }
 
     /**
@@ -122,6 +131,7 @@ final class TasksActions extends AbstractActions
     {
         $id   = (int) $p['id'];
         $task = $this->get($p, $ctx);
+        $this->services->gateway()->requireItem($ctx, 'tasks', Features::WRITE, (string) $id, (string) $task['title']);
         $out  = ['id' => $id, 'title' => $task['title'], 'state_before' => $task['state'], 'state' => $value];
 
         if ($ctx->dryRun || (int) $task['state'] === $value) {
@@ -146,6 +156,7 @@ final class TasksActions extends AbstractActions
     {
         $id   = (int) $p['id'];
         $task = $this->get($p, $ctx);
+        $this->services->gateway()->requireItem($ctx, 'tasks', Features::WRITE, (string) $id, (string) $task['title']);
         $this->requireAcl('core.testrun', 'com_scheduler');
         $allowDisabled = (bool) ($p['allow_disabled'] ?? false);
 

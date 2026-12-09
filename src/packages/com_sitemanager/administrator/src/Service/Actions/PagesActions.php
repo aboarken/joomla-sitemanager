@@ -13,6 +13,7 @@ namespace Aboarken\Component\Sitemanager\Administrator\Service\Actions;
 \defined('_JEXEC') or die;
 use Aboarken\Component\Sitemanager\Administrator\Service\ApiException;
 use Aboarken\Component\Sitemanager\Administrator\Service\Context;
+use Aboarken\Component\Sitemanager\Administrator\Service\Features;
 use Aboarken\Component\Sitemanager\Administrator\Service\PageBuilder\PageBuilderAdapterInterface;
 use Aboarken\Component\Sitemanager\Administrator\Service\Schema as S;
 
@@ -76,6 +77,10 @@ final class PagesActions extends AbstractActions
         $out = [];
 
         foreach ($this->services->pageBuilders()->detected() as $b) {
+            if (!$this->services->gateway()->allowsItem($ctx, 'pages', Features::READ, $b->id())) {
+                continue;
+            }
+
             $out[] = ['id' => $b->id(), 'name' => $b->name(), 'version' => $b->version(), 'storage' => $b->storage()];
         }
 
@@ -88,6 +93,7 @@ final class PagesActions extends AbstractActions
     public function list(array $p, Context $ctx): array
     {
         $b      = $this->builder($p);
+        $this->services->gateway()->requireItem($ctx, 'pages', Features::READ, $b->id(), $b->name());
         $limit  = max(1, min(100, (int) ($p['limit'] ?? 20)));
         $offset = max(0, (int) ($p['offset'] ?? 0));
         $r      = $b->list(['search' => $p['search'] ?? '', 'published' => $p['published'] ?? '', 'language' => $p['language'] ?? ''], $limit, $offset);
@@ -101,6 +107,7 @@ final class PagesActions extends AbstractActions
     public function get(array $p, Context $ctx): array
     {
         $b = $this->builder($p);
+        $this->services->gateway()->requireItem($ctx, 'pages', Features::READ, $b->id(), $b->name());
 
         return ['builder' => $b->id()] + $this->page($b, (int) $p['id']);
     }
@@ -111,6 +118,7 @@ final class PagesActions extends AbstractActions
     public function update(array $p, Context $ctx): array
     {
         $b    = $this->builder($p);
+        $this->services->gateway()->requireItem($ctx, 'pages', Features::WRITE, $b->id(), $b->name());
         $id   = (int) $p['id'];
         $data = self::data($p);
 
@@ -161,6 +169,7 @@ final class PagesActions extends AbstractActions
     public function create(array $p, Context $ctx): array
     {
         $b    = $this->builder($p);
+        $this->services->gateway()->requireItem($ctx, 'pages', Features::WRITE, $b->id(), $b->name());
         $data = self::data($p);
         $b->validate($data, true);
 
@@ -181,6 +190,7 @@ final class PagesActions extends AbstractActions
     public function delete(array $p, Context $ctx): array
     {
         $b    = $this->builder($p);
+        $this->services->gateway()->requireItem($ctx, 'pages', Features::WRITE, $b->id(), $b->name());
         $id   = (int) $p['id'];
         $page = $this->page($b, $id);
         $out  = ['builder' => $b->id(), 'id' => $id, 'title' => $page['title'] ?? ''];

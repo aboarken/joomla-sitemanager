@@ -83,6 +83,7 @@ abstract class AbstractActions implements ActionProviderInterface
             summary: isset($opts['summary']) ? \Closure::fromCallable($opts['summary']) : null,
             available: isset($opts['available']) ? \Closure::fromCallable($opts['available']) : null,
             idempotent: $opts['idempotent'] ?? ($method === 'PUT' || $method === 'DELETE'),
+            item: $opts['item'] ?? null,
         );
     }
 
@@ -122,7 +123,7 @@ abstract class AbstractActions implements ActionProviderInterface
      *
      * @return array{items: list<array<string, mixed>>, total: int, limit: int, offset: int}
      */
-    protected function listFromModel(ListModel $model, array $filters, array $params, ?\Closure $map = null): array
+    protected function listFromModel(ListModel $model, array $filters, array $params, ?\Closure $map = null, ?\Closure $keep = null): array
     {
         $limit  = max(1, min(500, (int) ($params['limit'] ?? 20)));
         $offset = max(0, (int) ($params['offset'] ?? 0));
@@ -144,6 +145,10 @@ abstract class AbstractActions implements ActionProviderInterface
             $model->setState('list.direction', strtoupper((string) $params['direction']) === 'DESC' ? 'DESC' : 'ASC');
         }
 
+        if ($keep !== null) {
+            return $this->keptList($model, $limit, $offset, $map, $keep);
+        }
+
         $model->setState('list.limit', $limit);
         $model->setState('list.start', $offset);
 
@@ -162,6 +167,41 @@ abstract class AbstractActions implements ActionProviderInterface
         }
 
         return ['items' => $out, 'total' => (int) $model->getTotal(), 'limit' => $limit, 'offset' => $offset];
+    }
+
+    /**
+     * A list limited to the items the user's permission reaches: every page of the model is read (at most 20 000
+     * records), the records outside the permission are dropped, then the requested page is returned.
+     *
+     * @return array{items: list<array<string, mixed>>, total: int, limit: int, offset: int}
+     */
+    private function keptList(ListModel $model, int $limit, int $offset, ?\Closure $map, \Closure $keep): array
+    {
+        $kept = [];
+
+        for ($start = 0; $start < 20000; $start += 500) {
+            $model->setState('list.limit', 500);
+            $model->setState('list.start', $start);
+            $items = $model->getItems();
+
+            if ($items === false) {
+                throw new ApiException(500, 'model_error', Lang::t('COM_SITEMANAGER_ERR_LIST_FAILED'), [], new \RuntimeException($this->modelError($model)));
+            }
+
+            foreach ($items as $item) {
+                $row = self::toArray($item);
+
+                if ($keep($row)) {
+                    $kept[] = $map ? $map($row) : $row;
+                }
+            }
+
+            if (\count($items) < 500) {
+                break;
+            }
+        }
+
+        return ['items' => \array_slice($kept, $offset, $limit), 'total' => \count($kept), 'limit' => $limit, 'offset' => $offset, 'limited' => true];
     }
 
     /**

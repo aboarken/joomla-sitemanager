@@ -14,6 +14,7 @@ namespace Aboarken\Component\Sitemanager\Administrator\Service\Actions;
 use Aboarken\Component\Sitemanager\Administrator\Service\Actions\Support\ContentCrudActions;
 use Aboarken\Component\Sitemanager\Administrator\Service\ApiException;
 use Aboarken\Component\Sitemanager\Administrator\Service\Context;
+use Aboarken\Component\Sitemanager\Administrator\Service\Features;
 use Aboarken\Component\Sitemanager\Administrator\Service\Lang;
 use Aboarken\Component\Sitemanager\Administrator\Service\Schema as S;
 use Joomla\CMS\Component\ComponentHelper;
@@ -74,6 +75,7 @@ final class ContentActions extends ContentCrudActions
     {
         return [
             'tool' => 'content_articles', 'path' => 'content/articles', 'label' => 'article', 'feature' => 'content',
+            'limit' => fn (array $r) => [$this->categoryPath((int) ($r['catid'] ?? 0))],
             'component' => 'com_content', 'list' => 'Articles', 'item' => 'Article',
             'table' => '#__content', 'key' => 'id', 'stateField' => 'state', 'deleteNeedsTrash' => true,
             'filters' => [
@@ -115,6 +117,8 @@ final class ContentActions extends ContentCrudActions
 
         return [
             'tool' => 'content_categories', 'path' => 'content/categories', 'label' => 'category', 'feature' => 'content',
+            'limit' => fn (array $r) => [$this->categoryPath((int) ($r['id'] ?? 0))],
+            'limitNew' => fn (array $d, array $p) => [$this->categoryPath((int) ($d['parent_id'] ?? 1))],
             'component' => 'com_categories', 'list' => 'Categories', 'item' => 'Category',
             'table' => '#__categories', 'key' => 'id', 'stateField' => 'published', 'deleteNeedsTrash' => true, 'rebuild' => true,
             'params' => $ext,
@@ -152,6 +156,7 @@ final class ContentActions extends ContentCrudActions
     {
         return [
             'tool' => 'content_tags', 'path' => 'content/tags', 'label' => 'tag', 'feature' => 'content',
+            'limit' => static fn () => ['tags'],
             'component' => 'com_tags', 'list' => 'Tags', 'item' => 'Tag',
             'table' => '#__tags', 'key' => 'id', 'stateField' => 'published', 'deleteNeedsTrash' => true, 'rebuild' => true,
             'filters' => [
@@ -175,6 +180,7 @@ final class ContentActions extends ContentCrudActions
 
         return [
             'tool' => 'content_fields', 'path' => 'content/fields', 'label' => 'custom field', 'feature' => 'content',
+            'limit' => static fn () => ['fields'],
             'component' => 'com_fields', 'list' => 'Fields', 'item' => 'Field',
             'table' => '#__fields', 'key' => 'id', 'stateField' => 'state', 'deleteNeedsTrash' => true,
             'params' => $ctxParam,
@@ -215,6 +221,7 @@ final class ContentActions extends ContentCrudActions
     {
         return [
             'tool' => 'content_field_groups', 'path' => 'content/fieldgroups', 'label' => 'field group', 'feature' => 'content',
+            'limit' => static fn () => ['fields'],
             'component' => 'com_fields', 'list' => 'Groups', 'item' => 'Group',
             'table' => '#__fields_groups', 'key' => 'id', 'stateField' => 'state', 'deleteNeedsTrash' => true,
             'params' => ['context' => S::str('Where the field groups are used (default com_content.article).')],
@@ -239,6 +246,7 @@ final class ContentActions extends ContentCrudActions
     {
         return [
             'tool' => 'content_contacts', 'path' => 'content/contacts', 'label' => 'contact', 'feature' => 'content',
+            'limit' => fn (array $r) => [$this->categoryPath((int) ($r['catid'] ?? 0))],
             'component' => 'com_contact', 'list' => 'Contacts', 'item' => 'Contact',
             'table' => '#__contact_details', 'key' => 'id', 'stateField' => 'published', 'deleteNeedsTrash' => true,
             'filters' => [
@@ -269,6 +277,8 @@ final class ContentActions extends ContentCrudActions
         foreach ($ids as $id) {
             $this->requireAcl('core.edit.state', 'com_content.article.' . $id);
         }
+
+        $this->requireArticles($ctx, $ids);
 
         if ($ctx->dryRun) {
             return ['ids' => $ids, 'featured' => $featured, 'would_change' => \count($ids)];
@@ -302,6 +312,8 @@ final class ContentActions extends ContentCrudActions
         /** @var \Joomla\Component\Content\Administrator\Model\ArticleModel $model */
         $model  = $this->model('com_content', 'Article');
         $before = $this->getItem($model, $id);
+        $this->requireArticles($ctx, [$id]);
+        $this->requireLimit(['feature' => 'content', 'limit' => static fn () => ['workflows']], $ctx, Features::WRITE, []);
 
         if ($ctx->dryRun) {
             return ['id' => $id, 'title' => $before['title'] ?? '', 'transition_id' => $transition, 'would_run' => true];
@@ -324,6 +336,8 @@ final class ContentActions extends ContentCrudActions
      */
     public function workflows(array $p, Context $ctx): array
     {
+        $this->requireLimit(['feature' => 'content', 'limit' => static fn () => ['workflows']], $ctx, Features::READ, []);
+
         $ext = self::workflowExtension($p);
         /** @var \Joomla\CMS\MVC\Model\ListModel $model */
         $model = $this->model('com_workflow', 'Workflows');
@@ -349,6 +363,8 @@ final class ContentActions extends ContentCrudActions
      */
     public function transitions(array $p, Context $ctx): array
     {
+        $this->requireLimit(['feature' => 'content', 'limit' => static fn () => ['workflows']], $ctx, Features::READ, []);
+
         $ext = self::workflowExtension($p);
         /** @var \Joomla\CMS\MVC\Model\ListModel $model */
         $model = $this->model('com_workflow', 'Transitions');
@@ -358,6 +374,28 @@ final class ContentActions extends ContentCrudActions
     }
 
     // ------------------------------------------------------------------ helpers
+
+    /**
+     * Articles changed by the featured and transition actions must be in categories the user may change.
+     *
+     * @param  list<int>  $ids
+     */
+    private function requireArticles(Context $ctx, array $ids): void
+    {
+        if ($this->services->permissions()->items($ctx->groups, 'content', Features::WRITE) === null) {
+            return;
+        }
+
+        $db   = $this->services->db();
+        $rows = $db->setQuery(
+            $db->createQuery()->select($db->quoteName(['id', 'catid', 'title']))->from($db->quoteName('#__content'))
+                ->whereIn($db->quoteName('id'), array_map('intval', $ids))
+        )->loadAssocList();
+
+        foreach ($rows as $row) {
+            $this->requireLimit(['feature' => 'content', 'limit' => fn (array $r) => [$this->categoryPath((int) $r['catid'])]], $ctx, Features::WRITE, $row);
+        }
+    }
 
     private function workflowsEnabled(): bool
     {

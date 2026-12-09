@@ -81,14 +81,32 @@ The *Permissions* screen lists **every Joomla user group**. Choose a group, then
   `403 group_not_allowed`.
 * When a permission is *Off* for the user, its REST endpoints answer `403 feature_off` and its MCP tools are not listed.
   When it is *Read only*, only its read endpoints work and only its read tools are listed.
-* Four permissions can be **limited** (*Limited to*: *All* or *Chosen … only*):
+* **Every permission can be limited** (*Limited to*: *All …* or *Chosen … only*), per user group:
 
 | Permission | Limited to | What the limit does |
 |---|---|---|
+| Site information | Sections (summary, PHP settings, folders, disk…) | Only the ticked sections are returned |
+| Health check, Redirects, Maintenance mode, Install and uninstall, Joomla core update | Its tools | Only the ticked tools are listed and usable |
+| Cache | Site, administrator, page builder caches | Only the ticked caches are listed and cleared |
 | Media and files | Folders (allowed areas: media, template folders, extra folders) | Only the ticked folders are listed, read or written |
 | Templates | Installed templates | Only the ticked templates, their styles and their files |
+| Content | Categories (of every component), Tags, Custom fields, Workflows | Articles and contacts only in the ticked categories, subcategories included; moving a record needs the new category too |
+| Menus | Menus | Only the ticked menus and their items |
+| Modules | Module positions (site and administrator) | Only modules in the ticked positions; moving needs the new position too |
+| Page builders | Installed page builders | Only pages of the ticked builders |
 | Extension settings | Installed extensions | Only the ticked extensions are listed, read, changed or enabled/disabled |
+| Language overrides | Installed languages (site / administrator) | Only overrides of the ticked languages |
+| Scheduled tasks | Scheduled tasks | Only the ticked tasks are listed, enabled, disabled or run |
+| Users and groups | User groups, Access levels, User notes | A user is shown when in a ticked group and can be changed only when **all** their groups are ticked (a Super User is never reachable unless Super Users is ticked); groups given to users must be ticked; access levels and notes only when ticked |
+| Global configuration | Groups of settings (site, SEO, mail, server…) | Only the ticked groups are read or changed |
+| Extension updates | Installed extensions | Only updates of the ticked extensions |
+| PHP files | Folders of the site (two levels deep) | PHP files only in the ticked folders and the folders inside them, through every tool |
+| Whole-site file access | Folders of the site (two levels deep) | Only the ticked folders outside the allowed areas; `/` is only the files directly in the main folder |
 | Database | Joomla tables | Queries may only name the ticked tables (protected tables stay blocked) |
+| Joomla console commands | The commands allowed in the options | Only the ticked commands run |
+
+  Actions on a whole table at once (rebuilding a category or menu tree, listing the whole site recursively) need
+  the permission without a limit.
 
   An item outside the list answers `403 outside_permission`; an item that is *Read only* for every group of the user
   answers `403 item_read_only` to a write.

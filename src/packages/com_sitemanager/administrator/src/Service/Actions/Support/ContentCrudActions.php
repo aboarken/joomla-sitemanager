@@ -14,6 +14,7 @@ namespace Aboarken\Component\Sitemanager\Administrator\Service\Actions\Support;
 use Aboarken\Component\Sitemanager\Administrator\Service\Actions\AbstractActions;
 use Aboarken\Component\Sitemanager\Administrator\Service\ApiException;
 use Aboarken\Component\Sitemanager\Administrator\Service\Context;
+use Aboarken\Component\Sitemanager\Administrator\Service\Features;
 use Aboarken\Component\Sitemanager\Administrator\Service\Lang;
 use Aboarken\Component\Sitemanager\Administrator\Service\Schema as S;
 use Joomla\CMS\Factory;
@@ -47,6 +48,11 @@ use Joomla\CMS\MVC\Model\ListModel;
  * - scope       fn(array $p): [field, value] records must match (e.g. extension, context, client_id)
  * - forced      Keys of defaults() that always win over the client's data
  * - deleteNeedsTrash  bool (Joomla only deletes trashed records): delete trashes first
+ * - limit       fn(array $record): list<string|list<string>> the items (of the feature's "Limited to" list) a stored
+ *               record belongs to, e.g. ["cat:12"]. The user's groups must reach all of them: Read only to see the
+ *               record, Read and write to change it. An entry that is a list is reached when any of its items is
+ *               (a category or one of its parents).
+ * - limitNew    fn(array $data, array $p): same, for a new record or a record after a change (default: limit)
  * - rebuild     bool: the table is a nested set (categories, tags, menu items). Adds a rebuild action, and every
  *               update/delete records a rebuild as part of its Undo, so restored rows get valid tree values.
  */
@@ -79,9 +85,9 @@ abstract class ContentCrudActions extends AbstractActions
             $this->action($t . '_list', $f, false, 'GET', $path, 'List ' . $label . ' records with filters.', $extra + $filters + [
                 'ordering'  => S::str('Column to sort on (as in the Joomla admin list).'),
                 'direction' => S::enum('Sort direction.', ['asc', 'desc']),
-            ] + S::paging(), [], fn ($p, $c) => $this->crudList($spec, $p)),
+            ] + S::paging(), [], fn ($p, $c) => $this->crudList($spec, $p, $c)),
             $this->action($t . '_get', $f, false, 'GET', $path . '/:id', 'Get one ' . $label . ' with all its fields.', $extra + $id, ['id'],
-                fn ($p, $c) => $this->crudGet($spec, $p), $idVar),
+                fn ($p, $c) => $this->crudGet($spec, $p, $c), $idVar),
             $this->action($t . '_create', $f, true, 'POST', $path, 'Create a ' . $label . ' through Joomla\'s own model (validation, events and plugins run).', $extra + self::dataParam($label), ['data'],
                 fn ($p, $c) => $this->crudCreate($spec, $p, $c)),
             $this->action($t . '_update', $f, true, 'PATCH', $path . '/:id', 'Change a ' . $label . '. Send only the fields to change in "data"; the old version is backed up.', $extra + $id + self::dataParam($label), ['id', 'data'],
@@ -115,6 +121,10 @@ abstract class ContentCrudActions extends AbstractActions
      */
     protected function crudRebuild(array $spec, array $p, Context $ctx): array
     {
+        // A tree is rebuilt as a whole: the items of an empty record are reached only without a limit (or, for
+        // tags, when "Tags" is ticked)
+        $this->requireLimit($spec, $ctx, Features::WRITE, []);
+
         if ($ctx->dryRun) {
             return ['would_rebuild' => $spec['label'] . ' tree'];
         }
@@ -257,7 +267,7 @@ abstract class ContentCrudActions extends AbstractActions
      *
      * @return array<string, mixed>
      */
-    protected function crudList(array $spec, array $p): array
+    protected function crudList(array $spec, array $p, ?Context $ctx = null): array
     {
         $model = $this->listModel($spec);
 
@@ -287,7 +297,119 @@ abstract class ContentCrudActions extends AbstractActions
         }
 
         // listFromModel prefixes "filter." when the key has no dot
-        return $this->listFromModel($model, $states, $p, $spec['map'] ?? null);
+        return $this->listFromModel($model, $states, $p, $spec['map'] ?? null, $this->limitFilter($spec, $ctx));
+    }
+
+    // ------------------------------------------------------------------ "Limited to" of the permission
+
+    /**
+     * Null when the user reaches every record; otherwise a test for the records of a list.
+     *
+     * @param  array<string, mixed>  $spec
+     */
+    protected function limitFilter(array $spec, ?Context $ctx): ?\Closure
+    {
+        if ($ctx === null || !isset($spec['limit']) || $this->services->permissions()->items($ctx->groups, $spec['feature'], Features::READ) === null) {
+            return null;
+        }
+
+        $gateway = $this->services->gateway();
+
+        return function (array $row) use ($spec, $ctx, $gateway): bool {
+            foreach ($spec['limit']($row) as $item) {
+                if (!$this->reaches($ctx, $spec['feature'], Features::READ, $item)) {
+                    return false;
+                }
+            }
+
+            return true;
+        };
+    }
+
+    /**
+     * @param  string|list<string>  $item  one item, or alternatives of which one is enough
+     */
+    private function reaches(Context $ctx, string $feature, int $mode, string|array $item): bool
+    {
+        foreach ((array) $item as $one) {
+            if ($this->services->gateway()->allowsItem($ctx, $feature, $mode, $one)) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /**
+     * Ids of a category and of its parents (the root excluded), as "cat:" items: ticking a category in "Limited to"
+     * includes its subcategories.
+     *
+     * @return list<string>
+     */
+    protected function categoryPath(int $id): array
+    {
+        static $cache = [];
+
+        if ($id <= 1) {
+            return ['cat:root'];
+        }
+
+        if (!isset($cache[$id])) {
+            $db = $this->services->db();
+
+            try {
+                $ids = $db->setQuery(
+                    'SELECT ' . $db->quoteName('p.id') . ' FROM ' . $db->quoteName('#__categories') . ' AS ' . $db->quoteName('n')
+                    . ' INNER JOIN ' . $db->quoteName('#__categories') . ' AS ' . $db->quoteName('p')
+                    . ' ON ' . $db->quoteName('n.lft') . ' >= ' . $db->quoteName('p.lft') . ' AND ' . $db->quoteName('n.rgt') . ' <= ' . $db->quoteName('p.rgt')
+                    . ' WHERE ' . $db->quoteName('n.id') . ' = ' . $id . ' AND ' . $db->quoteName('p.id') . ' > 1'
+                )->loadColumn();
+            } catch (\Throwable) {
+                $ids = [];
+            }
+
+            $ids = array_map('intval', $ids ?: [$id]);
+            $cache[$id] = array_values(array_unique(array_map(static fn ($i) => 'cat:' . $i, array_merge([$id], $ids))));
+        }
+
+        return $cache[$id];
+    }
+
+    /**
+     * The user's groups must reach every item a record belongs to.
+     *
+     * @param  array<string, mixed>  $spec
+     * @param  list<string>|null  $items  null: the items of $record
+     */
+    protected function requireLimit(array $spec, Context $ctx, int $mode, array $record, ?array $items = null): void
+    {
+        if (!isset($spec['limit'])) {
+            return;
+        }
+
+        $label = (string) ($record['title'] ?? $record['name'] ?? '');
+
+        foreach ($items ?? $spec['limit']($record) as $item) {
+            if (!$this->reaches($ctx, $spec['feature'], $mode, $item)) {
+                $first = \is_array($item) ? (string) ($item[0] ?? '') : $item;
+                $this->services->gateway()->requireItem($ctx, $spec['feature'], $mode, $first, $label !== '' ? $label . ' (' . $first . ')' : $first);
+            }
+        }
+    }
+
+    /**
+     * @param  array<string, mixed>  $spec
+     * @param  array<string, mixed>  $data
+     *
+     * @return list<string>
+     */
+    protected function limitOfNew(array $spec, array $data, array $p): array
+    {
+        if (isset($spec['limitNew'])) {
+            return $spec['limitNew']($data, $p);
+        }
+
+        return isset($spec['limit']) ? $spec['limit']($data) : [];
     }
 
     /**
@@ -295,11 +417,15 @@ abstract class ContentCrudActions extends AbstractActions
      *
      * @return array<string, mixed>
      */
-    protected function crudGet(array $spec, array $p): array
+    protected function crudGet(array $spec, array $p, ?Context $ctx = null): array
     {
         $id   = (int) $p['id'];
         $item = $this->getItem($this->itemModel($spec, $p, $id), $id);
         $this->assertScope($spec, $item, $p);
+
+        if ($ctx !== null) {
+            $this->requireLimit($spec, $ctx, Features::READ, $item);
+        }
 
         return $this->view($spec, $item);
     }
@@ -454,6 +580,7 @@ abstract class ContentCrudActions extends AbstractActions
             $data     = array_merge($data + $defaults, array_intersect_key($defaults, array_flip($spec['forced'] ?? [])));
         }
 
+        $this->requireLimit($spec, $ctx, Features::WRITE, $data, $this->limitOfNew($spec, $data, $p));
         $this->requireSaveAcl($this->aclComponent($spec, $p), null, $data);
         $model = $this->itemModel($spec, $p, null);
         $prep  = $this->saveItem($model, null, $data, $this->formPath($spec), $this->preparer($spec, $p));
@@ -496,6 +623,13 @@ abstract class ContentCrudActions extends AbstractActions
         $model   = $this->itemModel($spec, $p, $id);
         $current = $this->getItem($this->itemModel($spec, $p, $id), $id);
         $this->assertScope($spec, $current, $p);
+        $this->requireLimit($spec, $ctx, Features::WRITE, $current);
+
+        if (isset($spec['limit'])) {
+            // Moving a record (other category, menu or position) needs the new place too
+            $this->requireLimit($spec, $ctx, Features::WRITE, $current, $this->limitOfNew($spec, $changes + $current, $p));
+        }
+
         $this->requireSaveAcl($this->aclComponent($spec, $p), $current, $changes);
         $this->assertNotCheckedOut($current, $ctx);
         $prep = $this->saveItem($model, $id, $changes, $this->formPath($spec), $this->preparer($spec, $p, $changes));
@@ -529,6 +663,7 @@ abstract class ContentCrudActions extends AbstractActions
         $model  = $this->itemModel($spec, $p, $id);
         $before = $this->getItem($model, $id);
         $this->assertScope($spec, $before, $p);
+        $this->requireLimit($spec, $ctx, Features::WRITE, $before);
         $title  = (string) ($before['title'] ?? $before['name'] ?? '');
         $stateField = $spec['stateField'] ?? 'published';
 
@@ -600,7 +735,9 @@ abstract class ContentCrudActions extends AbstractActions
         $model = $this->itemModel($spec, $p, null);
 
         foreach ($ids as $id) {
-            $this->assertScope($spec, $this->getItem($this->itemModel($spec, $p, $id), $id), $p);
+            $record = $this->getItem($this->itemModel($spec, $p, $id), $id);
+            $this->assertScope($spec, $record, $p);
+            $this->requireLimit($spec, $ctx, Features::WRITE, $record);
         }
 
         if ($ctx->dryRun) {
@@ -637,7 +774,9 @@ abstract class ContentCrudActions extends AbstractActions
         $ids = $this->ids($p);
 
         foreach ($ids as $id) {
-            $this->assertScope($spec, $this->getItem($this->itemModel($spec, $p, $id), $id), $p);
+            $record = $this->getItem($this->itemModel($spec, $p, $id), $id);
+            $this->assertScope($spec, $record, $p);
+            $this->requireLimit($spec, $ctx, Features::WRITE, $record);
         }
 
         if ($ctx->dryRun) {
