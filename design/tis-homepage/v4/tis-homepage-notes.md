@@ -30,6 +30,8 @@ Version 4 is version 3 revised to the school's feedback. The JSON has not been i
 | Replace Academic Programmes with Admissions information | New section "Your path to T.I.S." on a light dotted background. Left: five numbered steps on a green-to-gold line (make an enquiry, visit and meet us, apply online, entrance assessment and interview, evaluation and placement), each with its link where the site has one. Right: a green Admission Office card (Sunday to Thursday, 8:00 a.m. to 3:00 p.m.; +966 12 639 2400 or +966 12 698 6400, extension 313; Register Now) and six icon tiles: Admission Policy, Tuition Fees, Payment Policy, Withdrawal Policy, Transportation, FAQ. All wording is taken from the tis.edu.sa Admission Policy, Entrance Exam, Make an Enquiry and Transportation pages; all seven new links returned HTTP 200. The programme links (Checkpoint, IGCSE, American, MAP, DELF) remain in the site menu. |
 | Admissions: replace the left image, portrait, good design | New portrait photo (the pupil in the whale hat, `about-58`, natively portrait). It has a gold offset frame, a dotted green block behind it and a floating white chip, "Within a day: Expect a reply to your enquiry" (from the Make an Enquiry page). |
 | Admissions: more portrait, another photo | Replaced with the pupil beside the "crazy hair" chalkboard (`about-61`, natively portrait) and made taller and narrower (9:16), so it runs the full height of the Admissions card. The crop keeps the pupil clear of the card's edge. |
+| Hero background video as on admin.tis.edu.sa | Already the same file (showreel-web-light.mp4 on admin.tis.edu.sa, checked against the live admin page). The online preview now carries its own copy so it plays there; the JSON streams it from admin.tis.edu.sa. |
+| Move Admissions Information below Why Choose T.I.S. | Done; Our Educational Journey now follows it, and its slanted navy top cuts into the bottom of the Admissions Information section. |
 
 ## Accreditation logos
 The site has no separate logo files, so the strip uses the existing banner `images/about/accreditation.jpg`. Each card shows just one logo from that image (CSS cropping), so no new files are needed.
@@ -49,12 +51,12 @@ To reach 10 or more, upload separate logo files and I will switch the strip to t
 
 ## Page structure (9 sections)
 
-1. Hero with the quick links
+1. Hero with the quick links (background video: the admin.tis.edu.sa showreel)
 2. Who We Are
 3. Green ribbon
 4. Why Choose T.I.S.
-5. Our Educational Journey
-6. Admissions Information (replaces Academic Programmes)
+5. Admissions Information
+6. Our Educational Journey
 7. News and achievements
 8. Admissions
 9. Accreditation logos (moving strip)

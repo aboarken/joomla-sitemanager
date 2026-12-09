@@ -39,14 +39,6 @@ S.append(section('why','6,6',[
  column('why-b',W6,[tb('why-text','tis-why',f'<p class="tis-k">Why Choose T.I.S.?</p><h2>Students are our highest priority</h2><p>T.I.S. is highly committed to providing students with the best level of education: an international environment, dedicated educators, modern facilities and a culture of leadership and student empowerment.</p><p class="tis-btns">{lnk(URL["principal"],"Message from the Principal")} {lnk(URL["council"],"Student Council")}</p>'),
   tb('why-figs','tis-figs','<ul><li><strong>25+</strong> Years of experience</li><li><strong>15,000+</strong> Students and alumni</li><li><strong>50+</strong> Clubs and activities</li><li><strong>450+</strong> Employees and teachers</li></ul>')],'col-md-6'),
 ],'tis-r-why',bg='#eef4f0',pad=R('190px 0px 120px 0px','175px 0px 110px 0px','112px 0px 88px 0px','88px 0px 72px 0px','76px 0px 64px 0px'),label='Why Choose T.I.S. (bleeding photo + figures)'))
-# 4 JOURNEY
-stages=[('Kindergarten','Early years',A('about-60'),'Kindergarten pupils playing with modelling dough with their teacher',URL['primary'],'A caring, playful start where our youngest learners build curiosity and confidence.'),
- ('Primary','Up to Grade 5',A('about-52'),'Young pupils in yellow school uniform smiling in a colourful corridor',URL['primary'],'The primary curriculum develops each learner’s skills in the core subjects.'),
- ('Lower Secondary','Grades 6–8',H('home-3.jpg'),'Students working together on a hands-on technology project',URL['lower'],'Prepares students for the senior school, combining both American and British standards.'),
- ('Upper Secondary','Grades 9–12',A('about-51'),'Upper secondary students in lab coats in a science laboratory',URL['upper'],'Two programmes, British and American; each learner chooses to be placed in one of them.')]
-S.append(section('journey','12',[column('jour-c',W12,[tb('jour-head','tis-head','<p class="tis-k">Our Educational Journey</p><h2>From first steps to graduation</h2><p>T.I.S. initiates learners on an exciting journey to acquire academic knowledge through a well-studied curriculum, one connected stage at a time.</p>'),
- tb('jour-strip','tis-strip','<ul>'+''.join(f'<li>{P(img,alt)}<div class="tis-card3"><p class="tis-tag">{tag}</p><h3>{t}</h3><p>{tx}</p>{lnk(u,"Explore "+t)}</div></li>' for t,tag,img,alt,u,tx in stages)+'</ul>')],'col-md-12')],
- 'tis-r-journey tis-dark',bg='#17426f',pad=R('130px 0px 80px 0px','120px 0px 70px 0px','100px 0px 60px 0px','84px 0px 50px 0px','76px 0px 46px 0px'),label='Our Educational Journey (full-width cards)'))
 # 6 ADMISSIONS INFORMATION (replaces Academic Programmes): a five-step path, the Admission Office card and policy tiles. All wording from the tis.edu.sa admissions pages.
 URL.update(register=U('/admissions/registration/register-now'),entrance=U('/admissions/registration/entrance-exam'),payment=U('/admissions/information/payment-policy'),
  withdrawal=U('/admissions/information/withdrawal-policy'),faq=U('/admissions/information/faq'))
@@ -63,6 +55,14 @@ S.append(section('ainfo','12',[column('ainfo-c',W12,[
  tb('ainfo-tiles','tis-tiles','<p class="tis-sr">Admissions policies and information</p><ul>'+''.join(f'<li>{lnk(u,t)}</li>' for u,t in tiles)+'</ul>'),
 ],'col-md-12')],'tis-r-ainfo',pad=R('110px 0px 110px 0px','100px 0px 100px 0px','88px 0px 88px 0px','72px 0px 72px 0px','64px 0px 64px 0px'),label='Admissions information'))
 
+# 4 JOURNEY
+stages=[('Kindergarten','Early years',A('about-60'),'Kindergarten pupils playing with modelling dough with their teacher',URL['primary'],'A caring, playful start where our youngest learners build curiosity and confidence.'),
+ ('Primary','Up to Grade 5',A('about-52'),'Young pupils in yellow school uniform smiling in a colourful corridor',URL['primary'],'The primary curriculum develops each learner’s skills in the core subjects.'),
+ ('Lower Secondary','Grades 6–8',H('home-3.jpg'),'Students working together on a hands-on technology project',URL['lower'],'Prepares students for the senior school, combining both American and British standards.'),
+ ('Upper Secondary','Grades 9–12',A('about-51'),'Upper secondary students in lab coats in a science laboratory',URL['upper'],'Two programmes, British and American; each learner chooses to be placed in one of them.')]
+S.append(section('journey','12',[column('jour-c',W12,[tb('jour-head','tis-head','<p class="tis-k">Our Educational Journey</p><h2>From first steps to graduation</h2><p>T.I.S. initiates learners on an exciting journey to acquire academic knowledge through a well-studied curriculum, one connected stage at a time.</p>'),
+ tb('jour-strip','tis-strip','<ul>'+''.join(f'<li>{P(img,alt)}<div class="tis-card3"><p class="tis-tag">{tag}</p><h3>{t}</h3><p>{tx}</p>{lnk(u,"Explore "+t)}</div></li>' for t,tag,img,alt,u,tx in stages)+'</ul>')],'col-md-12')],
+ 'tis-r-journey tis-dark',bg='#17426f',pad=R('130px 0px 80px 0px','120px 0px 70px 0px','100px 0px 60px 0px','84px 0px 50px 0px','76px 0px 46px 0px'),label='Our Educational Journey (full-width cards)'))
 # 8 NEWS
 art=copy.deepcopy(find('6a4b9990-40fa-44a5-9ef2-3879f66f1238')); s=art['settings']
 s.update(article_heading_selector='h3',show_intro=1,intro_limit=120,intro_color='#4b5f77',article_title_text_color='#17426f',article_title_text_color_hover='#2b6843',
