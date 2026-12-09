@@ -13,7 +13,9 @@ namespace Aboarken\Component\Sitemanager\Administrator\Service;
 \defined('_JEXEC') or die;
 
 /**
- * The feature switchboard definitions: every feature, its risk and its default position.
+ * The permissions: every permission ("feature" in the code and the API), its risk, its default position for
+ * Super Users after installation, and its highest position. Who gets which position is set per user group
+ * (see Permissions).
  */
 final class Features
 {
@@ -64,42 +66,6 @@ final class Features
         'console'     => [self::RISK_CRITICAL, self::OFF, self::WRITE],
     ];
 
-    /**
-     * Presets for the Features screen. null means "leave as it is".
-     *
-     * @var array<string, array<string, int>>
-     */
-    public const PRESETS = [
-        'look' => [
-            'siteinfo' => self::READ, 'health' => self::READ, 'cache' => self::READ,
-            'files' => self::READ, 'templates' => self::READ, 'content' => self::READ, 'menus' => self::READ,
-            'modules' => self::READ, 'pages' => self::READ, 'extensions' => self::READ, 'overrides' => self::READ,
-            'redirects' => self::READ, 'tasks' => self::READ,
-            'users' => self::OFF, 'config' => self::OFF, 'maintenance' => self::OFF, 'updates' => self::OFF,
-            'installer' => self::OFF, 'coreupdate' => self::OFF,
-            'php' => self::OFF, 'wholesite' => self::OFF, 'database' => self::OFF, 'console' => self::OFF,
-        ],
-        'editor' => [
-            'siteinfo' => self::READ, 'health' => self::READ, 'cache' => self::WRITE,
-            'files' => self::WRITE, 'templates' => self::OFF, 'content' => self::WRITE, 'menus' => self::WRITE,
-            'modules' => self::WRITE, 'pages' => self::WRITE, 'extensions' => self::OFF, 'overrides' => self::OFF,
-            'redirects' => self::OFF, 'tasks' => self::OFF,
-            'users' => self::OFF, 'config' => self::OFF, 'maintenance' => self::OFF, 'updates' => self::OFF,
-            'installer' => self::OFF, 'coreupdate' => self::OFF,
-            'php' => self::OFF, 'wholesite' => self::OFF, 'database' => self::OFF, 'console' => self::OFF,
-        ],
-        'designer' => [
-            'siteinfo' => self::READ, 'health' => self::READ, 'cache' => self::WRITE,
-            'files' => self::WRITE, 'templates' => self::WRITE, 'content' => self::READ, 'menus' => self::READ,
-            'modules' => self::READ, 'pages' => self::WRITE, 'extensions' => self::OFF, 'overrides' => self::OFF,
-            'redirects' => self::OFF, 'tasks' => self::OFF,
-            'users' => self::OFF, 'config' => self::OFF, 'maintenance' => self::OFF, 'updates' => self::OFF,
-            'installer' => self::OFF, 'coreupdate' => self::OFF,
-            'php' => self::OFF, 'wholesite' => self::OFF, 'database' => self::OFF, 'console' => self::OFF,
-        ],
-        'full' => [], // filled by full(): everything on its highest position
-    ];
-
     public static function exists(string $key): bool
     {
         return isset(self::DEFINITIONS[$key]);
@@ -134,7 +100,7 @@ final class Features
     }
 
     /**
-     * Default switchboard after installation.
+     * Default positions after installation (for Super Users).
      *
      * @return array<string, array{mode: int, groups: list<int>}>
      */
@@ -147,24 +113,6 @@ final class Features
         }
 
         return $out;
-    }
-
-    /**
-     * @return array<string, int>
-     */
-    public static function preset(string $name): array
-    {
-        if ($name === 'full') {
-            $out = [];
-
-            foreach (self::DEFINITIONS as $key => $def) {
-                $out[$key] = $def[2];
-            }
-
-            return $out;
-        }
-
-        return self::PRESETS[$name] ?? [];
     }
 
     public static function clampMode(string $key, int $mode): int

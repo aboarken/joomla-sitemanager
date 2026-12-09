@@ -68,6 +68,35 @@ final class FileServiceTest extends TestCase
         self::fail('Not refused');
     }
 
+    // ------------------------------------------------------------------ permissions limited to items
+
+    public function testFilesCanBeLimitedToChosenFolders(): void
+    {
+        // Files: Read and write, but only in images/
+        $this->s->enable(['files' => Features::WRITE, 'templates' => Features::OFF], [8], ['files' => ['media']]);
+
+        self::assertSame('images/a.txt', $this->fs->resolve($this->ctx, 'images/a.txt', 'files', true)['rel']);
+        $this->refused(fn () => $this->fs->resolve($this->ctx, 'templates/cassiopeia/a.css', 'files', false), 'outside_areas');
+        self::assertSame(['media'], array_keys($this->fs->areasFor($this->ctx, 'files', false)));
+
+        // Another group of the same user reaches the template folder, Read only
+        $this->s->enable(['files' => Features::READ], [6], ['files' => ['template:cassiopeia']]);
+        $both = TestServices::context([6, 8]);
+        self::assertSame('templates/cassiopeia/a.css', $this->fs->resolve($both, 'templates/cassiopeia/a.css', 'files', false)['rel']);
+        $this->refused(fn () => $this->fs->resolve($both, 'templates/cassiopeia/a.css', 'files', true), 'outside_areas');
+        $info = array_column($this->fs->areasInfo($both, 'files')['areas'], 'writable', 'id');
+        self::assertFalse($info['template:cassiopeia']);
+    }
+
+    public function testTemplateFilesFollowTheChosenTemplates(): void
+    {
+        $this->s->enable(['templates' => Features::WRITE, 'files' => Features::OFF], [8], ['templates' => ['othertheme']]);
+        $this->refused(fn () => $this->fs->resolve($this->ctx, 'templates/cassiopeia/a.css', 'templates', false), 'outside_areas');
+
+        $this->s->enable(['templates' => Features::WRITE], [8], ['templates' => ['Cassiopeia']]);
+        self::assertSame('templates/cassiopeia/a.css', $this->fs->resolve($this->ctx, 'templates/cassiopeia/a.css', 'templates', true)['rel']);
+    }
+
     // ------------------------------------------------------------------ configuration.php
 
     public function testConfigurationIsMaskedAndCannotBeCopied(): void

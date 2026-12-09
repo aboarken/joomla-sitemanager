@@ -126,18 +126,74 @@ final class GatewayTest extends TestCase
         self::assertSame('ip_not_allowed', $r->body['error']['code']);
     }
 
-    public function testAllowedGroups(): void
+    public function testPermissionsPerUserGroup(): void
     {
         $this->s->enable();
-        // Registered users (group 2) are not in the default allowed groups (Super Users)
+        // Registered users (group 2) have no permission at all: no access to the API
         $this->assertError($this->call('sys_ping', [], TestServices::context([1, 2])), 403, 'group_not_allowed');
 
-        $s = TestServices::make(['allowed_groups' => [7, 8]], [$this->fake]);
+        $s = TestServices::make([], [$this->fake]);
         $s->enable(['content' => Features::WRITE], [7]);
-        self::assertSame(200, $s->gateway()->run('content_get', [], TestServices::context([1, 6, 7]))->status);
-        // A Super User who is not in the feature's groups cannot use the feature
-        $r = $s->gateway()->run('content_get', [], TestServices::context([1, 8]));
-        self::assertSame('feature_group', $r->body['error']['code']);
+        $s->enable(['content' => Features::READ, 'cache' => Features::READ], [6]);
+        $run = static fn (string $a, array $groups, array $p = []) => $s->gateway()->run($a, $p, TestServices::context($groups));
+
+        self::assertSame(200, $run('content_get', [1, 7])->status);
+        self::assertSame(200, $run('content_set', [1, 7], ['value' => 'x'])->status);
+
+        // Group 6 alone: Read only
+        self::assertSame('feature_read_only', $run('content_set', [1, 6], ['value' => 'x'])->body['error']['code']);
+
+        // In both groups: the highest position of the two
+        self::assertSame(200, $run('content_set', [1, 6, 7], ['value' => 'x'])->status);
+        self::assertSame(200, $run('cache_get', [1, 6, 7])->status);
+
+        // A Super User whose group has no Content permission cannot use it
+        self::assertSame('feature_off', $run('content_get', [1, 8])->body['error']['code']);
+    }
+
+    public function testTablesTemplatesAndExtensionsCanBeLimited(): void
+    {
+        $s = TestServices::make([], [$this->fake]);
+        $s->enable(['database' => Features::READ, 'extensions' => Features::WRITE], [6], ['database' => ['#__content', '#__Menu'], 'extensions' => ['12']]);
+        $s->enable(['database' => Features::WRITE, 'templates' => Features::READ], [7], ['database' => ['#__menu'], 'templates' => ['Cassiopeia']]);
+        $g = $s->gateway();
+
+        $editor = TestServices::context([1, 6]);
+        self::assertTrue($g->allowsItem($editor, 'database', Features::READ, '#__content'));
+        self::assertTrue($g->allowsItem($editor, 'database', Features::READ, '#__MENU'));
+        self::assertFalse($g->allowsItem($editor, 'database', Features::READ, '#__users'));
+        self::assertFalse($g->allowsItem($editor, 'database', Features::WRITE, '#__content'));
+        self::assertTrue($g->allowsItem($editor, 'extensions', Features::WRITE, '12'));
+        self::assertFalse($g->allowsItem($editor, 'extensions', Features::READ, '13'));
+        self::assertFalse($g->allowsItem($editor, 'templates', Features::READ, 'cassiopeia'));
+
+        try {
+            $g->requireItem($editor, 'database', Features::WRITE, '#__content');
+            self::fail('Read only table was written');
+        } catch (\Aboarken\Component\Sitemanager\Administrator\Service\ApiException $e) {
+            self::assertSame('feature_read_only', $e->errorCode);
+        }
+
+        try {
+            $g->requireItem($editor, 'database', Features::READ, '#__users');
+            self::fail('Unlisted table was read');
+        } catch (\Aboarken\Component\Sitemanager\Administrator\Service\ApiException $e) {
+            self::assertSame('outside_permission', $e->errorCode);
+        }
+
+        // In both groups: each table gets the highest position of the groups that list it
+        $both = TestServices::context([1, 6, 7]);
+        self::assertTrue($g->allowsItem($both, 'database', Features::WRITE, '#__menu'));
+        self::assertFalse($g->allowsItem($both, 'database', Features::WRITE, '#__content'));
+        self::assertTrue($g->allowsItem($both, 'templates', Features::READ, 'cassiopeia'));
+        $g->requireItem($both, 'database', Features::WRITE, '#__menu');
+
+        try {
+            $g->requireItem($both, 'database', Features::WRITE, '#__content');
+            self::fail('A table that is Read only for every group was written');
+        } catch (\Aboarken\Component\Sitemanager\Administrator\Service\ApiException $e) {
+            self::assertSame('item_read_only', $e->errorCode);
+        }
     }
 
     public function testRateLimit(): void

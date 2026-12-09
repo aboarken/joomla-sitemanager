@@ -27,6 +27,7 @@ class StateStore
     public const MASTER_UNTIL   = 'master_until';
     public const MASTER_SINCE   = 'master_since';
     public const STOPPED        = 'stopped';
+    /** The switchboard of versions before 0.2.0: converted once into Permissions */
     public const FEATURES       = 'features';
     public const REFUSAL_STREAK = 'refusal_streak';
     public const OFFLINE_BY_SM  = 'offline_by_sitemanager';
@@ -185,66 +186,6 @@ class StateStore
     public function clearStop(): void
     {
         $this->set(self::STOPPED, 0);
-    }
-
-    // ------------------------------------------------------------------ switchboard
-
-    /**
-     * @return array<string, array{mode: int, groups: list<int>}>
-     */
-    public function features(): array
-    {
-        $stored = json_decode((string) $this->get(self::FEATURES, '[]'), true);
-        $stored = \is_array($stored) ? $stored : [];
-        $out    = Features::defaults();
-
-        foreach ($out as $key => $def) {
-            if (isset($stored[$key]) && \is_array($stored[$key])) {
-                $mode   = Features::clampMode($key, (int) ($stored[$key]['mode'] ?? $def['mode']));
-                $groups = array_values(array_filter(array_map('intval', (array) ($stored[$key]['groups'] ?? $def['groups']))));
-                $out[$key] = ['mode' => $mode, 'groups' => $groups ?: Features::DEFAULT_GROUPS];
-            }
-        }
-
-        return $out;
-    }
-
-    public function mode(string $feature): int
-    {
-        return $this->features()[$feature]['mode'] ?? Features::OFF;
-    }
-
-    /**
-     * @return list<int>
-     */
-    public function groups(string $feature): array
-    {
-        return $this->features()[$feature]['groups'] ?? Features::DEFAULT_GROUPS;
-    }
-
-    /**
-     * @param  array<string, array{mode?: int, groups?: list<int>}>  $changes
-     */
-    public function saveFeatures(array $changes): void
-    {
-        $current = $this->features();
-
-        foreach ($changes as $key => $change) {
-            if (!isset($current[$key])) {
-                continue;
-            }
-
-            if (isset($change['mode'])) {
-                $current[$key]['mode'] = Features::clampMode($key, (int) $change['mode']);
-            }
-
-            if (isset($change['groups'])) {
-                $groups                  = array_values(array_unique(array_filter(array_map('intval', $change['groups']))));
-                $current[$key]['groups'] = $groups ?: Features::DEFAULT_GROUPS;
-            }
-        }
-
-        $this->set(self::FEATURES, (string) json_encode($current));
     }
 
     public function incrementRefusals(): int

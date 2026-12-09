@@ -3,6 +3,28 @@
 All notable changes to Site Manager are listed here. The format follows [Keep a Changelog](https://keepachangelog.com/)
 and the project uses [Semantic Versioning](https://semver.org/).
 
+## [0.2.0] - 2026-12-09
+
+### Changed
+- **Permissions per user group** replace the switchboard and its presets. The *Features* screen is now called
+  *Permissions*; it lists every Joomla user group, and for each group every permission (formerly "feature") has its own
+  position: Off, Read only or Read and write. A user gets the highest position of all their groups. A group with every
+  permission Off has no access to the API.
+- The *Allowed user groups* setting is gone: a group has access when it has at least one permission.
+- Updating keeps what you had: each group that was allowed by *Allowed user groups* and by a feature gets that
+  feature's position. New installs give Super Users *Site information* and *Health check* on Read only.
+
+### Added
+- **Limits per permission**: *Media and files* can be limited to chosen folders, *Templates* to chosen templates,
+  *Extension settings* to chosen extensions and *Database* to chosen tables. Anything outside the choice is not listed
+  and refused with `outside_permission`; an item that is Read only for all of the user's groups refuses writes with
+  `item_read_only`.
+- `describe_site` shows, for each limited permission, which items you may read and write.
+- Widening the limit of a Critical permission needs a Super User's password, like turning it on.
+
+### Removed
+- The presets (View only, Content editor, Designer, Full control).
+
 ## [0.1.17] - 2026-12-07
 
 ### Changed

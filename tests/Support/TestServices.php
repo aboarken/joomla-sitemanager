@@ -44,19 +44,23 @@ class TestServices extends Services
     }
 
     /**
-     * Turn the master switch on and set the switchboard.
+     * Turn the master switch on and set the permissions of user groups (default: Super Users).
      *
-     * @param  array<string, int>  $modes
+     * @param  array<string, int>                $modes   permission => position
+     * @param  array<string, list<string>|null>  $scopes  permission => items it is limited to
      */
-    public function enable(array $modes = [], array $groups = [8]): void
+    public function enable(array $modes = [], array $groups = [8], array $scopes = []): void
     {
         $this->state()->turnOn(0);
-        $changes = [];
 
-        foreach ($modes as $k => $m) {
-            $changes[$k] = ['mode' => $m, 'groups' => $groups];
+        foreach ($groups as $g) {
+            $perms = $this->permissions()->forGroup((int) $g);
+
+            foreach ($modes as $k => $m) {
+                $perms[$k] = ['mode' => $m, 'scope' => $scopes[$k] ?? null];
+            }
+
+            $this->permissions()->saveGroup((int) $g, $perms);
         }
-
-        $this->state()->saveFeatures($changes);
     }
 }

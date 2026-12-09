@@ -33,9 +33,12 @@ class Settings
     }
 
     /**
+     * The "Allowed user groups" setting of versions before 0.2.0. Only read once, to convert those settings into
+     * permissions per user group.
+     *
      * @return list<int>
      */
-    public function allowedGroups(): array
+    public function legacyAllowedGroups(): array
     {
         $groups = array_values(array_filter(array_map('intval', (array) $this->params->get('allowed_groups', [8]))));
 

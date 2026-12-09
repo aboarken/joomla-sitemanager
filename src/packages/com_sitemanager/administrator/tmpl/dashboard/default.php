@@ -121,6 +121,9 @@ $token  = HTMLHelper::_('form.token');
 								<span class="badge bg-<?php echo AdminSupport::riskClass($risk); ?> sm-risk-badge"><?php echo Text::_('COM_SITEMANAGER_RISK_' . strtoupper($risk)); ?></span>
 								<span class="sm-feature-name"><?php echo Text::_('COM_SITEMANAGER_FEATURE_' . strtoupper($key)); ?></span>
 								<span class="badge bg-<?php echo AdminSupport::modeClass($f['mode']); ?> float-end"><?php echo Text::_('COM_SITEMANAGER_MODE_' . strtoupper(Features::modeName($f['mode']))); ?></span>
+								<?php if ($f['groups']) : ?>
+									<div class="small text-muted"><?php echo $this->escape(implode(', ', $f['groups'])); ?></div>
+								<?php endif; ?>
 							</li>
 						<?php endforeach; ?>
 					</ul>

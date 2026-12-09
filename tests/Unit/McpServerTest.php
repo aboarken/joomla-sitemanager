@@ -163,7 +163,7 @@ final class McpServerTest extends TestCase
         self::assertArrayHasKey('sys_ping', $tools, 'System tools are always listed');
 
         // Turning a feature off removes its tools at once
-        $this->s->state()->saveFeatures(['content' => ['mode' => Features::OFF, 'groups' => [8]]]);
+        $this->s->enable(['content' => Features::OFF]);
         $tools = $this->tools();
         self::assertArrayNotHasKey('content_get', $tools);
         self::assertArrayNotHasKey('content_set', $tools);

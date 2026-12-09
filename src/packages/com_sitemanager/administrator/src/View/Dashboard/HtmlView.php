@@ -13,6 +13,7 @@ namespace Aboarken\Component\Sitemanager\Administrator\View\Dashboard;
 \defined('_JEXEC') or die;
 
 use Aboarken\Component\Sitemanager\Administrator\Admin\AdminSupport;
+use Aboarken\Component\Sitemanager\Administrator\Service\Features;
 use Aboarken\Component\Sitemanager\Administrator\Service\StateStore;
 use Aboarken\Component\Sitemanager\Administrator\View\SitemanagerView;
 
@@ -46,7 +47,7 @@ class HtmlView extends SitemanagerView
             'since'       => $state->getInt(StateStore::MASTER_SINCE),
             'stopped'     => $state->isStopped(),
             'stopFile'    => $state->stopFileExists(),
-            'features'    => $state->features(),
+            'features'    => $this->permissionSummary(),
             'templates'   => $s->areas()->siteTemplates(),
             'builders'    => $builders,
             'log'         => $s->log()->search([], 10)['items'],
@@ -55,5 +56,31 @@ class HtmlView extends SitemanagerView
             'plugins'     => AdminSupport::tokenPlugins(),
             'confirmMode' => $s->settings()->confirmMode(),
         ];
+    }
+
+    /**
+     * For every permission: the highest position any user group has, and which groups have it.
+     *
+     * @return array<string, array{mode: int, groups: list<string>}>
+     */
+    private function permissionSummary(): array
+    {
+        $titles = [];
+
+        foreach (\Joomla\CMS\Helper\UserGroupsHelper::getInstance()->getAll() as $g) {
+            $titles[(int) $g->id] = (string) $g->title;
+        }
+
+        $out = [];
+
+        foreach (Features::keys() as $key) {
+            $with      = $this->services->permissions()->groupsWith($key);
+            $out[$key] = [
+                'mode'   => $with ? max($with) : Features::OFF,
+                'groups' => array_values(array_map(static fn ($g) => $titles[$g] ?? ('#' . $g), array_keys($with))),
+            ];
+        }
+
+        return $out;
     }
 }

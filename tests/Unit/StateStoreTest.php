@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Aboarken\Component\Sitemanager\Tests\Unit;
 
 use Aboarken\Component\Sitemanager\Administrator\Service\Clock;
-use Aboarken\Component\Sitemanager\Administrator\Service\Features;
 use Aboarken\Component\Sitemanager\Administrator\Service\StateStore;
 use Aboarken\Component\Sitemanager\Tests\Support\Db;
 use Aboarken\Component\Sitemanager\Tests\Support\Fs;
@@ -32,22 +31,6 @@ final class StateStoreTest extends TestCase
     {
         self::assertFalse($this->state->isMasterOn());
         self::assertFalse($this->state->isStopped());
-    }
-
-    public function testDefaultsAfterInstall(): void
-    {
-        $features = $this->state->features();
-        self::assertCount(23, $features);
-        self::assertSame(Features::READ, $features['siteinfo']['mode']);
-        self::assertSame(Features::READ, $features['health']['mode']);
-
-        foreach ($features as $key => $f) {
-            if (!\in_array($key, ['siteinfo', 'health'], true)) {
-                self::assertSame(Features::OFF, $f['mode'], $key . ' must be off after installation');
-            }
-
-            self::assertSame([8], $f['groups']);
-        }
     }
 
     public function testTurnOnUntilTurnedOff(): void
@@ -99,45 +82,11 @@ final class StateStoreTest extends TestCase
         self::assertFalse($this->state->isStopped());
     }
 
-    public function testSaveFeaturesClampsAndPersists(): void
-    {
-        $this->state->saveFeatures([
-            'siteinfo' => ['mode' => Features::WRITE],          // read-only feature: clamped to READ
-            'files'    => ['mode' => Features::WRITE, 'groups' => [7, 8, 8, 0]],
-            'unknown'  => ['mode' => 2],
-            'database' => ['mode' => 99, 'groups' => []],
-        ]);
-        $this->state->reload();
-        $f = $this->state->features();
-        self::assertSame(Features::READ, $f['siteinfo']['mode']);
-        self::assertSame(Features::WRITE, $f['files']['mode']);
-        self::assertSame([7, 8], $f['files']['groups']);
-        self::assertSame(Features::WRITE, $f['database']['mode']);
-        self::assertSame([8], $f['database']['groups']);
-        self::assertArrayNotHasKey('unknown', $f);
-    }
-
     public function testRefusalStreak(): void
     {
         self::assertSame(1, $this->state->incrementRefusals());
         self::assertSame(2, $this->state->incrementRefusals());
         $this->state->resetRefusals();
         self::assertSame(0, $this->state->getInt(StateStore::REFUSAL_STREAK));
-    }
-
-    public function testPresets(): void
-    {
-        $full = Features::preset('full');
-        self::assertSame(Features::WRITE, $full['database']);
-        self::assertSame(Features::READ, $full['siteinfo']);
-        $look = Features::preset('look');
-
-        foreach ($look as $key => $mode) {
-            $risk = Features::risk($key);
-            self::assertSame(\in_array($risk, ['low', 'medium'], true) ? Features::READ : Features::OFF, $mode, $key);
-        }
-
-        self::assertSame(Features::OFF, Features::preset('editor')['php']);
-        self::assertSame(Features::WRITE, Features::preset('designer')['templates']);
     }
 }

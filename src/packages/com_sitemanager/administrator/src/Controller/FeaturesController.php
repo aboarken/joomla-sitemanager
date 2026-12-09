@@ -14,16 +14,21 @@ namespace Aboarken\Component\Sitemanager\Administrator\Controller;
 
 use Aboarken\Component\Sitemanager\Administrator\Admin\AdminSupport;
 use Aboarken\Component\Sitemanager\Administrator\Service\Features;
+use Aboarken\Component\Sitemanager\Administrator\Service\Permissions;
+use Joomla\CMS\Helper\UserGroupsHelper;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\MVC\Controller\BaseController;
 use Joomla\CMS\Router\Route;
 use Joomla\CMS\Session\Session;
 
 /**
- * The feature switchboard: save the switches, apply presets.
+ * Permissions per user group: save one group's permissions.
  */
 class FeaturesController extends BaseController
 {
+    /** Most items a permission can be limited to */
+    private const MAX_ITEMS = 5000;
+
     private function guard(): void
     {
         if (!Session::checkToken()) {
@@ -38,93 +43,79 @@ class FeaturesController extends BaseController
     public function save(): void
     {
         $this->guard();
-        $posted  = (array) $this->input->post->get('features', [], 'array');
-        $changes = [];
+        $group  = $this->input->post->getInt('group', 0);
+        $back   = Route::_('index.php?option=com_sitemanager&view=features&group=' . $group, false);
+        $groups = array_map(static fn ($g) => (int) $g->id, UserGroupsHelper::getInstance()->getAll());
 
-        foreach (Features::keys() as $key) {
-            if (!isset($posted[$key]) || !\is_array($posted[$key])) {
-                continue;
-            }
-
-            $mode   = Features::clampMode($key, (int) ($posted[$key]['mode'] ?? 0));
-            $groups = array_values(array_filter(array_map('intval', (array) ($posted[$key]['groups'] ?? []))));
-            $changes[$key] = ['mode' => $mode, 'groups' => $groups ?: Features::DEFAULT_GROUPS];
-        }
-
-        $this->apply($changes, (string) $this->input->post->get('password', '', 'raw'), 'features_save');
-        $this->setRedirect(Route::_('index.php?option=com_sitemanager&view=features', false));
-    }
-
-    /**
-     * First step: show a summary; second step (confirmed=1): apply.
-     */
-    public function preset(): void
-    {
-        $this->guard();
-        $name = $this->input->post->getCmd('preset', '');
-
-        if (!\in_array($name, ['look', 'editor', 'designer', 'full'], true)) {
+        if (!\in_array($group, $groups, true)) {
             $this->setRedirect(Route::_('index.php?option=com_sitemanager&view=features', false));
 
             return;
         }
 
-        if (!$this->input->post->getInt('confirmed', 0)) {
-            $this->setRedirect(Route::_('index.php?option=com_sitemanager&view=features&layout=preset&preset=' . $name, false));
+        $posted = (array) $this->input->post->get('permissions', [], 'array');
+        $new    = [];
 
-            return;
+        foreach (Features::keys() as $key) {
+            $p    = isset($posted[$key]) && \is_array($posted[$key]) ? $posted[$key] : [];
+            $mode = Features::clampMode($key, (int) ($p['mode'] ?? Features::OFF));
+
+            $scope = null;
+
+            if (Permissions::isScoped($key) && ($p['limit'] ?? 'all') === 'some') {
+                $scope = \array_slice(array_values(array_filter(array_map(
+                    static fn ($i) => \is_scalar($i) ? mb_substr(trim((string) $i), 0, 255) : '',
+                    (array) ($p['items'] ?? [])
+                ), static fn ($i) => $i !== '')), 0, self::MAX_ITEMS);
+            }
+
+            $new[$key] = ['mode' => $mode, 'scope' => $scope];
         }
 
-        $changes = [];
-
-        foreach (Features::preset($name) as $key => $mode) {
-            $changes[$key] = ['mode' => $mode];
-        }
-
-        $ok = $this->apply($changes, (string) $this->input->post->get('password', '', 'raw'), 'preset_' . $name);
-        $this->setRedirect(Route::_('index.php?option=com_sitemanager&view=features' . ($ok ? '' : '&layout=preset&preset=' . $name), false));
+        $this->apply($group, $new, (string) $this->input->post->get('password', '', 'raw'));
+        $this->setRedirect($back);
     }
 
     /**
-     * @param  array<string, array{mode: int, groups?: list<int>}>  $changes
+     * @param  array<string, array{mode: int, scope: ?list<string>}>  $new
      */
-    private function apply(array $changes, string $password, string $action): bool
+    private function apply(int $group, array $new, string $password): bool
     {
         $services = AdminSupport::services();
-        $state    = $services->state();
-        $current  = $state->features();
+        $perms    = $services->permissions();
+        $current  = $perms->forGroup($group);
         $raised   = [];
         $diff     = [];
 
-        foreach ($changes as $key => $c) {
-            $old = $current[$key]['mode'];
+        foreach ($new as $key => $n) {
+            $old = $current[$key];
 
-            if ($c['mode'] !== $old) {
-                $diff[] = $key . ':' . Features::modeName($old) . '>' . Features::modeName($c['mode']);
+            if ($n['mode'] !== $old['mode']) {
+                $diff[] = $key . ':' . Features::modeName($old['mode']) . '>' . Features::modeName($n['mode']);
             }
 
-            if (Features::isCritical($key) && $c['mode'] > $old) {
+            $scopeChanged = $n['mode'] > Features::OFF && $n['scope'] !== $old['scope'];
+
+            if ($scopeChanged) {
+                $diff[] = $key . ':' . ($n['scope'] === null ? 'all' : \count($n['scope']) . '_items');
+            }
+
+            // Turning on a Critical permission, raising it, or letting it reach more items needs the password
+            $wider = $old['mode'] > Features::OFF && $old['scope'] !== null
+                && ($n['scope'] === null || array_diff($n['scope'], $old['scope']));
+
+            if (Features::isCritical($key) && ($n['mode'] > $old['mode'] || ($n['mode'] > Features::OFF && $wider))) {
                 $raised[] = $key;
-            }
-
-            if (isset($c['groups']) && $c['groups'] !== $current[$key]['groups']) {
-                $diff[] = $key . ':groups=' . implode('|', $c['groups']);
-
-                // Opening a critical feature to more user groups is as serious as turning it on
-                if (Features::isCritical($key) && $c['mode'] > Features::OFF && array_diff($c['groups'], $current[$key]['groups'])) {
-                    $raised[] = $key;
-                }
             }
         }
 
-        $raised   = array_values(array_unique($raised));
-        $password_needed = $raised || ($action === 'preset_full' && $diff);
+        $target = 'group=' . $group;
 
-        if ($password_needed) {
+        if ($raised) {
             // Site-wide rights are needed, not only the right to configure this component
             if (!AdminSupport::isSuperUser()) {
                 $this->setMessage(Text::_('COM_SITEMANAGER_MSG_SUPER_USER_REQUIRED'), 'error');
-                AdminSupport::log($action, implode(',', $raised), 'refused', 'system', 'super_user');
+                AdminSupport::log('permissions_save', $target . ' ' . implode(',', $raised), 'refused', 'system', 'super_user');
 
                 return false;
             }
@@ -137,7 +128,7 @@ class FeaturesController extends BaseController
 
             if (!AdminSupport::verifyPassword($password)) {
                 $this->setMessage(Text::_('COM_SITEMANAGER_MSG_PASSWORD_REQUIRED'), 'error');
-                AdminSupport::log($action, implode(',', $raised), 'refused', 'system', 'password');
+                AdminSupport::log('permissions_save', $target . ' ' . implode(',', $raised), 'refused', 'system', 'password');
 
                 return false;
             }
@@ -149,15 +140,23 @@ class FeaturesController extends BaseController
             return true;
         }
 
-        $state->saveFeatures($changes);
-        AdminSupport::log($action, mb_substr(implode(', ', $diff), 0, 1000));
+        $perms->saveGroup($group, $new);
+        AdminSupport::log('permissions_save', mb_substr($target . ' ' . implode(', ', $diff), 0, 1000));
 
         if ($raised) {
             $labels = array_map(static fn ($k) => Text::_('COM_SITEMANAGER_FEATURE_' . strtoupper($k)), $raised);
             $services->alerts()->send('COM_SITEMANAGER_ALERT_CRITICAL_SUBJECT', 'COM_SITEMANAGER_ALERT_CRITICAL_BODY', implode(', ', $labels), $this->app->getIdentity()->username);
         }
 
-        $this->setMessage(Text::_('COM_SITEMANAGER_MSG_FEATURES_SAVED'));
+        $title = '';
+
+        foreach (UserGroupsHelper::getInstance()->getAll() as $g) {
+            if ((int) $g->id === $group) {
+                $title = (string) $g->title;
+            }
+        }
+
+        $this->setMessage(Text::sprintf('COM_SITEMANAGER_MSG_FEATURES_SAVED', htmlspecialchars($title, ENT_QUOTES, 'UTF-8')));
 
         return true;
     }
