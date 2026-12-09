@@ -102,6 +102,24 @@ def clients(key, logos, cls='tis-logos'):
                             for f, t, w, h in logos]
     return x
 
+def interact(a, frames, tablet=0, mobile=0):
+    """SP Page Builder's own Interaction > 'While scroll into view', in the format the current homepage stores it.
+    frames = [(keyframe %, {'rotate': z degrees, 'opacity': 0..1, 'move': y px, 'scale': factor}), ...]"""
+    acts = []
+    for kf, props in frames:
+        for name, v in props.items():
+            if name == 'rotate': prop, rng, title = {"x": "0", "y": "0", "z": str(v)}, {"max": 180, "min": -180, "step": 1}, 'Rotate'
+            elif name == 'move': prop, rng, title = {"x": "0", "y": str(v), "z": "0"}, {"max": 500, "min": -500, "step": 1}, 'Move'
+            elif name == 'scale': prop, rng, title = {"x": str(v), "y": str(v), "z": str(v)}, {"max": 2, "min": 0, "step": 0.1}, 'Scale'
+            else: prop, rng, title = {"value": str(v)}, {"max": 1, "min": 0, "step": 0.1}, 'Opacity'
+            acts.append({"id": uuid.uuid5(NS, f"{a['id']}-{len(acts)}").hex[:20], "title": title, "name": name, "timing_func": "", "keyframe": kf,
+                         "property": prop, "range": rng, "index": len(acts)})
+    s = a['settings']; s['global_use_animation'] = 0
+    s['while_scroll_view'] = [{"enable_while_scroll_view": 1, "on_scroll_actions": acts, "transition_origin_x": "center", "transition_origin_y": "center",
+                               "enable_tablet": tablet, "enable_mobile": mobile}]
+    s['mouse_movement'] = [{"enable_tilt_effect": 0, "mouse_tilt_direction": "direct", "mouse_tilt_speed": "1", "mouse_tilt_max": "15", "enable_tablet": 0, "enable_mobile": 0}]
+    return a
+
 def raw(key, html, cls=''):
     """Raw HTML addon (native SP Page Builder addon): used once, for the hero greeting, dates and the video pause button."""
     x = {"id": uid(key), "name": "raw_html", "visibility": True,
@@ -151,11 +169,20 @@ S.append(section('welcome', '6,6', [
                       buttons('wel-btns', [('Learn More About T.I.S.', URL['about'], 'primary', False), ('Our Core Values', URL['values'], 'outline', False)])], 'col-md-6'),
 ], 'tis-r-welcome', pad=PAD('120px 0px 120px 0px', '110px 0px 110px 0px', '90px 0px 100px 0px', '72px 0px 90px 0px', '64px 0px 80px 0px'), label='Who We Are', center=True))
 
-# 3 GREEN RIBBON: words move with CSS only; the second copy is hidden from screen readers
-words = ['Academic Excellence', 'Leaders Community', 'Character', 'Global Learners', 'Leadership', 'Unique Experience', 'Innovation', 'Pre-K–12']
-ul = ''.join(f'<li>{w}</li>' for w in words)
-S.append(section('band', '12', [col('band-c', W12, [text('band-t', f'<div class="tis-track"><ul>{ul}</ul><ul aria-hidden="true">{ul}</ul></div>', 'tis-ribbon', a=False)], 'col-md-12')],
-                 'tis-r-band', bg='#2b6843', pad=PAD('0px 0px 0px 0px', '0px 0px 0px 0px', '0px 0px 0px 0px', '0px 0px 0px 0px', '0px 0px 0px 0px'), label='Green ribbon (moving words)'))
+# 3 ACADEMIC PROGRAMMES BAR (replaces the green ribbon): a floating card of five native Feature addons, each a link to its programme page
+progs = [('Cambridge Checkpoint', 'British Programme', URL['checkpoint'], 'fas fa-clipboard-check'),
+         ('IGCSEs and A Levels', 'British Programme', URL['igcse'], 'fas fa-book-open'),
+         ('American Programme', 'Upper secondary', URL['american'], 'fas fa-flag-usa'),
+         ('MAP Assessments', 'NWEA', URL['map'], 'fas fa-chart-line'),
+         ('DELF', 'French language', URL['delf'], 'fas fa-language')]
+S.append(section('acad', '3,9', [
+    col('acad-a', R('25%', '25%', '100%', '100%', '100%'), [text('acad-k', '<p>Academic Programmes</p>', 'tis-k', a=False),
+                                                           heading('acad-h', 'International pathways', 'h2', 'tis-h tis-acad-t', a=False)], 'col-md-3', 'tis-acad-h'),
+    col('acad-b', R('75%', '75%', '100%', '100%', '100%'),
+        [interact(feature(f'acad-p{i}', t, u, icon=ic, body=f'<p>{tag}</p>', pos='left', tag='h3', cls='tis-prog', a=False),
+                  [(0, {'move': 46, 'opacity': 0}), (12 + 3 * i, {'move': 0, 'opacity': 1}), (100, {'move': 0})])
+         for i, (t, tag, u, ic) in enumerate(progs)], 'col-md-9', 'tis-acad-list'),
+], 'tis-r-acad', pad=PAD('0px 0px 0px 0px', '0px 0px 0px 0px', '0px 0px 0px 0px', '0px 0px 0px 0px', '0px 0px 0px 0px'), label='Academic Programmes bar'))
 
 # 4 WHY CHOOSE T.I.S.
 reasons = [('fas fa-award', 'Excellence beyond the classroom', 'Academic achievement goes hand in hand with character building, leadership and ethical development.'),
@@ -244,14 +271,24 @@ S.append(section('admit', '6,6', [
         'col-md-6', 'tis-admit'),
 ], 'tis-r-admit', pad=PAD('120px 0px 120px 0px', '110px 0px 110px 0px', '90px 0px 90px 0px', '72px 0px 72px 0px', '64px 0px 64px 0px'), label='Admissions', center=True))
 
-# 9 ACCREDITATION LOGOS: Clients addon carousel (moves on its own, loops)
+# 9 ACCREDITATIONS: text on the left, nine plain logos on the right (native Image addons, no cards, no section background)
 LOGOS = [('01-pearson-edexcel.png', 'Pearson Edexcel Approved Centre', 699, 220), ('02-college-board.png', 'College Board', 670, 128),
          ('03-cambridge.png', 'Cambridge International School', 772, 256), ('04-saudi-leading-schools.png', 'Saudi Leading Schools', 569, 310),
          ('05-iso-9001-ias.png', 'ISO 9001:2015 certified (IAS, BQSR)', 440, 440), ('06-aroqa.png', 'AROQA School Accreditation', 464, 464),
          ('07-cognia.png', 'Cognia accredited', 455, 452), ('08-british-council.png', 'British Council International School Award', 680, 540),
          ('09-oxfordaqa.png', 'Oxford International AQA Examinations Approved Centre', 633, 560)]
-S.append(section('accred', '12', [col('acc-c', W12, [text('acc-sr', '<p>Accredited and recognised by</p>', 'tis-sr-wrap', a=False), clients('acc-logos', LOGOS)], 'col-md-12')],
-                 'tis-r-accred', bg='#f4f6f9', pad=PAD('56px 0px 56px 0px', '52px 0px 52px 0px', '44px 0px 44px 0px', '36px 0px 36px 0px', '32px 0px 32px 0px'), label='Accreditation logos (Clients carousel)'))
+acc_logos = []
+for i, (f, t, w, h) in enumerate(LOGOS):
+    x = image(f'acc-l{i}', LOGO(f), t, 'tis-logo', w, h); x['settings']['link'] = link(URL['accred']); x['settings']['position'] = 'sppb-text-center'
+    k = 16 + 3 * (i % 3) + 2 * (i // 3)                      # each logo straightens and fades in a moment after its neighbour
+    acc_logos.append(interact(x, [(0, {'rotate': 10, 'opacity': 0}), (k, {'rotate': 0, 'opacity': 1}), (100, {'rotate': 0})]))
+S.append(section('accred', '5,7', [
+    col('acc-a', W5, [text('acc-k', '<p>Accreditations and Recognition</p>', 'tis-k'),
+                      heading('acc-h', 'Recognised by leading international bodies'),
+                      text('acc-t', '<p>T.I.S. perseveres to acquire the accreditations needed to reach the pinnacle of academic excellence.</p>'),
+                      buttons('acc-btn', [('View Our Accreditations', URL['accred'], 'primary', False)])], 'col-md-5', 'tis-acc-text'),
+    col('acc-b', W7, acc_logos, 'col-md-7', 'tis-acc-grid'),
+], 'tis-r-accred', pad=PAD('40px 0px 110px 0px', '36px 0px 100px 0px', '24px 0px 88px 0px', '16px 0px 72px 0px', '8px 0px 64px 0px'), label='Accreditations: text and logos', center=True))
 
 CSS = open('/tmp/claude-0/s/203032586177/scratchpad/work/v5.css').read()
 OUT = '/tmp/claude-0/s/203032586177/scratchpad/out/v5'
