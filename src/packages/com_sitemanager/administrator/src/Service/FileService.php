@@ -43,6 +43,57 @@ class FileService
     /**
      * PHP files may be handled in this folder: the PHP files permission is on and its "Limited to" folders reach it.
      */
+    /**
+     * @param  list<string>  $folders
+     */
+    private function phpOkAll(Context $ctx, int $mode, array $folders): bool
+    {
+        foreach ($folders as $f) {
+            if (!$this->phpOk($ctx, $mode, $f)) {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+    /**
+     * The real path of $abs relative to the site root, after following symbolic links (for a path that does not
+     * exist yet: of its nearest existing parent, plus the rest). Null when no link is involved or it cannot be told.
+     */
+    private function realRelative(PathGuard $guard, string $abs): ?string
+    {
+        $probe  = $abs;
+        $suffix = '';
+
+        while (!file_exists($probe)) {
+            $parent = \dirname($probe);
+
+            if ($parent === $probe) {
+                return null;
+            }
+
+            $suffix = '/' . basename($probe) . $suffix;
+            $probe  = $parent;
+        }
+
+        $real = realpath($probe);
+        $root = $guard->root();
+
+        if ($real === false) {
+            return null;
+        }
+
+        $real = rtrim(str_replace('\\', '/', $real), '/') . $suffix;
+
+        if ($real === $root) {
+            return '';
+        }
+
+        // Outside the site root: PathGuard refuses it already
+        return str_starts_with($real, $root . '/') ? substr($real, \strlen($root) + 1) : null;
+    }
+
     private function phpOk(Context $ctx, int $mode, string $folder): bool
     {
         return $this->allows($ctx, 'php', $mode) && $this->services->gateway()->allowsItem($ctx, 'php', $mode, $folder);
@@ -143,14 +194,20 @@ class FileService
         $lower = strtolower($rel);
 
         // Whole-site file access and PHP files may be limited to chosen folders ("/" = files in the main folder)
-        $folder = self::folderOf($rel, $isDir || ($rel !== '' && is_dir($this->root . '/' . $rel)));
+        $dir     = $isDir || ($rel !== '' && is_dir($this->root . '/' . $rel));
+        $folder  = self::folderOf($rel, $dir);
+        // A symbolic link already on the site may lead elsewhere: the folder it really leads to must be chosen too
+        $real    = $this->realRelative($guard, $loc['abs']);
+        $folders = array_values(array_unique([$folder, $real === null ? $folder : self::folderOf($real, $dir)]));
 
-        if ($loc['area'] === 'root') {
-            $this->services->gateway()->requireItem($ctx, 'wholesite', $write ? Features::WRITE : Features::READ, $folder, $rel === '' ? '/' : $rel);
-        }
+        foreach ($folders as $f) {
+            if ($loc['area'] === 'root') {
+                $this->services->gateway()->requireItem($ctx, 'wholesite', $write ? Features::WRITE : Features::READ, $f, $rel === '' ? '/' : $rel);
+            }
 
-        if ($via === 'php') {
-            $this->services->gateway()->requireItem($ctx, 'php', $write ? Features::WRITE : Features::READ, $folder, $rel === '' ? '/' : $rel);
+            if ($via === 'php') {
+                $this->services->gateway()->requireItem($ctx, 'php', $write ? Features::WRITE : Features::READ, $f, $rel === '' ? '/' : $rel);
+            }
         }
 
         // PHP files and server configuration files exist only where the PHP files feature reaches:
@@ -191,7 +248,7 @@ class FileService
             $base = strtolower(basename($rel));
 
             if (\in_array($base, ['.htaccess', 'web.config'], true)) {
-                if (!$phpHere || !$this->phpOk($ctx, Features::WRITE, $folder)) {
+                if (!$phpHere || !$this->phpOkAll($ctx, Features::WRITE, $folders)) {
                     throw ApiException::forbidden('never_write', 'COM_SITEMANAGER_ERR_SERVER_CONFIG_FILE');
                 }
             } elseif (!$isDir && FileTypes::isNeverWritable($base)) {
@@ -214,7 +271,7 @@ class FileService
 
         if (!$isDir && basename($rel) !== '') {
             $isServerConfig = \in_array(strtolower(basename($rel)), ['.htaccess', 'web.config', '.user.ini'], true);
-            $phpOk          = $phpHere && $this->phpOk($ctx, $write ? Features::WRITE : Features::READ, $folder);
+            $phpOk          = $phpHere && $this->phpOkAll($ctx, $write ? Features::WRITE : Features::READ, $folders);
 
             if ($isServerConfig) {
                 if (!$phpOk && $write) {

@@ -129,6 +129,24 @@ final class FileServiceTest extends TestCase
         self::assertFileExists($this->root . '/cli/sub/secret.php');
     }
 
+    public function testALinkCannotLeadOutOfTheChosenFolders(): void
+    {
+        mkdir($this->root . '/cli');
+        mkdir($this->root . '/secret');
+        file_put_contents($this->root . '/secret/a.txt', 's');
+        symlink($this->root . '/secret', $this->root . '/cli/link');
+
+        $this->s->enable(['files' => Features::WRITE, 'wholesite' => Features::WRITE, 'templates' => Features::OFF, 'php' => Features::OFF], [8], ['wholesite' => ['cli']]);
+
+        $this->refused(fn () => $this->fs->readFile($this->ctx, 'cli/link/a.txt', 'files', 'utf8'), 'outside_permission');
+        $this->refused(fn () => $this->fs->writeFile($this->ctx, 'cli/link/b.txt', 'files', 'x'), 'outside_permission');
+        self::assertFileDoesNotExist($this->root . '/secret/b.txt');
+
+        // Once the real folder is chosen too, the link works
+        $this->s->enable(['wholesite' => Features::WRITE], [8], ['wholesite' => ['cli', 'secret']]);
+        self::assertSame('s', $this->fs->readFile($this->ctx, 'cli/link/a.txt', 'files', 'utf8')['content']);
+    }
+
     public function testWholeSiteFollowsTheChosenFolders(): void
     {
         mkdir($this->root . '/cli');

@@ -411,6 +411,26 @@ abstract class ContentCrudActions extends AbstractActions
     }
 
     /**
+     * Joomla creates a tag for every tag given as text ("#new#Name") when an article, contact or category is saved:
+     * creating tags needs "Tags" in "Limited to".
+     *
+     * @param  array<string, mixed>  $spec
+     * @param  array<string, mixed>  $data
+     */
+    protected function requireNewTags(array $spec, Context $ctx, array $data): void
+    {
+        if (!isset($spec['limit']) || !isset($data['tags'])) {
+            return;
+        }
+
+        foreach ((array) $data['tags'] as $tag) {
+            if (!\is_int($tag) && !(\is_string($tag) && ctype_digit($tag))) {
+                $this->services->gateway()->requireItem($ctx, $spec['feature'], Features::WRITE, 'tags', Lang::t('COM_SITEMANAGER_SCOPE_NEW_TAG', (string) (\is_scalar($tag) ? $tag : '')));
+            }
+        }
+    }
+
+    /**
      * @param  array<string, mixed>  $spec
      * @param  array<string, mixed>  $data
      *
@@ -594,6 +614,7 @@ abstract class ContentCrudActions extends AbstractActions
         }
 
         $this->requireLimit($spec, $ctx, Features::WRITE, $data, $this->limitOfNew($spec, $data, $p));
+        $this->requireNewTags($spec, $ctx, $data);
         $this->requireSaveAcl($this->aclComponent($spec, $p), null, $data);
         $model = $this->itemModel($spec, $p, null);
         $prep  = $this->saveItem($model, null, $data, $this->formPath($spec), $this->preparer($spec, $p));
@@ -647,6 +668,7 @@ abstract class ContentCrudActions extends AbstractActions
             }
         }
 
+        $this->requireNewTags($spec, $ctx, $changes);
         $this->requireSaveAcl($this->aclComponent($spec, $p), $current, $changes);
         $this->assertNotCheckedOut($current, $ctx);
         $prep = $this->saveItem($model, $id, $changes, $this->formPath($spec), $this->preparer($spec, $p, $changes));

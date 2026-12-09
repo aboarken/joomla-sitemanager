@@ -3,6 +3,18 @@
 All notable changes to Site Manager are listed here. The format follows [Keep a Changelog](https://keepachangelog.com/)
 and the project uses [Semantic Versioning](https://semver.org/).
 
+## [0.3.1] - 2026-12-09
+
+### Security
+- **Links:** a symbolic link already on the site can no longer lead out of the chosen folders: the folder it really
+  leads to must be chosen too (Whole-site file access and PHP files).
+- **Tags:** creating a tag while saving an article, contact or category (a tag given as text) needs "Tags" under
+  Limited to.
+- **Home page:** making a menu item the home page needs the menu of the current home item too, because Joomla takes
+  the home page away from it.
+- **User notes:** notes follow the user they are about: they can be listed, read, written and deleted only for users
+  within the chosen user groups.
+
 ## [0.3.0] - 2026-12-09
 
 ### Added

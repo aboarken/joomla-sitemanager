@@ -78,11 +78,24 @@ final class UsersActions extends AbstractActions
                 'search'  => S::str('Search in subjects and user names.'),
                 'user_id' => S::int('Only notes about this user.'),
                 'published' => S::enum('1 published, 0 unpublished, -2 trashed.', ['1', '0', '-2']),
-            ] + S::paging(), [], fn ($p, $c) => $this->listFromModel($this->model('com_users', 'Notes'), ['search' => $p['search'] ?? null, 'user_id' => $p['user_id'] ?? null, 'published' => $p['published'] ?? null], $p), ['item' => 'notes']),
-            $this->action('notes_get', 'users', false, 'GET', 'users/notes/:id', 'Get one user note.', S::id('note'), ['id'], fn ($p, $c) => $this->getItem($this->model('com_users', 'Note'), (int) $p['id']), $id + ['item' => 'notes']),
-            $this->action('notes_create', 'users', true, 'POST', 'users/notes', 'Create a user note. data: user_id, subject, body, catid, state.', self::dataParam('note'), ['data'], fn ($p, $c) => $this->simpleSave($c, $this->model('com_users', 'Note'), '#__user_notes', null, $this->noteData(self::data($p)), 'notes_delete'), ['item' => 'notes']),
-            $this->action('notes_update', 'users', true, 'PATCH', 'users/notes/:id', 'Change a user note.', S::id('note') + self::dataParam('note'), ['id', 'data'], fn ($p, $c) => $this->simpleSave($c, $this->model('com_users', 'Note'), '#__user_notes', (int) $p['id'], self::data($p)), $id + ['item' => 'notes']),
-            $this->action('notes_delete', 'users', true, 'DELETE', 'users/notes/:id', 'Delete a user note.', S::id('note'), ['id'], fn ($p, $c) => $this->simpleDelete($c, $this->model('com_users', 'Note'), '#__user_notes', (int) $p['id']), $id + ['item' => 'notes']),
+            ] + S::paging(), [], fn ($p, $c) => $this->listFromModel($this->model('com_users', 'Notes'), ['search' => $p['search'] ?? null, 'user_id' => $p['user_id'] ?? null, 'published' => $p['published'] ?? null], $p, null, $this->noteFilter($c)), ['item' => 'notes']),
+            $this->action('notes_get', 'users', false, 'GET', 'users/notes/:id', 'Get one user note.', S::id('note'), ['id'], fn ($p, $c) => $this->noteFor($c, (int) $p['id'], Features::READ, fn () => $this->getItem($this->model('com_users', 'Note'), (int) $p['id'])), $id + ['item' => 'notes']),
+            $this->action('notes_create', 'users', true, 'POST', 'users/notes', 'Create a user note. data: user_id, subject, body, catid, state.', self::dataParam('note'), ['data'], function ($p, $c) {
+                $data = $this->noteData(self::data($p));
+                $this->requireUser($c, (int) ($data['user_id'] ?? 0), Features::WRITE);
+
+                return $this->simpleSave($c, $this->model('com_users', 'Note'), '#__user_notes', null, $data, 'notes_delete');
+            }, ['item' => 'notes']),
+            $this->action('notes_update', 'users', true, 'PATCH', 'users/notes/:id', 'Change a user note.', S::id('note') + self::dataParam('note'), ['id', 'data'], function ($p, $c) {
+                $data = self::data($p);
+
+                if (isset($data['user_id'])) {
+                    $this->requireUser($c, (int) $data['user_id'], Features::WRITE);
+                }
+
+                return $this->noteFor($c, (int) $p['id'], Features::WRITE, fn () => $this->simpleSave($c, $this->model('com_users', 'Note'), '#__user_notes', (int) $p['id'], $data));
+            }, $id + ['item' => 'notes']),
+            $this->action('notes_delete', 'users', true, 'DELETE', 'users/notes/:id', 'Delete a user note.', S::id('note'), ['id'], fn ($p, $c) => $this->noteFor($c, (int) $p['id'], Features::WRITE, fn () => $this->simpleDelete($c, $this->model('com_users', 'Note'), '#__user_notes', (int) $p['id'])), $id + ['item' => 'notes']),
         ];
     }
 
@@ -230,6 +243,31 @@ final class UsersActions extends AbstractActions
         foreach ($groups as $g) {
             $this->services->gateway()->requireItem($ctx, 'users', $mode, (string) (int) $g, 'group ' . (int) $g);
         }
+    }
+
+    /**
+     * A note follows the user it is about: the user must be within the chosen user groups.
+     */
+    private function noteFor(Context $ctx, int $noteId, int $mode, \Closure $then): array
+    {
+        $db     = $this->services->db();
+        $userId = $db->setQuery(
+            $db->createQuery()->select($db->quoteName('user_id'))->from($db->quoteName('#__user_notes'))
+                ->where($db->quoteName('id') . ' = :id')->bind(':id', $noteId, ParameterType::INTEGER)
+        )->loadResult();
+
+        if ($userId !== null) {
+            $this->requireUser($ctx, (int) $userId, $mode);
+        }
+
+        return $then();
+    }
+
+    private function noteFilter(Context $ctx): ?\Closure
+    {
+        $users = $this->reachableUsers($ctx);
+
+        return $users === null ? null : static fn (array $r) => \in_array((int) ($r['user_id'] ?? 0), $users, true);
     }
 
     /**
