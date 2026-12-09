@@ -273,26 +273,13 @@ body #sp-main-body{padding-top:0}
 .sp-page-builder .tis-pbar{height:5px;width:120px;margin:10px auto 0;border-radius:4px;background:rgba(255,255,255,.4)}
 @keyframes tis-in{from{opacity:0;transform:translateY(12px)}}
 
-/* ===== 8 ADMISSIONS: photo slider on the left; the enquiry card overlaps it ===== */
-.sp-page-builder .tis-slides .sppb-addon-content{position:relative;margin-right:-140px;border-radius:28px 0 0 28px;overflow:hidden;box-shadow:var(--tis-shadow)}
-.sp-page-builder .tis-slides .sppb-addon-content> p{display:flex;overflow-x:auto;scroll-snap-type:x mandatory}
-.sp-page-builder .tis-slides img{flex:0 0 100%;width:100%;height:clamp(420px,42vw,600px);object-fit:cover;scroll-snap-align:start}
-.sp-page-builder.tis-js .tis-slides .sppb-addon-content> p{display:block;height:clamp(420px,42vw,600px);overflow:hidden;position:relative}
-.sp-page-builder.tis-js .tis-slides img{position:absolute;inset:0;opacity:0;transform:scale(1.06);transition:opacity 1s ease,transform 6s ease}
-.sp-page-builder.tis-js .tis-slides img.tis-cur{opacity:1;transform:scale(1)}
-.sp-page-builder .tis-slides .sppb-addon-content::after{content:"";position:absolute;inset:auto 0 0;height:45%;background:linear-gradient(0deg,rgba(16,48,79,.75),transparent);pointer-events:none}
-.sp-page-builder .tis-sctl{position:absolute;left:28px;bottom:24px;z-index:2;display:flex;align-items:center;gap:10px;right:170px;flex-wrap:wrap}
-.sp-page-builder .tis-sctl .tis-cap{flex:1 0 100%;color:#fff;font-size:16px;font-weight:500;margin-bottom:6px;min-height:1.5em}
-.sp-page-builder .tis-sctl button{width:44px;height:44px;border-radius:50%;border:1.5px solid rgba(255,255,255,.75);background:rgba(16,48,79,.35);color:#fff;cursor:pointer;font:900 14px/1 "Font Awesome 6 Free";padding:0;transition:background-color .25s,color .25s}
-.sp-page-builder .tis-sctl button:hover{background:#fff;color:var(--tis-navy)}
-.sp-page-builder .tis-sctl .tis-prev::before{content:"\f060"}
-.sp-page-builder .tis-sctl .tis-next::before{content:"\f061"}
-.sp-page-builder .tis-sctl .tis-stop{background:rgba(16,48,79,.35);color:#fff}
-.sp-page-builder .tis-sdots{display:flex;gap:4px;margin-left:6px}
-.sp-page-builder .tis-sdots button{width:28px;height:44px;border:0;background:none;position:relative}
-.sp-page-builder .tis-sdots button::before{content:"";position:absolute;left:4px;right:4px;top:20px;height:4px;border-radius:2px;background:rgba(255,255,255,.45)}
-.sp-page-builder .tis-sdots button[aria-current="true"]::before{background:var(--tis-gold)}
-.sp-page-builder .tis-sdots button:hover{background:none}
+/* ===== 8 ADMISSIONS (version 3 layout): a photo in the film's place, a tilted photo hanging below it, the enquiry card overlapping ===== */
+.sp-page-builder .tis-pic .sppb-addon-content{position:relative;margin-right:-140px;border-radius:28px 0 0 28px;overflow:hidden;box-shadow:var(--tis-shadow)}
+.sp-page-builder .tis-pic img{width:100%;height:clamp(380px,40vw,540px);object-fit:cover;object-position:0% 50%;transition:transform 1.2s var(--tis-ease)}
+.sp-page-builder .tis-pic .sppb-addon-content:hover img{transform:scale(1.04)}
+.sp-page-builder .tis-pic .sppb-addon-content::after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,rgba(16,48,79,.35),rgba(16,48,79,0) 60%);pointer-events:none}
+.sp-page-builder .tis-r-admit [id^=column-wrap-id]:first-child .sppb-addon-wrapper:has(.tis-tilt){position:relative;z-index:2;margin:-110px 0 0 -40px;width:44%}
+.sp-page-builder .tis-tilt img{width:100%;aspect-ratio:1;object-fit:cover;transform:rotate(-5deg)}
 .sp-page-builder .tis-r-admit [id^=column-wrap-id]:last-child .sppb-column{z-index:3}
 
 
@@ -361,10 +348,8 @@ body #sp-main-body{padding-top:0}
  .sp-page-builder .tis-phone{margin:10px auto 0;transform:none}
  .sp-page-builder .tis-stage2> img{display:none}
  .sp-page-builder .tis-tabs button[aria-selected="true"]{transform:none}
- .sp-page-builder .tis-slides .sppb-addon-content{margin-right:0;border-radius:28px}
- .sp-page-builder .tis-sctl{right:24px;bottom:90px}
- .sp-page-builder .tis-slides .sppb-addon-content::after{height:75%;background:linear-gradient(0deg,rgba(16,48,79,.94) 30%,rgba(16,48,79,0))}
- .sp-page-builder .tis-sctl .tis-cap{text-shadow:0 1px 8px rgba(0,0,0,.5)}
+ .sp-page-builder .tis-pic .sppb-addon-content{margin-right:0;border-radius:28px}
+ .sp-page-builder .tis-r-admit [id^=column-wrap-id]:first-child .sppb-addon-wrapper:has(.tis-tilt){display:none}
  .sp-page-builder .tis-admit .sppb-addon-content{margin:-70px 14px 0;position:relative}
 }
 @media (max-width:767px){
@@ -392,8 +377,6 @@ body #sp-main-body{padding-top:0}
  .sp-page-builder .tis-marq li{height:92px;padding:0 20px}
  .sp-page-builder .tis-marq a{height:calc(var(--lh,72px) * .8)}
  .sp-page-builder .sppb-section.tis-r-band{margin-block:-26px}
- .sp-page-builder .tis-sctl{left:16px;right:16px;gap:6px}
- .sp-page-builder .tis-sctl .tis-cap{font-size:14px}
 }
 @media (prefers-reduced-motion:reduce){
  .sp-page-builder [class*="tis-r-"] *,.sp-page-builder [class*="tis-r-"] *::before,.sp-page-builder [class*="tis-r-"] *::after{transition:none!important;animation:none!important}

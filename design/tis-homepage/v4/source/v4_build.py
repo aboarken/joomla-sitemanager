@@ -80,19 +80,17 @@ S.append(section('parents','12',[column('par-c',W12,[tb('par-kit','tis-par',
  +grp('Support and contact','Counselling and the quickest ways to reach us.',[('care',lnk(URL['counselling'],'Student Support')),('wa',ext(URL['whatsapp'],'WhatsApp')),('mail',lnk(URL['contact'],'Send a Message')),('values',lnk(URL['values'],'Our Core Values'))])
  +'</div>')],'col-md-12')],
  'tis-r-parents',pad=R('110px 0px 110px 0px','100px 0px 100px 0px','80px 0px 80px 0px','64px 0px 64px 0px','56px 0px 56px 0px'),label='For Parents (tabs + phone)'))
-# 10 ADMISSIONS (photo slider + original card)
-slides=[(H('home-4.jpg'),'The Thamer International Schools building in Jeddah'),(A('about-41'),'Pupils reading at long tables in the school library'),
- (A('about-43'),'A computer lab with rows of monitors and pupils at work'),(A('about-49'),'Girls exercising in the gymnasium'),(A('about-48'),'A shaded artificial-grass court on campus')]
+# 10 ADMISSIONS (version 3 layout; a photo in place of the video)
 SCRIPT=open('/tmp/claude-0/s/203032586177/scratchpad/work/v4_script.js').read()
 S.append(section('admit','6,6',[
- column('adm-a',W6,[tb('adm-slides','tis-slides','<p>'+''.join(P(i,a) for i,a in slides)+'</p>')],'col-md-6'),
+ column('adm-a',W6,[tb('adm-pic','tis-pic','<p>'+P(H('home-4.jpg'),'The Thamer International Schools building in Jeddah')+'</p>'),tb('adm-tilt','tis-tilt tis-frame','<p>'+P(A('about-50'),'A colourful kindergarten gymnasium with play tunnels and mats')+'</p>')],'col-md-6'),
  column('adm-b',W6,[tb('adm-text','tis-admit','<p class="tis-k">Admissions</p><h2>Your child’s journey to excellence starts here</h2>'
    '<p>Discover an inspiring learning environment where knowledge, character and leadership come together to prepare students for a successful future.</p>'
    '<p>Complete the online enquiry form and we will send you information about your child’s study options. You can expect to hear from us within a day; detailed questions may take a little longer.</p>'
    f'<p class="tis-btns">{lnk(URL["enquiry"],"Make an Enquiry")} {lnk(URL["admissions"],"Explore Admissions")}</p>'
    f'<ul class="tis-contact"><li>Thamer International Schools, Jeddah, Saudi Arabia</li><li>{ext(URL["whatsapp"],"WhatsApp +966 12 697 7033")}</li><li>{lnk(URL["contact"],"Send us a message")}</li></ul>',keep_id=1647309824963),
   raw('page-script','<script>'+SCRIPT+'</script>')],'col-md-6'),
-],'tis-r-admit',pad=R('120px 0px 120px 0px','110px 0px 110px 0px','90px 0px 90px 0px','72px 0px 72px 0px','64px 0px 64px 0px'),label='Admissions (photo slider + enquiry card)',center=True))
+],'tis-r-admit',pad=R('120px 0px 120px 0px','110px 0px 110px 0px','90px 0px 90px 0px','72px 0px 72px 0px','64px 0px 64px 0px'),label='Admissions (photo + tilted photo + enquiry card)',center=True))
 CSS=open('/tmp/claude-0/s/203032586177/scratchpad/work/v4.css').read()
 res=copy.deepcopy(d); res['template']=json.dumps(S,ensure_ascii=False,separators=(',',':')); res['css']=CSS
 json.dump(res,open('/tmp/claude-0/s/203032586177/scratchpad/out/v4/tis-homepage-redesign.json','w'),ensure_ascii=False,separators=(',',':'))

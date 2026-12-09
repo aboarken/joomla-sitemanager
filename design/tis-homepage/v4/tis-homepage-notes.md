@@ -15,7 +15,7 @@ Version 4 is version 3 revised to the school's feedback. The JSON has not been i
 | Why Choose T.I.S.: use the version 3 design | Restored from version 3. A football photo bleeds to the left edge, a framed Student Council photo overlaps it, and the navy figures panel (25+, 15,000+, 50+, 450+, with counters that animate) overlaps from the right. The programme cards are pulled up over the foot of the section, as in version 3. |
 | News and achievements: keep; add about 10 accreditation logos, moving | News is unchanged. A moving strip of **9** accreditation logos now ends the section. |
 | Remove Quick Access Hub | Removed. Its parent links moved into the new Parents section; the staff and student platforms remain reachable from the site menu. |
-| Admissions: image slider on the left, keep the right | The left side is now a photo slideshow (5 photos, fading) with arrows, position markers, a caption and a pause button. The right card is unchanged. |
+| Admissions: use the version 3 section, with an image in place of the video | The version 3 layout is restored. On the left, the school-building photo sits in the same rounded frame and at the same size the video occupied, with the enquiry card overlapping it from the right and a tilted kindergarten photo hanging below. There is no play button. The right card is unchanged. |
 | Something creative for parents | New **For Parents** section (below). |
 
 ## For Parents (new)
@@ -56,7 +56,7 @@ To reach 10 or more, upload separate logo files and I will switch the strip to t
 There is one H1. Section titles are H2 and card titles are H3.
 
 ## Moving content and WCAG 2.2.2
-Everything that moves on its own has a visible pause button: the ribbon, the logo strip, the slideshow and the hero video. The ribbon and logos also pause on hover, and the slideshow pauses on hover and on keyboard focus. With reduced motion set, nothing moves or autoplays.
+Everything that moves on its own has a visible pause button: the ribbon, the logo strip and the hero video. The ribbon and logos also pause on hover. With reduced motion set, nothing moves or autoplays.
 
 ## Header (unchanged from version 3)
 On this page only, the header is almost transparent over the hero, and frosted navy once Helix makes it sticky. To undo this, delete the `HEADER` block at the top of the page CSS.
@@ -64,7 +64,7 @@ On this page only, the header is almost transparent over the hero, and frosted n
 ## Action needed before go-live
 | Type | Item | Action |
 |---|---|---|
-| Addon removed | The **Modal** video addon from your export (`1647309824951`) is no longer used, because the Admissions left side is now the slideshow you asked for | If you want the YouTube film on the page, I can add a "Watch our film" button to the slider. |
+| Addon removed | The **Modal** video addon from your export (`1647309824951`) is no longer used: you asked for a photo in the video's place | If you want the YouTube film back, I can add a "Watch our film" link to the card. |
 | Addon to confirm | **Raw HTML** (`raw_html`) is not in your export. Its setting name `html` was written from memory | After import, open both Raw HTML addons and check they hold the video and the script. |
 | Header | Tested only on the stand-in header | Check at the top of the page and after scrolling, on desktop and mobile, including the dropdowns and the off-canvas menu. |
 | Logos | 9 logos, cropped from one banner image | Upload individual logo files if you want 10 or more. |
@@ -78,15 +78,14 @@ On this page only, the header is almost transparent over the hero, and frosted n
 | Check | Result |
 |---|---|
 | JSON parses; same top-level keys; title, language and SEO untouched | Pass |
-| 48 section / column / addon IDs, all unique | Pass |
+| 46 section / column / addon IDs, all unique | Pass |
 | Addon types: `text_block` and `articles` are in the export; `raw_html` is not (flagged) | Flagged |
-| 25 image paths and 25 tis.edu.sa links checked live | Pass (all HTTP 200). School Handbooks redirects to Microsoft sign-in, as before |
+| 14 image paths and 24 tis.edu.sa links checked live | Pass (all HTTP 200). School Handbooks redirects to Microsoft sign-in, as before |
 | One H1; no skipped heading levels | Pass |
-| 33 images, all with an `alt`. Six are intentionally empty (decorative): the four figure tiles, whose text is beside them, the phone logo and the photo behind the phone | Pass |
+| 22 images, all with an `alt`. 2 are intentionally empty (decorative): the phone logo and the photo behind the phone | Pass |
 | 7 new-tab links, all with `rel="noopener"` and a hidden "(opens in a new tab)" label | Pass |
 | Contrast | Pass. gold on navy 6.3, white on navy 10.3, body text on pale green 5.9, navy on soft grey 9.5 |
 | Tabs: arrow keys move focus and selection; one panel visible at a time | Pass (scripted test) |
-| Slideshow: arrows, dots and pause work | Pass (scripted test) |
 | Reduced motion: no marquee copies, no animation, video not loaded | Pass (scripted test) |
 | Preview at 1440, 820 and 390 px: no horizontal overflow, no script errors | Pass (preview only) |
 | Import into SP Page Builder | Not performed |
