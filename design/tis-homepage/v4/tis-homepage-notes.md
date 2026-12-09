@@ -68,7 +68,7 @@ On this page only, the header is almost transparent over the hero, and frosted n
 | Check | Result |
 |---|---|
 | JSON parses; same top-level keys; title, language and SEO untouched | Pass |
-| 46 section / column / addon IDs, all unique | Pass |
+| Section, column and addon IDs are all unique | Pass |
 | Addon types: `text_block` and `articles` are in the export; `raw_html` is not (flagged) | Flagged |
 | 14 image paths and 24 tis.edu.sa links checked live | Pass (all HTTP 200). School Handbooks redirects to Microsoft sign-in, as before |
 | One H1; no skipped heading levels | Pass |
