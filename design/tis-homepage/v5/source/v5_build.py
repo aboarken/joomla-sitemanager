@@ -159,7 +159,7 @@ S.append(section('band', '12', [col('band-c', W12, [text('band-t', f'<div class=
 
 # 4 WHY CHOOSE T.I.S.
 reasons = [('fas fa-award', 'Excellence beyond the classroom', 'Academic achievement goes hand in hand with character building, leadership and ethical development.'),
-           ('fas fa-seedling', 'A balanced and caring environment', 'A safe, supportive and inspiring place for academic, creative, sporting and personal growth.'),
+           ('fas fa-handshake-angle', 'A balanced and caring environment', 'A safe, supportive and inspiring place for academic, creative, sporting and personal growth.'),
            ('fas fa-users', 'A diverse and inclusive community', 'Every student is valued, encouraged and supported to reach their full potential.'),
            ('fas fa-graduation-cap', 'Dedicated educators, outstanding results', 'Strong results in internal and external examinations, driven by highly qualified, passionate educators.')]
 S.append(section('why', '6,6', [
@@ -168,7 +168,7 @@ S.append(section('why', '6,6', [
                       heading('why-h', 'Students are our highest priority'),
                       text('why-t', '<p>T.I.S. is highly committed to providing students with the best level of education: an international environment, dedicated educators, modern facilities and a culture of leadership and student empowerment.</p>'),
                       buttons('why-btns', [('Message from the Principal', URL['principal'], 'primary', False), ('Student Council', URL['council'], 'outline', False)]),
-                      *[feature(f'why-r{i}', t, '', icon=ic, body=f'<p>{b}</p>', pos='left', cls='tis-reason', delay=80 * i) for i, (ic, t, b) in enumerate(reasons)],
+                      *[feature(f'why-r{i}', t, '', icon=ic, body=f'<p>{b}</p>', pos='left', cls='tis-reason', delay=110 * i) for i, (ic, t, b) in enumerate(reasons)],
                       text('why-motto', '<p><span>Our motto</span> “Students &amp; Staff First”</p>', 'tis-motto'),
                       *[counter(f'why-n{i}', n, sfx, lab, delay=80 * i) for i, (n, sfx, lab) in enumerate(
                           [(25, '+', 'Years of experience'), (15000, '+', 'Students and alumni'), (50, '+', 'Clubs and activities'), (450, '+', 'Employees and teachers')])],
@@ -186,10 +186,10 @@ steps = [('Make an enquiry', 'Share a few details and we will send you informati
          ('Apply online', 'Submit a fully completed application, with accurate information and the relevant supporting documents.', URL['register'], 'Register Now'),
          ('Entrance assessment and interview', 'Students are considered after submitting all required documents and completing the entrance assessment and interview. Syllabus guides are available for Primary, Middle and Senior School.', URL['entrance'], 'Entrance Exam'),
          ('Evaluation and placement', 'The Admission Committee reviews academic records, including transcripts and report cards, to decide eligibility and grade placement.', '', '')]
-tiles = [(URL['admissions'], 'Admission Policy', 'fas fa-file-lines'), (URL['fees'], 'Tuition Fees', 'fas fa-receipt'), (URL['payment'], 'Payment Policy', 'far fa-credit-card'),
-         (URL['withdrawal'], 'Withdrawal Policy', 'fas fa-right-from-bracket'), (URL['transport'], 'Transportation', 'fas fa-bus'), (URL['faq'], 'FAQ', 'far fa-circle-question')]
+tiles = [(URL['admissions'], 'Admission Policy', 'fas fa-file-lines'), (URL['fees'], 'Tuition Fees', 'fas fa-money-bill-wave'), (URL['payment'], 'Payment Policy', 'fas fa-credit-card'),
+         (URL['withdrawal'], 'Withdrawal Policy', 'fas fa-right-from-bracket'), (URL['transport'], 'Transportation', 'fas fa-bus'), (URL['faq'], 'FAQ', 'fas fa-circle-question')]
 S.append(section('ainfo', '7,5', [
-    col('ainfo-a', W7, [blocknumber(f'ainfo-s{i}', f'{i + 1:02d}', t, f'<p>{b}</p>' + (f'<p><a href="{u}">{l}</a></p>' if u else ''), delay=70 * i) for i, (t, b, u, l) in enumerate(steps)],
+    col('ainfo-a', W7, [blocknumber(f'ainfo-s{i}', f'{i + 1:02d}', t, f'<p>{b}</p>' + (f'<p><a href="{u}">{l}</a></p>' if u else ''), delay=110 * i) for i, (t, b, u, l) in enumerate(steps)],
         'col-md-7', 'tis-path'),
     col('ainfo-b', W5, [text('ainfo-office', '<p class="tis-k">Admission Office</p><h3>We would love to meet you</h3><ul><li><strong>Sunday to Thursday</strong> 8:00 a.m. to 3:00 p.m., throughout the school year</li>'
                              '<li><strong>Telephone</strong> <a href="tel:+966126392400">+966 12 639 2400</a> or <a href="tel:+966126986400">+966 12 698 6400</a>, extension 313</li></ul>', 'tis-office'),
@@ -212,7 +212,7 @@ stages = [('Kindergarten', 'Early years', 'about-60.jpg', 'Kindergarten pupils p
           ('Upper Secondary', 'Grades 9–12', 'slide-27.jpg', 'Upper secondary students in lab coats in a science laboratory', URL['upper'], 'Two programmes, British and American; each learner chooses to be placed in one of them.', 1920, 900)]
 jcols = []
 for i, (t, tag, img, alt, u, tx, w, h) in enumerate(stages):
-    f = feature(f'jour-s{i}', t, u, img=HOME(img), alt=alt, body=f'<p class="tis-tag">{tag}</p><p>{tx}</p>', cls='tis-stage', delay=90 * i, btn=f'Explore {t}')
+    f = feature(f'jour-s{i}', t, u, img=HOME(img), alt=alt, body=f'<p class="tis-tag">{tag}</p><p>{tx}</p>', cls='tis-stage', delay=110 * i, btn=f'Explore {t}')
     f['settings']['feature_image'] = {"src": HOME(img), "alt": alt, "width": w, "height": h}
     jcols.append(col(f'jour-c{i}', W3, [f], 'col-md-3'))
 S.append(section('journey', '3,3,3,3', jcols, 'tis-r-journey tis-dark', bg='#17426f',
