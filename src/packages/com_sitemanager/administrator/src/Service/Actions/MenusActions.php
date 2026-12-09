@@ -100,6 +100,11 @@ final class MenusActions extends ContentCrudActions
         return [
             'tool' => 'menus_items', 'path' => 'menus/items', 'label' => 'menu item', 'feature' => 'menus',
             'limit' => static fn (array $r) => [strtolower((string) ($r['menutype'] ?? ''))],
+            // Making an item the home page takes that from the current home item, which may be in another menu
+            'limitNew' => fn (array $d) => array_values(array_unique(array_merge(
+                [strtolower((string) ($d['menutype'] ?? ''))],
+                !empty($d['home']) ? $this->homeMenus((string) ($d['language'] ?? '*')) : []
+            ))),
             'component' => 'com_menus', 'list' => 'Items', 'item' => 'Item',
             'table' => '#__menu', 'key' => 'id', 'stateField' => 'published', 'deleteNeedsTrash' => true, 'rebuild' => true,
             'filters' => [
@@ -129,6 +134,28 @@ final class MenusActions extends ContentCrudActions
                 return $item;
             },
         ];
+    }
+
+    /**
+     * Menus (lowercased) of the current home items for a language.
+     *
+     * @return list<string>
+     */
+    private function homeMenus(string $language): array
+    {
+        $db = $this->services->db();
+
+        try {
+            $rows = $db->setQuery(
+                $db->createQuery()->select($db->quoteName('menutype'))->from($db->quoteName('#__menu'))
+                    ->where($db->quoteName('home') . ' = 1')->where($db->quoteName('client_id') . ' = 0')
+                    ->where($db->quoteName('language') . ' = :lang')->bind(':lang', $language)
+            )->loadColumn();
+        } catch (\Throwable) {
+            $rows = [];
+        }
+
+        return array_map(static fn ($m) => strtolower((string) $m), $rows);
     }
 
     /**
