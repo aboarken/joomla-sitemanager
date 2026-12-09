@@ -71,6 +71,28 @@ final class PermissionsTest extends TestCase
         self::assertSame(Features::WRITE, $this->permissions([6, 8])->mode([6], 'content'));
     }
 
+    public function testEffectiveAccessOfAUserWithSeveralGroups(): void
+    {
+        $p = $this->permissions();
+        $p->saveGroup(2, ['siteinfo' => ['mode' => Features::READ]]);
+        $p->saveGroup(6, ['content' => ['mode' => Features::WRITE, 'scope' => ['cat:8']], 'menus' => ['mode' => Features::READ]]);
+        $p->saveGroup(7, ['content' => ['mode' => Features::READ, 'scope' => ['cat:9']]]);
+
+        $e = $this->permissions()->effective([1, 2, 6, 7]);
+
+        self::assertEqualsCanonicalizing(['content', 'menus', 'siteinfo'], array_keys($e));
+        self::assertSame(Features::WRITE, $e['content']['mode']);
+        self::assertSame([6 => Features::WRITE, 7 => Features::READ], $e['content']['groups']);
+        self::assertEqualsCanonicalizing(['cat:8', 'cat:9'], $e['content']['read']);
+        self::assertSame(['cat:8'], $e['content']['write']);
+        self::assertNull($e['menus']['read']);
+        self::assertSame([], $e['menus']['write']);
+        self::assertSame([2 => Features::READ], $e['siteinfo']['groups']);
+
+        // A user whose groups have nothing
+        self::assertSame([], $this->permissions()->effective([1, 3]));
+    }
+
     public function testChosenFoldersIncludeTheFoldersInside(): void
     {
         $scope = ['templates/cassiopeia', '/'];

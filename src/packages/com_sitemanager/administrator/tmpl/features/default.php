@@ -153,4 +153,79 @@ $current  = array_values(array_filter($this->groups, fn ($g) => $g['id'] === $th
 			</form>
 		</div>
 	</div>
+
+	<div class="card mt-4 sm-check-user" id="sm-check-user">
+		<div class="card-body">
+			<h2 class="h5"><?php echo Text::_('COM_SITEMANAGER_CHECK_USER'); ?></h2>
+			<p class="small text-muted"><?php echo Text::_('COM_SITEMANAGER_CHECK_USER_DESC'); ?></p>
+			<form action="<?php echo Route::_('index.php?option=com_sitemanager&view=features'); ?>#sm-check-user" method="get" class="d-flex gap-2 align-items-end flex-wrap mb-3">
+				<input type="hidden" name="option" value="com_sitemanager">
+				<input type="hidden" name="view" value="features">
+				<input type="hidden" name="group" value="<?php echo (int) $this->group; ?>">
+				<div>
+					<label for="sm-check" class="form-label small"><?php echo Text::_('COM_SITEMANAGER_CHECK_USER_LABEL'); ?></label>
+					<input type="text" class="form-control" id="sm-check" name="check" value="<?php echo $this->escape($this->check); ?>" maxlength="150">
+				</div>
+				<button type="submit" class="btn btn-primary"><span class="icon-search" aria-hidden="true"></span> <?php echo Text::_('COM_SITEMANAGER_CHECK_USER_BUTTON'); ?></button>
+			</form>
+
+			<?php if ($this->check !== '' && $this->checked === null) : ?>
+				<div class="alert alert-warning"><?php echo Text::sprintf('COM_SITEMANAGER_CHECK_USER_NOT_FOUND', $this->escape($this->check)); ?></div>
+			<?php elseif ($this->checked !== null) : ?>
+				<?php $u = $this->checked; ?>
+				<h3 class="h6"><?php echo $this->escape($u['name'] . ' (' . $u['username'] . ', #' . $u['id'] . ')'); ?>
+					<?php if ($u['blocked']) : ?><span class="badge bg-secondary"><?php echo Text::_('COM_SITEMANAGER_CHECK_USER_BLOCKED'); ?></span><?php endif; ?>
+				</h3>
+				<p class="small mb-2"><?php echo Text::_('COM_SITEMANAGER_CHECK_USER_GROUPS'); ?>
+					<?php foreach ($u['groups'] as $g) : ?>
+						<span class="badge <?php echo $g['inherited'] ? 'bg-light text-dark border' : 'bg-info text-dark'; ?>" <?php echo $g['inherited'] ? 'title="' . $this->escape(Text::_('COM_SITEMANAGER_CHECK_USER_INHERITED')) . '"' : ''; ?>><?php echo $this->escape($g['title']); ?><?php echo $g['inherited'] ? ' *' : ''; ?></span>
+					<?php endforeach; ?>
+				</p>
+				<p class="small text-muted"><?php echo Text::_('COM_SITEMANAGER_CHECK_USER_INHERITED_NOTE'); ?></p>
+
+				<?php if (!$u['access']) : ?>
+					<div class="alert alert-secondary mb-0"><?php echo Text::_('COM_SITEMANAGER_CHECK_USER_NOTHING'); ?></div>
+				<?php else : ?>
+					<div class="table-responsive">
+						<table class="table table-sm align-middle mb-0">
+							<thead>
+								<tr>
+									<th scope="col"><?php echo Text::_('COM_SITEMANAGER_FEATURE'); ?></th>
+									<th scope="col"><?php echo Text::_('COM_SITEMANAGER_POSITION'); ?></th>
+									<th scope="col"><?php echo Text::_('COM_SITEMANAGER_CHECK_USER_FROM'); ?></th>
+									<th scope="col"><?php echo Text::_('COM_SITEMANAGER_CHECK_USER_READ'); ?></th>
+									<th scope="col"><?php echo Text::_('COM_SITEMANAGER_CHECK_USER_WRITE'); ?></th>
+								</tr>
+							</thead>
+							<tbody>
+							<?php foreach ($u['access'] as $key => $a) : ?>
+								<?php
+								$labels = $this->items[$key] ?? [];
+								$show   = static function (?array $list) use ($labels): string {
+									if ($list === null) {
+										return '<strong>' . Text::_('COM_SITEMANAGER_CHECK_USER_ALL') . '</strong>';
+									}
+
+									if (!$list) {
+										return '<span class="text-muted">—</span>';
+									}
+
+									return implode(', ', array_map(static fn ($i) => htmlspecialchars((string) ($labels[$i] ?? $i), ENT_QUOTES, 'UTF-8'), $list));
+								};
+								?>
+								<tr class="<?php echo Features::isCritical($key) ? 'table-danger' : ''; ?>">
+									<th scope="row" class="fw-normal"><?php echo Text::_('COM_SITEMANAGER_FEATURE_' . strtoupper($key)); ?></th>
+									<td class="text-nowrap"><?php echo Text::_('COM_SITEMANAGER_MODE_' . strtoupper(Features::modeName($a['mode']))); ?></td>
+									<td class="small"><?php echo $this->escape(implode(', ', array_map(fn ($g, $m) => ($this->groupTitles[$g] ?? '#' . $g) . ' (' . Text::_('COM_SITEMANAGER_MODE_' . strtoupper(Features::modeName($m))) . ')', array_keys($a['groups']), $a['groups']))); ?></td>
+									<td class="small"><?php echo $show($a['read']); ?></td>
+									<td class="small"><?php echo $a['mode'] >= Features::WRITE ? $show($a['write']) : '<span class="text-muted">—</span>'; ?></td>
+								</tr>
+							<?php endforeach; ?>
+							</tbody>
+						</table>
+					</div>
+				<?php endif; ?>
+			<?php endif; ?>
+		</div>
+	</div>
 </div>

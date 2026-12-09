@@ -15,6 +15,7 @@ namespace Aboarken\Component\Sitemanager\Administrator\View\Features;
 use Aboarken\Component\Sitemanager\Administrator\Service\Features;
 use Aboarken\Component\Sitemanager\Administrator\Service\PermissionItems;
 use Aboarken\Component\Sitemanager\Administrator\View\SitemanagerView;
+use Joomla\CMS\Access\Access;
 use Joomla\CMS\Factory;
 use Joomla\CMS\Helper\UserGroupsHelper;
 use Joomla\CMS\Toolbar\ToolbarHelper;
@@ -45,6 +46,19 @@ class HtmlView extends SitemanagerView
 
     public array $builders = [];
 
+    /** What was typed in "Check a user" */
+    public string $check = '';
+
+    /**
+     * The checked user: id, name, username, groups (id => [title, inherited]) and access (see Permissions::effective).
+     *
+     * @var array<string, mixed>|null
+     */
+    public ?array $checked = null;
+
+    /** @var array<int, string> group id => title */
+    public array $groupTitles = [];
+
     protected function prepare(): void
     {
         $perms = $this->services->permissions();
@@ -69,6 +83,59 @@ class HtmlView extends SitemanagerView
         $this->permissions = $perms->forGroup($this->group);
         $this->items       = (new PermissionItems($this->services))->all();
         $this->builders    = array_keys($this->services->pageBuilders()->detected());
+
+        foreach ($this->groups as $g) {
+            $this->groupTitles[$g['id']] = $g['title'];
+        }
+
+        $this->check = trim((string) Factory::getApplication()->getInput()->getString('check', ''));
+
+        if ($this->check !== '') {
+            $this->checked = $this->checkUser($this->check);
+        }
+    }
+
+    /**
+     * Effective access of one user: the groups the API sees (inherited groups included) and what they give.
+     *
+     * @return array<string, mixed>|null  null when no such user
+     */
+    private function checkUser(string $who): ?array
+    {
+        $db    = $this->services->db();
+        $query = $db->createQuery()->select($db->quoteName(['id', 'name', 'username', 'block']))->from($db->quoteName('#__users'));
+
+        if (ctype_digit($who)) {
+            $query->where($db->quoteName('id') . ' = ' . (int) $who);
+        } else {
+            $query->where($db->quoteName('username') . ' = ' . $db->quote($who));
+        }
+
+        $user = $db->setQuery($query, 0, 1)->loadAssoc();
+
+        if (!$user) {
+            return null;
+        }
+
+        $direct = array_map('intval', $db->setQuery(
+            $db->createQuery()->select($db->quoteName('group_id'))->from($db->quoteName('#__user_usergroup_map'))
+                ->where($db->quoteName('user_id') . ' = ' . (int) $user['id'])
+        )->loadColumn());
+        $all    = array_values(array_unique(array_map('intval', Access::getGroupsByUser((int) $user['id'], true))));
+        $groups = [];
+
+        foreach ($all as $g) {
+            $groups[$g] = ['title' => $this->groupTitles[$g] ?? ('#' . $g), 'inherited' => !\in_array($g, $direct, true)];
+        }
+
+        return [
+            'id'       => (int) $user['id'],
+            'name'     => (string) $user['name'],
+            'username' => (string) $user['username'],
+            'blocked'  => (bool) $user['block'],
+            'groups'   => $groups,
+            'access'   => $this->services->permissions()->effective($all),
+        ];
     }
 
     protected function toolbar(): void

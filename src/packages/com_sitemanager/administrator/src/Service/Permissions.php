@@ -272,6 +272,45 @@ class Permissions
      * Item keys are compared case-insensitively for tables (MySQL table names) and templates.
      */
     /**
+     * What a user with these groups can reach: for every permission that is not Off, the highest position, the
+     * groups that give it, and the items reached with Read only and with Read and write (null: every item).
+     *
+     * @param  list<int>  $groups  The user's groups as the API sees them (inherited groups included)
+     *
+     * @return array<string, array{mode: int, groups: array<int, int>, read: ?list<string>, write: ?list<string>}>
+     */
+    public function effective(array $groups): array
+    {
+        $all = $this->all();
+        $out = [];
+
+        foreach (Features::keys() as $permission) {
+            $mode = $this->mode($groups, $permission);
+
+            if ($mode === Features::OFF) {
+                continue;
+            }
+
+            $from = [];
+
+            foreach (array_unique(array_map('intval', $groups)) as $g) {
+                if (($all[$g][$permission]['mode'] ?? Features::OFF) > Features::OFF) {
+                    $from[$g] = $all[$g][$permission]['mode'];
+                }
+            }
+
+            $out[$permission] = [
+                'mode'   => $mode,
+                'groups' => $from,
+                'read'   => $this->items($groups, $permission, Features::READ),
+                'write'  => $mode >= Features::WRITE ? $this->items($groups, $permission, Features::WRITE) : [],
+            ];
+        }
+
+        return $out;
+    }
+
+    /**
      * Whether an item is among the chosen ones. A chosen folder ("paths") also covers every folder inside it; "/"
      * covers only the files directly in the main folder.
      *
