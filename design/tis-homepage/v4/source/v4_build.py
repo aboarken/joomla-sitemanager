@@ -89,7 +89,7 @@ S.append(section('admit','6,6',[
   raw('page-script','<script>'+SCRIPT+'</script>')],'col-md-6'),
 ],'tis-r-admit',pad=R('120px 0px 120px 0px','110px 0px 110px 0px','90px 0px 90px 0px','72px 0px 72px 0px','64px 0px 64px 0px'),label='Admissions (photo + tilted photo + enquiry card)',center=True))
 # 11 ACCREDITATION LOGOS: a moving strip as the last section (no title shown; a hidden label for screen readers)
-S.append(section('accred','12',[column('acc-c',W12,[tb('acc-marq','tis-marq','<p class="tis-sr">Accredited and recognised by</p><ul>'+''.join(f'<li><a href="{URL["accred"]}"><img src="/images/about/accreditation.jpg" alt="{n}" loading="lazy" decoding="async"></a></li>' for n in LOGOS)+'</ul>')],'col-md-12')],
+S.append(section('accred','12',[column('acc-c',W12,[tb('acc-marq','tis-marq','<p class="tis-sr">Accredited and recognised by</p><ul>'+''.join(f'<li><a href="{URL["accred"]}"><img src="/images/about/accreditation.jpg" alt="{n}" loading="eager" decoding="async"></a></li>' for n in LOGOS)+'</ul>')],'col-md-12')],
  'tis-r-accred',bg='#f4f6f9',pad=R('56px 0px 56px 0px','52px 0px 52px 0px','44px 0px 44px 0px','36px 0px 36px 0px','32px 0px 32px 0px'),label='Accreditation logos (moving)'))
 CSS=open('/tmp/claude-0/s/203032586177/scratchpad/work/v4.css').read()
 res=copy.deepcopy(d); res['template']=json.dumps(S,ensure_ascii=False,separators=(',',':')); res['css']=CSS
