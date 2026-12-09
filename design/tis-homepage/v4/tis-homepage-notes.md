@@ -51,6 +51,7 @@ Version 4 is version 3 revised to the school's feedback. The JSON has not been i
 | Admissions Information photo level with step 5 | On desktop the school-building photo now stretches so its bottom edge lines up with the bottom of step 5 (minimum 190 px tall). On phones it stays 200 px tall under the tiles. |
 | Less space at the top of Admissions Information | Top padding reduced from 110 px to 64 px on desktop (and proportionally on smaller screens), still clear of the angled edge above. |
 | Admissions photo wider to the left | The photo now extends left past the content edge, up to about 16 px from the screen edge (at most 110 px on very wide screens), and is square, so it is about as tall as the card. The gold frame and the "Within a day" note always stay on screen. Phones and tablets unchanged. |
+| Why Choose T.I.S.: use slide 5 or slide 9 | Used slide 5 (`/images/home/slide-5.jpg`, 1920×900): girls giving a thumbs-up in a classroom doorway. The group sits in the middle of the photo, so it crops well into the tall frame; the frame is capped at 780 px, so the photo is shown slightly smaller than its original and stays sharp. Slide 9 (pupils in Egyptian costumes) is a wide group across the whole photo, which a tall frame would cut off. |
 
 ## Accreditation logos
 The site has no separate logo files, so the strip uses the existing banner `images/about/accreditation.jpg`. Each card shows just one logo from that image (CSS cropping), so no new files are needed.
