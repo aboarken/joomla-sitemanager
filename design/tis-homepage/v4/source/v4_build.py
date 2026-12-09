@@ -21,7 +21,7 @@ S.append(section('hero','12',[column('hero-c',W12,[
 # 2 WELCOME
 S.append(section('welcome','6,6',[
  column('wel-a',W6,[tb('wel-grid','tis-grid','<p>'+P(A('about-42'),'Girls reading at a table in the school library')
-   +P(A('about-46'),'Girls building a robotics project together in a classroom')+P(A('about-53'),'Students chatting on a bench in the school garden')+'</p>'
+   +P(H('slide-21.jpg'),'Young pupils in a bright classroom answering their teacher beside an interactive screen')+P(H('slide-24.jpg'),'A student in boxing gloves training in front of a “Start training” wall mural')+'</p>'
    '<p class="tis-badge"><strong>25+</strong> years of experience</p>')],'col-md-6'),
  column('wel-b',W6,[tb('wel-intro','tis-intro','<p class="tis-k">Who We Are</p><h2>A community of leaders and learners</h2>'
    '<p class="tis-lead">Thamer International Schools (T.I.S.) is a private, independent day school in Jeddah, serving both the local and the expatriate communities.</p>'
@@ -35,7 +35,7 @@ S.append(section('band','12',[column('band-c',W12,[tb('band-ribbon','tis-ribbon'
  'tis-r-band',pad=R('0px 0px 0px 0px'),label='Green ribbon (moving words)'))
 # 5 WHY (version 3 design)
 S.append(section('why','6,6',[
- column('why-a',W6,[tb('why-shot','tis-shot','<p>'+P(A('about-47'),'A boys’ football team lined up on the school pitch')+'</p>')],'col-md-6'),
+ column('why-a',W6,[tb('why-shot','tis-shot','<p>'+P(H('slide-26.jpg'),'Smiling pupils in yellow school uniforms in front of a colourful jungle mural')+'</p>')],'col-md-6'),
  column('why-b',W6,[tb('why-text','tis-why',f'<p class="tis-k">Why Choose T.I.S.?</p><h2>Students are our highest priority</h2><p>T.I.S. is highly committed to providing students with the best level of education: an international environment, dedicated educators, modern facilities and a culture of leadership and student empowerment.</p><p class="tis-btns">{lnk(URL["principal"],"Message from the Principal")} {lnk(URL["council"],"Student Council")}</p>'),
   tb('why-figs','tis-figs','<ul><li><strong>25+</strong> Years of experience</li><li><strong>15,000+</strong> Students and alumni</li><li><strong>50+</strong> Clubs and activities</li><li><strong>450+</strong> Employees and teachers</li></ul>')],'col-md-6'),
 ],'tis-r-why',bg='#eef4f0',pad=R('240px 0px 120px 0px','225px 0px 110px 0px','150px 0px 88px 0px','124px 0px 72px 0px','112px 0px 64px 0px'),label='Why Choose T.I.S. (bleeding photo + figures)'))
@@ -53,6 +53,7 @@ S.append(section('ainfo','12',[column('ainfo-c',W12,[
  tb('ainfo-steps','tis-path','<ol>'+''.join(f'<li><h3>{t}</h3><p>{tx}</p>'+(f'<p class="tis-plink">{l}</p>' if l else '')+'</li>' for t,tx,l in steps)+'</ol>'),
  tb('ainfo-office','tis-office','<p class="tis-k">Admission Office</p><h3>We would love to meet you</h3><ul><li><strong>Sunday to Thursday</strong> 8:00 a.m. to 3:00 p.m., throughout the school year</li><li><strong>Telephone</strong> <a href="tel:+966126392400">+966 12 639 2400</a> or <a href="tel:+966126986400">+966 12 698 6400</a>, extension 313</li></ul>'+f'<p class="tis-btns">{lnk(URL["register"],"Register Now")}</p>'),
  tb('ainfo-tiles','tis-tiles','<p class="tis-sr">Admissions policies and information</p><ul>'+''.join(f'<li>{lnk(u,t)}</li>' for u,t in tiles)+'</ul>'),
+ tb('ainfo-pic','tis-apic','<p>'+P(A('about-41'),'Pupils reading at long tables in the school library')+'</p>'),
 ],'col-md-12')],'tis-r-ainfo',pad=R('110px 0px 110px 0px','100px 0px 100px 0px','88px 0px 88px 0px','72px 0px 72px 0px','64px 0px 64px 0px'),label='Admissions information'))
 
 # 4 JOURNEY

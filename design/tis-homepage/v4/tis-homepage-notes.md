@@ -35,6 +35,9 @@ Version 4 is version 3 revised to the school's feedback. The JSON has not been i
 | Wider Admissions photo | The photo now fills the left column (up to 540 px wide, 3:4 portrait), level with the Admissions card; on phones it runs the full width. |
 | Why Choose T.I.S.: photo top back to normal, more space from the slider | The slanted top edge is removed (straight top again), and the photo and text now start further below the green ribbon on all screen sizes. |
 | Angled separator between Why Choose T.I.S. and Admissions Information | The pale green of Why now ends in a slanted edge at the same 2° angle as the green ribbon, rising to the right. |
+| Image at the bottom right of Admissions Information | Added the library photo (`about-41`, pupils reading at long tables) under the policy tiles. On desktop it fills the space down to the end of the five steps; it has a green-to-gold bottom edge. On phones it follows the tiles. |
+| Why Choose T.I.S.: an attractive image from the homepage slider | Replaced the football photo with homepage slide 26 (`/images/home/slide-26.jpg`): smiling pupils in yellow uniforms in front of the jungle mural. |
+| Replace images 2 and 3 | Why Choose T.I.S. has only one photo, so this was applied to the two smaller photos in Who We Are, just above it: now homepage slide 21 (young pupils with their teacher at the interactive screen) and slide 24 (a student boxing-training). The large photo and the 25+ badge are unchanged. |
 
 ## Accreditation logos
 The site has no separate logo files, so the strip uses the existing banner `images/about/accreditation.jpg`. Each card shows just one logo from that image (CSS cropping), so no new files are needed.
@@ -104,3 +107,7 @@ At your request the pause buttons on the green ribbon and the logo strip are rem
 ## Content to confirm (Admissions information)
 
 The telephone numbers, office hours and extension 313 are copied from the Admission Policy page. Please confirm they are current. The "Tuition Fees" link goes to the site's Tuition Fees page, which currently shows an enquiry form rather than a fee table.
+
+## Accreditation logos: HD files still needed
+
+The nine logos are cut from `/images/about/accreditation.jpg` (2997 px wide, the sharpest copy on tis.edu.sa; admin.tis.edu.sa has no separate logo files). This environment's network blocks image sites such as Wikimedia, and the badges the school may display ("accredited", "approved centre") come from each body's member logo pack rather than the internet. Recommended: upload the official files to `/images/accreditations/` in Joomla, and the strip can switch to them.
