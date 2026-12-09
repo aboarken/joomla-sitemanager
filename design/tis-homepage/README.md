@@ -27,8 +27,11 @@ Four homepage designs built from native SP Page Builder 6.10 addons, with stylin
 | 169 | `v9/` | "Heritage": pale sage canvas, off-grid photos with floating figures, moving outlined words, expanding photo panels, native Accordion for the admission steps. |
 | 170 | `v10/` | "Playful": white canvas, pastel cards, round figures around a wide photo, native Tab addon for the journey. |
 | 171 | `v11/` | "Grid": white canvas, hairlines, numbered section rail, light type, photos with one large rounded corner. |
+| 172 | `v12/` (design a) | "Home 9: A Day at T.I.S.": approved style; native Timeline of the school day, Flip Boxes for student services, moving chips and Image Carousel for the school year, stages as Tabs. |
+| 173 | `v12/` (design b) | "Home 10: Explore the Campus": approved style; campus explorer (Tab addon), facility figures, programme cards with hover reveal, Student Council stages, safety Accordion, admission steps in a row. |
+| 174 | `v12/` (design c) | "Home 11: Proof First": approved style; achievements carousel (Articles Scroller), figures and accreditation logos, Vision/Mission/Beliefs Tabs, Principal's message, awards Image Carousel, Why T.I.S. Flip Boxes, FAQ Accordion. |
 
-Pages 166-171 have no menu item; open them with `index.php?option=com_sppagebuilder&view=page&id=N`.
+Pages 166-174 have no menu item; open them with `index.php?option=com_sppagebuilder&view=page&id=N`.
 No yellow backgrounds in v7 to v11; v9 to v11 use light backgrounds throughout (gold is used for text, icons and lines only).
 `v7_build.py` and `v8_build.py` reuse the helpers and hero from `v6/source/v6_build.py`; the build scripts expect the working folder layout they were written in.
 
