@@ -126,8 +126,7 @@ body #sp-main-body{padding-top:0}
 .sp-page-builder .tis-ribbon li{display:flex;align-items:center;gap:26px;padding:20px 0 20px 26px;font-size:clamp(18px,2vw,26px);font-weight:700;white-space:nowrap}
 .sp-page-builder .tis-ribbon li::after{font-family:"Font Awesome 6 Free";font-weight:900;content:"\f005";color:var(--tis-gold);font-size:.7em}
 .sp-page-builder .tis-ribbon{position:relative}
-.sp-page-builder .tis-ribbon .tis-stop{position:absolute;right:var(--tis-gut);bottom:-66px;z-index:2;width:40px;height:40px;font-size:11px;background:var(--tis-green);color:#fff;border-color:#fff;box-shadow:0 6px 16px rgba(16,48,79,.25)}
-.sp-page-builder :is(.tis-ribbon,.tis-marq):hover .tis-track{animation-play-state:paused}
+.sp-page-builder :is(.tis-ribbon,.tis-marq):is(:hover,:focus-within) .tis-track{animation-play-state:paused}
 @keyframes tis-marquee{to{transform:translateX(-50%)}}
 
 /* ===== 4 JOURNEY: navy; the card row runs the full width of the screen ===== */
@@ -160,7 +159,7 @@ body #sp-main-body{padding-top:0}
 .sp-page-builder .sppb-section.tis-r-why{background:var(--tis-tint)}
 .sp-page-builder .tis-r-why :has(.tis-shot){position:static;z-index:auto}
 .sp-page-builder .tis-r-why .sppb-addon-wrapper:has(.tis-shot){position:static}
-.sp-page-builder .tis-shot .sppb-addon-content{position:absolute;left:0;top:0;bottom:120px;width:calc(50% - 30px)}
+.sp-page-builder .tis-shot .sppb-addon-content{position:absolute;left:0;top:70px;bottom:120px;width:calc(50% - 30px)}
 .sp-page-builder .tis-shot img:nth-child(1){width:100%;height:100%;object-fit:cover;border-radius:0 0 40px 0}
 .sp-page-builder .tis-shot p{height:100%}
 .sp-page-builder .tis-r-why [id^=column-wrap-id]:last-child .sppb-column{position:relative;z-index:3}
@@ -203,8 +202,7 @@ body #sp-main-body{padding-top:0}
 .sp-page-builder .tis-prog-delf .sppb-addon-content::before{content:"\f1ab"}
 .sp-page-builder :is(.tis-prog-map,.tis-prog-delf) .tis-pbody{padding-left:22px}
 /* ===== accreditation logos: a moving strip at the end of the news section ===== */
-.sp-page-builder .tis-marq .sppb-addon-content{margin:64px calc(50% - 50vw) 0;position:relative;padding:34px 0 6px;border-top:1px solid #dde3ea}
-.sp-page-builder .tis-marq .sppb-addon-content> p:first-child{text-align:center;font-size:15px;font-weight:500;color:var(--tis-navy);margin-bottom:22px}
+.sp-page-builder .tis-marq .sppb-addon-content{margin:0 calc(50% - 50vw);position:relative}
 .sp-page-builder .tis-marq .tis-win{overflow:hidden;-webkit-mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent);mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent)}
 .sp-page-builder .tis-marq .tis-track{display:flex;width:max-content;animation:tis-marquee 55s linear infinite}
 .sp-page-builder .tis-marq ul{display:flex;flex:none;gap:22px;padding:8px 11px 18px}
@@ -221,15 +219,14 @@ body #sp-main-body{padding-top:0}
 .sp-page-builder .tis-marq li:nth-child(7){--x:570;--y:298;--w:228;--h:226;--lh:84px}
 .sp-page-builder .tis-marq li:nth-child(8){--x:812;--y:268;--w:340;--h:270;--lh:84px}
 .sp-page-builder .tis-marq li:nth-child(9){--x:1183;--y:256;--w:317;--h:280;--lh:84px}
-.sp-page-builder .tis-marq .tis-stop{position:absolute;right:var(--tis-gut);top:22px;width:40px;height:40px}
 
 /* ===== 8 ADMISSIONS (version 3 layout): a photo in the film's place, a tilted photo hanging below it, the enquiry card overlapping ===== */
-.sp-page-builder .tis-pic .sppb-addon-content{position:relative;margin-right:-140px;border-radius:28px 0 0 28px;overflow:hidden;box-shadow:var(--tis-shadow)}
-.sp-page-builder .tis-pic img{width:100%;height:clamp(380px,40vw,540px);object-fit:cover;object-position:0% 50%;transition:transform 1.2s var(--tis-ease)}
+/* one portrait photo (4:5), its right edge tucked under the Admissions card */
+.sp-page-builder .tis-pic .sppb-addon-content{position:relative;width:min(100%,480px);margin:0 -90px 0 auto;border-radius:28px;overflow:hidden;box-shadow:var(--tis-deep)}
+.sp-page-builder .tis-pic p{margin:0}
+.sp-page-builder .tis-pic img{display:block;width:100%;height:auto;aspect-ratio:3/4;object-fit:cover;object-position:6% 50%;transition:transform 1.2s var(--tis-ease)}
 .sp-page-builder .tis-pic .sppb-addon-content:hover img{transform:scale(1.04)}
 .sp-page-builder .tis-pic .sppb-addon-content::after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,rgba(16,48,79,.35),rgba(16,48,79,0) 60%);pointer-events:none}
-.sp-page-builder .tis-r-admit [id^=column-wrap-id]:first-child .sppb-addon-wrapper:has(.tis-tilt){position:relative;z-index:2;margin:-110px 0 0 -40px;width:44%}
-.sp-page-builder .tis-tilt img{width:100%;aspect-ratio:1;object-fit:cover;transform:rotate(-5deg)}
 .sp-page-builder .tis-r-admit [id^=column-wrap-id]:last-child .sppb-column{z-index:3}
 
 
@@ -288,8 +285,7 @@ body #sp-main-body{padding-top:0}
  .sp-page-builder .tis-shot .sppb-addon-content{position:relative;width:auto;height:min(80vw,460px);margin:0 0 40px calc(-1 * max(15px,(100vw - 720px)/2 + 15px));bottom:auto}
  .sp-page-builder .tis-why .sppb-addon-content{padding-left:0}
  .sp-page-builder .tis-figs .sppb-addon-content{margin-left:0}
- .sp-page-builder .tis-pic .sppb-addon-content{margin-right:0;border-radius:28px}
- .sp-page-builder .tis-r-admit [id^=column-wrap-id]:first-child .sppb-addon-wrapper:has(.tis-tilt){display:none}
+ .sp-page-builder .tis-pic .sppb-addon-content{width:100%;margin:0;border-radius:28px}
  .sp-page-builder .tis-admit .sppb-addon-content{margin:-70px 14px 0;position:relative}
 }
 @media (max-width:767px){

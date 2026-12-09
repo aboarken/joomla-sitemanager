@@ -21,6 +21,9 @@ Version 4 is version 3 revised to the school's feedback. The JSON has not been i
 | Remove the small picture from Why Choose T.I.S. | Removed the tilted Student Council photo; the football photo and the figures panel remain. The Student Council button still links to its page. |
 | Slanted top on Our Educational Journey | The navy section now starts with a straight slanted edge at the same 2° angle as the green ribbon, rising to the right. The bottom edge stays straight. |
 | A better Academic Programmes section | Redesigned: the heading and intro sit side by side, as in the other sections. British and American are two large cards, each with a campus photo (the library and the computer lab) and a white panel overlapping it; the British card shows its route as steps (Cambridge Checkpoint, IGCSE, A Levels). MAP and DELF sit below as two smaller cards with a navy icon and a gold top edge. Same wording and links as before. |
+| Admissions: one left image only, portrait | The tilted second photo is removed. The single photo of the school building is now portrait (3:4), with its right edge tucked under the Admissions card. On phones the card overlaps the bottom of the photo. |
+| Accreditation logos as the last section, no title, no pause button | The logo strip is now its own section at the very end, after Admissions. The visible title is removed (a hidden label stays for screen readers), and so is the pause button. |
+| Move Why Choose T.I.S. a little down; remove the slider pause button | Why now starts further below the green ribbon (more space above the photo and text). The ribbon's pause button is removed. |
 
 ## Accreditation logos
 The site has no separate logo files, so the strip uses the existing banner `images/about/accreditation.jpg`. Each card shows just one logo from that image (CSS cropping), so no new files are needed.
@@ -38,7 +41,7 @@ The banner contains **9** logos:
 
 To reach 10 or more, upload separate logo files and I will switch the strip to them. That would also make it easier to keep up to date.
 
-## Page structure (8 sections)
+## Page structure (9 sections)
 
 1. Hero with the quick links
 2. Who We Are
@@ -46,11 +49,12 @@ To reach 10 or more, upload separate logo files and I will switch the strip to t
 4. Why Choose T.I.S.
 5. Our Educational Journey
 6. Academic Programmes
-7. News and achievements, with the moving accreditation logos
+7. News and achievements
 8. Admissions
+9. Accreditation logos (moving strip)
 
 ## Moving content and WCAG 2.2.2
-Everything that moves on its own has a visible pause button: the ribbon, the logo strip and the hero video. The ribbon and logos also pause on hover. With reduced motion set, nothing moves or autoplays.
+Only the hero video has a pause button now; the green ribbon and the logo strip pause on hover (the logos also on keyboard focus) and stop for "reduce motion". See the accessibility note at the end.
 
 ## Header (unchanged from version 3)
 On this page only, the header is almost transparent over the hero, and frosted navy once Helix makes it sticky. To undo this, delete the `HEADER` block at the top of the page CSS.
@@ -81,3 +85,7 @@ On this page only, the header is almost transparent over the hero, and frosted n
 | Reduced motion: no marquee copies, no animation, video not loaded | Pass (scripted test) |
 | Preview at 1440, 820 and 390 px: no horizontal overflow, no script errors | Pass (preview only) |
 | Import into SP Page Builder | Not performed |
+
+## Accessibility note: moving content without a pause button
+
+At your request the pause buttons on the green ribbon and the logo strip are removed. WCAG 2.2 criterion 2.2.2 (Pause, Stop, Hide) asks for a way to pause anything that moves automatically for more than five seconds, so the page no longer fully meets AA here. What remains: both strips pause while the mouse is over them, the logo strip also pauses while a logo has keyboard focus, and both stop completely for visitors who have "reduce motion" turned on. If AA conformance is required (for example by policy), restore the pause buttons.

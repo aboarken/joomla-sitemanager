@@ -38,7 +38,7 @@ S.append(section('why','6,6',[
  column('why-a',W6,[tb('why-shot','tis-shot','<p>'+P(A('about-47'),'A boys’ football team lined up on the school pitch')+'</p>')],'col-md-6'),
  column('why-b',W6,[tb('why-text','tis-why',f'<p class="tis-k">Why Choose T.I.S.?</p><h2>Students are our highest priority</h2><p>T.I.S. is highly committed to providing students with the best level of education: an international environment, dedicated educators, modern facilities and a culture of leadership and student empowerment.</p><p class="tis-btns">{lnk(URL["principal"],"Message from the Principal")} {lnk(URL["council"],"Student Council")}</p>'),
   tb('why-figs','tis-figs','<ul><li><strong>25+</strong> Years of experience</li><li><strong>15,000+</strong> Students and alumni</li><li><strong>50+</strong> Clubs and activities</li><li><strong>450+</strong> Employees and teachers</li></ul>')],'col-md-6'),
-],'tis-r-why',bg='#eef4f0',pad=R('130px 0px 120px 0px','120px 0px 110px 0px','96px 0px 88px 0px','80px 0px 72px 0px','72px 0px 64px 0px'),label='Why Choose T.I.S. (bleeding photo + figures)'))
+],'tis-r-why',bg='#eef4f0',pad=R('190px 0px 120px 0px','175px 0px 110px 0px','150px 0px 88px 0px','124px 0px 72px 0px','112px 0px 64px 0px'),label='Why Choose T.I.S. (bleeding photo + figures)'))
 # 4 JOURNEY
 stages=[('Kindergarten','Early years',A('about-60'),'Kindergarten pupils playing with modelling dough with their teacher',URL['primary'],'A caring, playful start where our youngest learners build curiosity and confidence.'),
  ('Primary','Up to Grade 5',A('about-52'),'Young pupils in yellow school uniform smiling in a colourful corridor',URL['primary'],'The primary curriculum develops each learner’s skills in the core subjects.'),
@@ -59,7 +59,7 @@ S.append(section('programmes','12',[column('prog-c',W12,[tb('prog-title','tis-he
  [tb(f'prog-{i}',f'tis-prog tis-prog-{k}',prog_html(k,*r)) for i,(k,*r) in enumerate(progs)],'col-md-12')],
  'tis-r-prog',pad=R('110px 0px 110px 0px','100px 0px 100px 0px','88px 0px 88px 0px','72px 0px 72px 0px','64px 0px 64px 0px'),label='Academic Programmes'))
 
-# 8 NEWS + moving accreditation logos
+# 8 NEWS
 art=copy.deepcopy(find('6a4b9990-40fa-44a5-9ef2-3879f66f1238')); s=art['settings']
 s.update(article_heading_selector='h3',show_intro=1,intro_limit=120,intro_color='#4b5f77',article_title_text_color='#17426f',article_title_text_color_hover='#2b6843',
  date_color='#4b5f77',readmore_text='Read more',readmore_color='#2b6843',readmore_color_hover='#235638',readmore_status='normal',border=0,border_width=0,border_color='',
@@ -70,12 +70,11 @@ S.append(section('news','12',[column('news-c',W12,[
  tb('news-head','tis-head','<p class="tis-k">Latest News</p><h2>News and achievements</h2><p>T.I.S. continues to demonstrate its commitment to academic excellence through recent achievements and ongoing efforts to secure prestigious educational accreditations.</p>',keep_id='0eef2afd-6365-40a9-bbd7-87af1c255a7b'),
  art,
  tb('news-more','tis-more',f'<p class="tis-btns">{lnk(URL["news"],"View All News")} {lnk(URL["events"],"Events")} {lnk(URL["achievements"],"Achievements")}</p>'),
- tb('acc-marq','tis-marq','<p>Accredited and recognised by</p><ul>'+''.join(f'<li><a href="{URL["accred"]}"><img src="/images/about/accreditation.jpg" alt="{n}" loading="lazy" decoding="async"></a></li>' for n in LOGOS)+'</ul>'),
-],'col-md-12')],'tis-r-news',bg='#f4f6f9',pad=R('100px 0px 70px 0px','90px 0px 64px 0px','72px 0px 56px 0px','56px 0px 48px 0px','48px 0px 44px 0px'),label='News (Articles addon) + moving accreditation logos'))
+],'col-md-12')],'tis-r-news',bg='#f4f6f9',pad=R('100px 0px 100px 0px','90px 0px 90px 0px','72px 0px 72px 0px','56px 0px 56px 0px','48px 0px 48px 0px'),label='News (Articles addon)'))
 # 10 ADMISSIONS (version 3 layout; a photo in place of the video)
 SCRIPT=open('/tmp/claude-0/s/203032586177/scratchpad/work/v4_script.js').read()
 S.append(section('admit','6,6',[
- column('adm-a',W6,[tb('adm-pic','tis-pic','<p>'+P(H('home-4.jpg'),'The Thamer International Schools building in Jeddah')+'</p>'),tb('adm-tilt','tis-tilt tis-frame','<p>'+P(A('about-50'),'A colourful kindergarten gymnasium with play tunnels and mats')+'</p>')],'col-md-6'),
+ column('adm-a',W6,[tb('adm-pic','tis-pic','<p>'+P(H('home-4.jpg'),'The Thamer International Schools building in Jeddah')+'</p>')],'col-md-6'),
  column('adm-b',W6,[tb('adm-text','tis-admit','<p class="tis-k">Admissions</p><h2>Your child’s journey to excellence starts here</h2>'
    '<p>Discover an inspiring learning environment where knowledge, character and leadership come together to prepare students for a successful future.</p>'
    '<p>Complete the online enquiry form and we will send you information about your child’s study options. You can expect to hear from us within a day; detailed questions may take a little longer.</p>'
@@ -83,6 +82,9 @@ S.append(section('admit','6,6',[
    f'<ul class="tis-contact"><li>Thamer International Schools, Jeddah, Saudi Arabia</li><li>{ext(URL["whatsapp"],"WhatsApp +966 12 697 7033")}</li><li>{lnk(URL["contact"],"Send us a message")}</li></ul>',keep_id=1647309824963),
   raw('page-script','<script>'+SCRIPT+'</script>')],'col-md-6'),
 ],'tis-r-admit',pad=R('120px 0px 120px 0px','110px 0px 110px 0px','90px 0px 90px 0px','72px 0px 72px 0px','64px 0px 64px 0px'),label='Admissions (photo + tilted photo + enquiry card)',center=True))
+# 11 ACCREDITATION LOGOS: a moving strip as the last section (no title shown; a hidden label for screen readers)
+S.append(section('accred','12',[column('acc-c',W12,[tb('acc-marq','tis-marq','<p class="tis-sr">Accredited and recognised by</p><ul>'+''.join(f'<li><a href="{URL["accred"]}"><img src="/images/about/accreditation.jpg" alt="{n}" loading="lazy" decoding="async"></a></li>' for n in LOGOS)+'</ul>')],'col-md-12')],
+ 'tis-r-accred',bg='#f4f6f9',pad=R('56px 0px 56px 0px','52px 0px 52px 0px','44px 0px 44px 0px','36px 0px 36px 0px','32px 0px 32px 0px'),label='Accreditation logos (moving)'))
 CSS=open('/tmp/claude-0/s/203032586177/scratchpad/work/v4.css').read()
 res=copy.deepcopy(d); res['template']=json.dumps(S,ensure_ascii=False,separators=(',',':')); res['css']=CSS
 json.dump(res,open('/tmp/claude-0/s/203032586177/scratchpad/out/v4/tis-homepage-redesign.json','w'),ensure_ascii=False,separators=(',',':'))
