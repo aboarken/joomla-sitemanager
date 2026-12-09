@@ -162,7 +162,8 @@ body #sp-main-body{padding-top:0}
 .sp-page-builder .tis-r-why :has(.tis-shot){position:static;z-index:auto}
 .sp-page-builder .tis-r-why .sppb-addon-wrapper:has(.tis-shot){position:static}
 .sp-page-builder .tis-shot .sppb-addon-content{position:absolute;left:0;top:120px;bottom:120px;width:calc(50% - 30px)}
-.sp-page-builder .tis-shot img:nth-child(1){width:100%;height:100%;object-fit:cover;object-position:50% 30%;border-radius:0 0 40px 0}
+/* the photo is capped in height (so a 1500 px original stays sharp) and stays in view while the section scrolls */
+.sp-page-builder .tis-shot img:nth-child(1){position:sticky;top:110px;width:100%;height:min(100%,780px);object-fit:cover;object-position:50% 50%;border-radius:0 40px 40px 0}
 .sp-page-builder .tis-shot p{height:100%}
 .sp-page-builder .tis-r-why [id^=column-wrap-id]:last-child .sppb-column{position:relative;z-index:3}
 .sp-page-builder .tis-r-why [id^=column-wrap-id]:first-child{min-height:620px}
