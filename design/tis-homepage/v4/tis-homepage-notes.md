@@ -24,6 +24,8 @@ Version 4 is version 3 revised to the school's feedback. The JSON has not been i
 | Admissions: one left image only, portrait | The tilted second photo is removed. The single photo of the school building is now portrait (3:4), with its right edge tucked under the Admissions card. On phones the card overlaps the bottom of the photo. |
 | Accreditation logos as the last section, no title, no pause button | The logo strip is now its own section at the very end, after Admissions. The visible title is removed (a hidden label stays for screen readers), and so is the pause button. |
 | Move Why Choose T.I.S. a little down; remove the slider pause button | Why now starts further below the green ribbon (more space above the photo and text). The ribbon's pause button is removed. |
+| Top image angle like the slider | The Why Choose T.I.S. photo now has a slanted top edge at the same 2° angle as the green ribbon, so the two run parallel. On phones and tablets the photo sits directly under the ribbon. |
+| 25+ years badge in the site blue | The Who We Are badge is now navy (#17426f) with a gold "25+" and white text (previously gold). |
 
 ## Accreditation logos
 The site has no separate logo files, so the strip uses the existing banner `images/about/accreditation.jpg`. Each card shows just one logo from that image (CSS cropping), so no new files are needed.

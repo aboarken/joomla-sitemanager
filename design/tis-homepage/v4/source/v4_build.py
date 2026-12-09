@@ -38,7 +38,7 @@ S.append(section('why','6,6',[
  column('why-a',W6,[tb('why-shot','tis-shot','<p>'+P(A('about-47'),'A boys’ football team lined up on the school pitch')+'</p>')],'col-md-6'),
  column('why-b',W6,[tb('why-text','tis-why',f'<p class="tis-k">Why Choose T.I.S.?</p><h2>Students are our highest priority</h2><p>T.I.S. is highly committed to providing students with the best level of education: an international environment, dedicated educators, modern facilities and a culture of leadership and student empowerment.</p><p class="tis-btns">{lnk(URL["principal"],"Message from the Principal")} {lnk(URL["council"],"Student Council")}</p>'),
   tb('why-figs','tis-figs','<ul><li><strong>25+</strong> Years of experience</li><li><strong>15,000+</strong> Students and alumni</li><li><strong>50+</strong> Clubs and activities</li><li><strong>450+</strong> Employees and teachers</li></ul>')],'col-md-6'),
-],'tis-r-why',bg='#eef4f0',pad=R('190px 0px 120px 0px','175px 0px 110px 0px','150px 0px 88px 0px','124px 0px 72px 0px','112px 0px 64px 0px'),label='Why Choose T.I.S. (bleeding photo + figures)'))
+],'tis-r-why',bg='#eef4f0',pad=R('190px 0px 120px 0px','175px 0px 110px 0px','112px 0px 88px 0px','88px 0px 72px 0px','76px 0px 64px 0px'),label='Why Choose T.I.S. (bleeding photo + figures)'))
 # 4 JOURNEY
 stages=[('Kindergarten','Early years',A('about-60'),'Kindergarten pupils playing with modelling dough with their teacher',URL['primary'],'A caring, playful start where our youngest learners build curiosity and confidence.'),
  ('Primary','Up to Grade 5',A('about-52'),'Young pupils in yellow school uniform smiling in a colourful corridor',URL['primary'],'The primary curriculum develops each learner’s skills in the core subjects.'),

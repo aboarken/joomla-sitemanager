@@ -110,8 +110,8 @@ body #sp-main-body{padding-top:0}
 .sp-page-builder .tis-grid img:nth-child(1){grid-row:1 / span 2;border-radius:22px 22px 22px 90px}
 .sp-page-builder .tis-grid img:nth-child(2){border-radius:22px 90px 22px 22px}
 .sp-page-builder .tis-grid img:hover{transform:scale(1.02)}
-.sp-page-builder .tis-grid .tis-badge{position:absolute;left:53.5%;top:50%;transform:translate(-50%,-50%);z-index:2;width:136px;height:136px;border-radius:50%;background:var(--tis-gold);color:var(--tis-navy);display:grid;place-content:center;text-align:center;font-size:13px;font-weight:500;line-height:1.25;box-shadow:0 0 0 8px #fff,var(--tis-shadow)}
-.sp-page-builder .tis-grid .tis-badge strong{display:block;font-size:40px;line-height:1;font-weight:900}
+.sp-page-builder .tis-grid .tis-badge{position:absolute;left:53.5%;top:50%;transform:translate(-50%,-50%);z-index:2;width:136px;height:136px;border-radius:50%;background:var(--tis-navy);color:#fff;display:grid;place-content:center;text-align:center;font-size:13px;font-weight:500;line-height:1.25;box-shadow:0 0 0 8px #fff,var(--tis-shadow)}
+.sp-page-builder .tis-grid .tis-badge strong{display:block;font-size:40px;line-height:1;font-weight:900;color:var(--tis-gold)}
 .sp-page-builder .tis-intro .sppb-addon-content> p:not(.tis-k,.tis-btns,.tis-lead){margin-top:16px}
 .sp-page-builder .tis-intro .tis-lead{margin-top:18px;font-size:19px;line-height:1.6;color:var(--tis-navy)}
 .sp-page-builder .tis-intro ul.tis-ticks{margin-top:22px;display:grid;grid-template-columns:1fr 1fr;gap:10px 18px}
@@ -160,6 +160,8 @@ body #sp-main-body{padding-top:0}
 .sp-page-builder .tis-r-why :has(.tis-shot){position:static;z-index:auto}
 .sp-page-builder .tis-r-why .sppb-addon-wrapper:has(.tis-shot){position:static}
 .sp-page-builder .tis-shot .sppb-addon-content{position:absolute;left:0;top:70px;bottom:120px;width:calc(50% - 30px)}
+/* top edge slanted at the green ribbon's angle (2 degrees, rising to the right) */
+.sp-page-builder .tis-shot .sppb-addon-content{clip-path:polygon(0 calc(var(--tis-slant,50vw) * .0349),100% 0,100% 100%,0 100%)}
 .sp-page-builder .tis-shot img:nth-child(1){width:100%;height:100%;object-fit:cover;border-radius:0 0 40px 0}
 .sp-page-builder .tis-shot p{height:100%}
 .sp-page-builder .tis-r-why [id^=column-wrap-id]:last-child .sppb-column{position:relative;z-index:3}
@@ -268,6 +270,7 @@ body #sp-main-body{padding-top:0}
  .sp-page-builder .tis-quick a::before{font-size:20px}
 }
 @media (max-width:991px){
+ .sp-page-builder .tis-shot .sppb-addon-content{--tis-slant:100vw}
  .sp-page-builder .tis-head .sppb-addon-content{grid-template-columns:1fr}
  .sp-page-builder .tis-head .sppb-addon-content> p:not(.tis-k){grid-column:1;grid-row:auto;margin-top:14px}
  .sp-page-builder .tis-quick ul{grid-template-columns:repeat(12,1fr)}
@@ -282,7 +285,7 @@ body #sp-main-body{padding-top:0}
  .sp-page-builder .tis-grid .sppb-addon-content> p:first-child{height:min(92vw,520px)}
  .sp-page-builder .tis-r-why .sppb-addon-wrapper:has(.tis-shot){position:relative}
  .sp-page-builder .tis-r-why [id^=column-wrap-id]:first-child{min-height:0}
- .sp-page-builder .tis-shot .sppb-addon-content{position:relative;width:auto;height:min(80vw,460px);margin:0 0 40px calc(-1 * max(15px,(100vw - 720px)/2 + 15px));bottom:auto}
+ .sp-page-builder .tis-shot .sppb-addon-content{position:relative;top:auto;width:auto;height:min(80vw,460px);margin:0 0 40px calc(-1 * max(15px,(100vw - 720px)/2 + 15px));bottom:auto}
  .sp-page-builder .tis-why .sppb-addon-content{padding-left:0}
  .sp-page-builder .tis-figs .sppb-addon-content{margin-left:0}
  .sp-page-builder .tis-pic .sppb-addon-content{width:100%;margin:0;border-radius:28px}
