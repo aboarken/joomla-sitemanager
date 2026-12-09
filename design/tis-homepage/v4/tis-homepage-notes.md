@@ -33,6 +33,7 @@ Version 4 is version 3 revised to the school's feedback. The JSON has not been i
 | Hero background video as on admin.tis.edu.sa | Already the same file (showreel-web-light.mp4 on admin.tis.edu.sa, checked against the live admin page). The online preview now carries its own copy so it plays there; the JSON streams it from admin.tis.edu.sa. |
 | Move Admissions Information below Why Choose T.I.S. | Done; Our Educational Journey now follows it, and its slanted navy top cuts into the bottom of the Admissions Information section. |
 | Wider Admissions photo | The photo now fills the left column (up to 540 px wide, 3:4 portrait), level with the Admissions card; on phones it runs the full width. |
+| Why Choose T.I.S.: photo top back to normal, more space from the slider | The slanted top edge is removed (straight top again), and the photo and text now start further below the green ribbon on all screen sizes. |
 
 ## Accreditation logos
 The site has no separate logo files, so the strip uses the existing banner `images/about/accreditation.jpg`. Each card shows just one logo from that image (CSS cropping), so no new files are needed.
