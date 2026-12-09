@@ -102,6 +102,13 @@ def clients(key, logos, cls='tis-logos'):
                             for f, t, w, h in logos]
     return x
 
+def raw(key, html, cls=''):
+    """Raw HTML addon (native SP Page Builder addon): used once, for the hero greeting, dates and the video pause button."""
+    x = {"id": uid(key), "name": "raw_html", "visibility": True,
+         "settings": {"html": html, "title": "", "heading_selector": "h3", "class": cls, "admin_label": "Hero greeting, dates and pause-video button",
+                      "hidden_xl": 0, "hidden_lg": 0, "hidden_md": 0, "hidden_sm": 0, "hidden_xs": 0}}
+    return x
+
 def col(key, width, addons, cls_name, cls=''):
     c = column(key, width, addons, cls_name); c['settings']['class'] = cls; return c
 
@@ -110,13 +117,14 @@ W3 = R('25%', '25%', '50%', '100%', '100%')
 PAD = lambda a, b, c, d, e: R(a, b, c, d, e)
 S = []
 
+GREET = '<p class="tis-greet"><b>Welcome to T.I.S.</b><span></span><span></span></p>\n<script>(function(){function go(){var d=document,g=d.querySelector(\'.tis-greet\');if(!g||g.dataset.ok)return;g.dataset.ok=1;\nvar reduce=window.matchMedia&&matchMedia(\'(prefers-reduced-motion: reduce)\').matches;\nvar f=function(o,l){try{return new Intl.DateTimeFormat(l||\'en-GB\',Object.assign({timeZone:\'Asia/Riyadh\'},o)).format(new Date())}catch(e){return\'\'}};\nvar t=function(){var h=+f({hour:\'numeric\',hour12:false})||new Date().getHours();g.children[0].textContent=h<12?\'Good morning\':h<17?\'Good afternoon\':\'Good evening\';\ng.children[1].textContent=f({weekday:\'long\',day:\'numeric\',month:\'long\',year:\'numeric\'});g.children[2].textContent=f({day:\'numeric\',month:\'long\',year:\'numeric\'},\'en-u-ca-islamic-umalqura\')};t();setInterval(t,60000);\nvar v=d.querySelector(\'.tis-r-hero video\'),w=d.querySelector(\'.tis-r-hero .addon-root-button-group\');if(!v||!w)return;\nvar b=d.createElement(\'button\');b.type=\'button\';b.className=\'tis-vbtn\';b.innerHTML=\'<i aria-hidden="true"></i><span></span>\';w.appendChild(b);\nvar s=function(){b.classList.toggle(\'tis-off\',v.paused);b.lastChild.textContent=v.paused?\'Play video\':\'Pause video\'};\nv.addEventListener(\'play\',s);v.addEventListener(\'pause\',s);b.addEventListener(\'click\',function(){if(v.paused){var p=v.play();p&&p.catch&&p.catch(function(){})}else v.pause()});\nif(reduce)v.pause();s()}\nif(document.readyState===\'loading\')document.addEventListener(\'DOMContentLoaded\',go);else go()})();</script>'
 # 1 HERO: native section video background (the admin.tis.edu.sa showreel), poster photo, H1, buttons, quick links as Feature addons
 hero = section('hero', '12', [col('hero-c', W12, [
-    text('hero-k', '<p>Welcome to T.I.S.</p>', 'tis-k tis-on-dark'),
-    heading('hero-h1', 'Inspiring Excellence. Shaping Tomorrow.', 'h1', 'tis-h1'),
-    text('hero-p', '<p>Empowering students with knowledge, character, creativity and the confidence to shape a better future.</p>', 'tis-lead tis-on-dark'),
-    buttons('hero-btns', [('Admissions Enquiry', URL['enquiry'], 'primary', False), ('Explore Our School', URL['about'], 'outline', False)], 'tis-bg tis-on-dark'),
-    *[feature(f'hero-q{i}', t, u, icon=ic, pos='left', new_tab=nt, tag='p', cls='tis-quick', delay=60 * i) for i, (t, u, ic, nt) in enumerate([
+    raw('hero-k', GREET, 'tis-greet-w'),
+    heading('hero-h1', 'Inspiring Excellence. <span>Shaping Tomorrow.</span>', 'h1', 'tis-h1', a=False),
+    text('hero-p', '<p>Empowering students with knowledge, character, creativity and the confidence to shape a better future.</p>', 'tis-lead tis-on-dark', a=False),
+    buttons('hero-btns', [('Admissions Enquiry', URL['enquiry'], 'primary', False), ('Explore Our School', URL['about'], 'outline', False)], 'tis-bg tis-on-dark', a=False),
+    *[feature(f'hero-q{i}', t, u, icon=ic, pos='left', new_tab=nt, tag='p', cls='tis-quick', a=False) for i, (t, u, ic, nt) in enumerate([
         ('Microsoft 365', URL['m365'], 'fab fa-microsoft', True), ('Schools’ Portal', URL['portal'], 'fas fa-graduation-cap', True),
         ('Admissions', URL['admissions'], 'fas fa-user-plus', False), ('Calendars', URL['calendar'], 'far fa-calendar-days', False),
         ('News', URL['news'], 'far fa-newspaper', False), ('Events', URL['events'], 'fas fa-calendar-check', False),
@@ -159,11 +167,12 @@ S.append(section('why', '6,6', [
     col('why-b', W6, [text('why-k', '<p>Why Choose T.I.S.?</p>', 'tis-k'),
                       heading('why-h', 'Students are our highest priority'),
                       text('why-t', '<p>T.I.S. is highly committed to providing students with the best level of education: an international environment, dedicated educators, modern facilities and a culture of leadership and student empowerment.</p>'),
+                      buttons('why-btns', [('Message from the Principal', URL['principal'], 'primary', False), ('Student Council', URL['council'], 'outline', False)]),
                       *[feature(f'why-r{i}', t, '', icon=ic, body=f'<p>{b}</p>', pos='left', cls='tis-reason', delay=80 * i) for i, (ic, t, b) in enumerate(reasons)],
                       text('why-motto', '<p><span>Our motto</span> “Students &amp; Staff First”</p>', 'tis-motto'),
                       *[counter(f'why-n{i}', n, sfx, lab, delay=80 * i) for i, (n, sfx, lab) in enumerate(
                           [(25, '+', 'Years of experience'), (15000, '+', 'Students and alumni'), (50, '+', 'Clubs and activities'), (450, '+', 'Employees and teachers')])],
-                      buttons('why-btns', [('Message from the Principal', URL['principal'], 'primary', False), ('Student Council', URL['council'], 'outline', False)])],
+                      ],
         'col-md-6', 'tis-why-c'),
 ], 'tis-r-why', bg='#eef4f0', pad=PAD('140px 0px 120px 0px', '130px 0px 110px 0px', '110px 0px 88px 0px', '96px 0px 72px 0px', '88px 0px 64px 0px'), label='Why Choose T.I.S.'))
 
@@ -180,13 +189,14 @@ steps = [('Make an enquiry', 'Share a few details and we will send you informati
 tiles = [(URL['admissions'], 'Admission Policy', 'fas fa-file-lines'), (URL['fees'], 'Tuition Fees', 'fas fa-receipt'), (URL['payment'], 'Payment Policy', 'far fa-credit-card'),
          (URL['withdrawal'], 'Withdrawal Policy', 'fas fa-right-from-bracket'), (URL['transport'], 'Transportation', 'fas fa-bus'), (URL['faq'], 'FAQ', 'far fa-circle-question')]
 S.append(section('ainfo', '7,5', [
-    col('ainfo-a', W7, [blocknumber(f'ainfo-s{i}', str(i + 1), t, f'<p>{b}</p>' + (f'<p><a href="{u}">{l}</a></p>' if u else ''), delay=70 * i) for i, (t, b, u, l) in enumerate(steps)],
+    col('ainfo-a', W7, [blocknumber(f'ainfo-s{i}', f'{i + 1:02d}', t, f'<p>{b}</p>' + (f'<p><a href="{u}">{l}</a></p>' if u else ''), delay=70 * i) for i, (t, b, u, l) in enumerate(steps)],
         'col-md-7', 'tis-path'),
     col('ainfo-b', W5, [text('ainfo-office', '<p class="tis-k">Admission Office</p><h3>We would love to meet you</h3><ul><li><strong>Sunday to Thursday</strong> 8:00 a.m. to 3:00 p.m., throughout the school year</li>'
                              '<li><strong>Telephone</strong> <a href="tel:+966126392400">+966 12 639 2400</a> or <a href="tel:+966126986400">+966 12 698 6400</a>, extension 313</li></ul>', 'tis-office'),
                         buttons('ainfo-reg', [('Register Now', URL['register'], 'primary', False)], 'tis-bg tis-office-btn'),
                         *[feature(f'ainfo-t{i}', t, u, icon=ic, pos='left', tag='p', cls='tis-tile', delay=50 * i) for i, (u, t, ic) in enumerate(tiles)],
-                        image('ainfo-i', HOME('home-4.jpg'), 'The Thamer International Schools building in Jeddah, home of the Admission Office', 'tis-img tis-apic', 1668, 659, a=True)],
+                        image('ainfo-i', HOME('home-4.jpg'), 'The Thamer International Schools building in Jeddah, home of the Admission Office', 'tis-img tis-apic', 1668, 659, a=True),
+                        text('ainfo-cap', '<p><strong>Visit us</strong> Meet our registrar or book a school tour</p>', 'tis-acap', a=False)],
         'col-md-5', 'tis-aside'),
 ], 'tis-r-ainfo', pad=PAD('0px 0px 110px 0px', '0px 0px 100px 0px', '0px 0px 88px 0px', '0px 0px 72px 0px', '0px 0px 64px 0px'), label='Admissions information: steps and office'))
 
