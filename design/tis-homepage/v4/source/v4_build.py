@@ -47,17 +47,21 @@ stages=[('Kindergarten','Early years',A('about-60'),'Kindergarten pupils playing
 S.append(section('journey','12',[column('jour-c',W12,[tb('jour-head','tis-head','<p class="tis-k">Our Educational Journey</p><h2>From first steps to graduation</h2><p>T.I.S. initiates learners on an exciting journey to acquire academic knowledge through a well-studied curriculum, one connected stage at a time.</p>'),
  tb('jour-strip','tis-strip','<ul>'+''.join(f'<li>{P(img,alt)}<div class="tis-card3"><p class="tis-tag">{tag}</p><h3>{t}</h3><p>{tx}</p>{lnk(u,"Explore "+t)}</div></li>' for t,tag,img,alt,u,tx in stages)+'</ul>')],'col-md-12')],
  'tis-r-journey tis-dark',bg='#17426f',pad=R('130px 0px 80px 0px','120px 0px 70px 0px','100px 0px 60px 0px','84px 0px 50px 0px','76px 0px 46px 0px'),label='Our Educational Journey (full-width cards)'))
-# 6 PROGRAMMES: two large pathway cards with photos, then two assessment / language cards
-progs=[('big','British Programme','Pathway',P(A('about-41'),'Pupils reading at long tables in the school library'),'Cambridge Checkpoint, followed by IGCSE and A Levels.','<ol class="tis-steps"><li>Cambridge Checkpoint</li><li>IGCSE</li><li>A Levels</li></ol>',[lnk(URL['checkpoint'],'Cambridge Checkpoint'),lnk(URL['igcse'],'IGCSEs and A Levels')]),
- ('big','American Programme','Pathway',P(A('about-43'),'A computer lab with rows of monitors and pupils at work'),'One of the two programmes students choose between in the upper secondary stage.','',[lnk(URL['american'],'American Programme')]),
- ('map','MAP Assessments','Assessment','','NWEA MAP assessments that follow each student’s progress over time.','',[lnk(URL['map'],'About MAP'),ext(URL['mapprac'],'MAP practice tests')]),
- ('delf','DELF','Language','','The internationally recognised French-language diploma.','',[lnk(URL['delf'],'About DELF')])]
-def prog_html(kind,t,tag,img,tx,extra,ls):
-    pic=f'<p class="tis-ppic">{img}</p>' if img else ''
-    return f'{pic}<div class="tis-pbody"><p class="tis-tag">{tag}</p><h3>{t}</h3><p>{tx}</p>{extra}<ul>'+''.join(f'<li>{x}</li>' for x in ls)+'</ul></div>'
-S.append(section('programmes','12',[column('prog-c',W12,[tb('prog-title','tis-head','<p class="tis-k">Academic Programmes</p><h2>International pathways</h2><p>Internationally recognised programmes and assessments, with a choice between the British and American routes in the upper years.</p>')]+
- [tb(f'prog-{i}',f'tis-prog tis-prog-{k}',prog_html(k,*r)) for i,(k,*r) in enumerate(progs)],'col-md-12')],
- 'tis-r-prog',pad=R('110px 0px 110px 0px','100px 0px 100px 0px','88px 0px 88px 0px','72px 0px 72px 0px','64px 0px 64px 0px'),label='Academic Programmes'))
+# 6 ADMISSIONS INFORMATION (replaces Academic Programmes): a five-step path, the Admission Office card and policy tiles. All wording from the tis.edu.sa admissions pages.
+URL.update(register=U('/admissions/registration/register-now'),entrance=U('/admissions/registration/entrance-exam'),payment=U('/admissions/information/payment-policy'),
+ withdrawal=U('/admissions/information/withdrawal-policy'),faq=U('/admissions/information/faq'))
+steps=[('Make an enquiry','Share a few details and we will send you information about your child’s study options. You can expect to hear from us within a day.',lnk(URL['enquiry'],'Make an Enquiry')),
+ ('Visit and meet us','Visit the Admission Office to meet our registrar or schedule a school tour.',''),
+ ('Apply online','Submit a fully completed application, with accurate information and the relevant supporting documents.',lnk(URL['register'],'Register Now')),
+ ('Entrance assessment and interview','Students are considered after submitting all required documents and completing the entrance assessment and interview. Syllabus guides are available for Primary, Middle and Senior School.',lnk(URL['entrance'],'Entrance Exam')),
+ ('Evaluation and placement','The Admission Committee reviews academic records, including transcripts and report cards, to decide eligibility and grade placement.','')]
+tiles=[(URL['admissions'],'Admission Policy'),(URL['fees'],'Tuition Fees'),(URL['payment'],'Payment Policy'),(URL['withdrawal'],'Withdrawal Policy'),(URL['transport'],'Transportation'),(URL['faq'],'FAQ')]
+S.append(section('ainfo','12',[column('ainfo-c',W12,[
+ tb('ainfo-head','tis-head','<p class="tis-k">Admissions Information</p><h2>Your path to T.I.S.</h2><p>Admission to T.I.S. is competitive and selective. Our admissions process ensures the best possible academic and social fit for every applicant.</p>'),
+ tb('ainfo-steps','tis-path','<ol>'+''.join(f'<li><h3>{t}</h3><p>{tx}</p>'+(f'<p class="tis-plink">{l}</p>' if l else '')+'</li>' for t,tx,l in steps)+'</ol>'),
+ tb('ainfo-office','tis-office','<p class="tis-k">Admission Office</p><h3>We would love to meet you</h3><ul><li><strong>Sunday to Thursday</strong> 8:00 a.m. to 3:00 p.m., throughout the school year</li><li><strong>Telephone</strong> <a href="tel:+966126392400">+966 12 639 2400</a> or <a href="tel:+966126986400">+966 12 698 6400</a>, extension 313</li></ul>'+f'<p class="tis-btns">{lnk(URL["register"],"Register Now")}</p>'),
+ tb('ainfo-tiles','tis-tiles','<p class="tis-sr">Admissions policies and information</p><ul>'+''.join(f'<li>{lnk(u,t)}</li>' for u,t in tiles)+'</ul>'),
+],'col-md-12')],'tis-r-ainfo',pad=R('110px 0px 110px 0px','100px 0px 100px 0px','88px 0px 88px 0px','72px 0px 72px 0px','64px 0px 64px 0px'),label='Admissions information'))
 
 # 8 NEWS
 art=copy.deepcopy(find('6a4b9990-40fa-44a5-9ef2-3879f66f1238')); s=art['settings']
@@ -74,7 +78,7 @@ S.append(section('news','12',[column('news-c',W12,[
 # 10 ADMISSIONS (version 3 layout; a photo in place of the video)
 SCRIPT=open('/tmp/claude-0/s/203032586177/scratchpad/work/v4_script.js').read()
 S.append(section('admit','6,6',[
- column('adm-a',W6,[tb('adm-pic','tis-pic','<p>'+P(H('home-4.jpg'),'The Thamer International Schools building in Jeddah')+'</p>')],'col-md-6'),
+ column('adm-a',W6,[tb('adm-pic','tis-pic','<p class="tis-pframe">'+P(A('about-58'),'A smiling pupil wearing a paper whale hat on a school activity day')+'</p><p class="tis-chip"><strong>Within a day</strong> Expect a reply to your enquiry</p>')],'col-md-6'),
  column('adm-b',W6,[tb('adm-text','tis-admit','<p class="tis-k">Admissions</p><h2>Your child’s journey to excellence starts here</h2>'
    '<p>Discover an inspiring learning environment where knowledge, character and leadership come together to prepare students for a successful future.</p>'
    '<p>Complete the online enquiry form and we will send you information about your child’s study options. You can expect to hear from us within a day; detailed questions may take a little longer.</p>'

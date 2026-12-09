@@ -110,7 +110,7 @@ body #sp-main-body{padding-top:0}
 .sp-page-builder .tis-grid img:nth-child(1){grid-row:1 / span 2;border-radius:22px 22px 22px 90px}
 .sp-page-builder .tis-grid img:nth-child(2){border-radius:22px 90px 22px 22px}
 .sp-page-builder .tis-grid img:hover{transform:scale(1.02)}
-.sp-page-builder .tis-grid .tis-badge{position:absolute;left:53.5%;top:50%;transform:translate(-50%,-50%);z-index:2;width:136px;height:136px;border-radius:50%;background:var(--tis-navy);color:#fff;display:grid;place-content:center;text-align:center;font-size:13px;font-weight:500;line-height:1.25;box-shadow:0 0 0 8px #fff,var(--tis-shadow)}
+.sp-page-builder .tis-grid .tis-badge{position:absolute;left:53.5%;top:50%;transform:translate(-50%,-50%);z-index:2;width:136px;height:136px;border-radius:50%;background:var(--tis-green);color:#fff;display:grid;place-content:center;text-align:center;font-size:13px;font-weight:500;line-height:1.25;box-shadow:0 0 0 8px #fff,var(--tis-shadow)}
 .sp-page-builder .tis-grid .tis-badge strong{display:block;font-size:40px;line-height:1;font-weight:900;color:var(--tis-gold)}
 .sp-page-builder .tis-intro .sppb-addon-content> p:not(.tis-k,.tis-btns,.tis-lead){margin-top:16px}
 .sp-page-builder .tis-intro .tis-lead{margin-top:18px;font-size:19px;line-height:1.6;color:var(--tis-navy)}
@@ -173,36 +173,54 @@ body #sp-main-body{padding-top:0}
 .sp-page-builder .tis-figs li{color:rgba(255,255,255,.85);font-size:14px;line-height:1.45}
 .sp-page-builder .tis-figs strong{display:block;color:var(--tis-gold);font-size:clamp(34px,3.6vw,48px);font-weight:900;line-height:1.05;font-variant-numeric:tabular-nums}
 
-/* ===== 6 PROGRAMMES: two pathway cards with photos, then assessment and language cards ===== */
-.sp-page-builder .sppb-section.tis-r-prog{background:linear-gradient(180deg,#fff 0,var(--tis-soft) 100%)}
-.sp-page-builder .tis-r-prog .sppb-column-addons{display:grid;grid-template-columns:repeat(2,1fr);gap:24px}
-.sp-page-builder .tis-r-prog .sppb-addon-wrapper:has(.tis-head){grid-column:1 / -1}
-.sp-page-builder .tis-r-prog .tis-head .sppb-addon-content{padding-bottom:20px}
-.sp-page-builder .tis-r-prog .sppb-addon-wrapper:has(.tis-prog),.sp-page-builder .tis-r-prog .sppb-addon-wrapper:has(.tis-prog)>.clearfix,.sp-page-builder .tis-prog,.sp-page-builder .tis-prog .sppb-addon-content{height:100%}
-.sp-page-builder .tis-prog .sppb-addon-content{position:relative;display:flex;flex-direction:column;background:#fff;border-radius:24px;overflow:hidden;box-shadow:var(--tis-shadow);transition:transform .35s var(--tis-ease),box-shadow .35s var(--tis-ease)}
-.sp-page-builder .tis-prog .sppb-addon-content:hover{transform:translateY(-6px);box-shadow:var(--tis-deep)}
-.sp-page-builder .tis-ppic{position:relative;margin:0;aspect-ratio:16/8;overflow:hidden}
-.sp-page-builder .tis-ppic::after{content:"";position:absolute;inset:auto 0 0;height:46%;background:linear-gradient(180deg,transparent,rgba(16,48,79,.55))}
-.sp-page-builder .tis-ppic img{width:100%;height:100%;object-fit:cover;transition:transform .8s var(--tis-ease)}
-.sp-page-builder .tis-prog .sppb-addon-content:hover .tis-ppic img{transform:scale(1.05)}
-.sp-page-builder .tis-pbody{display:flex;flex-direction:column;flex:1;padding:28px 30px 22px}
-.sp-page-builder .tis-prog-big .tis-pbody{position:relative;margin-top:-46px;margin-inline:18px;background:#fff;border-radius:20px 20px 0 0;padding-top:26px}
-.sp-page-builder .tis-prog .tis-tag{align-self:flex-start;padding:5px 12px;border-radius:99px;background:var(--tis-tint);color:var(--tis-green);font-size:13px;font-weight:500}
-.sp-page-builder .tis-prog h3{margin-top:12px;font-size:clamp(22px,2vw,28px)}
-.sp-page-builder .tis-pbody>p:not(.tis-tag){margin-top:8px;font-size:16px}
-.sp-page-builder .tis-steps{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:18px 0 0;padding:0;list-style:none}
-.sp-page-builder .tis-steps li{display:flex;align-items:center;gap:8px;padding:8px 14px;border-radius:12px;background:var(--tis-navy);color:#fff;font-size:14px;font-weight:500}
-.sp-page-builder .tis-steps li:not(:last-child)::after{content:"\f061";font-family:"Font Awesome 6 Free";font-weight:900;font-size:11px;color:var(--tis-gold);margin-left:8px}
-.sp-page-builder .tis-prog ul{margin-top:auto;padding-top:18px}
-.sp-page-builder .tis-prog li a{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:48px;border-top:1px solid #e3e8ef;color:var(--tis-green);font-weight:500;font-size:15px}
-.sp-page-builder .tis-prog li a::after{font-family:"Font Awesome 6 Free";font-weight:900;content:"\f061";font-size:12px;transition:transform .25s}
-.sp-page-builder .tis-prog li a:hover::after{transform:translateX(4px)}
-/* the two smaller cards: a large icon on the left, gold rule on top */
-.sp-page-builder :is(.tis-prog-map,.tis-prog-delf) .sppb-addon-content{flex-direction:row;border-top:4px solid var(--tis-gold)}
-.sp-page-builder :is(.tis-prog-map,.tis-prog-delf) .sppb-addon-content::before{flex:0 0 auto;display:grid;place-items:center;width:64px;height:64px;margin:28px 0 0 28px;border-radius:18px;background:var(--tis-navy);color:var(--tis-gold);font:900 24px/1 "Font Awesome 6 Free"}
-.sp-page-builder .tis-prog-map .sppb-addon-content::before{content:"\f201"}
-.sp-page-builder .tis-prog-delf .sppb-addon-content::before{content:"\f1ab"}
-.sp-page-builder :is(.tis-prog-map,.tis-prog-delf) .tis-pbody{padding-left:22px}
+/* ===== 6 ADMISSIONS INFORMATION: a five-step path on the left; the Admission Office card and policy tiles on the right ===== */
+.sp-page-builder .sppb-section.tis-r-ainfo{background:radial-gradient(circle at 1px 1px,rgba(23,66,111,.09) 1px,transparent 0) 0 0/22px 22px,linear-gradient(180deg,#fff,var(--tis-soft))}
+.sp-page-builder .tis-r-ainfo .sppb-column-addons{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);grid-template-areas:"head head" "path office" "path tiles";grid-template-rows:auto auto 1fr;column-gap:48px;row-gap:24px;align-items:start}
+.sp-page-builder .tis-r-ainfo .sppb-addon-wrapper:has(.tis-head){grid-area:head}
+.sp-page-builder .tis-r-ainfo .sppb-addon-wrapper:has(.tis-path){grid-area:path}
+.sp-page-builder .tis-r-ainfo .sppb-addon-wrapper:has(.tis-office){grid-area:office}
+.sp-page-builder .tis-r-ainfo .sppb-addon-wrapper:has(.tis-tiles){grid-area:tiles}
+.sp-page-builder .tis-r-ainfo .tis-head .sppb-addon-content{padding-bottom:16px}
+/* the path: numbered stops on a green-to-gold line */
+.sp-page-builder .tis-path ol{position:relative;list-style:none;margin:0;padding:0;counter-reset:tis-step}
+.sp-page-builder .tis-path ol::before{content:"";position:absolute;left:27px;top:28px;bottom:28px;width:3px;border-radius:3px;background:linear-gradient(180deg,var(--tis-green),var(--tis-gold))}
+.sp-page-builder .tis-path li{position:relative;counter-increment:tis-step;padding:22px 24px 22px 0;margin-left:84px;margin-bottom:16px;background:#fff;border-radius:20px;box-shadow:var(--tis-shadow);padding-left:26px;transition:transform .35s var(--tis-ease),box-shadow .35s var(--tis-ease)}
+.sp-page-builder .tis-path li:last-child{margin-bottom:0}
+.sp-page-builder .tis-path li:hover{transform:translateX(6px);box-shadow:var(--tis-deep)}
+.sp-page-builder .tis-path li::before{content:counter(tis-step,decimal-leading-zero);position:absolute;left:-84px;top:50%;transform:translateY(-50%);display:grid;place-items:center;width:58px;height:58px;border-radius:50%;background:var(--tis-navy);color:var(--tis-gold);font:800 18px/1 Roboto,sans-serif;box-shadow:0 0 0 6px #fff,0 8px 18px rgba(16,48,79,.2)}
+.sp-page-builder .tis-path li::after{content:"";position:absolute;left:-12px;top:50%;width:14px;height:14px;background:#fff;transform:translateY(-50%) rotate(45deg);border-radius:2px}
+.sp-page-builder .tis-path h3{font-size:clamp(19px,1.6vw,22px)}
+.sp-page-builder .tis-path li>p{margin-top:6px;font-size:15.5px}
+.sp-page-builder .tis-path .tis-plink a{display:inline-flex;align-items:center;gap:8px;min-height:44px;color:var(--tis-green);font-weight:600}
+.sp-page-builder .tis-path .tis-plink a::after{content:"\f061";font-family:"Font Awesome 6 Free";font-weight:900;font-size:12px;transition:transform .25s}
+.sp-page-builder .tis-path .tis-plink a:hover::after{transform:translateX(4px)}
+/* the Admission Office card */
+.sp-page-builder .tis-office .sppb-addon-content{position:relative;overflow:hidden;padding:32px 30px;border-radius:24px;background:linear-gradient(140deg,var(--tis-green),#1f4f33);color:rgba(255,255,255,.88);box-shadow:var(--tis-deep)}
+.sp-page-builder .tis-office .sppb-addon-content::before{content:"\f017";position:absolute;right:-26px;top:-30px;font:900 170px/1 "Font Awesome 6 Free";color:rgba(255,255,255,.07);pointer-events:none}
+.sp-page-builder .tis-office .tis-k{color:var(--tis-gold)}
+.sp-page-builder .tis-office h3{margin-top:8px;color:#fff;font-size:clamp(22px,2vw,28px)}
+.sp-page-builder .tis-office ul{list-style:none;margin:18px 0 0;padding:0}
+.sp-page-builder .tis-office li{position:relative;padding:12px 0 12px 44px;border-top:1px solid rgba(255,255,255,.16);font-size:15px;line-height:1.5}
+.sp-page-builder .tis-office li::before{position:absolute;left:0;top:12px;display:grid;place-items:center;width:32px;height:32px;border-radius:10px;background:rgba(255,255,255,.12);color:var(--tis-gold);font:900 14px/1 "Font Awesome 6 Free"}
+.sp-page-builder .tis-office li:nth-child(1)::before{content:"\f017"}
+.sp-page-builder .tis-office li:nth-child(2)::before{content:"\f095"}
+.sp-page-builder .tis-office li strong{display:block;color:#fff;font-weight:600}
+.sp-page-builder .tis-office li a{color:#fff;text-decoration:underline;text-underline-offset:3px}
+.sp-page-builder [class*="tis-r-"] .tis-office .tis-btns{margin-top:18px}
+.sp-page-builder [class*="tis-r-"] .tis-office .tis-btns a{background:var(--tis-gold);border-color:var(--tis-gold);color:var(--tis-navy-d)}
+.sp-page-builder [class*="tis-r-"] .tis-office .tis-btns a:hover{background:#fff;border-color:#fff;color:var(--tis-navy)}
+/* policy tiles */
+.sp-page-builder .tis-tiles ul{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;list-style:none;margin:0;padding:0}
+.sp-page-builder .tis-tiles a{display:flex;align-items:center;gap:12px;min-height:64px;padding:10px 14px;border-radius:16px;background:#fff;box-shadow:0 6px 18px rgba(23,66,111,.08);color:var(--tis-navy);font-weight:600;font-size:15px;transition:transform .3s var(--tis-ease),background .3s,color .3s}
+.sp-page-builder .tis-tiles a::before{flex:none;display:grid;place-items:center;width:40px;height:40px;border-radius:12px;background:var(--tis-tint);color:var(--tis-green);font:900 16px/1 "Font Awesome 6 Free";transition:background .3s,color .3s}
+.sp-page-builder .tis-tiles a:hover{transform:translateY(-3px);background:var(--tis-navy);color:#fff}
+.sp-page-builder .tis-tiles a:hover::before{background:rgba(255,255,255,.12);color:var(--tis-gold)}
+.sp-page-builder .tis-tiles li:nth-child(1) a::before{content:"\f15c"}
+.sp-page-builder .tis-tiles li:nth-child(2) a::before{content:"\f53a"}
+.sp-page-builder .tis-tiles li:nth-child(3) a::before{content:"\f09d"}
+.sp-page-builder .tis-tiles li:nth-child(4) a::before{content:"\f2f5"}
+.sp-page-builder .tis-tiles li:nth-child(5) a::before{content:"\f207"}
+.sp-page-builder .tis-tiles li:nth-child(6) a::before{content:"\f059"}
 /* ===== accreditation logos: a moving strip at the end of the news section ===== */
 .sp-page-builder .tis-marq .sppb-addon-content{margin:0 calc(50% - 50vw);position:relative}
 .sp-page-builder .tis-marq .tis-win{overflow:hidden;-webkit-mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent);mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent)}
@@ -223,12 +241,15 @@ body #sp-main-body{padding-top:0}
 .sp-page-builder .tis-marq li:nth-child(9){--x:1183;--y:256;--w:317;--h:280;--lh:84px}
 
 /* ===== 8 ADMISSIONS (version 3 layout): a photo in the film's place, a tilted photo hanging below it, the enquiry card overlapping ===== */
-/* one portrait photo (4:5), its right edge tucked under the Admissions card */
-.sp-page-builder .tis-pic .sppb-addon-content{position:relative;width:min(100%,480px);margin:0 -90px 0 auto;border-radius:28px;overflow:hidden;box-shadow:var(--tis-deep)}
-.sp-page-builder .tis-pic p{margin:0}
-.sp-page-builder .tis-pic img{display:block;width:100%;height:auto;aspect-ratio:3/4;object-fit:cover;object-position:6% 50%;transition:transform 1.2s var(--tis-ease)}
-.sp-page-builder .tis-pic .sppb-addon-content:hover img{transform:scale(1.04)}
-.sp-page-builder .tis-pic .sppb-addon-content::after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,rgba(16,48,79,.35),rgba(16,48,79,0) 60%);pointer-events:none}
+/* one portrait photo (3:4) with a gold offset frame, a dotted green block behind it and a floating reply-time chip; its right edge tucks under the Admissions card */
+.sp-page-builder .tis-pic .sppb-addon-content{position:relative;width:min(100%,440px);margin:0 -70px 0 auto;padding:0 0 28px 28px}
+.sp-page-builder .tis-pic .sppb-addon-content::before{content:"";position:absolute;left:0;bottom:0;width:62%;height:58%;border-radius:24px;background:radial-gradient(circle at 2px 2px,var(--tis-green) 2px,transparent 0) 0 0/16px 16px;opacity:.35}
+.sp-page-builder .tis-pframe{position:relative;margin:0}
+.sp-page-builder .tis-pframe::before{content:"";position:absolute;inset:-16px 16px 16px -16px;border:3px solid var(--tis-gold);border-radius:30px;z-index:0}
+.sp-page-builder .tis-pframe img{position:relative;z-index:1;display:block;width:100%;height:auto;aspect-ratio:3/4;object-fit:cover;object-position:50% 30%;border-radius:28px;box-shadow:var(--tis-deep)}
+.sp-page-builder .tis-chip{position:absolute;z-index:2;left:0;bottom:56px;display:flex;flex-direction:column;padding:14px 18px 14px 62px;border-radius:18px;background:#fff;box-shadow:var(--tis-deep);color:var(--tis-text);font-size:14px;line-height:1.35;max-width:240px}
+.sp-page-builder .tis-chip::before{content:"\f4ad";position:absolute;left:14px;top:50%;transform:translateY(-50%);display:grid;place-items:center;width:36px;height:36px;border-radius:12px;background:var(--tis-green);color:#fff;font:900 15px/1 "Font Awesome 6 Free"}
+.sp-page-builder .tis-chip strong{color:var(--tis-navy);font-size:17px;font-weight:700}
 .sp-page-builder .tis-r-admit [id^=column-wrap-id]:last-child .sppb-column{z-index:3}
 
 
@@ -270,6 +291,9 @@ body #sp-main-body{padding-top:0}
  .sp-page-builder .tis-quick a::before{font-size:20px}
 }
 @media (max-width:991px){
+ .sp-page-builder .tis-pic .sppb-addon-content{width:min(100%,420px);margin:0 auto}
+ .sp-page-builder .tis-chip{bottom:110px}
+ .sp-page-builder .tis-r-ainfo .sppb-column-addons{grid-template-columns:1fr;grid-template-areas:"head" "path" "office" "tiles"}
  .sp-page-builder .tis-shot .sppb-addon-content{--tis-slant:100vw}
  .sp-page-builder .tis-head .sppb-addon-content{grid-template-columns:1fr}
  .sp-page-builder .tis-head .sppb-addon-content> p:not(.tis-k){grid-column:1;grid-row:auto;margin-top:14px}
@@ -288,15 +312,15 @@ body #sp-main-body{padding-top:0}
  .sp-page-builder .tis-shot .sppb-addon-content{position:relative;top:auto;width:auto;height:min(80vw,460px);margin:0 0 40px calc(-1 * max(15px,(100vw - 720px)/2 + 15px));bottom:auto}
  .sp-page-builder .tis-why .sppb-addon-content{padding-left:0}
  .sp-page-builder .tis-figs .sppb-addon-content{margin-left:0}
- .sp-page-builder .tis-pic .sppb-addon-content{width:100%;margin:0;border-radius:28px}
  .sp-page-builder .tis-admit .sppb-addon-content{margin:-70px 14px 0;position:relative}
 }
 @media (max-width:767px){
- .sp-page-builder .tis-r-prog .sppb-column-addons{grid-template-columns:1fr;gap:18px}
- .sp-page-builder .tis-pbody{padding:24px 22px 18px}
- .sp-page-builder .tis-prog-big .tis-pbody{margin-inline:12px}
- .sp-page-builder :is(.tis-prog-map,.tis-prog-delf) .sppb-addon-content::before{width:52px;height:52px;margin:24px 0 0 20px;font-size:20px}
- .sp-page-builder :is(.tis-prog-map,.tis-prog-delf) .tis-pbody{padding-left:16px}
+ .sp-page-builder .tis-pic .sppb-addon-content{width:calc(100% - 16px);margin:16px 0 0 auto;padding:0 0 22px 22px}
+ .sp-page-builder .tis-chip{bottom:110px;padding:12px 14px 12px 56px}
+ .sp-page-builder .tis-path ol::before{left:21px}
+ .sp-page-builder .tis-path li{margin-left:62px;padding:18px 18px 18px 20px}
+ .sp-page-builder .tis-path li::before{left:-62px;width:44px;height:44px;font-size:15px}
+ .sp-page-builder .tis-tiles ul{grid-template-columns:1fr}
  .sp-page-builder .tis-quick ul{grid-template-columns:1fr 1fr}
  .sp-page-builder .tis-quick li:nth-child(n){grid-column:auto}
  .sp-page-builder .tis-quick li:first-child{grid-column:1 / -1}

@@ -26,6 +26,9 @@ Version 4 is version 3 revised to the school's feedback. The JSON has not been i
 | Move Why Choose T.I.S. a little down; remove the slider pause button | Why now starts further below the green ribbon (more space above the photo and text). The ribbon's pause button is removed. |
 | Top image angle like the slider | The Why Choose T.I.S. photo now has a slanted top edge at the same 2° angle as the green ribbon, so the two run parallel. On phones and tablets the photo sits directly under the ribbon. |
 | 25+ years badge in the site blue | The Who We Are badge is now navy (#17426f) with a gold "25+" and white text (previously gold). |
+| 25+ in green | The Who We Are badge is now green (#2b6843) with a gold "25+" and white text. |
+| Replace Academic Programmes with Admissions information | New section "Your path to T.I.S." on a light dotted background. Left: five numbered steps on a green-to-gold line (make an enquiry, visit and meet us, apply online, entrance assessment and interview, evaluation and placement), each with its link where the site has one. Right: a green Admission Office card (Sunday to Thursday, 8:00 a.m. to 3:00 p.m.; +966 12 639 2400 or +966 12 698 6400, extension 313; Register Now) and six icon tiles: Admission Policy, Tuition Fees, Payment Policy, Withdrawal Policy, Transportation, FAQ. All wording is taken from the tis.edu.sa Admission Policy, Entrance Exam, Make an Enquiry and Transportation pages; all seven new links returned HTTP 200. The programme links (Checkpoint, IGCSE, American, MAP, DELF) remain in the site menu. |
+| Admissions: replace the left image, portrait, good design | New portrait photo (the pupil in the whale hat, `about-58`, natively portrait). It has a gold offset frame, a dotted green block behind it and a floating white chip, "Within a day: Expect a reply to your enquiry" (from the Make an Enquiry page). |
 
 ## Accreditation logos
 The site has no separate logo files, so the strip uses the existing banner `images/about/accreditation.jpg`. Each card shows just one logo from that image (CSS cropping), so no new files are needed.
@@ -50,7 +53,7 @@ To reach 10 or more, upload separate logo files and I will switch the strip to t
 3. Green ribbon
 4. Why Choose T.I.S.
 5. Our Educational Journey
-6. Academic Programmes
+6. Admissions Information (replaces Academic Programmes)
 7. News and achievements
 8. Admissions
 9. Accreditation logos (moving strip)
@@ -91,3 +94,7 @@ On this page only, the header is almost transparent over the hero, and frosted n
 ## Accessibility note: moving content without a pause button
 
 At your request the pause buttons on the green ribbon and the logo strip are removed. WCAG 2.2 criterion 2.2.2 (Pause, Stop, Hide) asks for a way to pause anything that moves automatically for more than five seconds, so the page no longer fully meets AA here. What remains: both strips pause while the mouse is over them, the logo strip also pauses while a logo has keyboard focus, and both stop completely for visitors who have "reduce motion" turned on. If AA conformance is required (for example by policy), restore the pause buttons.
+
+## Content to confirm (Admissions information)
+
+The telephone numbers, office hours and extension 313 are copied from the Admission Policy page. Please confirm they are current. The "Tuition Fees" link goes to the site's Tuition Fees page, which currently shows an enquiry form rather than a fee table.
