@@ -196,14 +196,16 @@ body #sp-main-body{padding-top:0}
 .sp-page-builder .tis-r-ainfo .sppb-addon-wrapper:has(.tis-path){grid-area:path}
 .sp-page-builder .tis-r-ainfo .sppb-addon-wrapper:has(.tis-office){grid-area:office}
 .sp-page-builder .tis-r-ainfo .sppb-addon-wrapper:has(.tis-tiles){grid-area:tiles}
-.sp-page-builder .tis-r-ainfo .sppb-addon-wrapper:has(.tis-apic){grid-area:pic;align-self:start}
+.sp-page-builder .tis-r-ainfo .sppb-addon-wrapper:has(.tis-apic){grid-area:pic;align-self:stretch}
+/* the photo fills the space down to the bottom of step 5 */
+.sp-page-builder .tis-r-ainfo .sppb-addon-wrapper:has(.tis-apic)>.clearfix,.sp-page-builder .tis-apic,.sp-page-builder .tis-apic .sppb-addon-content,.sp-page-builder .tis-apic p:first-child{height:100%}
 .sp-page-builder .tis-apic .sppb-addon-content{position:relative;border-radius:24px;overflow:hidden;box-shadow:var(--tis-shadow)}
 .sp-page-builder .tis-apic .sppb-addon-content::after{content:"";position:absolute;left:0;right:0;bottom:0;height:6px;background:linear-gradient(90deg,var(--tis-green),var(--tis-gold))}
 .sp-page-builder .tis-apic p{margin:0}
 .sp-page-builder .tis-apic .tis-acap{position:absolute;left:14px;bottom:18px;display:flex;flex-direction:column;padding:10px 14px 10px 50px;border-radius:14px;background:rgba(255,255,255,.94);box-shadow:var(--tis-shadow);font-size:13px;line-height:1.35;color:var(--tis-text)}
 .sp-page-builder .tis-apic .tis-acap::before{content:"\f3c5";position:absolute;left:12px;top:50%;transform:translateY(-50%);display:grid;place-items:center;width:28px;height:28px;border-radius:9px;background:var(--tis-green);color:#fff;font:900 13px/1 "Font Awesome 6 Free"}
 .sp-page-builder .tis-apic .tis-acap strong{color:var(--tis-navy);font-size:15px}
-.sp-page-builder .tis-apic img{display:block;width:100%;height:190px;object-fit:cover;object-position:0% 40%;transition:transform 1s var(--tis-ease)}
+.sp-page-builder .tis-apic img{display:block;width:100%;height:100%;min-height:190px;object-fit:cover;object-position:0% 40%;transition:transform 1s var(--tis-ease)}
 .sp-page-builder .tis-apic .sppb-addon-content:hover img{transform:scale(1.04)}
 .sp-page-builder .tis-r-ainfo .tis-head .sppb-addon-content{padding-bottom:16px}
 /* the path: numbered stops on a green-to-gold line */

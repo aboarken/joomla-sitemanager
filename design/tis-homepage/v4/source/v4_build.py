@@ -55,7 +55,7 @@ S.append(section('ainfo','12',[column('ainfo-c',W12,[
  tb('ainfo-office','tis-office','<p class="tis-k">Admission Office</p><h3>We would love to meet you</h3><ul><li><strong>Sunday to Thursday</strong> 8:00 a.m. to 3:00 p.m., throughout the school year</li><li><strong>Telephone</strong> <a href="tel:+966126392400">+966 12 639 2400</a> or <a href="tel:+966126986400">+966 12 698 6400</a>, extension 313</li></ul>'+f'<p class="tis-btns">{lnk(URL["register"],"Register Now")}</p>'),
  tb('ainfo-tiles','tis-tiles','<p class="tis-sr">Admissions policies and information</p><ul>'+''.join(f'<li>{lnk(u,t)}</li>' for u,t in tiles)+'</ul>'),
  tb('ainfo-pic','tis-apic','<p>'+P(H('home-4.jpg'),'The Thamer International Schools building in Jeddah, home of the Admission Office')+'</p><p class="tis-acap"><strong>Visit us</strong> Meet our registrar or book a school tour</p>'),
-],'col-md-12')],'tis-r-ainfo',pad=R('110px 0px 110px 0px','100px 0px 100px 0px','88px 0px 88px 0px','72px 0px 72px 0px','64px 0px 64px 0px'),label='Admissions information'))
+],'col-md-12')],'tis-r-ainfo',pad=R('64px 0px 110px 0px','60px 0px 100px 0px','52px 0px 88px 0px','44px 0px 72px 0px','40px 0px 64px 0px'),label='Admissions information'))
 
 # 4 JOURNEY
 stages=[('Kindergarten','Early years',A('about-60'),'Kindergarten pupils playing with modelling dough with their teacher',URL['primary'],'A caring, playful start where our youngest learners build curiosity and confidence.'),
