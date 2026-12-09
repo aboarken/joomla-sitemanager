@@ -599,6 +599,76 @@ body #sp-main-body{padding-top:0}
  .sp-page-builder .tis-shot{height:780px!important;max-height:none!important}
 }
 
+/* ===== quick links: green underline on hover ===== */
+.sp-page-builder .tis-r-hero .tis-quick:hover .sppb-addon-content{box-shadow:inset 0 -3px 0 #3fae6a!important}
+
+/* ===== news: space between the cards and the buttons ===== */
+.sp-page-builder .sppb-section.tis-r-news .tis-news{margin-bottom:0!important}
+.sp-page-builder .tis-news .sppb-addon-article{margin-bottom:0!important}
+.sp-page-builder .tis-r-news .tis-bg .sppb-addon-content{margin-top:40px!important;flex-wrap:wrap;gap:10px}
+.sp-page-builder .tis-news .sppb-article-img-wrap{display:block;overflow:hidden}
+.sp-page-builder .tis-news .sppb-article-img-wrap img{transition:transform 1.2s var(--tis-ease)!important}
+.sp-page-builder .tis-news .sppb-addon-article:hover .sppb-article-img-wrap img{transform:scale(1.08)}
+
+/* ===== living images =====
+   Each photo sits in a clipping frame (the Image addon's own container). Inside it the photo
+   1. drifts very slowly (scale), 2. glides a little as the page scrolls (translate, where the
+   browser supports scroll timelines), 3. zooms slightly on hover (transform).
+   The three use different CSS properties, so they never fight each other. */
+.sp-page-builder [class*="tis-r-"] .tis-img .sppb-addon-single-image-container{overflow:hidden;position:relative}
+.sp-page-builder .tis-grid .tis-img .sppb-addon-single-image-container{border-radius:22px;box-shadow:var(--tis-shadow)}
+.sp-page-builder .tis-grid .tis-g1 .sppb-addon-single-image-container{border-radius:22px 22px 22px 90px}
+.sp-page-builder .tis-grid .tis-g2 .sppb-addon-single-image-container{border-radius:22px 90px 22px 22px}
+.sp-page-builder .tis-shot .sppb-addon-single-image-container{border-radius:24px;box-shadow:var(--tis-deep)}
+@media (min-width:992px){.sp-page-builder .tis-shot .sppb-addon-single-image-container{border-radius:0 40px 40px 0}}
+.sp-page-builder .tis-pic .sppb-addon-single-image-container{border-radius:28px;box-shadow:var(--tis-deep)}
+.sp-page-builder [class*="tis-r-"] .tis-img img{box-shadow:none!important;border-radius:0!important;will-change:scale,translate}
+.sp-page-builder .tis-stage .sppb-img-container{display:block;overflow:hidden}
+.sp-page-builder .tis-stage .sppb-img-container img{border-radius:0!important}
+
+@keyframes tis-drift{from{scale:1.05}to{scale:1.12}}
+@keyframes tis-drift-b{from{scale:1.12}to{scale:1.05}}
+@keyframes tis-glide{from{translate:0 -2.2%}to{translate:0 2.2%}}
+@keyframes tis-settle{from{scale:1.28}to{scale:1.05}}
+@keyframes tis-unveil{from{clip-path:inset(-80px -80px 100% -80px)}to{clip-path:inset(-80px)}}
+@keyframes tis-sheen{0%,72%{translate:-130% 0}100%{translate:230% 0}}
+
+@media (prefers-reduced-motion:no-preference){
+ /* slow drift */
+ .sp-page-builder [class*="tis-r-"] .tis-img img{animation:tis-drift 18s ease-in-out infinite alternate}
+ .sp-page-builder .tis-grid .tis-g2 img{animation:tis-drift-b 15s ease-in-out infinite alternate}
+ .sp-page-builder .tis-grid .tis-g3 img{animation:tis-drift 21s ease-in-out -6s infinite alternate}
+ .sp-page-builder .tis-shot img{animation-duration:24s}
+ .sp-page-builder .tis-apic img{animation:tis-drift-b 20s ease-in-out infinite alternate;transform-origin:20% 60%}
+ .sp-page-builder .tis-pic img{animation-duration:22s;transform-origin:70% 40%}
+ /* journey photos: settle as the card arrives, then drift, each at its own pace */
+ .sp-page-builder .tis-stage .sppb-img-container img{scale:1.05}
+ .sp-page-builder .tis-r-journey .sppb-wow.sppb-animated .tis-stage .sppb-img-container img,.sp-page-builder .tis-r-journey .sppb-wow.sppb-animated.tis-stage .sppb-img-container img,.sp-page-builder .tis-r-journey .sppb-animated .sppb-img-container img{animation:tis-settle 1.6s var(--tis-ease) both,tis-drift 16s ease-in-out 1.6s infinite alternate}
+ .sp-page-builder .tis-r-journey [id^=column-wrap-id]:nth-child(2) .sppb-animated .sppb-img-container img{animation-duration:1.6s,19s}
+ .sp-page-builder .tis-r-journey [id^=column-wrap-id]:nth-child(3) .sppb-animated .sppb-img-container img{animation-duration:1.6s,14s}
+ .sp-page-builder .tis-r-journey [id^=column-wrap-id]:nth-child(4) .sppb-animated .sppb-img-container img{animation-duration:1.6s,22s}
+ /* a soft light sweeps across the two large photos now and then */
+ .sp-page-builder .tis-shot .sppb-addon-single-image-container::after,.sp-page-builder .tis-pic .sppb-addon-single-image-container::after{content:"";position:absolute;top:0;bottom:0;left:0;width:45%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.22),transparent);translate:-130% 0;animation:tis-sheen 9s ease-in-out 2s infinite;pointer-events:none}
+ .sp-page-builder .tis-pic .sppb-addon-single-image-container::after{animation-delay:5s}
+ /* scroll-linked: photos glide inside their frames and the Who We Are tiles unveil as they enter */
+ @supports (animation-timeline:view()){
+  .sp-page-builder [class*="tis-r-"] .tis-img img{animation:tis-drift 18s ease-in-out infinite alternate,tis-glide linear both;animation-timeline:auto,view();animation-range:normal,cover 0% cover 100%}
+  .sp-page-builder .tis-grid .tis-g2 img{animation-name:tis-drift-b,tis-glide;animation-duration:15s,auto}
+  .sp-page-builder .tis-grid .tis-g3 img{animation-duration:21s,auto}
+  .sp-page-builder .tis-shot img{animation-duration:24s,auto}
+  .sp-page-builder .tis-apic img{animation-name:tis-drift-b,tis-glide;animation-duration:20s,auto}
+  .sp-page-builder .tis-pic img{animation-duration:22s,auto}
+  .sp-page-builder .tis-grid .tis-img .sppb-addon-single-image-container{animation:tis-unveil linear both;animation-timeline:view();animation-range:entry 0% entry 90%}
+  .sp-page-builder .tis-grid .tis-g2 .sppb-addon-single-image-container{animation-range:entry 20% cover 30%}
+  .sp-page-builder .tis-grid .tis-g3 .sppb-addon-single-image-container{animation-range:entry 10% cover 28%}
+ }
+}
+/* hover: a touch closer */
+.sp-page-builder [class*="tis-r-"] .tis-img img{transition:transform 1.2s var(--tis-ease)!important}
+.sp-page-builder [class*="tis-r-"] .tis-img:hover img{transform:scale(1.05)}
+.sp-page-builder .tis-stage .sppb-img-container img{transition:transform 1.2s var(--tis-ease)!important}
+.sp-page-builder .tis-stage:hover .sppb-img-container img{transform:scale(1.07)!important}
+
 /* ===== motion ===== */
 @keyframes tis-float{50%{transform:translateY(-8px)}}
 @media (prefers-reduced-motion:reduce){
