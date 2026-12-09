@@ -5,6 +5,9 @@ cache={}
 import os
 def data(name,maxw=1100):
     if name in cache: return cache[name]
+    if os.environ.get('ART'):  # online preview: ship the original photo files, untouched, next to the page
+        import shutil; src='web/img/'+name if os.path.exists('web/img/'+name) else 'site/'+name
+        os.makedirs('out/v4/art/img',exist_ok=True); shutil.copyfile(src,'out/v4/art/img/'+name); cache[name]='img/'+name; return cache[name]
     p='web/img/'+name if os.path.exists('web/img/'+name) else 'site/'+name; im=Image.open(p)
     if name.endswith(('.png','.gif')):
         im=im.convert('RGBA'); im.thumbnail((500,500)); b=io.BytesIO(); im.save(b,'PNG'); u='data:image/png;base64,'
@@ -70,4 +73,4 @@ doc=f'''<!DOCTYPE html><html lang="en-GB"><head><meta charset="utf-8"><meta name
 <div class="mock-note">Preview built from the JSON (version 4). The header here is a stand-in for the Helix header, with the page CSS making it transparent; news cards are placeholders that the Articles addon fills on the site.</div>
 <div class="mock-foot">Existing Helix Ultimate footer (unchanged)</div>
 </body></html>'''
-open('out/v4/tis-homepage-preview.html','w').write(doc); print('preview bytes',len(doc))
+open('out/v4/art/raw.html' if os.environ.get('ART') else 'out/v4/tis-homepage-preview.html','w').write(doc); print('preview bytes',len(doc))
