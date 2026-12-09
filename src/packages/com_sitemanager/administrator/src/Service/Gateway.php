@@ -104,6 +104,14 @@ class Gateway
             return false;
         }
 
+        if (Permissions::kind($def->feature) === 'actions' && !$this->allowsItem($ctx, $def->feature, $def->write ? Features::WRITE : Features::READ, $def->name)) {
+            return false;
+        }
+
+        if ($def->item !== null && !$this->allowsItem($ctx, $def->feature, $def->write ? Features::WRITE : Features::READ, $def->item)) {
+            return false;
+        }
+
         if ($def->available !== null) {
             try {
                 return (bool) ($def->available)($ctx);
@@ -314,6 +322,16 @@ class Gateway
 
         if (!$this->allows($ctx, $def->feature, $def->write ? Features::WRITE : Features::READ)) {
             $this->refusePermission($ctx, $def->feature);
+        }
+
+        // Permissions limited to chosen tools
+        if (Permissions::kind($def->feature) === 'actions') {
+            $this->requireItem($ctx, $def->feature, $def->write ? Features::WRITE : Features::READ, $def->name);
+        }
+
+        // Actions that belong to one fixed item of the list (e.g. Tags, Access levels)
+        if ($def->item !== null) {
+            $this->requireItem($ctx, $def->feature, $def->write ? Features::WRITE : Features::READ, $def->item);
         }
 
         if ($def->available !== null && !($def->available)($ctx)) {

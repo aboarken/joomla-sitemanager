@@ -196,6 +196,33 @@ final class GatewayTest extends TestCase
         }
     }
 
+    public function testPermissionsLimitedToChosenTools(): void
+    {
+        $item = new class () implements \Aboarken\Component\Sitemanager\Administrator\Service\ActionProviderInterface {
+            public function actions(): array
+            {
+                return [new \Aboarken\Component\Sitemanager\Administrator\Service\ActionDefinition('notes_list', 'users', false, 'GET', 'users/notes', 'Notes', [], [], static fn () => ['notes' => []], item: 'notes')];
+            }
+        };
+        $s = TestServices::make([], [new FakeActions(['redirects']), $item]);
+        $s->enable(['redirects' => Features::WRITE, 'users' => Features::READ], [8], ['redirects' => ['redirects_get'], 'users' => ['2']]);
+        $ctx = TestServices::context();
+        $g   = $s->gateway();
+
+        self::assertSame(200, $g->run('redirects_get', [], $ctx)->status);
+        self::assertSame('outside_permission', $g->run('redirects_set', ['value' => 'x'], $ctx)->body['error']['code']);
+        self::assertSame('outside_permission', $g->run('notes_list', [], $ctx)->body['error']['code']);
+
+        $listed = array_map(static fn ($d) => $d->name, array_values(array_filter($s->catalog()->all(), static fn ($d) => $g->isListed($d, $ctx))));
+        self::assertContains('redirects_get', $listed);
+        self::assertNotContains('redirects_set', $listed);
+        self::assertNotContains('notes_list', $listed);
+
+        // Ticking "User notes" makes the notes tools usable
+        $s->enable(['users' => Features::READ], [8], ['users' => ['2', 'notes']]);
+        self::assertSame(200, $s->gateway()->run('notes_list', [], $ctx)->status);
+    }
+
     public function testRateLimit(): void
     {
         $s = TestServices::make(['rate_limit' => 2], [$this->fake]);

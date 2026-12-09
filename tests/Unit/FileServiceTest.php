@@ -97,6 +97,61 @@ final class FileServiceTest extends TestCase
         self::assertSame('templates/cassiopeia/a.css', $this->fs->resolve($this->ctx, 'templates/cassiopeia/a.css', 'templates', true)['rel']);
     }
 
+    public function testPhpFilesFollowTheChosenFolders(): void
+    {
+        // PHP files: Read and write, but only inside templates/cassiopeia/html (and the folders in it)
+        $this->s->enable(['files' => Features::WRITE, 'php' => Features::WRITE, 'templates' => Features::OFF, 'wholesite' => Features::OFF], [8], ['php' => ['templates/cassiopeia/html']]);
+        mkdir($this->root . '/templates/cassiopeia/html/com_content', 0777, true);
+
+        $this->fs->writeFile($this->ctx, 'templates/cassiopeia/html/com_content/ok.php', 'files', '<?php echo 1;');
+        self::assertFileExists($this->root . '/templates/cassiopeia/html/com_content/ok.php');
+
+        // Next to the chosen folder: PHP-type files are refused, other files are not
+        $this->refused(fn () => $this->fs->writeFile($this->ctx, 'templates/cassiopeia/index.php', 'files', '<?php echo 1;'), 'type_php');
+        self::assertFileDoesNotExist($this->root . '/templates/cassiopeia/index.php');
+        $this->fs->writeFile($this->ctx, 'templates/cassiopeia/a.css', 'files', 'a{}');
+
+        // Through the PHP tools too
+        $this->refused(fn () => $this->fs->resolve($this->ctx, 'templates/cassiopeia/index.php', 'php', false), 'outside_permission');
+        self::assertSame('templates/cassiopeia/html/x.php', $this->fs->resolve($this->ctx, 'templates/cassiopeia/html/x.php', 'php', true)['rel']);
+    }
+
+    public function testPhpFilesCannotBeCopiedOutOfANonChosenFolder(): void
+    {
+        // PHP files only in images/; the whole site may be read and written
+        mkdir($this->root . '/cli/sub', 0777, true);
+        file_put_contents($this->root . '/cli/sub/secret.php', '<?php echo 1;');
+        $this->s->enable(['files' => Features::WRITE, 'php' => Features::WRITE, 'wholesite' => Features::WRITE, 'templates' => Features::OFF], [8], ['php' => ['images']]);
+
+        $this->refused(fn () => $this->fs->copy($this->ctx, 'cli/sub', 'images/sub', 'files', true), 'type_php');
+        self::assertFileDoesNotExist($this->root . '/images/sub/secret.php');
+        $this->refused(fn () => $this->fs->move($this->ctx, 'cli/sub', 'images/sub', 'files', true), 'type_php');
+        self::assertFileExists($this->root . '/cli/sub/secret.php');
+    }
+
+    public function testWholeSiteFollowsTheChosenFolders(): void
+    {
+        mkdir($this->root . '/cli');
+        file_put_contents($this->root . '/cli/a.txt', 'a');
+        file_put_contents($this->root . '/robots.txt', 'r');
+
+        $this->s->enable(['files' => Features::READ, 'wholesite' => Features::READ, 'templates' => Features::OFF, 'php' => Features::OFF], [8], ['wholesite' => ['cli']]);
+
+        self::assertSame('a', $this->fs->readFile($this->ctx, 'cli/a.txt', 'files', 'utf8')['content']);
+        $this->refused(fn () => $this->fs->readFile($this->ctx, 'robots.txt', 'files', 'utf8'), 'outside_permission');
+        $this->refused(fn () => $this->fs->resolve($this->ctx, 'administrator/language/en-GB/com_sitemanager.ini', 'files', false), 'outside_permission');
+
+        // The allowed areas (here images/) are not limited by this list
+        self::assertSame('images/x.png', $this->fs->resolve($this->ctx, 'images/x.png', 'files', false)['rel']);
+
+        // "/" is only the files directly in the main folder; the whole tree needs every folder
+        $this->s->enable(['wholesite' => Features::READ], [8], ['wholesite' => ['/']]);
+        self::assertSame('r', $this->fs->readFile($this->ctx, 'robots.txt', 'files', 'utf8')['content']);
+        $this->refused(fn () => $this->fs->readFile($this->ctx, 'cli/a.txt', 'files', 'utf8'), 'outside_permission');
+        $this->refused(fn () => $this->fs->listFolder($this->ctx, '', 'files', true), 'outside_permission');
+        self::assertNotEmpty($this->fs->listFolder($this->ctx, '', 'files', false)['items']);
+    }
+
     // ------------------------------------------------------------------ configuration.php
 
     public function testConfigurationIsMaskedAndCannotBeCopied(): void

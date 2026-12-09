@@ -13,6 +13,7 @@ namespace Aboarken\Component\Sitemanager\Administrator\Service\Actions;
 \defined('_JEXEC') or die;
 use Aboarken\Component\Sitemanager\Administrator\Service\ApiException;
 use Aboarken\Component\Sitemanager\Administrator\Service\Context;
+use Aboarken\Component\Sitemanager\Administrator\Service\Features;
 use Aboarken\Component\Sitemanager\Administrator\Service\Lang;
 use Aboarken\Component\Sitemanager\Administrator\Service\Schema as S;
 use Joomla\CMS\Cache\CacheControllerFactoryInterface;
@@ -49,6 +50,18 @@ final class CacheActions extends AbstractActions
         return $client === 'both' || $client === '' ? $bases : array_intersect_key($bases, [$client => 1]);
     }
 
+    /**
+     * The cache folders of the client(s) the user's "Limited to" choice reaches.
+     *
+     * @return array<string, string>
+     */
+    private function reachable(Context $ctx, int $mode, string $client): array
+    {
+        $gateway = $this->services->gateway();
+
+        return array_filter($this->bases($client), static fn ($base, $c) => $gateway->allowsItem($ctx, 'cache', $mode, $c), ARRAY_FILTER_USE_BOTH);
+    }
+
     private function controller(string $base): object
     {
         $app = Factory::getApplication();
@@ -67,7 +80,7 @@ final class CacheActions extends AbstractActions
     {
         $out = [];
 
-        foreach ($this->bases((string) ($p['client'] ?? 'both')) as $client => $base) {
+        foreach ($this->reachable($ctx, Features::READ, (string) ($p['client'] ?? 'both')) as $client => $base) {
             $groups = [];
 
             try {
@@ -87,8 +100,10 @@ final class CacheActions extends AbstractActions
 
         $builders = [];
 
-        foreach ($this->services->pageBuilders()->detected() as $adapter) {
-            $builders[] = ['id' => $adapter->id(), 'name' => $adapter->name()];
+        if ($this->services->gateway()->allowsItem($ctx, 'cache', Features::READ, 'page_builders')) {
+            foreach ($this->services->pageBuilders()->detected() as $adapter) {
+                $builders[] = ['id' => $adapter->id(), 'name' => $adapter->name()];
+            }
         }
 
         return ['handler' => (string) Factory::getApplication()->get('cache_handler', 'file'), 'caching' => (int) Factory::getApplication()->get('caching'), 'groups' => $out, 'page_builders' => $builders];
@@ -107,9 +122,22 @@ final class CacheActions extends AbstractActions
             throw ApiException::badRequest('COM_SITEMANAGER_ERR_PARAM_TYPE', 'group', 'string');
         }
 
-        $result = ['cleared' => [], 'page_builders' => []];
+        $result  = ['cleared' => [], 'page_builders' => []];
+        $client  = (string) ($p['client'] ?? 'both');
+        $gateway = $this->services->gateway();
 
-        foreach ($this->bases((string) ($p['client'] ?? 'both')) as $client => $base) {
+        // "Limited to": a named client must be chosen; "both" clears the chosen ones
+        if ($client === 'site' || $client === 'administrator') {
+            $gateway->requireItem($ctx, 'cache', Features::WRITE, $client);
+        }
+
+        $bases = $this->reachable($ctx, Features::WRITE, $client);
+
+        if (!$bases && !($builders && $group === '' && $gateway->allowsItem($ctx, 'cache', Features::WRITE, 'page_builders'))) {
+            $gateway->requireItem($ctx, 'cache', Features::WRITE, 'site');
+        }
+
+        foreach ($bases as $client => $base) {
             if ($ctx->dryRun) {
                 $result['cleared'][$client] = $expired ? 'expired entries' : ($group === '' ? 'all groups' : $group);
                 continue;
@@ -144,7 +172,7 @@ final class CacheActions extends AbstractActions
             }
         }
 
-        if ($builders && $group === '') {
+        if ($builders && $group === '' && $gateway->allowsItem($ctx, 'cache', Features::WRITE, 'page_builders')) {
             foreach ($this->services->pageBuilders()->detected() as $adapter) {
                 $result['page_builders'][$adapter->id()] = $ctx->dryRun ? 'would clear' : $adapter->clearCache();
             }

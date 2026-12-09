@@ -12,6 +12,7 @@ namespace Aboarken\Component\Sitemanager\Administrator\Service\Actions;
 
 \defined('_JEXEC') or die;
 use Aboarken\Component\Sitemanager\Administrator\Service\Context;
+use Aboarken\Component\Sitemanager\Administrator\Service\Features;
 use Aboarken\Component\Sitemanager\Administrator\Service\Schema as S;
 use Aboarken\Component\Sitemanager\Administrator\Service\Security\PathGuard;
 use Joomla\CMS\Factory;
@@ -41,6 +42,14 @@ final class SiteInfoActions extends AbstractActions
     {
         $section  = (string) ($p['section'] ?? '');
         $sections = $section !== '' ? [$section] : array_diff(self::SECTIONS, ['phpinfo']);
+        $gateway  = $this->services->gateway();
+
+        // "Limited to": only the chosen sections
+        if ($section !== '') {
+            $gateway->requireItem($ctx, 'siteinfo', Features::READ, $section);
+        }
+
+        $sections = array_values(array_filter($sections, static fn ($s) => $gateway->allowsItem($ctx, 'siteinfo', Features::READ, $s)));
         $out      = [];
 
         /** @var \Joomla\Component\Admin\Administrator\Model\SysinfoModel $model */

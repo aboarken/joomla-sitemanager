@@ -67,12 +67,17 @@ final class ConsoleActions extends AbstractActions
         $out      = [];
 
         foreach ($this->allowed() as $command) {
+            // "Limited to": only the chosen commands
+            if (!$this->services->gateway()->allowsItem($ctx, 'console', Features::READ, $command)) {
+                continue;
+            }
+
             $def   = ConsoleCommands::COMMANDS[$command];
             $out[] = [
                 'command'   => $command,
                 'changes_something' => $def['write'],
                 'tool'      => $def['write'] ? 'console_run' : 'console_read (or console_run)',
-                'usable'    => !$def['write'] || $canWrite,
+                'usable'    => !$def['write'] || ($canWrite && $this->services->gateway()->allowsItem($ctx, 'console', Features::WRITE, $command)),
                 'arguments' => array_keys($def['args']),
                 'options'   => array_map(static fn ($r) => $r === true ? 'flag' : 'value', $def['options']),
                 'write_options' => $def['write_options'] ?? [],
@@ -128,6 +133,8 @@ final class ConsoleActions extends AbstractActions
         if (!\in_array($command, $this->allowed(), true)) {
             throw new ApiException(403, 'command_not_allowed', Lang::t('COM_SITEMANAGER_ERR_CONSOLE_NOT_ALLOWED', $command));
         }
+
+        $this->services->gateway()->requireItem($ctx, 'console', ConsoleCommands::isWrite($command, (array) ($p['options'] ?? [])) ? Features::WRITE : Features::READ, $command);
 
         $args    = ConsoleCommands::buildArgs($command, (array) ($p['arguments'] ?? []), (array) ($p['options'] ?? []));
         $timeout = max(1, min(300, (int) ($p['timeout'] ?? self::TIMEOUT)));

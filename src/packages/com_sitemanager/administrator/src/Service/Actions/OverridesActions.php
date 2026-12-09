@@ -13,6 +13,7 @@ namespace Aboarken\Component\Sitemanager\Administrator\Service\Actions;
 \defined('_JEXEC') or die;
 use Aboarken\Component\Sitemanager\Administrator\Service\ApiException;
 use Aboarken\Component\Sitemanager\Administrator\Service\Context;
+use Aboarken\Component\Sitemanager\Administrator\Service\Features;
 use Aboarken\Component\Sitemanager\Administrator\Service\Lang;
 use Aboarken\Component\Sitemanager\Administrator\Service\Schema as S;
 use Joomla\CMS\Form\Form;
@@ -57,7 +58,7 @@ final class OverridesActions extends AbstractActions
     /**
      * @return array{0: string, 1: string, 2: string}  client, language, override file (absolute)
      */
-    private function target(array $p): array
+    private function target(array $p, ?Context $ctx = null, int $mode = Features::READ): array
     {
         $client = ($p['client'] ?? 'site') === 'administrator' ? 'administrator' : 'site';
         $base   = $client === 'administrator' ? JPATH_ADMINISTRATOR : JPATH_SITE;
@@ -69,6 +70,11 @@ final class OverridesActions extends AbstractActions
 
         if (!preg_match('/^[a-z]{2,3}-[A-Z]{2,4}$/', $lang) || !is_dir($base . '/language/' . $lang)) {
             throw ApiException::invalid('COM_SITEMANAGER_ERR_LANGUAGE', $lang);
+        }
+
+        // "Limited to": only the chosen languages of the chosen client
+        if ($ctx !== null) {
+            $this->services->gateway()->requireItem($ctx, 'overrides', $mode, $client . ':' . $lang, $lang . ' (' . $client . ')');
         }
 
         return [$client, $lang, $base . '/language/overrides/' . $lang . '.override.ini'];
@@ -116,7 +122,7 @@ final class OverridesActions extends AbstractActions
      */
     public function list(array $p, Context $ctx): array
     {
-        [$client, $lang, $file] = $this->target($p);
+        [$client, $lang, $file] = $this->target($p, $ctx, Features::READ);
         self::readIni($file);
         $model = $this->overridesModel($client, $lang);
         $all             = $model->getOverrides(true);
@@ -143,7 +149,7 @@ final class OverridesActions extends AbstractActions
      */
     public function strings(array $p, ?Context $ctx): array
     {
-        [$client, $lang] = $this->target($p);
+        [$client, $lang] = $this->target($p, $ctx, Features::READ);
         $base            = ($client === 'administrator' ? JPATH_ADMINISTRATOR : JPATH_SITE) . '/language/' . $lang;
         $text            = (string) $p['text'];
         $inKey           = ($p['in'] ?? 'text') === 'key';
@@ -173,7 +179,7 @@ final class OverridesActions extends AbstractActions
      */
     public function get(array $p, Context $ctx): array
     {
-        [$client, $lang, $file] = $this->target($p);
+        [$client, $lang, $file] = $this->target($p, $ctx, Features::READ);
         $key                    = self::checkKey((string) $p['key']);
         $strings                = self::readIni($file);
 
@@ -190,11 +196,15 @@ final class OverridesActions extends AbstractActions
     public function save(array $p, Context $ctx): array
     {
         $this->requireAcl('core.edit', 'com_languages');
-        [$client, $lang, $file] = $this->target($p);
+        [$client, $lang, $file] = $this->target($p, $ctx, Features::WRITE);
         $key                    = self::checkKey((string) $p['key']);
         $text                   = (string) $p['text'];
         $both                   = (bool) ($p['both'] ?? false);
         $strings                = self::readIni($file);
+
+        if ($both) {
+            $this->services->gateway()->requireItem($ctx, 'overrides', Features::WRITE, ($client === 'site' ? 'administrator' : 'site') . ':' . strtolower($lang));
+        }
 
         /** @var \Joomla\Component\Languages\Administrator\Model\OverrideModel $model */
         $model = $this->model('com_languages', 'Override');
@@ -247,7 +257,7 @@ final class OverridesActions extends AbstractActions
     public function delete(array $p, Context $ctx): array
     {
         $this->requireAcl('core.delete', 'com_languages');
-        [$client, $lang, $file] = $this->target($p);
+        [$client, $lang, $file] = $this->target($p, $ctx, Features::WRITE);
         $key                    = self::checkKey((string) $p['key']);
         $strings                = self::readIni($file);
 

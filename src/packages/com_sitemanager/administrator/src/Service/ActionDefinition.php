@@ -32,6 +32,7 @@ final class ActionDefinition
      * @param  string|null  $target  Parameter used as the log target
      * @param  \Closure(array<string, mixed>, Context): string|null  $summary  Text shown for confirmation
      * @param  \Closure(Context): bool|null  $available  Whether the tool exists on this site (e.g. a page builder)
+     * @param  string|null  $item  The fixed "Limited to" item of its permission the action belongs to (e.g. "notes")
      */
     public function __construct(
         public readonly string $name,
@@ -49,7 +50,8 @@ final class ActionDefinition
         public readonly ?string $target = null,
         public readonly ?\Closure $summary = null,
         public readonly ?\Closure $available = null,
-        public readonly bool $idempotent = false
+        public readonly bool $idempotent = false,
+        public readonly ?string $item = null
     ) {
     }
 

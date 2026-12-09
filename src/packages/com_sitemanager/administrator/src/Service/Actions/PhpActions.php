@@ -13,6 +13,8 @@ namespace Aboarken\Component\Sitemanager\Administrator\Service\Actions;
 \defined('_JEXEC') or die;
 use Aboarken\Component\Sitemanager\Administrator\Service\ApiException;
 use Aboarken\Component\Sitemanager\Administrator\Service\Context;
+use Aboarken\Component\Sitemanager\Administrator\Service\FileService;
+use Aboarken\Component\Sitemanager\Administrator\Service\Features;
 use Aboarken\Component\Sitemanager\Administrator\Service\Lang;
 use Aboarken\Component\Sitemanager\Administrator\Service\Schema as S;
 use Aboarken\Component\Sitemanager\Administrator\Service\Security\FileTypes;
@@ -99,6 +101,15 @@ final class PhpActions extends AbstractActions
                 }
 
                 $rel     = ltrim(($root['rel'] === '' ? '' : $root['rel'] . '/') . substr($abs, \strlen($root['abs']) + 1), '/');
+
+                // "Limited to": only files in the chosen folders
+                $folder = FileService::folderOf($rel, false);
+
+                if (!$this->services->gateway()->allowsItem($ctx, 'php', Features::READ, $folder)
+                    || ($root['area'] === 'root' && !$this->services->gateway()->allowsItem($ctx, 'wholesite', Features::READ, $folder))) {
+                    continue;
+                }
+
                 $items[] = ['path' => $rel, 'size' => $item->getSize(), 'modified' => gmdate('c', (int) $item->getMTime())];
 
                 if (\count($items) >= self::MAX) {
@@ -173,6 +184,11 @@ final class PhpActions extends AbstractActions
                     }
 
                     $sub     = substr(str_replace('\\', '/', $item->getPathname()), \strlen($html) + 1);
+
+                    if (!$this->services->gateway()->allowsItem($ctx, 'php', Features::READ, FileService::folderOf('templates/' . $template . '/html/' . $sub, false))) {
+                        continue;
+                    }
+
                     $items[] = [
                         'path'     => 'templates/' . $template . '/html/' . $sub,
                         'overrides' => self::original($root, $sub),

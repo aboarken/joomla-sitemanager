@@ -13,6 +13,7 @@ namespace Aboarken\Component\Sitemanager\Administrator\Service\Actions;
 \defined('_JEXEC') or die;
 use Aboarken\Component\Sitemanager\Administrator\Service\ApiException;
 use Aboarken\Component\Sitemanager\Administrator\Service\Context;
+use Aboarken\Component\Sitemanager\Administrator\Service\Features;
 use Aboarken\Component\Sitemanager\Administrator\Service\Lang;
 use Aboarken\Component\Sitemanager\Administrator\Service\Schema as S;
 use Joomla\CMS\Access\Access;
@@ -60,28 +61,28 @@ final class UsersActions extends AbstractActions
 
             // Groups
             $this->action('groups_list', 'users', false, 'GET', 'users/groups', 'List user groups (with the number of users and whether the group is a Super User group).', ['search' => S::str('Search in titles.')] + S::paging(), [], [$this, 'groupsList']),
-            $this->action('groups_get', 'users', false, 'GET', 'users/groups/:id', 'Get one user group.', S::id('group'), ['id'], fn ($p, $c) => $this->getItem($this->groupModel(), (int) $p['id']), $id),
-            $this->action('groups_create', 'users', true, 'POST', 'users/groups', 'Create a user group. data: title, parent_id.', self::dataParam('group'), ['data'], fn ($p, $c) => $this->simpleSave($c, $this->groupModel(), '#__usergroups', null, self::data($p), 'groups_delete')),
+            $this->action('groups_get', 'users', false, 'GET', 'users/groups/:id', 'Get one user group.', S::id('group'), ['id'], fn ($p, $c) => $this->groupsGet($p, $c), $id),
+            $this->action('groups_create', 'users', true, 'POST', 'users/groups', 'Create a user group. data: title, parent_id.', self::dataParam('group'), ['data'], fn ($p, $c) => $this->groupsCreate($p, $c)),
             $this->action('groups_update', 'users', true, 'PATCH', 'users/groups/:id', 'Change a user group (title, parent_id).', S::id('group') + self::dataParam('group'), ['id', 'data'], [$this, 'groupsUpdate'], $id),
             $this->action('groups_delete', 'users', true, 'DELETE', 'users/groups/:id', 'Delete a user group. Refused for groups of the token user and when it would remove the last Super User.', S::id('group'), ['id'], [$this, 'groupsDelete'], $id + ['confirm' => true]),
 
             // Access levels
-            $this->action('levels_list', 'users', false, 'GET', 'users/levels', 'List viewing access levels.', ['search' => S::str('Search in titles.')] + S::paging(), [], fn ($p, $c) => $this->listFromModel($this->levelsModel(), ['search' => $p['search'] ?? null], $p)),
-            $this->action('levels_get', 'users', false, 'GET', 'users/levels/:id', 'Get one viewing access level.', S::id('access level'), ['id'], fn ($p, $c) => $this->getItem($this->model('com_users', 'Level'), (int) $p['id']), $id),
-            $this->action('levels_create', 'users', true, 'POST', 'users/levels', 'Create a viewing access level. data: title, rules (list of group IDs).', self::dataParam('access level'), ['data'], fn ($p, $c) => $this->simpleSave($c, $this->model('com_users', 'Level'), '#__viewlevels', null, self::data($p), 'levels_delete')),
-            $this->action('levels_update', 'users', true, 'PATCH', 'users/levels/:id', 'Change a viewing access level (title, rules).', S::id('access level') + self::dataParam('access level'), ['id', 'data'], fn ($p, $c) => $this->simpleSave($c, $this->model('com_users', 'Level'), '#__viewlevels', (int) $p['id'], self::data($p)), $id),
-            $this->action('levels_delete', 'users', true, 'DELETE', 'users/levels/:id', 'Delete a viewing access level (refused while it is in use).', S::id('access level'), ['id'], fn ($p, $c) => $this->simpleDelete($c, $this->model('com_users', 'Level'), '#__viewlevels', (int) $p['id']), $id),
+            $this->action('levels_list', 'users', false, 'GET', 'users/levels', 'List viewing access levels.', ['search' => S::str('Search in titles.')] + S::paging(), [], fn ($p, $c) => $this->listFromModel($this->levelsModel(), ['search' => $p['search'] ?? null], $p), ['item' => 'levels']),
+            $this->action('levels_get', 'users', false, 'GET', 'users/levels/:id', 'Get one viewing access level.', S::id('access level'), ['id'], fn ($p, $c) => $this->getItem($this->model('com_users', 'Level'), (int) $p['id']), $id + ['item' => 'levels']),
+            $this->action('levels_create', 'users', true, 'POST', 'users/levels', 'Create a viewing access level. data: title, rules (list of group IDs).', self::dataParam('access level'), ['data'], fn ($p, $c) => $this->simpleSave($c, $this->model('com_users', 'Level'), '#__viewlevels', null, self::data($p), 'levels_delete'), ['item' => 'levels']),
+            $this->action('levels_update', 'users', true, 'PATCH', 'users/levels/:id', 'Change a viewing access level (title, rules).', S::id('access level') + self::dataParam('access level'), ['id', 'data'], fn ($p, $c) => $this->simpleSave($c, $this->model('com_users', 'Level'), '#__viewlevels', (int) $p['id'], self::data($p)), $id + ['item' => 'levels']),
+            $this->action('levels_delete', 'users', true, 'DELETE', 'users/levels/:id', 'Delete a viewing access level (refused while it is in use).', S::id('access level'), ['id'], fn ($p, $c) => $this->simpleDelete($c, $this->model('com_users', 'Level'), '#__viewlevels', (int) $p['id']), $id + ['item' => 'levels']),
 
             // Notes
             $this->action('notes_list', 'users', false, 'GET', 'users/notes', 'List user notes.', [
                 'search'  => S::str('Search in subjects and user names.'),
                 'user_id' => S::int('Only notes about this user.'),
                 'published' => S::enum('1 published, 0 unpublished, -2 trashed.', ['1', '0', '-2']),
-            ] + S::paging(), [], fn ($p, $c) => $this->listFromModel($this->model('com_users', 'Notes'), ['search' => $p['search'] ?? null, 'user_id' => $p['user_id'] ?? null, 'published' => $p['published'] ?? null], $p)),
-            $this->action('notes_get', 'users', false, 'GET', 'users/notes/:id', 'Get one user note.', S::id('note'), ['id'], fn ($p, $c) => $this->getItem($this->model('com_users', 'Note'), (int) $p['id']), $id),
-            $this->action('notes_create', 'users', true, 'POST', 'users/notes', 'Create a user note. data: user_id, subject, body, catid, state.', self::dataParam('note'), ['data'], fn ($p, $c) => $this->simpleSave($c, $this->model('com_users', 'Note'), '#__user_notes', null, $this->noteData(self::data($p)), 'notes_delete')),
-            $this->action('notes_update', 'users', true, 'PATCH', 'users/notes/:id', 'Change a user note.', S::id('note') + self::dataParam('note'), ['id', 'data'], fn ($p, $c) => $this->simpleSave($c, $this->model('com_users', 'Note'), '#__user_notes', (int) $p['id'], self::data($p)), $id),
-            $this->action('notes_delete', 'users', true, 'DELETE', 'users/notes/:id', 'Delete a user note.', S::id('note'), ['id'], fn ($p, $c) => $this->simpleDelete($c, $this->model('com_users', 'Note'), '#__user_notes', (int) $p['id']), $id),
+            ] + S::paging(), [], fn ($p, $c) => $this->listFromModel($this->model('com_users', 'Notes'), ['search' => $p['search'] ?? null, 'user_id' => $p['user_id'] ?? null, 'published' => $p['published'] ?? null], $p), ['item' => 'notes']),
+            $this->action('notes_get', 'users', false, 'GET', 'users/notes/:id', 'Get one user note.', S::id('note'), ['id'], fn ($p, $c) => $this->getItem($this->model('com_users', 'Note'), (int) $p['id']), $id + ['item' => 'notes']),
+            $this->action('notes_create', 'users', true, 'POST', 'users/notes', 'Create a user note. data: user_id, subject, body, catid, state.', self::dataParam('note'), ['data'], fn ($p, $c) => $this->simpleSave($c, $this->model('com_users', 'Note'), '#__user_notes', null, $this->noteData(self::data($p)), 'notes_delete'), ['item' => 'notes']),
+            $this->action('notes_update', 'users', true, 'PATCH', 'users/notes/:id', 'Change a user note.', S::id('note') + self::dataParam('note'), ['id', 'data'], fn ($p, $c) => $this->simpleSave($c, $this->model('com_users', 'Note'), '#__user_notes', (int) $p['id'], self::data($p)), $id + ['item' => 'notes']),
+            $this->action('notes_delete', 'users', true, 'DELETE', 'users/notes/:id', 'Delete a user note.', S::id('note'), ['id'], fn ($p, $c) => $this->simpleDelete($c, $this->model('com_users', 'Note'), '#__user_notes', (int) $p['id']), $id + ['item' => 'notes']),
         ];
     }
 
@@ -187,6 +188,77 @@ final class UsersActions extends AbstractActions
         )->loadColumn());
     }
 
+    // ------------------------------------------------------------------ "Limited to" chosen user groups
+
+    private function limitedGroups(Context $ctx, int $mode = Features::READ): bool
+    {
+        // Per mode: a group with unlimited Read only must not lift the limit of a group with Read and write
+        return $this->services->permissions()->items($ctx->groups, 'users', $mode) !== null;
+    }
+
+    /**
+     * Read only: the account is in at least one chosen group. Read and write: every group of the account is chosen
+     * with Read and write, so a limited group can never change a Super User unless Super Users is chosen too.
+     */
+    private function requireUser(Context $ctx, int $userId, int $mode): void
+    {
+        if (!$this->limitedGroups($ctx, $mode)) {
+            return;
+        }
+
+        $groups  = $this->userGroups($userId);
+        $gateway = $this->services->gateway();
+
+        if ($mode === Features::READ) {
+            foreach ($groups as $g) {
+                if ($gateway->allowsItem($ctx, 'users', Features::READ, (string) $g)) {
+                    return;
+                }
+            }
+
+            $gateway->requireItem($ctx, 'users', Features::READ, (string) ($groups[0] ?? 0), 'user ' . $userId);
+        }
+
+        $this->requireGroups($ctx, $groups ?: [0], $mode);
+    }
+
+    /**
+     * @param  list<int>  $groups
+     */
+    private function requireGroups(Context $ctx, array $groups, int $mode): void
+    {
+        foreach ($groups as $g) {
+            $this->services->gateway()->requireItem($ctx, 'users', $mode, (string) (int) $g, 'group ' . (int) $g);
+        }
+    }
+
+    /**
+     * Ids of the users in the chosen groups (null: every user).
+     *
+     * @return list<int>|null
+     */
+    private function reachableUsers(Context $ctx): ?array
+    {
+        $groups = $this->services->permissions()->items($ctx->groups, 'users', Features::READ);
+
+        if ($groups === null) {
+            return null;
+        }
+
+        $groups = array_values(array_filter(array_map('intval', $groups)));
+
+        if (!$groups) {
+            return [];
+        }
+
+        $db = $this->services->db();
+
+        return array_map('intval', $db->setQuery(
+            $db->createQuery()->select('DISTINCT ' . $db->quoteName('user_id'))->from($db->quoteName('#__user_usergroup_map'))
+                ->whereIn($db->quoteName('group_id'), $groups)
+        )->loadColumn());
+    }
+
     /**
      * Run the lock-out checks for a change to a user.
      *
@@ -228,12 +300,14 @@ final class UsersActions extends AbstractActions
      */
     public function usersList(array $p, Context $ctx): array
     {
-        $res = $this->listFromModel($this->model('com_users', 'Users'), [
+        $users = $this->reachableUsers($ctx);
+        $keep  = $users === null ? null : static fn (array $r) => \in_array((int) ($r['id'] ?? 0), $users, true);
+        $res   = $this->listFromModel($this->model('com_users', 'Users'), [
             'search'   => $p['search'] ?? null,
             'state'    => $p['state'] ?? null,
             'active'   => $p['active'] ?? null,
             'group_id' => $p['group_id'] ?? null,
-        ], $p, static fn (array $r) => self::only($r, ['id', 'name', 'username', 'email', 'block', 'sendEmail', 'registerDate', 'lastvisitDate', 'requireReset', 'group_names', 'group_count', 'note_count']) + ['activated' => empty($r['activation']) || $r['activation'] === '0']);
+        ], $p, static fn (array $r) => self::only($r, ['id', 'name', 'username', 'email', 'block', 'sendEmail', 'registerDate', 'lastvisitDate', 'requireReset', 'group_names', 'group_count', 'note_count']) + ['activated' => empty($r['activation']) || $r['activation'] === '0'], $keep);
 
         return $res;
     }
@@ -244,6 +318,7 @@ final class UsersActions extends AbstractActions
     public function usersGet(array $p, Context $ctx): array
     {
         $item = $this->getItem($this->userModel(), (int) $p['id']);
+        $this->requireUser($ctx, (int) $p['id'], Features::READ);
         $out  = self::clean($item);
         $out['activated'] = empty($item['activation']) || $item['activation'] === '0';
         $out['groups']    = $this->userGroups((int) $p['id']);
@@ -285,6 +360,10 @@ final class UsersActions extends AbstractActions
             throw ApiException::invalid('COM_SITEMANAGER_ERR_USER_GROUPS_REQUIRED');
         }
 
+        if ($this->limitedGroups($ctx, Features::WRITE)) {
+            $this->requireGroups($ctx, array_map('intval', (array) $data['groups']), Features::WRITE);
+        }
+
         $groups = $data['groups'];
         $prep   = $this->saveItem($model, null, $data, self::FORMS, static function (array $d) {
             $d['password']  = $d['password'] ?? '';
@@ -313,6 +392,11 @@ final class UsersActions extends AbstractActions
         $data    = $this->prepareUserData(self::data($p));
         $current = $this->userGroups($id);
         $groups  = null;
+        $this->requireUser($ctx, $id, Features::WRITE);
+
+        if (isset($data['groups']) && $this->limitedGroups($ctx, Features::WRITE)) {
+            $this->requireGroups($ctx, array_map('intval', (array) $data['groups']), Features::WRITE);
+        }
 
         if (isset($data['groups'])) {
             $sorted = $data['groups'];
@@ -373,6 +457,7 @@ final class UsersActions extends AbstractActions
     {
         $id   = (int) $p['id'];
         $item = $this->usersGet(['id' => $id], $ctx);
+        $this->requireUser($ctx, $id, Features::WRITE);
         $this->checkLockout($ctx, $id, ['delete' => true]);
 
         if ($ctx->dryRun) {
@@ -401,6 +486,7 @@ final class UsersActions extends AbstractActions
         $id    = (int) $p['id'];
         $block = (bool) ($p['block'] ?? true);
         $item  = $this->usersGet(['id' => $id], $ctx);
+        $this->requireUser($ctx, $id, Features::WRITE);
 
         if ($block) {
             $this->checkLockout($ctx, $id, ['block' => true]);
@@ -438,6 +524,11 @@ final class UsersActions extends AbstractActions
             }
 
             throw ApiException::notFound();
+        }
+
+        if ($this->limitedGroups($ctx, Features::WRITE)) {
+            $this->requireUser($ctx, $id, Features::WRITE);
+            $this->requireGroups($ctx, $groups, Features::WRITE);
         }
 
         if (!$groups) {
@@ -483,6 +574,7 @@ final class UsersActions extends AbstractActions
     {
         $id   = (int) $p['id'];
         $item = $this->usersGet(['id' => $id], $ctx);
+        $this->requireUser($ctx, $id, Features::WRITE);
 
         if ($item['activated']) {
             return ['id' => $id, 'activated' => true, 'changed' => false];
@@ -511,9 +603,34 @@ final class UsersActions extends AbstractActions
      */
     public function groupsList(array $p, Context $ctx): array
     {
-        $super = $this->superGroups();
+        $super   = $this->superGroups();
+        $gateway = $this->services->gateway();
+        $keep    = $this->limitedGroups($ctx) ? static fn (array $r) => $gateway->allowsItem($ctx, 'users', Features::READ, (string) (int) ($r['id'] ?? 0)) : null;
 
-        return $this->listFromModel($this->model('com_users', 'Groups'), ['search' => $p['search'] ?? null], $p, static fn (array $r) => self::only($r, ['id', 'parent_id', 'title', 'level', 'count_enabled', 'count_disabled']) + ['super_user_group' => \in_array((int) $r['id'], $super, true)]);
+        return $this->listFromModel($this->model('com_users', 'Groups'), ['search' => $p['search'] ?? null], $p, static fn (array $r) => self::only($r, ['id', 'parent_id', 'title', 'level', 'count_enabled', 'count_disabled']) + ['super_user_group' => \in_array((int) $r['id'], $super, true)], $keep);
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    public function groupsGet(array $p, Context $ctx): array
+    {
+        $this->requireGroups($ctx, [(int) $p['id']], Features::READ);
+
+        return $this->getItem($this->groupModel(), (int) $p['id']);
+    }
+
+    /**
+     * A new group goes under a chosen group (with Read and write).
+     *
+     * @return array<string, mixed>
+     */
+    public function groupsCreate(array $p, Context $ctx): array
+    {
+        $data = self::data($p);
+        $this->requireGroups($ctx, [(int) ($data['parent_id'] ?? 1)], Features::WRITE);
+
+        return $this->simpleSave($ctx, $this->groupModel(), '#__usergroups', null, $data, 'groups_delete');
     }
 
     /**
@@ -523,6 +640,7 @@ final class UsersActions extends AbstractActions
     {
         $id   = (int) $p['id'];
         $data = self::data($p);
+        $this->requireGroups($ctx, isset($data['parent_id']) ? [$id, (int) $data['parent_id']] : [$id], Features::WRITE);
 
         // Moving a group under itself or changing the core Public group is refused by the model; moving the token
         // user's Super User group is refused here.
@@ -552,6 +670,9 @@ final class UsersActions extends AbstractActions
                 ->where($db->quoteName('lft') . ' >= ' . (int) $group['lft'])
                 ->where($db->quoteName('rgt') . ' <= ' . (int) $group['rgt'])
         )->loadColumn());
+
+        // The group and every group under it must be chosen
+        $this->requireGroups($ctx, $children, Features::WRITE);
 
         $isSuper = (bool) array_intersect($children, $this->superGroups());
         $this->services->lockout($ctx)->checkGroupDelete($isSuper, \count($this->activeSuperUsers($children)));

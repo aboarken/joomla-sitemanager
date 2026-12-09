@@ -47,6 +47,7 @@ final class MenusActions extends ContentCrudActions
 
         return [
             'tool' => 'menus', 'path' => 'menus', 'label' => 'menu', 'feature' => 'menus',
+            'limit' => static fn (array $r) => [strtolower((string) ($r['menutype'] ?? ''))],
             'component' => 'com_menus', 'list' => 'Menus', 'item' => 'Menu',
             'table' => '#__menu_types', 'key' => 'id', 'states' => false,
             'params' => $client,
@@ -98,6 +99,7 @@ final class MenusActions extends ContentCrudActions
     {
         return [
             'tool' => 'menus_items', 'path' => 'menus/items', 'label' => 'menu item', 'feature' => 'menus',
+            'limit' => static fn (array $r) => [strtolower((string) ($r['menutype'] ?? ''))],
             'component' => 'com_menus', 'list' => 'Items', 'item' => 'Item',
             'table' => '#__menu', 'key' => 'id', 'stateField' => 'published', 'deleteNeedsTrash' => true, 'rebuild' => true,
             'filters' => [

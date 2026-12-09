@@ -27,16 +27,42 @@ class Permissions
     public const STATE_KEY = 'permissions';
 
     /**
-     * Permissions that can be limited to chosen items, and the kind of item.
+     * Every permission can be limited to chosen items; this is the kind of item. A permission whose kind is
+     * "actions" is limited to chosen tools (checked by the gateway for every request); the others are checked by
+     * their actions.
      *
      * @var array<string, string>
      */
     public const SCOPED = [
-        'files'      => 'folders',
-        'templates'  => 'templates',
-        'extensions' => 'extensions',
-        'database'   => 'tables',
+        'siteinfo'    => 'sections',
+        'health'      => 'actions',
+        'cache'       => 'caches',
+        'files'       => 'folders',
+        'templates'   => 'templates',
+        'content'     => 'content',
+        'menus'       => 'menus',
+        'modules'     => 'positions',
+        'pages'       => 'builders',
+        'extensions'  => 'extensions',
+        'overrides'   => 'languages',
+        'redirects'   => 'actions',
+        'tasks'       => 'tasks',
+        'users'       => 'groups',
+        'config'      => 'settings',
+        'maintenance' => 'actions',
+        'updates'     => 'extensions',
+        'installer'   => 'actions',
+        'coreupdate'  => 'actions',
+        'php'         => 'paths',
+        'wholesite'   => 'paths',
+        'database'    => 'tables',
+        'console'     => 'commands',
     ];
+
+    public static function kind(string $permission): string
+    {
+        return self::SCOPED[$permission] ?? '';
+    }
 
     /** @var array<int, array<string, array{mode: int, scope: ?list<string>}>>|null */
     private ?array $cache = null;
@@ -140,7 +166,7 @@ class Permissions
                 continue;
             }
 
-            if ($p['scope'] === null || \in_array($item, $p['scope'], true)) {
+            if ($p['scope'] === null || self::matches($permission, $item, $p['scope'])) {
                 $best = max($best, $p['mode']);
             }
         }
@@ -245,12 +271,82 @@ class Permissions
     /**
      * Item keys are compared case-insensitively for tables (MySQL table names) and templates.
      */
+    /**
+     * What a user with these groups can reach: for every permission that is not Off, the highest position, the
+     * groups that give it, and the items reached with Read only and with Read and write (null: every item).
+     *
+     * @param  list<int>  $groups  The user's groups as the API sees them (inherited groups included)
+     *
+     * @return array<string, array{mode: int, groups: array<int, int>, read: ?list<string>, write: ?list<string>}>
+     */
+    public function effective(array $groups): array
+    {
+        $all = $this->all();
+        $out = [];
+
+        foreach (Features::keys() as $permission) {
+            $mode = $this->mode($groups, $permission);
+
+            if ($mode === Features::OFF) {
+                continue;
+            }
+
+            $from = [];
+
+            foreach (array_unique(array_map('intval', $groups)) as $g) {
+                if (($all[$g][$permission]['mode'] ?? Features::OFF) > Features::OFF) {
+                    $from[$g] = $all[$g][$permission]['mode'];
+                }
+            }
+
+            $out[$permission] = [
+                'mode'   => $mode,
+                'groups' => $from,
+                'read'   => $this->items($groups, $permission, Features::READ),
+                'write'  => $mode >= Features::WRITE ? $this->items($groups, $permission, Features::WRITE) : [],
+            ];
+        }
+
+        return $out;
+    }
+
+    /**
+     * Whether an item is among the chosen ones. A chosen folder ("paths") also covers every folder inside it; "/"
+     * covers only the files directly in the main folder.
+     *
+     * @param  list<string>  $scope
+     */
+    public static function matches(string $permission, string $item, array $scope): bool
+    {
+        if (\in_array($item, $scope, true)) {
+            return true;
+        }
+
+        if (self::kind($permission) !== 'paths' || $item === '/') {
+            return false;
+        }
+
+        foreach ($scope as $folder) {
+            if ($folder !== '/' && str_starts_with($item, $folder . '/')) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
     public static function itemKey(string $permission, string $item): string
     {
         $item = trim($item);
 
+        if (self::kind($permission) === 'paths') {
+            $item = trim(str_replace('\\', '/', $item), '/');
+
+            return $item === '' ? '/' : $item;
+        }
+
         return match (self::SCOPED[$permission] ?? '') {
-            'tables', 'templates' => strtolower($item),
+            'tables', 'templates', 'languages', 'commands', 'menus', 'positions' => strtolower($item),
             default               => $item,
         };
     }

@@ -13,6 +13,7 @@ namespace Aboarken\Component\Sitemanager\Administrator\Service\Actions;
 \defined('_JEXEC') or die;
 use Aboarken\Component\Sitemanager\Administrator\Service\ApiException;
 use Aboarken\Component\Sitemanager\Administrator\Service\Context;
+use Aboarken\Component\Sitemanager\Administrator\Service\Features;
 use Aboarken\Component\Sitemanager\Administrator\Service\Lang;
 use Aboarken\Component\Sitemanager\Administrator\Service\Schema as S;
 use Joomla\CMS\Component\ComponentHelper;
@@ -42,7 +43,7 @@ final class UpdatesActions extends AbstractActions
                 'Look for extension updates now (asks the update servers of the installed extensions).',
                 [],
                 [],
-                fn (array $p, Context $c) => $this->check()
+                fn (array $p, Context $c) => $this->check($c)
             ),
             $this->action(
                 'updates_list',
@@ -53,7 +54,7 @@ final class UpdatesActions extends AbstractActions
                 'List the extension updates found by the last check (Joomla core is not listed: see coreupdate).',
                 ['type' => S::str('Extension type filter'), 'search' => S::str('Search in names')] + S::paging(),
                 [],
-                fn (array $p, Context $c) => $this->list($p)
+                fn (array $p, Context $c) => $this->list($p, $c)
             ),
             $this->action(
                 'updates_install',
@@ -75,7 +76,7 @@ final class UpdatesActions extends AbstractActions
     /**
      * @return array<string, mixed>
      */
-    private function check(): array
+    private function check(?Context $ctx = null): array
     {
         $model = $this->updateModel();
         $app   = Factory::getApplication();
@@ -95,7 +96,7 @@ final class UpdatesActions extends AbstractActions
             $messages[] = $error;
         }
 
-        $list = $this->list(['limit' => 500]);
+        $list = $this->list(['limit' => 500], $ctx);
 
         return ['checked' => $error === null, 'updates' => $list['total'], 'items' => $list['items'], 'messages' => array_values(array_unique($messages))];
     }
@@ -103,10 +104,16 @@ final class UpdatesActions extends AbstractActions
     /**
      * @return array<string, mixed>
      */
-    private function list(array $p): array
+    private function list(array $p, ?Context $ctx = null): array
     {
         /** @var ListModel $model */
-        $model = $this->updateModel();
+        $model   = $this->updateModel();
+        $gateway = $this->services->gateway();
+
+        // "Limited to": only updates of the chosen extensions
+        $keep = $ctx === null || $this->services->permissions()->items($ctx->groups, 'updates', Features::READ) === null
+            ? null
+            : static fn (array $r) => $gateway->allowsItem($ctx, 'updates', Features::READ, (string) (int) ($r['extension_id'] ?? 0));
 
         return $this->listFromModel($model, ['type' => $p['type'] ?? null, 'search' => $p['search'] ?? null, 'client_id' => '', 'folder' => '', 'extension_id' => ''], $p, function (array $row): array {
             $manifest = json_decode((string) ($row['manifest_cache'] ?? ''), true) ?: [];
@@ -123,7 +130,7 @@ final class UpdatesActions extends AbstractActions
                 'new_version'     => $row['version'],
                 'info_url'        => $row['infourl'] ?? null,
             ];
-        });
+        }, $keep);
     }
 
     /**
@@ -157,6 +164,7 @@ final class UpdatesActions extends AbstractActions
                 throw new ApiException(422, 'use_coreupdate', Lang::t('COM_SITEMANAGER_ERR_UPDATES_CORE'));
             }
 
+            $this->services->gateway()->requireItem($ctx, 'updates', Features::WRITE, (string) (int) $u['extension_id'], Lang::t((string) $u['name']));
             $ext = $this->extension((int) $u['extension_id']);
 
             if (!$ext) {

@@ -3,6 +3,39 @@
 All notable changes to Site Manager are listed here. The format follows [Keep a Changelog](https://keepachangelog.com/)
 and the project uses [Semantic Versioning](https://semver.org/).
 
+## [0.3.0] - 2026-12-09
+
+### Added
+- **Every permission can now be limited** on the Permissions screen (*Limited to*), per user group:
+  Site information (sections), Health check, Redirects, Maintenance mode, Install and uninstall and Joomla core update
+  (tools), Cache (site, administrator, page builders), Content (categories, tags, custom fields, workflows), Menus
+  (menus), Modules (positions), Page builders (builders), Language overrides (languages), Scheduled tasks (tasks),
+  Users and groups (user groups, access levels, user notes), Global configuration (groups of settings), Extension
+  updates (extensions), PHP files and Whole-site file access (folders of the site, two levels deep) and Joomla
+  console commands (commands).
+- A chosen category includes its subcategories; a chosen folder includes the folders inside it.
+- Users: an account can be changed only when all its groups are chosen, so a limited group never reaches a
+  Super User; groups given to users must be chosen too.
+- **Check a user** on the Permissions screen: pick a user to see what they can reach through all their groups,
+  inherited ones included, and which group gives each permission.
+
+### Security
+- PHP files limited to folders are enforced for every file tool, not only the PHP tools.
+- Whole-table actions (rebuilding a category or menu tree, recursive listing, zipping or searching of the whole site)
+  need the permission without a limit.
+- From an independent review of the limits:
+  - A group with unlimited Read only no longer lifts the user-group limit of another group with Read and write.
+  - User notes can be listed only when "User notes" is chosen.
+  - Copying or moving a folder needs its PHP files to be in a chosen PHP folder.
+  - Undoing a change to database records needs the permission without a limit.
+  - A category given as text instead of a number is refused unless every category is allowed.
+  - The PHP file list from the main folder follows the Whole-site folders.
+- A test now fails when an action of a limited permission does not apply the limit.
+
+### Fixed
+- A limited list returned the same records many times when there were exactly 500 or 1000 of them.
+- A chosen category could not be edited when its parent category was not chosen.
+
 ## [0.2.0] - 2026-12-09
 
 ### Changed

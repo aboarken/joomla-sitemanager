@@ -31,7 +31,7 @@ class McpServer
 {
     public const SERVER_NAME = 'joomla-sitemanager';
 
-    public const SERVER_VERSION = '0.2.0';
+    public const SERVER_VERSION = '0.3.0';
 
     /** Newest first */
     public const PROTOCOL_VERSIONS = ['2025-11-25', '2025-06-18', '2025-03-26', '2024-11-05'];

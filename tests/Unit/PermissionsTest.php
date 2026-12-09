@@ -71,6 +71,46 @@ final class PermissionsTest extends TestCase
         self::assertSame(Features::WRITE, $this->permissions([6, 8])->mode([6], 'content'));
     }
 
+    public function testEffectiveAccessOfAUserWithSeveralGroups(): void
+    {
+        $p = $this->permissions();
+        $p->saveGroup(2, ['siteinfo' => ['mode' => Features::READ]]);
+        $p->saveGroup(6, ['content' => ['mode' => Features::WRITE, 'scope' => ['cat:8']], 'menus' => ['mode' => Features::READ]]);
+        $p->saveGroup(7, ['content' => ['mode' => Features::READ, 'scope' => ['cat:9']]]);
+
+        $e = $this->permissions()->effective([1, 2, 6, 7]);
+
+        self::assertEqualsCanonicalizing(['content', 'menus', 'siteinfo'], array_keys($e));
+        self::assertSame(Features::WRITE, $e['content']['mode']);
+        self::assertSame([6 => Features::WRITE, 7 => Features::READ], $e['content']['groups']);
+        self::assertEqualsCanonicalizing(['cat:8', 'cat:9'], $e['content']['read']);
+        self::assertSame(['cat:8'], $e['content']['write']);
+        self::assertNull($e['menus']['read']);
+        self::assertSame([], $e['menus']['write']);
+        self::assertSame([2 => Features::READ], $e['siteinfo']['groups']);
+
+        // A user whose groups have nothing
+        self::assertSame([], $this->permissions()->effective([1, 3]));
+    }
+
+    public function testChosenFoldersIncludeTheFoldersInside(): void
+    {
+        $scope = ['templates/cassiopeia', '/'];
+
+        self::assertTrue(Permissions::matches('wholesite', 'templates/cassiopeia', $scope));
+        self::assertTrue(Permissions::matches('wholesite', 'templates/cassiopeia/html/com_content', $scope));
+        self::assertTrue(Permissions::matches('php', '/', $scope));
+        self::assertFalse(Permissions::matches('php', 'templates/cassiopeia2', $scope));
+        self::assertFalse(Permissions::matches('php', 'templates', $scope));
+        self::assertFalse(Permissions::matches('wholesite', 'images', ['/']));
+        self::assertFalse(Permissions::matches('wholesite', '*', $scope));
+
+        // Only folders work like this: other items must match exactly
+        self::assertFalse(Permissions::matches('content', 'cat:12/x', ['cat:12']));
+        self::assertSame('templates/x', Permissions::itemKey('php', '/templates/x/'));
+        self::assertSame('/', Permissions::itemKey('wholesite', ''));
+    }
+
     public function testSavingClampsPositionsAndDropsWhatIsOff(): void
     {
         $p = $this->permissions();
@@ -79,7 +119,7 @@ final class PermissionsTest extends TestCase
             'database' => ['mode' => 99],                               // clamped to Read and write
             'content'  => ['mode' => Features::OFF],                    // off: not stored
             'unknown'  => ['mode' => Features::WRITE],                  // not a permission: dropped
-            'cache'    => ['mode' => Features::WRITE, 'scope' => ['x']], // not limitable: scope ignored
+            'cache'    => ['mode' => Features::WRITE, 'scope' => ['site']], // limited to the site cache
         ]);
 
         $p  = $this->permissions();
@@ -87,7 +127,7 @@ final class PermissionsTest extends TestCase
         self::assertSame(Features::READ, $g7['siteinfo']['mode']);
         self::assertSame(Features::WRITE, $g7['database']['mode']);
         self::assertSame(Features::OFF, $g7['content']['mode']);
-        self::assertNull($g7['cache']['scope']);
+        self::assertSame(['site'], $g7['cache']['scope']);
         self::assertArrayNotHasKey('unknown', $g7);
         self::assertEqualsCanonicalizing(['cache', 'database', 'siteinfo'], array_keys($p->all()[7]));
 

@@ -14,6 +14,7 @@ namespace Aboarken\Component\Sitemanager\Administrator\Service\Actions;
 use Aboarken\Component\Sitemanager\Administrator\Service\Actions\Support\ContentCrudActions;
 use Aboarken\Component\Sitemanager\Administrator\Service\ApiException;
 use Aboarken\Component\Sitemanager\Administrator\Service\Context;
+use Aboarken\Component\Sitemanager\Administrator\Service\Features;
 use Aboarken\Component\Sitemanager\Administrator\Service\Lang;
 use Aboarken\Component\Sitemanager\Administrator\Service\Schema as S;
 use Joomla\CMS\MVC\Model\AdminModel;
@@ -52,6 +53,8 @@ final class ModulesActions extends ContentCrudActions
     {
         return [
             'tool' => 'modules', 'path' => 'modules', 'label' => 'module', 'feature' => 'modules',
+            'limit' => static fn (array $r) => [self::positionKey((int) ($r['client_id'] ?? 0), (string) ($r['position'] ?? ''))],
+            'limitNew' => static fn (array $d, array $p) => [self::positionKey((int) ($d['client_id'] ?? $p['client_id'] ?? 0), (string) ($d['position'] ?? ''))],
             'component' => 'com_modules', 'list' => 'Modules', 'item' => 'Module',
             'table' => '#__modules', 'key' => 'id', 'stateField' => 'published', 'deleteNeedsTrash' => true,
             'params'  => ['client_id' => S::enum('0 = site modules (default), 1 = administrator modules.', [0, 1], 'integer')],
@@ -95,6 +98,15 @@ final class ModulesActions extends ContentCrudActions
                 return $item;
             },
         ];
+    }
+
+    /**
+     * The "Limited to" item of a module position: "site:position-7", "administrator:cpanel", or "site:" for modules
+     * without a position.
+     */
+    public static function positionKey(int $clientId, string $position): string
+    {
+        return ($clientId === 1 ? 'administrator' : 'site') . ':' . strtolower(trim($position));
     }
 
     /**
@@ -169,6 +181,8 @@ final class ModulesActions extends ContentCrudActions
         if ((int) $item['client_id'] !== 0) {
             throw new ApiException(422, 'validation_failed', Lang::t('COM_SITEMANAGER_ERR_MODULE_ADMIN_ASSIGN'));
         }
+
+        $this->requireLimit($spec, $ctx, Features::WRITE, $item);
 
         $changes = ['assignment' => $mode, 'assigned' => \in_array($mode, ['only', 'except'], true) ? $ids : []];
         $prep    = $this->saveItem($model, $id, $changes, $this->formPath($spec), fn (array $data, ?array $before) => $this->prepareModule($data, $before, $changes));

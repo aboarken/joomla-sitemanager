@@ -13,10 +13,11 @@ namespace Aboarken\Component\Sitemanager\Administrator\View\Features;
 \defined('_JEXEC') or die;
 
 use Aboarken\Component\Sitemanager\Administrator\Service\Features;
+use Aboarken\Component\Sitemanager\Administrator\Service\PermissionItems;
 use Aboarken\Component\Sitemanager\Administrator\View\SitemanagerView;
+use Joomla\CMS\Access\Access;
 use Joomla\CMS\Factory;
 use Joomla\CMS\Helper\UserGroupsHelper;
-use Joomla\CMS\Language\Text;
 use Joomla\CMS\Toolbar\ToolbarHelper;
 
 /**
@@ -45,6 +46,19 @@ class HtmlView extends SitemanagerView
 
     public array $builders = [];
 
+    /** What was typed in "Check a user" */
+    public string $check = '';
+
+    /**
+     * The checked user: id, name, username, groups (id => [title, inherited]) and access (see Permissions::effective).
+     *
+     * @var array<string, mixed>|null
+     */
+    public ?array $checked = null;
+
+    /** @var array<int, string> group id => title */
+    public array $groupTitles = [];
+
     protected function prepare(): void
     {
         $perms = $this->services->permissions();
@@ -67,66 +81,61 @@ class HtmlView extends SitemanagerView
         $this->group = \in_array($asked, $ids, true) ? $asked : (\in_array(8, $ids, true) ? 8 : (int) ($ids[0] ?? 0));
 
         $this->permissions = $perms->forGroup($this->group);
-        $this->items       = $this->scopeItems();
+        $this->items       = (new PermissionItems($this->services))->all();
         $this->builders    = array_keys($this->services->pageBuilders()->detected());
+
+        foreach ($this->groups as $g) {
+            $this->groupTitles[$g['id']] = $g['title'];
+        }
+
+        $this->check = trim((string) Factory::getApplication()->getInput()->getString('check', ''));
+
+        if ($this->check !== '') {
+            $this->checked = $this->checkUser($this->check);
+        }
     }
 
     /**
-     * @return array<string, array<string, string>>
+     * Effective access of one user: the groups the API sees (inherited groups included) and what they give.
+     *
+     * @return array<string, mixed>|null  null when no such user
      */
-    private function scopeItems(): array
+    private function checkUser(string $who): ?array
     {
-        $db  = $this->services->db();
-        $out = ['files' => [], 'templates' => [], 'extensions' => [], 'database' => []];
+        $db    = $this->services->db();
+        $query = $db->createQuery()->select($db->quoteName(['id', 'name', 'username', 'block']))->from($db->quoteName('#__users'));
 
-        foreach ($this->services->areas()->all(false) as $id => $area) {
-            $out['files'][$id] = $area['label'];
+        if (ctype_digit($who)) {
+            $query->where($db->quoteName('id') . ' = ' . (int) $who);
+        } else {
+            $query->where($db->quoteName('username') . ' = ' . $db->quote($who));
         }
 
-        $rows = $db->setQuery(
-            $db->createQuery()
-                ->select($db->quoteName(['extension_id', 'name', 'type', 'element', 'folder', 'client_id']))
-                ->from($db->quoteName('#__extensions'))
-                ->order($db->quoteName(['type', 'folder', 'element']))
-        )->loadAssocList();
+        $user = $db->setQuery($query, 0, 1)->loadAssoc();
 
-        $lang = Factory::getApplication()->getLanguage();
-
-        foreach ($rows as $r) {
-            $client = (int) $r['client_id'] === 1 ? 'administrator' : 'site';
-            $name   = Text::_((string) $r['name']);
-
-            // Extension names are language keys of the extension's own .sys.ini file
-            if ($name === $r['name'] && preg_match('/^[A-Z0-9_]+$/', (string) $r['name'])) {
-                $element = strtolower((string) $r['element']);
-                $file    = match ((string) $r['type']) {
-                    'plugin'   => 'plg_' . strtolower((string) $r['folder']) . '_' . $element,
-                    'template' => 'tpl_' . $element,
-                    default    => $element,
-                };
-                $lang->load($file . '.sys', (int) $r['client_id'] === 1 || $r['type'] !== 'template' && $r['type'] !== 'module' ? JPATH_ADMINISTRATOR : JPATH_SITE);
-                $name = Text::_((string) $r['name']);
-            }
-
-            if ($r['type'] === 'template') {
-                $out['templates'][strtolower((string) $r['element'])] = $name . ' (' . $client . ')';
-            }
-
-            $out['extensions'][(string) $r['extension_id']] = $name . ' — ' . $r['type'] . ($r['folder'] !== '' ? ' ' . $r['folder'] : '') . ' (' . $r['element'] . ')';
+        if (!$user) {
+            return null;
         }
 
-        $prefix = $db->getPrefix();
+        $direct = array_map('intval', $db->setQuery(
+            $db->createQuery()->select($db->quoteName('group_id'))->from($db->quoteName('#__user_usergroup_map'))
+                ->where($db->quoteName('user_id') . ' = ' . (int) $user['id'])
+        )->loadColumn());
+        $all    = array_values(array_unique(array_map('intval', Access::getGroupsByUser((int) $user['id'], true))));
+        $groups = [];
 
-        foreach ($db->getTableList() as $t) {
-            $t = (string) $t;
-
-            if ($prefix === '' || str_starts_with(strtolower($t), strtolower($prefix))) {
-                $key                   = strtolower('#__' . substr($t, \strlen($prefix)));
-                $out['database'][$key] = $key;
-            }
+        foreach ($all as $g) {
+            $groups[$g] = ['title' => $this->groupTitles[$g] ?? ('#' . $g), 'inherited' => !\in_array($g, $direct, true)];
         }
 
-        return $out;
+        return [
+            'id'       => (int) $user['id'],
+            'name'     => (string) $user['name'],
+            'username' => (string) $user['username'],
+            'blocked'  => (bool) $user['block'],
+            'groups'   => $groups,
+            'access'   => $this->services->permissions()->effective($all),
+        ];
     }
 
     protected function toolbar(): void

@@ -40,6 +40,14 @@ class FileService
         return $this->services->gateway()->allows($ctx, $feature, $mode);
     }
 
+    /**
+     * PHP files may be handled in this folder: the PHP files permission is on and its "Limited to" folders reach it.
+     */
+    private function phpOk(Context $ctx, int $mode, string $folder): bool
+    {
+        return $this->allows($ctx, 'php', $mode) && $this->services->gateway()->allowsItem($ctx, 'php', $mode, $folder);
+    }
+
     public function types(): FileTypes
     {
         $s = $this->services->settings();
@@ -84,6 +92,34 @@ class FileService
     }
 
     /**
+     * The folder a path is in, as an item of the "Limited to" folders of PHP files and Whole-site file access:
+     * the path itself for a folder, otherwise its parent; "/" for the main folder.
+     */
+    public static function folderOf(string $rel, bool $isDir): string
+    {
+        $rel = trim(str_replace('\\', '/', $rel), '/');
+
+        if (!$isDir) {
+            $rel = str_contains($rel, '/') ? substr($rel, 0, (int) strrpos($rel, '/')) : '';
+        }
+
+        return $rel === '' ? '/' : $rel;
+    }
+
+    /**
+     * Listing, zipping or searching a whole tree from the main folder would reach folders that are not chosen:
+     * refused while Whole-site file access is limited to chosen folders.
+     *
+     * @param  array{rel: string, area: string}  $loc
+     */
+    private function requireTree(Context $ctx, array $loc): void
+    {
+        if ($loc['area'] === 'root' && trim($loc['rel'], '/') === '') {
+            $this->services->gateway()->requireItem($ctx, 'wholesite', Features::READ, '*', '/ (' . Lang::t('COM_SITEMANAGER_SCOPE_ALL_FOLDERS') . ')');
+        }
+    }
+
+    /**
      * Resolve and check a path for an action.
      *
      * @param  string  $via    files | templates | php
@@ -105,6 +141,17 @@ class FileService
         $loc   = $guard->locate($path);
         $rel   = $loc['rel'];
         $lower = strtolower($rel);
+
+        // Whole-site file access and PHP files may be limited to chosen folders ("/" = files in the main folder)
+        $folder = self::folderOf($rel, $isDir || ($rel !== '' && is_dir($this->root . '/' . $rel)));
+
+        if ($loc['area'] === 'root') {
+            $this->services->gateway()->requireItem($ctx, 'wholesite', $write ? Features::WRITE : Features::READ, $folder, $rel === '' ? '/' : $rel);
+        }
+
+        if ($via === 'php') {
+            $this->services->gateway()->requireItem($ctx, 'php', $write ? Features::WRITE : Features::READ, $folder, $rel === '' ? '/' : $rel);
+        }
 
         // PHP files and server configuration files exist only where the PHP files feature reaches:
         // the template folders, or the whole site when "Whole Joomla folder" is on as well.
@@ -144,7 +191,7 @@ class FileService
             $base = strtolower(basename($rel));
 
             if (\in_array($base, ['.htaccess', 'web.config'], true)) {
-                if (!$phpHere || !$this->allows($ctx, 'php', Features::WRITE)) {
+                if (!$phpHere || !$this->phpOk($ctx, Features::WRITE, $folder)) {
                     throw ApiException::forbidden('never_write', 'COM_SITEMANAGER_ERR_SERVER_CONFIG_FILE');
                 }
             } elseif (!$isDir && FileTypes::isNeverWritable($base)) {
@@ -167,7 +214,7 @@ class FileService
 
         if (!$isDir && basename($rel) !== '') {
             $isServerConfig = \in_array(strtolower(basename($rel)), ['.htaccess', 'web.config', '.user.ini'], true);
-            $phpOk          = $phpHere && $this->allows($ctx, 'php', $write ? Features::WRITE : Features::READ);
+            $phpOk          = $phpHere && $this->phpOk($ctx, $write ? Features::WRITE : Features::READ, $folder);
 
             if ($isServerConfig) {
                 if (!$phpOk && $write) {
@@ -262,6 +309,10 @@ class FileService
     public function listFolder(Context $ctx, string $path, string $via, bool $recursive = false): array
     {
         $loc = $this->resolve($ctx, $path, $via, false, true);
+
+        if ($recursive) {
+            $this->requireTree($ctx, $loc);
+        }
 
         if (!is_dir($loc['abs'])) {
             throw ApiException::notFound('COM_SITEMANAGER_ERR_FOLDER_NOT_FOUND');
@@ -700,7 +751,7 @@ class FileService
     private function assertFolderContents(Context $ctx, string $abs, array $dst, bool $changesSource): int
     {
         $count   = 0;
-        $phpOk   = $dst['php'] && $this->allows($ctx, 'php', Features::WRITE);
+        $phpOk   = $dst['php'] && $this->phpOk($ctx, Features::WRITE, self::folderOf($dst['rel'], true));
         $types   = $this->types();
         $guard   = new PathGuard($this->root, ['root' => ['path' => '']]);
         $it      = new \RecursiveIteratorIterator(new \RecursiveDirectoryIterator($abs, \FilesystemIterator::SKIP_DOTS), \RecursiveIteratorIterator::SELF_FIRST);
@@ -726,19 +777,21 @@ class FileService
             }
 
             $name = $item->getFilename();
+            // PHP files are read from (or removed from, on a move) their own folder: that folder must be chosen too
+            $ok   = $phpOk && $this->phpOk($ctx, $changesSource ? Features::WRITE : Features::READ, self::folderOf($guard->relative($path), false));
 
             if ($this->isConfigurationFile($path) || strtolower($guard->relative($path)) === 'sitemanager.stop') {
                 throw ApiException::forbidden('never_write', $changesSource ? 'COM_SITEMANAGER_ERR_NEVER_WRITE' : 'COM_SITEMANAGER_ERR_CONFIGURATION_PHP');
             }
 
             if (\in_array(strtolower($name), ['.htaccess', 'web.config'], true)) {
-                if (!$phpOk) {
+                if (!$ok) {
                     throw ApiException::forbidden('never_write', 'COM_SITEMANAGER_ERR_SERVER_CONFIG_FILE');
                 }
             } elseif (FileTypes::isNeverWritable($name)) {
                 throw ApiException::forbidden('never_write', 'COM_SITEMANAGER_ERR_NEVER_WRITE');
             } else {
-                $types->assertAllowedName($name, $phpOk);
+                $types->assertAllowedName($name, $ok);
             }
 
             $count++;
@@ -879,6 +932,7 @@ class FileService
     public function zipFolder(Context $ctx, string $path, string $via): BinaryResult
     {
         $loc = $this->resolve($ctx, $path, $via, false, true);
+        $this->requireTree($ctx, $loc);
 
         if (!is_dir($loc['abs'])) {
             throw ApiException::notFound('COM_SITEMANAGER_ERR_FOLDER_NOT_FOUND');
@@ -891,7 +945,7 @@ class FileService
             throw new ApiException(500, 'zip_failed', Lang::t('COM_SITEMANAGER_ERR_ZIP_FAILED'));
         }
 
-        $phpOk   = $loc['php'] && $this->allows($ctx, 'php', Features::READ);
+        $phpOk   = $loc['php'] && $this->phpOk($ctx, Features::READ, self::folderOf($loc['rel'], true));
         $count   = 0;
         $skipped = 0;
         $total   = 0;
@@ -973,7 +1027,7 @@ class FileService
         }
 
         try {
-            $phpOk     = $dst['php'] && $this->allows($ctx, 'php', Features::WRITE);
+            $phpOk     = $dst['php'] && $this->phpOk($ctx, Features::WRITE, self::folderOf($dst['rel'], true));
             $inspector = new ZipInspector($this->types(), new SvgSanitizer(), $this->linter());
             $entries   = $inspector->inspect($zipFile, $phpOk, $this->services->settings()->maxLargeBytes());
 
@@ -1028,6 +1082,7 @@ class FileService
     public function search(Context $ctx, string $path, string $text, string $via, bool $regex = false, bool $caseSensitive = false): array
     {
         $loc = $this->resolve($ctx, $path, $via, false, true);
+        $this->requireTree($ctx, $loc);
 
         if (!is_dir($loc['abs'])) {
             throw ApiException::notFound('COM_SITEMANAGER_ERR_FOLDER_NOT_FOUND');
@@ -1043,7 +1098,7 @@ class FileService
             throw ApiException::badRequest('COM_SITEMANAGER_ERR_REGEX');
         }
 
-        $phpOk   = $loc['php'] && $this->allows($ctx, 'php', Features::READ);
+        $phpOk   = $loc['php'] && $this->phpOk($ctx, Features::READ, self::folderOf($loc['rel'], true));
         $results = [];
         $scanned = 0;
         $it      = new \RecursiveIteratorIterator(new \RecursiveDirectoryIterator($loc['abs'], \FilesystemIterator::SKIP_DOTS));
