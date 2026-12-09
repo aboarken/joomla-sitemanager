@@ -95,7 +95,7 @@
 /* B4 programmes: navy band, sticky title, link rows */
 .sp-page-builder .sppb-section.tis-r-b-prog{background:radial-gradient(circle at 88% 12%,rgba(43,104,67,.5),transparent 34%),linear-gradient(135deg,var(--tis-navy) 0%,var(--tis-navy-d) 100%)!important}
 .sp-page-builder .tis-r-b-prog .tis-intro{max-width:44ch}
-@media (min-width:992px){.sp-page-builder .sppb-column.tb-sticky{height:100%}.sp-page-builder .sppb-column.tb-sticky>.sppb-column-addons{position:sticky;top:130px}}
+@media (min-width:992px){.sp-page-builder .sppb-column.tb-sticky{height:100%}.sp-page-builder .sppb-column.tb-sticky>.sppb-column-addons{position:sticky;top:130px;align-self:flex-start;flex:0 0 auto;width:100%;height:auto}}
 .sp-page-builder .sppb-column.tb-rows>.sppb-column-addons{counter-reset:tbr;border-top:1px solid rgba(255,255,255,.2)}
 .sp-page-builder .sppb-column.tb-rows>.sppb-column-addons>.addon-root-feature{counter-increment:tbr}
 .sp-page-builder .tb-row .sppb-addon-content{position:relative;padding:26px 8px 26px 84px;border-bottom:1px solid rgba(255,255,255,.2);transition:padding .4s var(--tis-ease),background .4s}

@@ -4,7 +4,7 @@
    ===================================================================================================== */
 .sp-page-builder .sppb-column.tc-center>.sppb-column-addons{display:flex;flex-direction:column;align-items:center;text-align:center}
 .sp-page-builder .sppb-column.tc-center .tis-intro{max-width:60ch}
-@media (min-width:992px){.sp-page-builder .sppb-column.tc-sticky{height:100%}.sp-page-builder .sppb-column.tc-sticky>.sppb-column-addons{position:sticky;top:120px}}
+@media (min-width:992px){.sp-page-builder .sppb-column.tc-sticky{height:100%}.sp-page-builder .sppb-column.tc-sticky>.sppb-column-addons{position:sticky;top:120px;align-self:flex-start;flex:0 0 auto;width:100%;height:auto}}
 
 /* C1 who we are on deep navy */
 .sp-page-builder .sppb-section.tis-r-c-about{background:radial-gradient(circle at 78% 30%,rgba(43,104,67,.55),transparent 46%),var(--tis-navy-d)!important}

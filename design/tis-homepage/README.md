@@ -24,7 +24,12 @@ Four homepage designs built from native SP Page Builder 6.10 addons, with stylin
 | 166 | `v6/` | Copy of 165 with wider sections (1320px), an Academic Programmes bar instead of the ribbon and a 3x3 accreditation grid. |
 | 167 | `v7/` | "Editorial": white space, large type, bento Why grid, arched journey photos, horizontal admissions timeline, photo call to action. |
 | 168 | `v8/` | "Bold": navy and green colour blocks, photo collage, stacking journey cards, sticky columns. |
+| 169 | `v9/` | "Heritage": pale sage canvas, off-grid photos with floating figures, moving outlined words, expanding photo panels, native Accordion for the admission steps. |
+| 170 | `v10/` | "Playful": white canvas, pastel cards, round figures around a wide photo, native Tab addon for the journey. |
+| 171 | `v11/` | "Grid": white canvas, hairlines, numbered section rail, light type, photos with one large rounded corner. |
 
-Pages 166-168 have no menu item; open them with `index.php?option=com_sppagebuilder&view=page&id=N`.
-No yellow backgrounds in v7 and v8 (gold is used for text, icons and lines only).
+Pages 166-171 have no menu item; open them with `index.php?option=com_sppagebuilder&view=page&id=N`.
+No yellow backgrounds in v7 to v11; v9 to v11 use light backgrounds throughout (gold is used for text, icons and lines only).
 `v7_build.py` and `v8_build.py` reuse the helpers and hero from `v6/source/v6_build.py`; the build scripts expect the working folder layout they were written in.
+
+`v9/source/vx.css` is shared by v9, v10 and v11; `v10_build.py` and `v11_build.py` reuse the head of `v9_build.py`.
