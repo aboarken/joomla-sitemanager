@@ -173,6 +173,8 @@ body #sp-main-body{padding-top:0}
 
 /* ===== 6 ADMISSIONS INFORMATION: a five-step path on the left; the Admission Office card and policy tiles on the right ===== */
 .sp-page-builder .sppb-section.tis-r-ainfo{background:radial-gradient(circle at 1px 1px,rgba(23,66,111,.09) 1px,transparent 0) 0 0/22px 22px,linear-gradient(180deg,#fff,var(--tis-soft))}
+/* angled separator from Why Choose T.I.S.: the pale green comes down in a 2-degree slant (same angle as the ribbon, rising to the right) */
+.sp-page-builder .sppb-section.tis-r-ainfo::before{content:"";position:absolute;left:0;right:0;top:-1px;height:calc(3.5vw + 1px);background:var(--tis-tint);clip-path:polygon(0 0,100% 0,0 100%);pointer-events:none}
 .sp-page-builder .tis-r-ainfo .sppb-column-addons{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);grid-template-areas:"head head" "path office" "path tiles";grid-template-rows:auto auto 1fr;column-gap:48px;row-gap:24px;align-items:start}
 .sp-page-builder .tis-r-ainfo .sppb-addon-wrapper:has(.tis-head){grid-area:head}
 .sp-page-builder .tis-r-ainfo .sppb-addon-wrapper:has(.tis-path){grid-area:path}

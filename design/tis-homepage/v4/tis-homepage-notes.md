@@ -34,6 +34,7 @@ Version 4 is version 3 revised to the school's feedback. The JSON has not been i
 | Move Admissions Information below Why Choose T.I.S. | Done; Our Educational Journey now follows it, and its slanted navy top cuts into the bottom of the Admissions Information section. |
 | Wider Admissions photo | The photo now fills the left column (up to 540 px wide, 3:4 portrait), level with the Admissions card; on phones it runs the full width. |
 | Why Choose T.I.S.: photo top back to normal, more space from the slider | The slanted top edge is removed (straight top again), and the photo and text now start further below the green ribbon on all screen sizes. |
+| Angled separator between Why Choose T.I.S. and Admissions Information | The pale green of Why now ends in a slanted edge at the same 2° angle as the green ribbon, rising to the right. |
 
 ## Accreditation logos
 The site has no separate logo files, so the strip uses the existing banner `images/about/accreditation.jpg`. Each card shows just one logo from that image (CSS cropping), so no new files are needed.
