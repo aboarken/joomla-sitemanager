@@ -117,7 +117,7 @@ W3 = R('25%', '25%', '50%', '100%', '100%')
 PAD = lambda a, b, c, d, e: R(a, b, c, d, e)
 S = []
 
-GREET = '<p class="tis-greet"><b>Welcome to T.I.S.</b><span></span><span></span></p>\n<script>(function(){function go(){var d=document,g=d.querySelector(\'.tis-greet\');if(!g||g.dataset.ok)return;g.dataset.ok=1;\nvar reduce=window.matchMedia&&matchMedia(\'(prefers-reduced-motion: reduce)\').matches;\nvar f=function(o,l){try{return new Intl.DateTimeFormat(l||\'en-GB\',Object.assign({timeZone:\'Asia/Riyadh\'},o)).format(new Date())}catch(e){return\'\'}};\nvar t=function(){var h=+f({hour:\'numeric\',hour12:false})||new Date().getHours();g.children[0].textContent=h<12?\'Good morning\':h<17?\'Good afternoon\':\'Good evening\';\ng.children[1].textContent=f({weekday:\'long\',day:\'numeric\',month:\'long\',year:\'numeric\'});g.children[2].textContent=f({day:\'numeric\',month:\'long\',year:\'numeric\'},\'en-u-ca-islamic-umalqura\')};t();setInterval(t,60000);\nvar v=d.querySelector(\'.tis-r-hero video\'),w=d.querySelector(\'.tis-r-hero .addon-root-button-group\');if(!v||!w)return;\nvar b=d.createElement(\'button\');b.type=\'button\';b.className=\'tis-vbtn\';b.innerHTML=\'<i aria-hidden="true"></i><span></span>\';w.appendChild(b);\nvar s=function(){b.classList.toggle(\'tis-off\',v.paused);b.lastChild.textContent=v.paused?\'Play video\':\'Pause video\'};\nv.addEventListener(\'play\',s);v.addEventListener(\'pause\',s);b.addEventListener(\'click\',function(){if(v.paused){var p=v.play();p&&p.catch&&p.catch(function(){})}else v.pause()});\nif(reduce)v.pause();s()}\nif(document.readyState===\'loading\')document.addEventListener(\'DOMContentLoaded\',go);else go()})();</script>'
+GREET = '<p class="tis-greet"><b>Welcome to T.I.S.</b><span></span><span></span></p>\n<script>(function(){function go(){var d=document,g=d.querySelector(\'.tis-greet\');if(!g||g.dataset.ok)return;g.dataset.ok=1;\nvar reduce=window.matchMedia&&matchMedia(\'(prefers-reduced-motion: reduce)\').matches;\nvar f=function(o,l){try{return new Intl.DateTimeFormat(l||\'en-GB\',Object.assign({timeZone:\'Asia/Riyadh\'},o)).format(new Date())}catch(e){return\'\'}};\nvar t=function(){var h=+f({hour:\'numeric\',hour12:false})||new Date().getHours();g.children[0].textContent=h<12?\'Good morning\':h<17?\'Good afternoon\':\'Good evening\';\ng.children[1].textContent=f({weekday:\'long\',day:\'numeric\',month:\'long\',year:\'numeric\'});g.children[2].textContent=f({day:\'numeric\',month:\'long\',year:\'numeric\'},\'en-u-ca-islamic-umalqura\')};t();setInterval(t,60000);\nvar row=d.querySelector(\'.tis-r-journey:not(.tis-r-journey-top) .sppb-row\'),hd=d.querySelector(\'.tis-r-journey-top .sppb-column-addons\');if(row&&hd&&!d.querySelector(\'.tis-nav\')){var nav=d.createElement(\'div\');nav.className=\'tis-nav\';nav.innerHTML=\'<button type="button" aria-label="Previous stage"></button><button type="button" aria-label="Next stage"></button>\';hd.appendChild(nav);var st=function(k){var c=row.firstElementChild;row.scrollBy({left:k*(c?c.getBoundingClientRect().width+24:320),behavior:reduce?\'auto\':\'smooth\'})};nav.firstChild.addEventListener(\'click\',function(){st(-1)});nav.lastChild.addEventListener(\'click\',function(){st(1)});var chk=function(){nav.hidden=row.scrollWidth<=row.clientWidth+4};chk();addEventListener(\'resize\',chk)}\nvar v=d.querySelector(\'.tis-r-hero video\'),w=d.querySelector(\'.tis-r-hero .addon-root-button-group\');if(!v||!w)return;\nvar b=d.createElement(\'button\');b.type=\'button\';b.className=\'tis-vbtn\';b.innerHTML=\'<i aria-hidden="true"></i><span></span>\';w.appendChild(b);\nvar s=function(){b.classList.toggle(\'tis-off\',v.paused);b.lastChild.textContent=v.paused?\'Play video\':\'Pause video\'};\nv.addEventListener(\'play\',s);v.addEventListener(\'pause\',s);b.addEventListener(\'click\',function(){if(v.paused){var p=v.play();p&&p.catch&&p.catch(function(){})}else v.pause()});\nif(reduce)v.pause();s()}\nif(document.readyState===\'loading\')document.addEventListener(\'DOMContentLoaded\',go);else go()})();</script>'
 # 1 HERO: native section video background (the admin.tis.edu.sa showreel), poster photo, H1, buttons, quick links as Feature addons
 hero = section('hero', '12', [col('hero-c', W12, [
     raw('hero-k', GREET, 'tis-greet-w'),
@@ -126,10 +126,10 @@ hero = section('hero', '12', [col('hero-c', W12, [
     buttons('hero-btns', [('Admissions Enquiry', URL['enquiry'], 'primary', False), ('Explore Our School', URL['about'], 'outline', False)], 'tis-bg tis-on-dark', a=False),
     *[feature(f'hero-q{i}', t, u, icon=ic, pos='left', new_tab=nt, tag='p', cls='tis-quick', a=False) for i, (t, u, ic, nt) in enumerate([
         ('Microsoft 365', URL['m365'], 'fab fa-microsoft', True), ('Schools’ Portal', URL['portal'], 'fas fa-graduation-cap', True),
-        ('Admissions', URL['admissions'], 'fas fa-user-plus', False), ('Calendars', URL['calendar'], 'far fa-calendar-days', False),
-        ('News', URL['news'], 'far fa-newspaper', False), ('Events', URL['events'], 'fas fa-calendar-check', False),
+        ('Admissions', URL['admissions'], 'fas fa-school', False), ('Calendars', URL['calendar'], 'fas fa-calendar-check', False),
+        ('News', URL['news'], 'fas fa-newspaper', False), ('Events', URL['events'], 'fas fa-calendar-day', False),
         ('Contact Us', URL['contact'], 'fas fa-envelope', False)])],
-], 'col-md-12', 'tis-hero-c')], 'tis-r-hero', bg='#17426f', pad=PAD('190px 0px 0px 0px', '180px 0px 0px 0px', '160px 0px 0px 0px', '140px 0px 0px 0px', '128px 0px 0px 0px'),
+], 'col-md-12', 'tis-hero-c')], 'tis-r-hero', bg='#17426f', pad=PAD('120px 0px 0px 0px', '120px 0px 0px 0px', '140px 0px 0px 0px', '140px 0px 0px 0px', '128px 0px 0px 0px'),
     label='Hero: video background + quick links')
 st = hero['settings']
 st.update(background_type='video', background_image={"src": HOME('slide-22.jpg'), "width": 1920, "height": 900},
@@ -159,9 +159,9 @@ S.append(section('band', '12', [col('band-c', W12, [text('band-t', f'<div class=
 
 # 4 WHY CHOOSE T.I.S.
 reasons = [('fas fa-award', 'Excellence beyond the classroom', 'Academic achievement goes hand in hand with character building, leadership and ethical development.'),
-           ('fas fa-hand-holding-heart', 'A balanced and caring environment', 'A safe, supportive and inspiring place for academic, creative, sporting and personal growth.'),
-           ('fas fa-earth-asia', 'A diverse and inclusive community', 'Every student is valued, encouraged and supported to reach their full potential.'),
-           ('fas fa-chalkboard-user', 'Dedicated educators, outstanding results', 'Strong results in internal and external examinations, driven by highly qualified, passionate educators.')]
+           ('fas fa-seedling', 'A balanced and caring environment', 'A safe, supportive and inspiring place for academic, creative, sporting and personal growth.'),
+           ('fas fa-users', 'A diverse and inclusive community', 'Every student is valued, encouraged and supported to reach their full potential.'),
+           ('fas fa-graduation-cap', 'Dedicated educators, outstanding results', 'Strong results in internal and external examinations, driven by highly qualified, passionate educators.')]
 S.append(section('why', '6,6', [
     col('why-a', W6, [image('why-i', HOME('slide-5.jpg'), 'Smiling girls giving a thumbs-up as they crowd into a classroom doorway', 'tis-img tis-shot')], 'col-md-6', 'tis-shot-c'),
     col('why-b', W6, [text('why-k', '<p>Why Choose T.I.S.?</p>', 'tis-k'),
@@ -212,7 +212,7 @@ stages = [('Kindergarten', 'Early years', 'about-60.jpg', 'Kindergarten pupils p
           ('Upper Secondary', 'Grades 9–12', 'slide-27.jpg', 'Upper secondary students in lab coats in a science laboratory', URL['upper'], 'Two programmes, British and American; each learner chooses to be placed in one of them.', 1920, 900)]
 jcols = []
 for i, (t, tag, img, alt, u, tx, w, h) in enumerate(stages):
-    f = feature(f'jour-s{i}', t, u, img=HOME(img), alt=alt, body=f'<p class="tis-tag">{tag}</p><p>{tx}</p>', cls='tis-stage', delay=90 * i)
+    f = feature(f'jour-s{i}', t, u, img=HOME(img), alt=alt, body=f'<p class="tis-tag">{tag}</p><p>{tx}</p>', cls='tis-stage', delay=90 * i, btn=f'Explore {t}')
     f['settings']['feature_image'] = {"src": HOME(img), "alt": alt, "width": w, "height": h}
     jcols.append(col(f'jour-c{i}', W3, [f], 'col-md-3'))
 S.append(section('journey', '3,3,3,3', jcols, 'tis-r-journey tis-dark', bg='#17426f',
