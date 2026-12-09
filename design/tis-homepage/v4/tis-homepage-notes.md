@@ -53,6 +53,7 @@ Version 4 is version 3 revised to the school's feedback. The JSON has not been i
 | Admissions photo wider to the left | The photo now extends left past the content edge, up to about 16 px from the screen edge (at most 110 px on very wide screens), and is square, so it is about as tall as the card. The gold frame and the "Within a day" note always stay on screen. Phones and tablets unchanged. |
 | Why Choose T.I.S.: use slide 5 or slide 9 | Used slide 5 (`/images/home/slide-5.jpg`, 1920×900): girls giving a thumbs-up in a classroom doorway. The group sits in the middle of the photo, so it crops well into the tall frame; the frame is capped at 780 px, so the photo is shown slightly smaller than its original and stays sharp. Slide 9 (pupils in Egyptian costumes) is a wide group across the whole photo, which a tall frame would cut off. |
 | Our Educational Journey: less top space | Top padding reduced from 130 px to 64 px on desktop (and proportionally on smaller screens); the heading still clears the slanted navy top. |
+| Journey images 2, 3 and 4 | As requested: Primary uses slide 22 (girls on a garden bench), Lower Secondary slide 7 (two pupils in costume with wands), Upper Secondary slide 27 (students in lab coats). The cards are portrait (4:5), so each shows the middle of the wide slide, centred on the pupils. |
 
 ## Accreditation logos
 The site has no separate logo files, so the strip uses the existing banner `images/about/accreditation.jpg`. Each card shows just one logo from that image (CSS cropping), so no new files are needed.
