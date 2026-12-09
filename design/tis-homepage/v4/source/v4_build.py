@@ -55,16 +55,6 @@ progs=[('British Programme','Cambridge Checkpoint, followed by IGCSE and A Level
 S.append(section('programmes','12',[column('prog-c',W12,[tb('prog-title','tis-progt','<p class="tis-k">Academic Programmes</p><h2>International pathways</h2><p>Internationally recognised programmes and assessments, with a choice between the British and American routes in the upper years.</p>')]+
  [tb(f'prog-{i}','tis-prog',f'<h3>{t}</h3><p>{tx}</p><ul>'+''.join(f'<li>{x}</li>' for x in ls)+'</ul>') for i,(t,tx,ls) in enumerate(progs)],'col-md-12')],
  'tis-r-prog',pad=R('0px 0px 100px 0px','0px 0px 90px 0px','0px 0px 80px 0px','0px 0px 64px 0px','0px 0px 56px 0px'),label='Academic Programmes'))
-# 7 MOMENTS
-moments=[(N('tedx-event-2026'),'The TEDx stage at a T.I.S. event in Jeddah','TEDx 2026 at T.I.S.'),
- (N('silver-jubilee-1'),'Guests launching the T.I.S. Silver Jubilee celebration','Silver Jubilee: 25 years'),
- (N('trip-to-spain-2025'),'Students on a school trip in Spain','School trip to Spain'),
- (N('game-development-lab-2025'),'The new game development lab with rows of gaming stations','Our game development lab'),
- (N('collaboration-with-jeddah-snipers-2025'),'Pupils in a sports session with Jeddah Snipers Academy','After-school sport'),
- (N('memorable-alumni-event-2025'),'Graduates at the T.I.S. alumni gathering','Alumni gathering')]
-S.append(section('moments','12',[column('mom-c',W12,[tb('mom-head','tis-head',f'<p class="tis-k">Life at T.I.S.</p><h2>Moments from our school year</h2><p>Talks, trips, celebrations and new spaces: a few highlights from recent news. {lnk(URL["videos"],"Watch our videos")}.</p>'),
- tb('mom-pola','tis-pola','<ul>'+''.join(f'<li><a href="{URL["news"]}">{P(img,alt)}<span>{t}</span></a></li>' for img,alt,t in moments)+'</ul>')],'col-md-12')],
- 'tis-r-moments',pad=R('100px 0px 90px 0px','90px 0px 80px 0px','72px 0px 64px 0px','56px 0px 52px 0px','48px 0px 48px 0px'),label='Moments (polaroids)'))
 # 8 NEWS + moving accreditation logos
 art=copy.deepcopy(find('6a4b9990-40fa-44a5-9ef2-3879f66f1238')); s=art['settings']
 s.update(article_heading_selector='h3',show_intro=1,intro_limit=120,intro_color='#4b5f77',article_title_text_color='#17426f',article_title_text_color_hover='#2b6843',

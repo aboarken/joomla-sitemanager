@@ -11,6 +11,7 @@ Version 4 is version 3 revised to the school's feedback. The JSON has not been i
 | Moving slider: green background | One solid green ribbon with gold stars (the gold ribbon is removed). |
 | Journey slider: move left, full screen | The card row now runs the full width of the screen from the left edge. On wide screens all four stages fit, and the arrows only appear when the row is too wide to fit. |
 | Remove Our Campus | Removed. |
+| Remove Life at T.I.S. (Moments from our school year) | Removed, with its six news-photo polaroids. |
 | Why Choose T.I.S.: use the version 3 design | Restored from version 3. A football photo bleeds to the left edge, a framed Student Council photo overlaps it, and the navy figures panel (25+, 15,000+, 50+, 450+, with counters that animate) overlaps from the right. The programme cards are pulled up over the foot of the section, as in version 3. |
 | News and achievements: keep; add about 10 accreditation logos, moving | News is unchanged. A moving strip of **9** accreditation logos now ends the section. |
 | Remove Quick Access Hub | Removed. Its parent links moved into the new Parents section; the staff and student platforms remain reachable from the site menu. |
@@ -41,17 +42,16 @@ The banner contains **9** logos:
 
 To reach 10 or more, upload separate logo files and I will switch the strip to them. That would also make it easier to keep up to date.
 
-## Page structure (10 sections)
+## Page structure (9 sections)
 1. Hero
 2. Who We Are
 3. Green ribbon
 4. Our Educational Journey
 5. Why Choose T.I.S.
 6. Academic Programmes
-7. Moments
-8. News and moving logos
-9. For Parents
-10. Admissions
+7. News and moving logos
+8. For Parents
+9. Admissions
 
 There is one H1. Section titles are H2 and card titles are H3.
 

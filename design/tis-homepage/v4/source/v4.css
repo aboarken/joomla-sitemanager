@@ -295,17 +295,6 @@ body #sp-main-body{padding-top:0}
 .sp-page-builder .tis-sdots button:hover{background:none}
 .sp-page-builder .tis-r-admit [id^=column-wrap-id]:last-child .sppb-column{z-index:3}
 
-/* ===== 8 MOMENTS: overlapping polaroids wider than the page ===== */
-.sp-page-builder .tis-pola .sppb-addon-content{margin-inline:calc(50% - 50vw)}
-.sp-page-builder .tis-pola ul{display:flex;justify-content:flex-start;padding:20px 4vw 40px;overflow-x:auto;scrollbar-width:none}
-.sp-page-builder .tis-pola li{flex:0 0 clamp(220px,17.5vw,300px);margin-left:-36px;transition:transform .45s var(--tis-ease),z-index 0s .2s;position:relative}
-.sp-page-builder .tis-pola li:first-child{margin-left:auto}.sp-page-builder .tis-pola li:last-child{margin-right:auto}
-.sp-page-builder .tis-pola li:nth-child(odd){transform:rotate(-4deg)}
-.sp-page-builder .tis-pola li:nth-child(even){transform:rotate(3deg) translateY(26px)}
-.sp-page-builder .tis-pola li:hover,.sp-page-builder .tis-pola li:focus-within{transform:rotate(0) translateY(-12px) scale(1.04);z-index:5;transition:transform .45s var(--tis-ease),z-index 0s}
-.sp-page-builder .tis-pola a{display:block;background:#fff;padding:10px 10px 6px;border-radius:6px;box-shadow:var(--tis-deep);color:var(--tis-navy)}
-.sp-page-builder .tis-pola img{width:100%;aspect-ratio:950/595;object-fit:cover;border-radius:2px}
-.sp-page-builder .tis-pola span{display:block;padding:12px 4px 8px;font-size:15px;font-weight:500;line-height:1.35;min-height:44px}
 
 /* ===== 9 NEWS (Articles addon) ===== */
 .sp-page-builder .sppb-section.tis-r-news{background:var(--tis-soft)}
@@ -396,7 +385,6 @@ body #sp-main-body{padding-top:0}
  .sp-page-builder .tis-strip li:nth-child(even){margin-top:0}
  .sp-page-builder .tis-strip li{flex-basis:78vw}
  .sp-page-builder .tis-figs ul{grid-template-columns:1fr 1fr}
- .sp-page-builder .tis-pola li{flex-basis:68vw}
  .sp-page-builder .tis-pg ul{grid-template-columns:1fr 1fr}
  .sp-page-builder .tis-phone{width:100%;max-width:340px;height:640px}
  .sp-page-builder .tis-tabs button{padding:14px 16px;gap:14px}
