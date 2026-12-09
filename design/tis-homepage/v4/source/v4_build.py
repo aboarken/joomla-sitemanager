@@ -47,14 +47,18 @@ stages=[('Kindergarten','Early years',A('about-60'),'Kindergarten pupils playing
 S.append(section('journey','12',[column('jour-c',W12,[tb('jour-head','tis-head','<p class="tis-k">Our Educational Journey</p><h2>From first steps to graduation</h2><p>T.I.S. initiates learners on an exciting journey to acquire academic knowledge through a well-studied curriculum, one connected stage at a time.</p>'),
  tb('jour-strip','tis-strip','<ul>'+''.join(f'<li>{P(img,alt)}<div class="tis-card3"><p class="tis-tag">{tag}</p><h3>{t}</h3><p>{tx}</p>{lnk(u,"Explore "+t)}</div></li>' for t,tag,img,alt,u,tx in stages)+'</ul>')],'col-md-12')],
  'tis-r-journey tis-dark',bg='#17426f',pad=R('130px 0px 80px 0px','120px 0px 70px 0px','100px 0px 60px 0px','84px 0px 50px 0px','76px 0px 46px 0px'),label='Our Educational Journey (full-width cards)'))
-# 6 PROGRAMMES
-progs=[('British Programme','Cambridge Checkpoint, followed by IGCSE and A Levels.',[lnk(URL['checkpoint'],'Cambridge Checkpoint'),lnk(URL['igcse'],'IGCSEs and A Levels')]),
- ('American Programme','One of the two programmes students choose between in the upper secondary stage.',[lnk(URL['american'],'American Programme')]),
- ('MAP Assessments','NWEA MAP assessments that follow each student’s progress over time.',[lnk(URL['map'],'About MAP'),ext(URL['mapprac'],'MAP practice tests')]),
- ('DELF','The internationally recognised French-language diploma.',[lnk(URL['delf'],'About DELF')])]
-S.append(section('programmes','12',[column('prog-c',W12,[tb('prog-title','tis-progt','<p class="tis-k">Academic Programmes</p><h2>International pathways</h2><p>Internationally recognised programmes and assessments, with a choice between the British and American routes in the upper years.</p>')]+
- [tb(f'prog-{i}','tis-prog',f'<h3>{t}</h3><p>{tx}</p><ul>'+''.join(f'<li>{x}</li>' for x in ls)+'</ul>') for i,(t,tx,ls) in enumerate(progs)],'col-md-12')],
- 'tis-r-prog',pad=R('100px 0px 100px 0px','90px 0px 90px 0px','80px 0px 80px 0px','64px 0px 64px 0px','56px 0px 56px 0px'),label='Academic Programmes'))
+# 6 PROGRAMMES: two large pathway cards with photos, then two assessment / language cards
+progs=[('big','British Programme','Pathway',P(A('about-41'),'Pupils reading at long tables in the school library'),'Cambridge Checkpoint, followed by IGCSE and A Levels.','<ol class="tis-steps"><li>Cambridge Checkpoint</li><li>IGCSE</li><li>A Levels</li></ol>',[lnk(URL['checkpoint'],'Cambridge Checkpoint'),lnk(URL['igcse'],'IGCSEs and A Levels')]),
+ ('big','American Programme','Pathway',P(A('about-43'),'A computer lab with rows of monitors and pupils at work'),'One of the two programmes students choose between in the upper secondary stage.','',[lnk(URL['american'],'American Programme')]),
+ ('map','MAP Assessments','Assessment','','NWEA MAP assessments that follow each student’s progress over time.','',[lnk(URL['map'],'About MAP'),ext(URL['mapprac'],'MAP practice tests')]),
+ ('delf','DELF','Language','','The internationally recognised French-language diploma.','',[lnk(URL['delf'],'About DELF')])]
+def prog_html(kind,t,tag,img,tx,extra,ls):
+    pic=f'<p class="tis-ppic">{img}</p>' if img else ''
+    return f'{pic}<div class="tis-pbody"><p class="tis-tag">{tag}</p><h3>{t}</h3><p>{tx}</p>{extra}<ul>'+''.join(f'<li>{x}</li>' for x in ls)+'</ul></div>'
+S.append(section('programmes','12',[column('prog-c',W12,[tb('prog-title','tis-head','<p class="tis-k">Academic Programmes</p><h2>International pathways</h2><p>Internationally recognised programmes and assessments, with a choice between the British and American routes in the upper years.</p>')]+
+ [tb(f'prog-{i}',f'tis-prog tis-prog-{k}',prog_html(k,*r)) for i,(k,*r) in enumerate(progs)],'col-md-12')],
+ 'tis-r-prog',pad=R('110px 0px 110px 0px','100px 0px 100px 0px','88px 0px 88px 0px','72px 0px 72px 0px','64px 0px 64px 0px'),label='Academic Programmes'))
+
 # 8 NEWS + moving accreditation logos
 art=copy.deepcopy(find('6a4b9990-40fa-44a5-9ef2-3879f66f1238')); s=art['settings']
 s.update(article_heading_selector='h3',show_intro=1,intro_limit=120,intro_color='#4b5f77',article_title_text_color='#17426f',article_title_text_color_hover='#2b6843',

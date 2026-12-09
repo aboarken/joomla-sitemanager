@@ -19,6 +19,8 @@ Version 4 is version 3 revised to the school's feedback. The JSON has not been i
 | Remove For Parents | Removed (it had been added in this version). Parent links remain in the hero quick links, the site menu and the Admissions card. |
 | Move Why Choose T.I.S. below the slider | Moved directly under the green ribbon, above Our Educational Journey. Academic Programmes now sits on its own (it no longer overlaps the section above), and the ribbon's pause button is now solid green so it stays visible on the pale background. |
 | Remove the small picture from Why Choose T.I.S. | Removed the tilted Student Council photo; the football photo and the figures panel remain. The Student Council button still links to its page. |
+| Slanted top on Our Educational Journey | The navy section now starts with a straight slanted edge at the same 2° angle as the green ribbon, rising to the right. The bottom edge stays straight. |
+| A better Academic Programmes section | Redesigned: the heading and intro sit side by side, as in the other sections. British and American are two large cards, each with a campus photo (the library and the computer lab) and a white panel overlapping it; the British card shows its route as steps (Cambridge Checkpoint, IGCSE, A Levels). MAP and DELF sit below as two smaller cards with a navy icon and a gold top edge. Same wording and links as before. |
 
 ## Accreditation logos
 The site has no separate logo files, so the strip uses the existing banner `images/about/accreditation.jpg`. Each card shows just one logo from that image (CSS cropping), so no new files are needed.
