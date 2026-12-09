@@ -672,6 +672,18 @@ body #sp-main-body{padding-top:0}
 .sp-page-builder .tis-stage .sppb-img-container img{transition:transform 1.2s var(--tis-ease)!important}
 .sp-page-builder .tis-stage:hover .sppb-img-container img{transform:scale(1.07)!important}
 
+/* Admissions Information: more room above the heading and below the last step */
+.sp-page-builder .sppb-section.tis-r-ainfo-top{padding-top:calc(var(--tis-slant) + 48px)!important}
+.sp-page-builder .page-content .sppb-section.tis-r-ainfo:not(.tis-r-ainfo-top){padding-bottom:100px!important}
+@media (min-width:768px){
+ .sp-page-builder .sppb-section.tis-r-ainfo-top{padding-top:calc(var(--tis-slant) + 64px)!important}
+ .sp-page-builder .page-content .sppb-section.tis-r-ainfo:not(.tis-r-ainfo-top){padding-bottom:132px!important}
+}
+@media (min-width:992px){
+ .sp-page-builder .sppb-section.tis-r-ainfo-top{padding-top:calc(var(--tis-slant) + 88px)!important}
+ .sp-page-builder .page-content .sppb-section.tis-r-ainfo:not(.tis-r-ainfo-top){padding-bottom:172px!important}
+}
+
 /* ===== motion ===== */
 @keyframes tis-float{50%{transform:translateY(-8px)}}
 @media (prefers-reduced-motion:reduce){
