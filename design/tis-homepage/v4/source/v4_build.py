@@ -68,18 +68,6 @@ S.append(section('news','12',[column('news-c',W12,[
  tb('news-more','tis-more',f'<p class="tis-btns">{lnk(URL["news"],"View All News")} {lnk(URL["events"],"Events")} {lnk(URL["achievements"],"Achievements")}</p>'),
  tb('acc-marq','tis-marq','<p>Accredited and recognised by</p><ul>'+''.join(f'<li><a href="{URL["accred"]}"><img src="/images/about/accreditation.jpg" alt="{n}" loading="lazy" decoding="async"></a></li>' for n in LOGOS)+'</ul>'),
 ],'col-md-12')],'tis-r-news',bg='#f4f6f9',pad=R('100px 0px 70px 0px','90px 0px 64px 0px','72px 0px 56px 0px','56px 0px 48px 0px','48px 0px 44px 0px'),label='News (Articles addon) + moving accreditation logos'))
-# 9 PARENTS (new)
-def grp(title,desc,items): return f'<div class="tis-pg"><h3>{title}</h3><p>{desc}</p><ul>'+''.join(f'<li class="tis-i-{ic}">{x}</li>' for ic,x in items)+'</ul></div>'
-S.append(section('parents','12',[column('par-c',W12,[tb('par-kit','tis-par',
- '<p class="tis-k">For Parents</p><h2>Everything you need, in one place</h2>'
- '<p>From your first enquiry to everyday school life: choose what you need and go straight to it.</p>'
- '<p><img class="tis-plogo" src="/images/other/logo-l.png" alt="" loading="lazy"><img class="tis-pphoto" src="/images/about/about-61.jpg" alt="" loading="lazy"></p>'
- '<div class="tis-pp">'
- +grp('Joining T.I.S.','Admissions, fees and getting to school.',[('policy',lnk(URL['admissions'],'Admission Policy')),('enquiry',lnk(URL['enquiry'],'Make an Enquiry')),('fees',lnk(URL['fees'],'Tuition Fees')),('bus',lnk(URL['transport'],'Transportation'))])
- +grp('Day to day','The portal, notifications and the school year.',[('portal',ext(URL['portal'],'Schools’ Portal')),('bell',ext(URL['agendas'],'Agendas and Notifications')),('cal',lnk(URL['calendar'],'Academic Calendar')),('book',lnk(URL['handbooks'],'School Handbooks'))])
- +grp('Support and contact','Counselling and the quickest ways to reach us.',[('care',lnk(URL['counselling'],'Student Support')),('wa',ext(URL['whatsapp'],'WhatsApp')),('mail',lnk(URL['contact'],'Send a Message')),('values',lnk(URL['values'],'Our Core Values'))])
- +'</div>')],'col-md-12')],
- 'tis-r-parents',pad=R('110px 0px 110px 0px','100px 0px 100px 0px','80px 0px 80px 0px','64px 0px 64px 0px','56px 0px 56px 0px'),label='For Parents (tabs + phone)'))
 # 10 ADMISSIONS (version 3 layout; a photo in place of the video)
 SCRIPT=open('/tmp/claude-0/s/203032586177/scratchpad/work/v4_script.js').read()
 S.append(section('admit','6,6',[

@@ -6,7 +6,7 @@ Version 4 is version 3 revised to the school's feedback. The JSON has not been i
 | Feedback | What changed |
 |---|---|
 | Remove the images above the video | The hero photo stack is gone; the hero is now the video, the H1 and the buttons. |
-| Quick links like admin.tis.edu.sa | Rebuilt as the Admin Portal's strip: a hairline across the screen, five columns with thin dividers, large gold icons and white labels, and a lift plus gold underline on hover. Seven links, each with a gold icon beside its label: Microsoft 365, Schools' Portal, Admissions (the admission policy page), Calendars, News, Events and Contact Us. They sit in one row on wide screens (1200 px and up), two rows (4 + 3) on laptops and tablets, and two columns on phones with Microsoft 365 across the top. |
+| Quick links like admin.tis.edu.sa | Rebuilt as the Admin Portal's strip: a hairline across the screen, thin dividers, gold icons and white labels, and a lift plus gold underline on hover. Seven links, each with a gold icon beside its label: Microsoft 365, Schools' Portal, Admissions (the admission policy page), Calendars, News, Events and Contact Us. They sit in one row on wide screens (1200 px and up), two rows (4 + 3) on laptops and tablets, and two columns on phones with Microsoft 365 across the top. |
 | Who We Are: more organised images | An aligned grid: one tall photo and two stacked photos, with equal gaps, no rotation, and the gold "25+ years" badge where they meet. |
 | Moving slider: green background | One solid green ribbon with gold stars (the gold ribbon is removed). |
 | Journey slider: move left, full screen | The card row now runs the full width of the screen from the left edge. On wide screens all four stages fit, and the arrows only appear when the row is too wide to fit. |
@@ -14,17 +14,9 @@ Version 4 is version 3 revised to the school's feedback. The JSON has not been i
 | Remove Life at T.I.S. (Moments from our school year) | Removed, with its six news-photo polaroids. |
 | Why Choose T.I.S.: use the version 3 design | Restored from version 3. A football photo bleeds to the left edge, a framed Student Council photo overlaps it, and the navy figures panel (25+, 15,000+, 50+, 450+, with counters that animate) overlaps from the right. The programme cards are pulled up over the foot of the section, as in version 3. |
 | News and achievements: keep; add about 10 accreditation logos, moving | News is unchanged. A moving strip of **9** accreditation logos now ends the section. |
-| Remove Quick Access Hub | Removed. Its parent links moved into the new Parents section; the staff and student platforms remain reachable from the site menu. |
+| Remove Quick Access Hub | Removed. Its links remain reachable from the hero quick links and the site menu. |
 | Admissions: use the version 3 section, with an image in place of the video | The version 3 layout is restored. On the left, the school-building photo sits in the same rounded frame and at the same size the video occupied, with the enquiry card overlapping it from the right and a tilted kindergarten photo hanging below. There is no play button. The right card is unchanged. |
-| Something creative for parents | New **For Parents** section (below). |
-
-## For Parents (new)
-On the left are three large tabs: **Joining T.I.S.**, **Day to day** and **Support and contact**. On the right, a phone shows the chosen tab's links as app tiles. The phone has a live Riyadh clock, the school logo, and a "Chat with us on WhatsApp" button. It tilts slightly and overhangs the top of the section, with a framed photo behind it.
-- **Joining T.I.S.:** Admission Policy, Make an Enquiry, Tuition Fees, Transportation.
-- **Day to day:** Schools' Portal, Agendas and Notifications, Academic Calendar, School Handbooks.
-- **Support and contact:** Student Support, WhatsApp, Send a Message, Our Core Values.
-
-It is accessible. The tabs follow the WAI-ARIA tabs pattern, and the arrow keys, Home and End work. Without JavaScript, the three groups show as three cards with every link visible.
+| Remove For Parents | Removed (it had been added in this version). Parent links remain in the hero quick links, the site menu and the Admissions card. |
 
 ## Accreditation logos
 The site has no separate logo files, so the strip uses the existing banner `images/about/accreditation.jpg`. Each card shows just one logo from that image (CSS cropping), so no new files are needed.
@@ -42,7 +34,7 @@ The banner contains **9** logos:
 
 To reach 10 or more, upload separate logo files and I will switch the strip to them. That would also make it easier to keep up to date.
 
-## Page structure (9 sections)
+## Page structure (8 sections)
 1. Hero
 2. Who We Are
 3. Green ribbon
@@ -50,8 +42,7 @@ To reach 10 or more, upload separate logo files and I will switch the strip to t
 5. Why Choose T.I.S.
 6. Academic Programmes
 7. News and moving logos
-8. For Parents
-9. Admissions
+8. Admissions
 
 There is one H1. Section titles are H2 and card titles are H3.
 
@@ -68,7 +59,6 @@ On this page only, the header is almost transparent over the hero, and frosted n
 | Addon to confirm | **Raw HTML** (`raw_html`) is not in your export. Its setting name `html` was written from memory | After import, open both Raw HTML addons and check they hold the video and the script. |
 | Header | Tested only on the stand-in header | Check at the top of the page and after scrolling, on desktop and mobile, including the dropdowns and the off-canvas menu. |
 | Logos | 9 logos, cropped from one banner image | Upload individual logo files if you want 10 or more. |
-| Content approval | New short wording: the For Parents intro, the tab descriptions and the WhatsApp prompt | Approve. |
 | Link behind login | School Handbooks redirects to Microsoft sign-in | Confirm parents can sign in, or remove. |
 | Links not checked | portal, Microsoft 365, wa.me (blocked from my environment) | Click through once. |
 | Consent | Student photos on the homepage | Confirm. |
@@ -82,10 +72,9 @@ On this page only, the header is almost transparent over the hero, and frosted n
 | Addon types: `text_block` and `articles` are in the export; `raw_html` is not (flagged) | Flagged |
 | 14 image paths and 24 tis.edu.sa links checked live | Pass (all HTTP 200). School Handbooks redirects to Microsoft sign-in, as before |
 | One H1; no skipped heading levels | Pass |
-| 22 images, all with an `alt`. 2 are intentionally empty (decorative): the phone logo and the photo behind the phone | Pass |
+| Every image in the designed sections has a meaningful `alt` (news card images are output by the Articles addon on the live site) | Pass |
 | 7 new-tab links, all with `rel="noopener"` and a hidden "(opens in a new tab)" label | Pass |
 | Contrast | Pass. gold on navy 6.3, white on navy 10.3, body text on pale green 5.9, navy on soft grey 9.5 |
-| Tabs: arrow keys move focus and selection; one panel visible at a time | Pass (scripted test) |
 | Reduced motion: no marquee copies, no animation, video not loaded | Pass (scripted test) |
 | Preview at 1440, 820 and 390 px: no horizontal overflow, no script errors | Pass (preview only) |
 | Import into SP Page Builder | Not performed |
