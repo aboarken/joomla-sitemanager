@@ -32,6 +32,7 @@ Version 4 is version 3 revised to the school's feedback. The JSON has not been i
 | Admissions: more portrait, another photo | Replaced with the pupil beside the "crazy hair" chalkboard (`about-61`, natively portrait) and made taller and narrower (9:16), so it runs the full height of the Admissions card. The crop keeps the pupil clear of the card's edge. |
 | Hero background video as on admin.tis.edu.sa | Already the same file (showreel-web-light.mp4 on admin.tis.edu.sa, checked against the live admin page). The online preview now carries its own copy so it plays there; the JSON streams it from admin.tis.edu.sa. |
 | Move Admissions Information below Why Choose T.I.S. | Done; Our Educational Journey now follows it, and its slanted navy top cuts into the bottom of the Admissions Information section. |
+| Wider Admissions photo | The photo now fills the left column (up to 540 px wide, 3:4 portrait), level with the Admissions card; on phones it runs the full width. |
 
 ## Accreditation logos
 The site has no separate logo files, so the strip uses the existing banner `images/about/accreditation.jpg`. Each card shows just one logo from that image (CSS cropping), so no new files are needed.
