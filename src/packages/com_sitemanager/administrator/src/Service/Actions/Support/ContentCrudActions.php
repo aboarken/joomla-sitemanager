@@ -346,6 +346,19 @@ abstract class ContentCrudActions extends AbstractActions
      *
      * @return list<string>
      */
+    protected function categoryOf(mixed $id): array
+    {
+        // Joomla turns a category that is not a number into a new category at the top: only "All" reaches it
+        if (\is_int($id) || (\is_string($id) && ctype_digit($id))) {
+            return $this->categoryPath((int) $id);
+        }
+
+        return $id === null || $id === '' ? $this->categoryPath(0) : ['cat:new'];
+    }
+
+    /**
+     * @return list<string>
+     */
     protected function categoryPath(int $id): array
     {
         static $cache = [];
@@ -627,7 +640,11 @@ abstract class ContentCrudActions extends AbstractActions
 
         if (isset($spec['limit'])) {
             // Moving a record (other category, menu or position) needs the new place too
-            $this->requireLimit($spec, $ctx, Features::WRITE, $current, $this->limitOfNew($spec, $changes + $current, $p));
+            $new = $this->limitOfNew($spec, $changes + $current, $p);
+
+            if ($new !== $this->limitOfNew($spec, $current, $p)) {
+                $this->requireLimit($spec, $ctx, Features::WRITE, $current, $new);
+            }
         }
 
         $this->requireSaveAcl($this->aclComponent($spec, $p), $current, $changes);

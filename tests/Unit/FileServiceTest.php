@@ -116,6 +116,19 @@ final class FileServiceTest extends TestCase
         self::assertSame('templates/cassiopeia/html/x.php', $this->fs->resolve($this->ctx, 'templates/cassiopeia/html/x.php', 'php', true)['rel']);
     }
 
+    public function testPhpFilesCannotBeCopiedOutOfANonChosenFolder(): void
+    {
+        // PHP files only in images/; the whole site may be read and written
+        mkdir($this->root . '/cli/sub', 0777, true);
+        file_put_contents($this->root . '/cli/sub/secret.php', '<?php echo 1;');
+        $this->s->enable(['files' => Features::WRITE, 'php' => Features::WRITE, 'wholesite' => Features::WRITE, 'templates' => Features::OFF], [8], ['php' => ['images']]);
+
+        $this->refused(fn () => $this->fs->copy($this->ctx, 'cli/sub', 'images/sub', 'files', true), 'type_php');
+        self::assertFileDoesNotExist($this->root . '/images/sub/secret.php');
+        $this->refused(fn () => $this->fs->move($this->ctx, 'cli/sub', 'images/sub', 'files', true), 'type_php');
+        self::assertFileExists($this->root . '/cli/sub/secret.php');
+    }
+
     public function testWholeSiteFollowsTheChosenFolders(): void
     {
         mkdir($this->root . '/cli');

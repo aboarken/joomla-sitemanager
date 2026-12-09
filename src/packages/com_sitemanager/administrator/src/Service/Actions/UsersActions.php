@@ -75,10 +75,10 @@ final class UsersActions extends AbstractActions
 
             // Notes
             $this->action('notes_list', 'users', false, 'GET', 'users/notes', 'List user notes.', [
-                'search'  => S::str('Search in subjects and user names.', ['item' => 'notes']),
+                'search'  => S::str('Search in subjects and user names.'),
                 'user_id' => S::int('Only notes about this user.'),
                 'published' => S::enum('1 published, 0 unpublished, -2 trashed.', ['1', '0', '-2']),
-            ] + S::paging(), [], fn ($p, $c) => $this->listFromModel($this->model('com_users', 'Notes'), ['search' => $p['search'] ?? null, 'user_id' => $p['user_id'] ?? null, 'published' => $p['published'] ?? null], $p)),
+            ] + S::paging(), [], fn ($p, $c) => $this->listFromModel($this->model('com_users', 'Notes'), ['search' => $p['search'] ?? null, 'user_id' => $p['user_id'] ?? null, 'published' => $p['published'] ?? null], $p), ['item' => 'notes']),
             $this->action('notes_get', 'users', false, 'GET', 'users/notes/:id', 'Get one user note.', S::id('note'), ['id'], fn ($p, $c) => $this->getItem($this->model('com_users', 'Note'), (int) $p['id']), $id + ['item' => 'notes']),
             $this->action('notes_create', 'users', true, 'POST', 'users/notes', 'Create a user note. data: user_id, subject, body, catid, state.', self::dataParam('note'), ['data'], fn ($p, $c) => $this->simpleSave($c, $this->model('com_users', 'Note'), '#__user_notes', null, $this->noteData(self::data($p)), 'notes_delete'), ['item' => 'notes']),
             $this->action('notes_update', 'users', true, 'PATCH', 'users/notes/:id', 'Change a user note.', S::id('note') + self::dataParam('note'), ['id', 'data'], fn ($p, $c) => $this->simpleSave($c, $this->model('com_users', 'Note'), '#__user_notes', (int) $p['id'], self::data($p)), $id + ['item' => 'notes']),
@@ -190,9 +190,10 @@ final class UsersActions extends AbstractActions
 
     // ------------------------------------------------------------------ "Limited to" chosen user groups
 
-    private function limitedGroups(Context $ctx): bool
+    private function limitedGroups(Context $ctx, int $mode = Features::READ): bool
     {
-        return $this->services->permissions()->items($ctx->groups, 'users', Features::READ) !== null;
+        // Per mode: a group with unlimited Read only must not lift the limit of a group with Read and write
+        return $this->services->permissions()->items($ctx->groups, 'users', $mode) !== null;
     }
 
     /**
@@ -201,7 +202,7 @@ final class UsersActions extends AbstractActions
      */
     private function requireUser(Context $ctx, int $userId, int $mode): void
     {
-        if (!$this->limitedGroups($ctx)) {
+        if (!$this->limitedGroups($ctx, $mode)) {
             return;
         }
 
@@ -359,7 +360,7 @@ final class UsersActions extends AbstractActions
             throw ApiException::invalid('COM_SITEMANAGER_ERR_USER_GROUPS_REQUIRED');
         }
 
-        if ($this->limitedGroups($ctx)) {
+        if ($this->limitedGroups($ctx, Features::WRITE)) {
             $this->requireGroups($ctx, array_map('intval', (array) $data['groups']), Features::WRITE);
         }
 
@@ -393,7 +394,7 @@ final class UsersActions extends AbstractActions
         $groups  = null;
         $this->requireUser($ctx, $id, Features::WRITE);
 
-        if (isset($data['groups']) && $this->limitedGroups($ctx)) {
+        if (isset($data['groups']) && $this->limitedGroups($ctx, Features::WRITE)) {
             $this->requireGroups($ctx, array_map('intval', (array) $data['groups']), Features::WRITE);
         }
 
@@ -525,7 +526,7 @@ final class UsersActions extends AbstractActions
             throw ApiException::notFound();
         }
 
-        if ($this->limitedGroups($ctx)) {
+        if ($this->limitedGroups($ctx, Features::WRITE)) {
             $this->requireUser($ctx, $id, Features::WRITE);
             $this->requireGroups($ctx, $groups, Features::WRITE);
         }

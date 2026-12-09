@@ -75,7 +75,7 @@ final class ContentActions extends ContentCrudActions
     {
         return [
             'tool' => 'content_articles', 'path' => 'content/articles', 'label' => 'article', 'feature' => 'content',
-            'limit' => fn (array $r) => [$this->categoryPath((int) ($r['catid'] ?? 0))],
+            'limit' => fn (array $r) => [$this->categoryOf($r['catid'] ?? 0)],
             'component' => 'com_content', 'list' => 'Articles', 'item' => 'Article',
             'table' => '#__content', 'key' => 'id', 'stateField' => 'state', 'deleteNeedsTrash' => true,
             'filters' => [
@@ -117,8 +117,8 @@ final class ContentActions extends ContentCrudActions
 
         return [
             'tool' => 'content_categories', 'path' => 'content/categories', 'label' => 'category', 'feature' => 'content',
-            'limit' => fn (array $r) => [$this->categoryPath((int) ($r['id'] ?? 0))],
-            'limitNew' => fn (array $d, array $p) => [$this->categoryPath((int) ($d['parent_id'] ?? 1))],
+            'limit' => fn (array $r) => [$this->categoryOf($r['id'] ?? 0)],
+            'limitNew' => fn (array $d, array $p) => [$this->categoryOf($d['parent_id'] ?? 1)],
             'component' => 'com_categories', 'list' => 'Categories', 'item' => 'Category',
             'table' => '#__categories', 'key' => 'id', 'stateField' => 'published', 'deleteNeedsTrash' => true, 'rebuild' => true,
             'params' => $ext,
@@ -246,7 +246,7 @@ final class ContentActions extends ContentCrudActions
     {
         return [
             'tool' => 'content_contacts', 'path' => 'content/contacts', 'label' => 'contact', 'feature' => 'content',
-            'limit' => fn (array $r) => [$this->categoryPath((int) ($r['catid'] ?? 0))],
+            'limit' => fn (array $r) => [$this->categoryOf($r['catid'] ?? 0)],
             'component' => 'com_contact', 'list' => 'Contacts', 'item' => 'Contact',
             'table' => '#__contact_details', 'key' => 'id', 'stateField' => 'published', 'deleteNeedsTrash' => true,
             'filters' => [

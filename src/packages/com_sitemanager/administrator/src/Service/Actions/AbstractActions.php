@@ -177,9 +177,11 @@ abstract class AbstractActions implements ActionProviderInterface
      */
     private function keptList(ListModel $model, int $limit, int $offset, ?\Closure $map, \Closure $keep): array
     {
-        $kept = [];
+        $kept  = [];
+        $total = (int) $model->getTotal();
 
-        for ($start = 0; $start < 20000; $start += 500) {
+        // Joomla moves a start past the end back to the last page, so the loop stops at the total
+        for ($start = 0; $start < min($total, 20000); $start += 500) {
             $model->setState('list.limit', 500);
             $model->setState('list.start', $start);
             $items = $model->getItems();

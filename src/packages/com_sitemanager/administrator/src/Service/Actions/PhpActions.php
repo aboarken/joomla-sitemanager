@@ -103,7 +103,10 @@ final class PhpActions extends AbstractActions
                 $rel     = ltrim(($root['rel'] === '' ? '' : $root['rel'] . '/') . substr($abs, \strlen($root['abs']) + 1), '/');
 
                 // "Limited to": only files in the chosen folders
-                if (!$this->services->gateway()->allowsItem($ctx, 'php', Features::READ, FileService::folderOf($rel, false))) {
+                $folder = FileService::folderOf($rel, false);
+
+                if (!$this->services->gateway()->allowsItem($ctx, 'php', Features::READ, $folder)
+                    || ($root['area'] === 'root' && !$this->services->gateway()->allowsItem($ctx, 'wholesite', Features::READ, $folder))) {
                     continue;
                 }
 

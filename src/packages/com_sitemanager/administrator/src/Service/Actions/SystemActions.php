@@ -244,6 +244,14 @@ final class SystemActions extends AbstractActions
             throw new ApiException(409, 'not_restorable', Lang::t('COM_SITEMANAGER_ERR_NOT_RESTORABLE'));
         }
 
+        // Rows put back by an Undo are not checked one by one against "Limited to": only a user whose permission is
+        // not limited may undo such a change. File and action backups are checked by the file guard and the action.
+        foreach ($backups as $b) {
+            if ($b->type === 'rows' && $this->services->permissions()->items($ctx->groups, (string) $b->feature, Features::WRITE) !== null) {
+                $this->services->gateway()->requireItem($ctx, (string) $b->feature, Features::WRITE, '*', Lang::t('COM_SITEMANAGER_UNDO_NEEDS_ALL'));
+            }
+        }
+
         // Restores run with the original feature for logging and permission checks
         $results = [];
 

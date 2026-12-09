@@ -194,7 +194,6 @@ final class LimitCoverageTest extends TestCase
         'groups_create' => 'the handler checks the groups of the user or group',
         'groups_update' => 'the handler checks the groups of the user or group',
         'groups_delete' => 'the handler checks the groups of the user or group',
-        'notes_list' => 'the handler checks the groups of the user or group',
     ];
 
     /** @return list<\Aboarken\Component\Sitemanager\Administrator\Service\ActionDefinition> */

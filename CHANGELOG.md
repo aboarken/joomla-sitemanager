@@ -16,11 +16,25 @@ and the project uses [Semantic Versioning](https://semver.org/).
 - A chosen category includes its subcategories; a chosen folder includes the folders inside it.
 - Users: an account can be changed only when all its groups are chosen, so a limited group never reaches a
   Super User; groups given to users must be chosen too.
+- **Check a user** on the Permissions screen: pick a user to see what they can reach through all their groups,
+  inherited ones included, and which group gives each permission.
 
 ### Security
 - PHP files limited to folders are enforced for every file tool, not only the PHP tools.
 - Whole-table actions (rebuilding a category or menu tree, recursive listing, zipping or searching of the whole site)
   need the permission without a limit.
+- From an independent review of the limits:
+  - A group with unlimited Read only no longer lifts the user-group limit of another group with Read and write.
+  - User notes can be listed only when "User notes" is chosen.
+  - Copying or moving a folder needs its PHP files to be in a chosen PHP folder.
+  - Undoing a change to database records needs the permission without a limit.
+  - A category given as text instead of a number is refused unless every category is allowed.
+  - The PHP file list from the main folder follows the Whole-site folders.
+- A test now fails when an action of a limited permission does not apply the limit.
+
+### Fixed
+- A limited list returned the same records many times when there were exactly 500 or 1000 of them.
+- A chosen category could not be edited when its parent category was not chosen.
 
 ## [0.2.0] - 2026-12-09
 

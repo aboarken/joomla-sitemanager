@@ -777,19 +777,21 @@ class FileService
             }
 
             $name = $item->getFilename();
+            // PHP files are read from (or removed from, on a move) their own folder: that folder must be chosen too
+            $ok   = $phpOk && $this->phpOk($ctx, $changesSource ? Features::WRITE : Features::READ, self::folderOf($guard->relative($path), false));
 
             if ($this->isConfigurationFile($path) || strtolower($guard->relative($path)) === 'sitemanager.stop') {
                 throw ApiException::forbidden('never_write', $changesSource ? 'COM_SITEMANAGER_ERR_NEVER_WRITE' : 'COM_SITEMANAGER_ERR_CONFIGURATION_PHP');
             }
 
             if (\in_array(strtolower($name), ['.htaccess', 'web.config'], true)) {
-                if (!$phpOk) {
+                if (!$ok) {
                     throw ApiException::forbidden('never_write', 'COM_SITEMANAGER_ERR_SERVER_CONFIG_FILE');
                 }
             } elseif (FileTypes::isNeverWritable($name)) {
                 throw ApiException::forbidden('never_write', 'COM_SITEMANAGER_ERR_NEVER_WRITE');
             } else {
-                $types->assertAllowedName($name, $phpOk);
+                $types->assertAllowedName($name, $ok);
             }
 
             $count++;
