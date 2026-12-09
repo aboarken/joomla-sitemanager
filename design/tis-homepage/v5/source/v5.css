@@ -550,7 +550,7 @@ body #sp-main-body{padding-top:0}
 }
 /* scroll reveal: the preview's short rise instead of animate.css's full-height slide */
 @keyframes tis-rise{from{opacity:0;transform:translateY(34px)}to{opacity:1;transform:none}}
-.sp-page-builder [class*="tis-r-"] .sppb-wow.fadeInUp{animation-name:tis-rise!important;animation-duration:.8s!important;animation-timing-function:var(--tis-ease)!important}
+.sp-page-builder [class*="tis-r-"] .sppb-wow.fadeInUp.sppb-animated{animation-name:tis-rise!important;animation-duration:.8s!important;animation-timing-function:var(--tis-ease)!important}
 /* admission steps and office card: the preview's stronger card shadows, one seamless office card */
 .sp-page-builder .tis-step .sppb-media-body{box-shadow:0 16px 36px rgba(23,66,111,.14)!important;background:#fff}
 .sp-page-builder .tis-office .sppb-addon-content{border-radius:24px 24px 0 0;box-shadow:none}
@@ -579,6 +579,13 @@ body #sp-main-body{padding-top:0}
 /* office card: one rounded green card; the native button sits inside its bottom padding */
 .sp-page-builder .tis-office .sppb-addon-content{border-radius:24px!important;box-shadow:var(--tis-deep)!important}
 .sp-page-builder .tis-office-btn .sppb-addon-content{background:none!important;box-shadow:none!important;clip-path:none!important;border-radius:0;margin-top:-76px!important;padding:0 30px 48px!important}
+
+/* hero: same height as the preview on short laptop screens */
+@media (min-width:992px){.sp-page-builder .page-content .sppb-section.tis-r-hero{padding-top:50px!important}}
+
+/* news: two-line intro, as in the preview */
+.sp-page-builder .tis-news .sppb-article-introtext{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.sp-page-builder .sppb-section.tis-r-admit::after{border-style:solid}
 
 /* ===== motion ===== */
 @keyframes tis-float{50%{transform:translateY(-8px)}}
