@@ -6,7 +6,7 @@ Version 4 is version 3 revised to the school's feedback. The JSON has not been i
 | Feedback | What changed |
 |---|---|
 | Remove the images above the video | The hero photo stack is gone; the hero is now the video, the H1 and the buttons. |
-| Quick links like admin.tis.edu.sa | Rebuilt as the Admin Portal's strip: a hairline across the screen, five columns with thin dividers, large gold icons and white labels, and a lift plus gold underline on hover. Eight links, each with a gold icon above its label: Schools' Portal, Microsoft 365, Admissions (the admission policy page), Enquiry (the enquiry form), Academic Calendar, News, Events and Contact Us. They sit in 8 columns on desktop, and 4 columns × 2 rows on tablet and phone. |
+| Quick links like admin.tis.edu.sa | Rebuilt as the Admin Portal's strip: a hairline across the screen, five columns with thin dividers, large gold icons and white labels, and a lift plus gold underline on hover. Eight links, each with a gold icon above its label: Microsoft 365, Schools' Portal, Admissions (the admission policy page), Enquiry (the enquiry form), Calendars, News, Events and Contact Us. They sit in 8 columns on desktop, and 4 columns × 2 rows on tablet and phone. |
 | Who We Are: more organised images | An aligned grid: one tall photo and two stacked photos, with equal gaps, no rotation, and the gold "25+ years" badge where they meet. |
 | Moving slider: green background | One solid green ribbon with gold stars (the gold ribbon is removed). |
 | Journey slider: move left, full screen | The card row now runs the full width of the screen from the left edge. On wide screens all four stages fit, and the arrows only appear when the row is too wide to fit. |

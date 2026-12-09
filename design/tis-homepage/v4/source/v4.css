@@ -93,8 +93,8 @@ body #sp-main-body{padding-top:0}
 .sp-page-builder .tis-quick a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;height:100%;min-height:96px;padding:18px 8px;text-align:center;font-size:14.5px;font-weight:500;line-height:1.3;color:#fff;border-left:1px solid rgba(255,255,255,.14);transition:background-color .3s,box-shadow .3s}
 .sp-page-builder .tis-quick li:first-child a{border-left:0}
 .sp-page-builder .tis-quick a::before{font-family:"Font Awesome 6 Free";font-weight:900;font-size:28px;line-height:1;color:var(--tis-gold);transition:transform .4s var(--tis-ease)}
-.sp-page-builder .tis-quick li:nth-child(1) a::before{content:"\f19d"}
-.sp-page-builder .tis-quick li:nth-child(2) a::before{font-family:"Font Awesome 6 Brands";font-weight:400;content:"\f3ca"}
+.sp-page-builder .tis-quick li:nth-child(1) a::before{font-family:"Font Awesome 6 Brands";font-weight:400;content:"\f3ca"}
+.sp-page-builder .tis-quick li:nth-child(2) a::before{content:"\f19d"}
 .sp-page-builder .tis-quick li:nth-child(3) a::before{content:"\f549"}
 .sp-page-builder .tis-quick li:nth-child(4) a::before{content:"\f059"}
 .sp-page-builder .tis-quick li:nth-child(5) a::before{content:"\f274"}
