@@ -39,3 +39,4 @@
   min-width: 0;
   padding-inline: .5rem;
 }
+.sitemanager .sm-last-actions .sm-wrap, .sitemanager .sm-last-actions .sm-wrap code { overflow-wrap: anywhere; white-space: normal; }

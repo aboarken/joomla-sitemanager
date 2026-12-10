@@ -111,9 +111,10 @@ $token  = HTMLHelper::_('form.token');
 		<div class="col-lg-7">
 			<div class="card">
 				<div class="card-body">
-					<h2 class="card-title h4"><?php echo Text::_('COM_SITEMANAGER_DASH_FEATURES'); ?>
-						<a class="btn btn-sm btn-outline-primary float-end" href="<?php echo Route::_('index.php?option=com_sitemanager&view=features'); ?>"><?php echo Text::_('COM_SITEMANAGER_DASH_EDIT_FEATURES'); ?></a>
-					</h2>
+					<div class="d-flex justify-content-between align-items-start gap-2 mb-2">
+						<h2 class="card-title h4 mb-0"><?php echo Text::_('COM_SITEMANAGER_DASH_FEATURES'); ?></h2>
+						<a class="btn btn-sm btn-outline-primary text-nowrap flex-shrink-0" href="<?php echo Route::_('index.php?option=com_sitemanager&view=features'); ?>"><?php echo Text::_('COM_SITEMANAGER_DASH_EDIT_FEATURES'); ?></a>
+					</div>
 					<?php $people = $d['people']; ?>
 					<h3 class="h6" id="sm-who"><?php echo Text::_('COM_SITEMANAGER_DASH_WHO'); ?>
 						<span class="badge bg-secondary"><?php echo (int) $people['total']; ?></span>
@@ -242,27 +243,27 @@ $token  = HTMLHelper::_('form.token');
 			</div>
 			<div class="card mt-3">
 				<div class="card-body">
-					<h2 class="card-title h4"><?php echo Text::_('COM_SITEMANAGER_DASH_LAST_ACTIONS'); ?>
-						<a class="btn btn-sm btn-outline-primary float-end" href="<?php echo Route::_('index.php?option=com_sitemanager&view=logs'); ?>"><?php echo Text::_('COM_SITEMANAGER_DASH_FULL_LOG'); ?></a>
-					</h2>
+					<div class="d-flex justify-content-between align-items-start gap-2 mb-2">
+						<h2 class="card-title h4 mb-0"><?php echo Text::_('COM_SITEMANAGER_DASH_LAST_ACTIONS'); ?></h2>
+						<a class="btn btn-sm btn-outline-primary text-nowrap flex-shrink-0" href="<?php echo Route::_('index.php?option=com_sitemanager&view=logs'); ?>"><?php echo Text::_('COM_SITEMANAGER_DASH_FULL_LOG'); ?></a>
+					</div>
 					<?php if (!$d['log']) : ?>
 						<p class="text-muted"><?php echo Text::_('COM_SITEMANAGER_LOG_EMPTY'); ?></p>
 					<?php else : ?>
 						<div class="table-responsive">
-							<table class="table table-sm">
+							<?php // A narrow column: the user goes under the date, and long action names and targets wrap ?>
+							<table class="table table-sm align-middle mb-0 sm-last-actions">
 								<thead><tr>
-									<th scope="col"><?php echo Text::_('COM_SITEMANAGER_LOG_DATE'); ?></th>
-									<th scope="col"><?php echo Text::_('COM_SITEMANAGER_LOG_USER'); ?></th>
+									<th scope="col"><?php echo Text::_('COM_SITEMANAGER_LOG_DATE'); ?> / <?php echo Text::_('COM_SITEMANAGER_LOG_USER'); ?></th>
 									<th scope="col"><?php echo Text::_('COM_SITEMANAGER_LOG_ACTION'); ?></th>
-									<th scope="col"><?php echo Text::_('COM_SITEMANAGER_LOG_RESULT'); ?></th>
+									<th scope="col" class="text-end"><?php echo Text::_('COM_SITEMANAGER_LOG_RESULT'); ?></th>
 								</tr></thead>
 								<tbody>
 								<?php foreach ($d['log'] as $r) : ?>
 									<tr>
-										<td class="text-nowrap"><?php echo AdminSupport::date($r->created); ?></td>
-										<td><?php echo $this->escape($r->username); ?></td>
-										<td><code><?php echo $this->escape($r->action); ?></code> <small class="text-muted"><?php echo $this->escape(mb_substr($r->target, 0, 60)); ?></small></td>
-										<td><span class="badge sm-result-<?php echo $this->escape($r->result); ?>"><?php echo Text::_('COM_SITEMANAGER_RESULT_' . strtoupper((string) $r->result)); ?></span></td>
+										<td><?php echo AdminSupport::date($r->created); ?><div class="small text-muted"><?php echo $this->escape($r->username); ?></div></td>
+										<td class="sm-wrap"><code><?php echo str_replace('_', '_<wbr>', $this->escape($r->action)); ?></code><?php if ((string) $r->target !== '') : ?><div class="small text-muted"><?php echo $this->escape(mb_substr($r->target, 0, 60)); ?></div><?php endif; ?></td>
+										<td class="text-end"><span class="badge sm-result-<?php echo $this->escape($r->result); ?>"><?php echo Text::_('COM_SITEMANAGER_RESULT_' . strtoupper((string) $r->result)); ?></span></td>
 									</tr>
 								<?php endforeach; ?>
 								</tbody>
