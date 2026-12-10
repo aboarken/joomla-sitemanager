@@ -277,14 +277,15 @@ LOGOS = [('cognia-accredited.png', 'Cognia accredited', 519, 523),
          ('act.png', 'ACT', 886, 244),
          ('international-school-award.png', 'International School Award', 778, 573),
          ('ministry-of-education.png', 'Ministry of Education, Saudi Arabia', 1198, 612),
-         ('saudi-leading-schools.png', 'Saudi Leading Schools', 1400, 774),
+         ('saudi-leading-schools.png?v=2', 'Saudi Leading Schools', 1100, 482),
          ('aroqa.png', 'AROQA School Accreditation', 1201, 1200),
          ('iso-9001-ias.png', 'ISO 9001:2015 certified (BQSR, IAS accredited)', 442, 432)]
 acc_logos = []
 for i, (f, t, w, h) in enumerate(LOGOS):
     x = image(f'acc-l{i}', ACC(f), t, 'tis-logo', w, h); x['settings']['link'] = link(URL['accred']); x['settings']['position'] = 'sppb-text-center'
     k = 16 + 3 * (i % 4) + 2 * (i // 4)                      # each logo straightens and fades in a moment after its neighbour
-    acc_logos.append(interact(x, [(0, {'rotate': 10, 'opacity': 0}), (k, {'rotate': 0, 'opacity': 1}), (100, {'rotate': 0})]))
+    # plain entrance animation: SP Page Builder's scroll interaction leaves each logo on a 3D layer, which blurs it until hover
+    acc_logos.append(anim(x, delay=70 * (i % 4) + 60 * (i // 4)))
 S.append(section('accred', '5,7', [
     col('acc-a', W5, [text('acc-k', '<p>Accreditations and Recognition</p>', 'tis-k'),
                       heading('acc-h', 'Recognised by leading international bodies'),

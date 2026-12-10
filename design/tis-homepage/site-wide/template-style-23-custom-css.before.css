@@ -1,0 +1,249 @@
+.logo-image {
+    max-height: 50px;
+    max-width: 196px;
+}
+
+.sppb-col-md-12 {
+    padding-right: 0px;
+    padding-left: 0px;
+}
+
+#sp-bottom .sp-module .sp-module-title {
+    color: #17426f;
+}
+
+html.offline .offline-wrapper .btn.btn-success {
+    background: #17426f;
+}
+
+html.coming-soon .coming-soon-title, html.offline .coming-soon-title {
+    color: #17426f;
+    font-size: 40px;
+}
+
+html.coming-soon .coming-soon-content, html.offline .coming-soon-content {
+    font-size: 20px;
+}
+
+#sp-cookie-consent *, #sp-cookie-consent *::before, #sp-cookie-consent *::after {
+    font-family: 'Roboto', sans-serif;
+    font-size: 16px;
+}
+
+.sp-megamenu-parent {
+    margin: 0 -200px;
+    margin-right: -250px;
+}
+
+h3.fb_column_header a, h3.fb_column_header a:hover, h3.fb_column_header a:focus {
+    color: #17426f;
+    font-weight: 500;
+}
+
+tml.error-page .btn {
+    background-color: #17426f !important;
+}
+
+html.error-page .error-message {
+    color: #17426f !important;;
+}
+
+html.error-page .error-code {
+    color: #17426f !important;;
+}
+
+.btn-primary {
+    background-color: #17426f !important;
+    border-color: #17426f !important;
+}
+
+.btn-primary, .sppb-btn-primary {
+    border-color: #17426f;
+    background-color: #17426f;
+}
+
+.error-code, .coming-soon-number {
+    color: #17426f !important;;
+}
+
+html.error-page .btn:hover, html.error-page .btn:focus, html.error-page .btn:active {
+    background-color: #17426f !important;
+}
+
+.mb-0, .my-0 {
+    font-size: 24px;
+}
+
+.ffp-feed-load-more-btn {
+    background: #17426f;
+    color: #fff;
+}
+
+.page-item.active .page-link {
+    background-color: #17426f !important;
+    border-color: #17426f !important;
+}
+.pagination > .active > a, .pagination > .active > span {
+    border-color: #17426f !important;
+    background-color: #17426f !important;
+    color: #fff !important;
+}
+
+.pt-3, .py-3 {
+    padding-top: 0.4rem!important;
+}
+
+.formResponsive .rsformProgressContainer .rsformProgressBar {
+    background-image: -webkit-linear-gradient(top, #17426f, #0480be);
+}
+
+.badge-info {
+    background-color: #17426f;
+}
+
+.btn-primary {
+color:#fff;
+background-color: #17426f !important;
+border-color: #17426f !important;
+}
+
+.btn-primary {
+    color: #fff;
+    background-color: #17426f;
+    border-color: #17426f;
+}
+
+.ffp-feed-header-cover-blank {
+    height: 43px;
+    background: #17426f;
+}
+
+.alert {
+    display: none;
+}
+
+.pagination {
+    list-style: none;
+    padding: 0 0 0 0 !important;
+    margin: 0 0 0 0 !important;
+    display: flex;
+    justify-content: space-between;
+    width: 100%;
+}
+
+ul.pagination {
+    padding: 0px;
+    margin: 0px;
+}
+
+span.list-hits.badge.bg-primary {
+background-color: #17426f !important;
+}
+
+#offcanvas-toggler>.fa {
+    margin-right: -20px;
+}
+
+.logo-image {
+    margin-left: -5px;
+}
+
+.com-dpcalendar-list .dp-event__title {
+    font-size: 22px;
+    font-weight: 450;
+}
+
+.com-dpcalendar-event .dp-heading {
+    font-size: 25px;
+    font-weight: 400;
+}
+
+.com-dpcalendar-event:not(.has-bookings):not(.has-series):not(.has-locations):not(.has-schedule) .com-dpcalendar-event__description {
+    display: none;
+}
+
+.com-dpcalendar-event:not(.has-bookingform) .com-dpcalendar-event__actions, .com-dpcalendar-event:not(.has-bookingform) .com-dpcalendar-event__cta, .com-dpcalendar-event__booking-form {
+    display: none;
+}
+
+.eb-inst, .eb-inst *, .eb-inst *:before, .eb-inst *:after {
+    font-size: 15.5px;
+}
+
+div.com-dpcalendar-event__event-text{
+display: none;
+}
+
+.com-dpcalendar-list .dp-event__title-dot {
+    display: none;
+}
+
+/* Show bullets in Rsforms */
+.form-check-inline input[type="radio"] {
+    display: inline;
+}
+
+/* Progress Bar in Rsforms */
+.progress-bar {
+    background-color: #157347;
+}
+
+.progress {
+    height: 1.5rem;
+    margin-bottom: 20px;
+}
+
+/* Hide FAQ Book Pro Anwers */
+.qItem_answers {
+    display: none;
+}
+
+.qItem_answers_buttons {
+    display: none;
+}
+
+.qItem_actions {
+    display: none;
+}
+
+.qItem_assign > div {
+    display: none;
+}
+
+.qItem_assign {
+    display: none;
+}
+
+.NavTopUL_buttons {
+    display: none;
+}
+
+.sp-page-builder .page-content .sppb-section-title .sppb-title-subheading {
+    color: #17426f;
+}
+
+.sppb-feature-box-title {
+    color: #17426f !important;
+}
+
+.sppb-title-subheading {
+    text-align: justify !important;
+}
+
+@media screen and (max-width: 767px) {
+   .sp-page-title {
+      padding: 25px 0px 25px 0px;
+   }
+}
+
+@media screen and (min-width: 768px) and (max-width: 991px) {
+  .sp-page-title {
+    padding: 55px 0px 55px 0px;
+  }
+}
+
+@media screen and (min-width: 992px) {
+  .sp-page-title {
+    padding: 115px 0px 115px 0px;
+  }
+}

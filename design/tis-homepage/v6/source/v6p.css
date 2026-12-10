@@ -113,12 +113,12 @@
 /* accreditations: twelve logos, four across (three across on phones) (page 166 only) */
 @media (min-width:576px){
  .sp-page-builder .sppb-column.tis-acc-grid>.sppb-column-addons{grid-template-columns:repeat(4,minmax(0,1fr))}
- .sp-page-builder .sppb-column.tis-acc-grid>.sppb-column-addons>.addon-root-image{min-height:128px;padding:20px 18px}
+ .sp-page-builder .sppb-column.tis-acc-grid>.sppb-column-addons>.addon-root-image{min-height:156px;padding:20px 12px}
  .sp-page-builder .sppb-column.tis-acc-grid>.sppb-column-addons>.addon-root-image::before{content:""!important;position:absolute;left:0;top:18%;bottom:18%;border-left:1px solid rgba(23,66,111,.12)}
  .sp-page-builder .sppb-column.tis-acc-grid>.sppb-column-addons>.addon-root-image:nth-child(4n+1)::before{display:none}
  .sp-page-builder .sppb-column.tis-acc-grid>.sppb-column-addons>.addon-root-image:nth-child(-n+4)::after{display:none}
  .sp-page-builder .sppb-column.tis-acc-grid>.sppb-column-addons>.addon-root-image:nth-child(n+5)::after{content:"";position:absolute;top:0;left:12%;right:12%;border-top:1px solid rgba(23,66,111,.12)}
- .sp-page-builder .tis-logo img{max-width:min(100%,170px)!important;max-height:84px!important}
+ .sp-page-builder .tis-logo img{max-width:100%!important;max-height:112px!important}
 }
 .sp-page-builder .sppb-column.tis-acc-grid>.sppb-column-addons>.addon-root-image>.clearfix{display:flex;align-items:center;justify-content:center;width:100%}
 .sp-page-builder .sppb-column.tis-acc-grid>.sppb-column-addons>.addon-root-image>.clearfix::before,.sp-page-builder .sppb-column.tis-acc-grid>.sppb-column-addons>.addon-root-image>.clearfix::after{display:none}
@@ -129,3 +129,8 @@
 @media (max-width:991.98px){.sp-page-builder .page-content .sppb-section.tis-r-accred{padding-top:88px!important}.sp-page-builder .page-content .sppb-section.tis-r-news{padding-top:88px!important;padding-bottom:88px!important}}
 @media (max-width:767.98px){.sp-page-builder .page-content .sppb-section.tis-r-accred{padding-top:72px!important}.sp-page-builder .page-content .sppb-section.tis-r-news{padding-top:72px!important;padding-bottom:72px!important}}
 @media (max-width:575.98px){.sp-page-builder .page-content .sppb-section.tis-r-accred{padding-top:64px!important}.sp-page-builder .page-content .sppb-section.tis-r-news{padding-top:64px!important;padding-bottom:64px!important}}
+
+
+/* accreditation logos: a little bigger */
+@media (min-width:576px) and (max-width:1199.98px){.sp-page-builder .tis-logo img{max-height:96px!important}.sp-page-builder .sppb-column.tis-acc-grid>.sppb-column-addons>.addon-root-image{min-height:136px}}
+@media (max-width:575.98px){.sp-page-builder .tis-logo img{max-height:72px!important}.sp-page-builder .sppb-column.tis-acc-grid>.sppb-column-addons>.addon-root-image{min-height:112px;padding:14px 8px}}

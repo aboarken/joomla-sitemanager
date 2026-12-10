@@ -1,0 +1,6 @@
+/* WhatsApp button: same size and place as on admin.tis.edu.sa (EngageBox box 7) */
+body .eb-7.eb-inst{--eb-margin:0!important}
+body .eb-7 .eb-content,body .eb-7 .eb-content *{font-size:16px!important}
+body .eb-7 .eb-content *::before,body .eb-7 .eb-content *::after{font-size:inherit!important}
+body .eb-7 .eb-content .sppb-icon-inner{width:55px!important;height:55px!important}
+body .eb-7 .eb-content .sppb-icon-inner i{font-size:45px!important;line-height:55px!important}
