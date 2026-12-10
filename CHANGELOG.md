@@ -3,6 +3,30 @@
 All notable changes to Site Manager are listed here. The format follows [Keep a Changelog](https://keepachangelog.com/)
 and the project uses [Semantic Versioning](https://semver.org/).
 
+## [0.3.6] - 2026-12-10
+
+### Added
+- **YOOtheme Pro pages:** the Pages tools now work with YOOtheme Pro builder pages (builder id `yootheme`), as well as
+  SP Page Builder. YOOtheme is found when its `yootheme` site template is installed and enabled. A YOOtheme page is a
+  Joomla article whose text starts with the builder layout, stored as JSON in an HTML comment at the start of the
+  article's `fulltext`.
+  - **List and read:** builder pages are listed with their state, language and access. Reading one returns the layout
+    tree (layout › section › row › column › elements, each `{type, props, children}`) and a count of sections, rows,
+    columns and elements by type.
+  - **Change:** the layout, title, state (`published`: 1, 0, 2 archived, -2 trashed), language and access can be
+    changed, with the same dry run, backup, Undo and approvals as other changes. Only the layout comment is replaced
+    (empty `props` are written as `{}`, as YOOtheme expects);
+    the rest of the article is kept as it is. YOOtheme's cache folders (`media/yootheme/cache` and the older
+    `templates/yootheme/cache`) are emptied afterwards.
+  - **Checks before saving:** the layout must be one `layout` node whose children are nodes with a `type`, `props` an
+    object and `children` a list, at most 32 levels deep. `<`, `>` and `&` in the layout are written as JSON `\u`
+    escapes, so no text can end the comment early.
+  - **Create and delete:** new pages are refused, because they are articles: create the article with the Content
+    tools and open it once in the YOOtheme builder. Deleting a page moves its article to the trash.
+  - **Not yet verified on a live YOOtheme Pro site:** the storage format comes from published documentation of
+    YOOtheme tools, and YOOtheme Pro itself was not available for testing. The plain copy of the page that YOOtheme
+    keeps for blog lists and search is not regenerated; opening the page in the YOOtheme builder once updates it.
+
 ## [0.3.5] - 2026-12-10
 
 ### Added

@@ -369,19 +369,32 @@ Feature 9 works through **adapters**: one class per page builder, all implementi
 | `storage()` | Table and key of a page (used for automatic backups and Undo) |
 | `validate($data, $create)` | Check data before writing |
 
-The first adapter is **SP Page Builder** (`Adapter/SpPageBuilderAdapter.php`), which reads and writes SP Page Builder's
-own table and JSON format. If no supported builder is installed, the feature shows "No supported page builder found" and
-its tools are not listed.
+Two adapters are included:
 
-### Adding an adapter (YOOtheme Pro, Quix, Gridbox, Page Builder CK, …)
+* **SP Page Builder** (`sppagebuilder`, `Adapter/SpPageBuilderAdapter.php`) reads and writes SP Page Builder's own table
+  and JSON format.
+* **YOOtheme Pro** (`yootheme`, `Adapter/YoothemeAdapter.php`), found when the `yootheme` site template is enabled.
+  A YOOtheme builder page is a Joomla article whose `fulltext` starts with the layout, as JSON in an HTML comment
+  (`<!-- {"type":"layout","children":[...]} -->`). The layout is a tree of `{type, props, children}` nodes: layout ›
+  section › row › column › elements.
+  * Only that comment is read and replaced; the rest of the article is kept. The title, state (`published`), language
+    and access can be changed too.
+  * Creating a page is refused (make the article with the Content tools and open it once in the builder); deleting one
+    moves the article to the trash.
+  * After a change, `media/yootheme/cache` and the older `templates/yootheme/cache` are emptied. YOOtheme's plain copy
+    of the page for blog lists and search is updated the next time the page is opened in the builder.
+  * Not yet verified against a live YOOtheme Pro install: the format comes from published documentation of YOOtheme
+    tools. Template-level layouts (the builder's Templates tab) and YOOtheme Builder modules are not covered.
+
+If no supported builder is installed, the feature shows "No supported page builder found" and its tools are not listed.
+When more than one is installed, the tools need the `builder` id.
+
+### Adding an adapter (Quix, Gridbox, Page Builder CK, …)
 
 1. Create a class implementing `PageBuilderAdapterInterface`, with a constructor
    `__construct(DatabaseInterface $db, string $root)`. Use `SpPageBuilderAdapter` as the model.
 2. `detect()`: check the builder's extension is installed and enabled (`#__extensions`) and its storage exists.
 3. Map the builder's storage:
-   * **YOOtheme Pro** stores the layout of an article as JSON in an HTML comment inside the article text
-     (`<!-- {"type":"layout",...} -->`) and template-level layouts in the template style parameters; an adapter reads and
-     writes that JSON through the Content and Templates models.
    * **Quix** stores pages in `#__quix` (JSON in `data`), **Gridbox** in `#__gridbox_pages` (HTML + JSON items),
      **Page Builder CK** in `#__pagebuilderck_pages` (HTML in `htmlcode`).
    Return each page as `id`, `title`, `alias`, `published`, `language`, `modified` plus a `content` key with the
@@ -431,7 +444,7 @@ src/
       Actions/                              one action provider per feature (REST endpoint = MCP tool)
       Security/                             path, file-type, SVG, zip, PHP, SQL, protected list, lock-out checks
       Mcp/McpServer.php                     JSON-RPC 2.0 / Streamable HTTP
-      PageBuilder/                          adapter interface, registry, SP Page Builder adapter
+      PageBuilder/                          adapter interface, registry, SP Page Builder and YOOtheme Pro adapters
     administrator/src/{Controller,Model,View}, tmpl/   admin screens
     api/src/Controller/SitemanagerController.php       REST + MCP controller
   packages/plg_webservices_sitemanager/      routes
