@@ -172,22 +172,11 @@ S.append(section('welcome', '6,6', [
 # 2b COMMUNITY SLIDER: words move with CSS only; the second copy is hidden from screen readers. It is the last addon inside the Academic Programmes card
 ribbon_words = ['Academic Excellence', 'Leaders Community', 'Character', 'Global Learners', 'Leadership', 'Unique Experience', 'Innovation', 'Pre-K–12']
 ribbon_ul = ''.join(f'<li>{w}</li>' for w in ribbon_words)
-ribbon = text('band-t', f'<div class="tis-vals"><div class="tis-vals-h"><p class="tis-vals-k">Thamer International Schools</p><p class="tis-vals-t">A Community of Leaders and Learners</p></div><div class="tis-vals-w"><div class="tis-track"><ul>{ribbon_ul}</ul><ul aria-hidden="true">{ribbon_ul}</ul></div></div></div>', 'tis-ribbon', a=False)
+ribbon = text('band-t', f'<div class="tis-vals"><div class="tis-vals-w"><div class="tis-track"><ul>{ribbon_ul}</ul><ul aria-hidden="true">{ribbon_ul}</ul></div></div></div>', 'tis-ribbon', a=False)
 
-# 3 ACADEMIC PROGRAMMES BAR (replaces the green ribbon): a floating card of five native Feature addons, each a link to its programme page
-progs = [('Cambridge Checkpoint', 'British Programme', URL['checkpoint'], 'fas fa-clipboard-check'),
-         ('IGCSEs and A Levels', 'British Programme', URL['igcse'], 'fas fa-book-open'),
-         ('American Programme', 'Upper secondary', URL['american'], 'fas fa-flag-usa'),
-         ('MAP Assessments', 'NWEA', URL['map'], 'fas fa-chart-line'),
-         ('DELF', 'French language', URL['delf'], 'fas fa-language')]
-S.append(section('acad', '3,9', [
-    col('acad-a', R('25%', '25%', '100%', '100%', '100%'), [text('acad-k', '<p>Academic Programmes</p>', 'tis-k', a=False),
-                                                           heading('acad-h', 'International pathways', 'h2', 'tis-h tis-acad-t', a=False)], 'col-md-3', 'tis-acad-h'),
-    col('acad-b', R('75%', '75%', '100%', '100%', '100%'),
-        [interact(feature(f'acad-p{i}', t, u, icon=ic, body=f'<p>{tag}</p>', pos='left', tag='h3', cls='tis-prog', a=False),
-                  [(0, {'move': 46, 'opacity': 0}), (12 + 3 * i, {'move': 0, 'opacity': 1}), (100, {'move': 0})])
-         for i, (t, tag, u, ic) in enumerate(progs)] + [ribbon], 'col-md-9', 'tis-acad-list'),
-], 'tis-r-acad', pad=PAD('0px 0px 0px 0px', '0px 0px 0px 0px', '0px 0px 0px 0px', '0px 0px 0px 0px', '0px 0px 0px 0px'), label='Academic Programmes bar'))
+# 3 COMMUNITY BAR: the moving names only, across the whole page (the Academic Programmes head, the five exam links and the green heading were removed on request)
+S.append(section('acad', '12', [col('acad-b', W12, [ribbon], 'col-md-12', 'tis-vals-col')],
+                 'tis-r-vals', pad=PAD('0px 0px 0px 0px', '0px 0px 0px 0px', '0px 0px 0px 0px', '0px 0px 0px 0px', '0px 0px 0px 0px'), label='Community bar'))
 
 # 4 WHY CHOOSE T.I.S.
 reasons = [('fas fa-award', 'Excellence beyond the classroom', 'Academic achievement goes hand in hand with character building, leadership and ethical development.'),
@@ -276,16 +265,25 @@ S.append(section('admit', '6,6', [
         'col-md-6', 'tis-admit'),
 ], 'tis-r-admit', pad=PAD('120px 0px 120px 0px', '110px 0px 110px 0px', '90px 0px 90px 0px', '72px 0px 72px 0px', '64px 0px 64px 0px'), label='Admissions', center=True))
 
-# 9 ACCREDITATIONS: text on the left, nine plain logos on the right (native Image addons, no cards, no section background)
-LOGOS = [('01-pearson-edexcel.png', 'Pearson Edexcel Approved Centre', 699, 220), ('02-college-board.png', 'College Board', 670, 128),
-         ('03-cambridge.png', 'Cambridge International School', 772, 256), ('04-saudi-leading-schools.png', 'Saudi Leading Schools', 569, 310),
-         ('05-iso-9001-ias.png', 'ISO 9001:2015 certified (IAS, BQSR)', 440, 440), ('06-aroqa.png', 'AROQA School Accreditation', 464, 464),
-         ('07-cognia.png', 'Cognia accredited', 455, 452), ('08-british-council.png', 'British Council International School Award', 680, 540),
-         ('09-oxfordaqa.png', 'Oxford International AQA Examinations Approved Centre', 633, 560)]
+# 9 ACCREDITATIONS: text on the left, twelve plain logos on the right (native Image addons, no cards, no section background).
+# The logo files are the school's own, uploaded to images/accreditations/
+ACC = lambda n: f'/images/accreditations/{n}'
+LOGOS = [('cognia-accredited.png', 'Cognia accredited', 519, 523),
+         ('cognia-school-of-distinction-2021.png', 'Cognia School of Distinction 2021', 560, 478),
+         ('cambridge-international-school.png', 'Cambridge International Education: Cambridge International School', 1401, 610),
+         ('pearson-edexcel.png', 'Pearson Edexcel', 797, 226),
+         ('oxford-international-aqa.png', 'Oxford International AQA Examinations', 744, 404),
+         ('college-board.png', 'College Board', 512, 88),
+         ('act.png', 'ACT', 886, 244),
+         ('international-school-award.png', 'International School Award', 778, 573),
+         ('ministry-of-education.png', 'Ministry of Education, Saudi Arabia', 1198, 612),
+         ('saudi-leading-schools.png', 'Saudi Leading Schools', 1400, 774),
+         ('aroqa.png', 'AROQA School Accreditation', 1201, 1200),
+         ('iso-9001-ias.png', 'ISO 9001:2015 certified (BQSR, IAS accredited)', 442, 432)]
 acc_logos = []
 for i, (f, t, w, h) in enumerate(LOGOS):
-    x = image(f'acc-l{i}', LOGO(f), t, 'tis-logo', w, h); x['settings']['link'] = link(URL['accred']); x['settings']['position'] = 'sppb-text-center'
-    k = 16 + 3 * (i % 3) + 2 * (i // 3)                      # each logo straightens and fades in a moment after its neighbour
+    x = image(f'acc-l{i}', ACC(f), t, 'tis-logo', w, h); x['settings']['link'] = link(URL['accred']); x['settings']['position'] = 'sppb-text-center'
+    k = 16 + 3 * (i % 4) + 2 * (i // 4)                      # each logo straightens and fades in a moment after its neighbour
     acc_logos.append(interact(x, [(0, {'rotate': 10, 'opacity': 0}), (k, {'rotate': 0, 'opacity': 1}), (100, {'rotate': 0})]))
 S.append(section('accred', '5,7', [
     col('acc-a', W5, [text('acc-k', '<p>Accreditations and Recognition</p>', 'tis-k'),
