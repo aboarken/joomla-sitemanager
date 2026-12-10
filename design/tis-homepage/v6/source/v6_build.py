@@ -291,11 +291,8 @@ S.append(section('accred', '5,7', [
 ], 'tis-r-accred', pad=PAD('40px 0px 110px 0px', '36px 0px 100px 0px', '24px 0px 88px 0px', '16px 0px 72px 0px', '8px 0px 64px 0px'), label='Accreditations: text and logos', center=True))
 
 CSS = open('/tmp/claude-0/s/203032586177/scratchpad/work/v6.css').read()
-# page 166 only: crop positions for the swapped photos (slide-7 in Why Choose T.I.S., slide-5 on the Lower Secondary card)
-CSS += ('\n/* photo positions after swapping slide-5 and slide-7 */\n'
-        '.sp-page-builder .tis-shot img{object-position:46% 40%}\n'
-        '@media (min-width:992px){.sp-page-builder .tis-shot img{object-position:46% 40%}}\n'
-        '.sp-page-builder .sppb-section.tis-r-journey [id^=column-wrap-id]:nth-child(3) .tis-stage img{object-position:58% 50%}\n')
+# page 166 only: overrides kept apart from v6.css, which other pages share
+CSS += open('/tmp/claude-0/s/203032586177/scratchpad/work/v6p.css').read()
 OUT = '/tmp/claude-0/s/203032586177/scratchpad/out/v6'
 json.dump(S, open(OUT + '/content.json', 'w'), ensure_ascii=False)
 open(OUT + '/page.css', 'w').write(CSS)

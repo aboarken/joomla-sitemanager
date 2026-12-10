@@ -1,0 +1,62 @@
+
+/* ================= PAGE 166 ONLY (appended after v6.css by v6_build.py) ================= */
+/* photo positions after swapping slide-5 and slide-7 */
+.sp-page-builder .tis-shot img{object-position:46% 40%}
+@media (min-width:992px){.sp-page-builder .tis-shot img{object-position:46% 40%}}
+.sp-page-builder .sppb-section.tis-r-journey [id^=column-wrap-id]:nth-child(3) .tis-stage img{object-position:58% 50%}
+
+/* 1. hero headline at the size admin.tis.edu.sa uses: 52px on desktop, 36px on tablets, 33px on phones */
+.sp-page-builder .tis-r-hero .tis-h1 .sppb-addon-title{font-size:clamp(40px,3.8vw,52px);line-height:1.2;letter-spacing:-.01em}
+@media (max-width:991.98px){.sp-page-builder .tis-r-hero .tis-h1 .sppb-addon-title{font-size:36px}}
+@media (max-width:575.98px){.sp-page-builder .tis-r-hero .tis-h1 .sppb-addon-title{font-size:33px}}
+
+/* 2 + 3. Academic Programmes bar: wider than the page column, with more room above and below */
+@media (min-width:1200px){.sp-page-builder .sppb-section.tis-r-acad>.sppb-row-container{max-width:min(1600px,calc(100% - 64px))!important}}
+@media (min-width:1400px){
+ .sp-page-builder .tis-r-acad .sppb-row>[id^=column-wrap-id]:first-child{flex-basis:320px!important;width:320px!important}
+ .sp-page-builder .sppb-column.tis-acad-h>.sppb-column-addons{padding:30px 34px}
+}
+.sp-page-builder .page-content .sppb-section.tis-r-welcome{padding-bottom:190px!important}
+.sp-page-builder .page-content .sppb-section.tis-r-why{padding-top:190px!important}
+@media (max-width:1199.98px){.sp-page-builder .page-content .sppb-section.tis-r-welcome{padding-bottom:160px!important}.sp-page-builder .page-content .sppb-section.tis-r-why{padding-top:160px!important}}
+@media (max-width:767.98px){.sp-page-builder .page-content .sppb-section.tis-r-welcome{padding-bottom:120px!important}.sp-page-builder .page-content .sppb-section.tis-r-why{padding-top:110px!important}}
+
+/* 4. Why Choose T.I.S.: slanted top edge, high on the left */
+.sp-page-builder .sppb-section.tis-r-why::before{content:"";position:absolute;left:0;right:0;bottom:calc(100% - 1px);height:calc(var(--tis-slant) + 1px);background:var(--tis-tint);clip-path:polygon(0 0,100% 100%,0 100%);pointer-events:none}
+
+/* 5. Why Choose T.I.S.: dots down the right edge and along the bottom (one layer, cut to an L shape) */
+.sp-page-builder .sppb-section.tis-r-why::after{content:"";position:absolute;inset:0;z-index:0;pointer-events:none;opacity:.38;
+ background:radial-gradient(circle at 9px 9px,var(--tis-green) 2px,transparent 2.4px) right 0 bottom 36px/18px 18px;
+ -webkit-mask:linear-gradient(#000 0 0) right 0 bottom 36px/108px 468px no-repeat,linear-gradient(#000 0 0) right 0 bottom 36px/648px 72px no-repeat;
+ mask:linear-gradient(#000 0 0) right 0 bottom 36px/108px 468px no-repeat,linear-gradient(#000 0 0) right 0 bottom 36px/648px 72px no-repeat}
+@media (max-width:1199.98px){.sp-page-builder .sppb-section.tis-r-why::after{
+ -webkit-mask:linear-gradient(#000 0 0) right 0 bottom 36px/36px 324px no-repeat,linear-gradient(#000 0 0) right 0 bottom 36px/432px 54px no-repeat;
+ mask:linear-gradient(#000 0 0) right 0 bottom 36px/36px 324px no-repeat,linear-gradient(#000 0 0) right 0 bottom 36px/432px 54px no-repeat}}
+@media (max-width:767.98px){.sp-page-builder .sppb-section.tis-r-why::after{background-position:right 0 bottom 18px;
+ -webkit-mask:linear-gradient(#000 0 0) right 0 bottom 18px/18px 216px no-repeat,linear-gradient(#000 0 0) right 0 bottom 18px/216px 36px no-repeat;
+ mask:linear-gradient(#000 0 0) right 0 bottom 18px/18px 216px no-repeat,linear-gradient(#000 0 0) right 0 bottom 18px/216px 36px no-repeat}}
+
+/* 6. Admissions: same language as the other light sections (no dark panel, no ring) */
+.sp-page-builder .page-content .sppb-section.tis-r-admit{overflow:visible;background:var(--tis-tint)!important;padding-top:calc(var(--tis-slant) + 84px)!important}
+.sp-page-builder .sppb-section.tis-r-admit::before{top:auto!important;left:0!important;right:0!important;bottom:calc(100% - 1px)!important;height:calc(var(--tis-slant) + 1px);border-radius:0!important;background:var(--tis-tint);box-shadow:none;clip-path:polygon(0 100%,100% 0,100% 100%);pointer-events:none}
+.sp-page-builder .sppb-section.tis-r-admit::after{display:none!important}
+@media (min-width:1200px){.sp-page-builder .sppb-section.tis-r-admit>.sppb-row-container{max-width:1140px}}
+@media (min-width:1400px){.sp-page-builder .sppb-section.tis-r-admit>.sppb-row-container{max-width:1320px}}
+.sp-page-builder .sppb-column.tis-admit{background:none;border-radius:0!important;padding:0;box-shadow:none;border-left:0;margin:0!important}
+@media (min-width:992px){.sp-page-builder .sppb-column.tis-admit{padding-left:clamp(20px,4vw,64px)}}
+.sp-page-builder .sppb-column.tis-pic-c>.sppb-column-addons{margin:0!important;padding:0 26px 26px 0!important;width:100%!important}
+.sp-page-builder .sppb-column.tis-pic-c>.sppb-column-addons::before{left:auto;right:0;bottom:0;width:58%;height:56%}
+.sp-page-builder .sppb-column.tis-pic-c .addon-root-image::before{display:none}
+.sp-page-builder .tis-r-admit .tis-pic img,.sp-page-builder .tis-r-admit .tis-pic .sppb-addon-single-image-container{border-radius:28px 28px 120px 28px}
+.sp-page-builder .tis-r-admit .tis-pic img{aspect-ratio:6/5}
+.sp-page-builder .sppb-column.tis-pic-c>.sppb-column-addons>.addon-root-text-block{left:auto;right:0;bottom:58px}
+.sp-page-builder .tis-r-admit .tis-contact{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:28px!important}
+.sp-page-builder .tis-r-admit .tis-contact li{padding:8px 16px 8px 10px;border-radius:16px;background:#fff;border:1px solid rgba(23,66,111,.08);box-shadow:0 12px 26px -18px rgba(16,48,79,.4);transition:transform .35s var(--tis-ease),box-shadow .35s}
+.sp-page-builder .tis-r-admit .tis-contact li:first-child{grid-column:1 / -1}
+.sp-page-builder .tis-r-admit .tis-contact li:hover{transform:translateY(-3px);box-shadow:0 18px 30px -18px rgba(16,48,79,.45)}
+@media (max-width:991.98px){.sp-page-builder .sppb-column.tis-pic-c>.sppb-column-addons{margin-bottom:40px!important}}
+@media (max-width:575.98px){.sp-page-builder .tis-r-admit .tis-contact{grid-template-columns:1fr}.sp-page-builder .sppb-column.tis-pic-c>.sppb-column-addons>.addon-root-text-block{bottom:40px}}
+
+/* hero: a little less blue shading over the video (page 166 only) */
+.sp-page-builder .tis-r-hero .sppb-row-overlay{background:linear-gradient(180deg,rgba(16,48,79,.6) 0,rgba(16,48,79,0) 170px),linear-gradient(95deg,rgba(16,48,79,.8) 0%,rgba(23,66,111,.58) 38%,rgba(23,66,111,.16) 70%,rgba(23,66,111,.05) 100%),linear-gradient(0deg,rgba(16,48,79,.8) 0,rgba(16,48,79,0) 150px)!important}
+@media (max-width:991.98px){.sp-page-builder .tis-r-hero .sppb-row-overlay{background:linear-gradient(180deg,rgba(16,48,79,.68) 0,rgba(23,66,111,.66) 45%,rgba(16,48,79,.9) 100%)!important}}
