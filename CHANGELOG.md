@@ -7,7 +7,7 @@ and the project uses [Semantic Versioning](https://semver.org/).
 
 ### Fixed
 - **Dashboard › Last 10 actions** did not fit its new, narrower place: the *Result* column was cut off and the
-  *Full log* button pushed into the table. The user is now shown under the date, long action names wrap at their
+  *Full log* button pushed into the table. The button is now called *Full logs*, like the *Logs* screen it opens. The user is now shown under the date, long action names wrap at their
   underscores, and the title and the button sit side by side without overlapping. The *Permissions* block's *Change*
   button is placed the same way.
 
