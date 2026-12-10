@@ -3,6 +3,17 @@
 All notable changes to Site Manager are listed here. The format follows [Keep a Changelog](https://keepachangelog.com/)
 and the project uses [Semantic Versioning](https://semver.org/).
 
+## [0.3.4] - 2026-12-10
+
+### Added
+- **Connect screen:** three more ways to connect, each with its own steps and the site's own address filled in:
+  - **ChatGPT and Codex:** the settings for Codex's `config.toml`, which the ChatGPT desktop app, the Codex CLI and the
+    Codex code-editor extension share. The screen also says that ChatGPT in a web browser cannot connect, because it
+    signs in to MCP servers only with OAuth and cannot send a token.
+  - **Gemini CLI:** one `gemini mcp add` command.
+  - **DeepSeek:** how to use DeepSeek's models inside Claude Code, Codex or another assistant that can connect to MCP
+    servers, with a link to DeepSeek's guide.
+
 ## [0.3.3] - 2026-12-10
 
 ### Fixed
