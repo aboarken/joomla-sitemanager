@@ -55,7 +55,7 @@ def feature(key, title, url, icon='', img='', alt='', body='', cls='tis-f', pos=
              icon_boxshadow='', addon_hover_boxshadow='', btn_text=btn, btn_url=link(url if btn else '', new_tab), btn_aria_label='')
     s['title_typography'].update(size={k: {'value': '', 'unit': 'px'} for k in 'xl lg md sm xs'.split()},
                                  line_height={k: {'value': '', 'unit': 'px'} for k in 'xl lg md sm xs'.split()})
-    if img: s['alt_text'] = alt
+    if img: s['alt_text'] = alt; s['feature_image_alt'] = alt  # the Feature addon prints feature_image_alt, else the title
     return anim(x, delay) if a else x
 
 def buttons(key, items, cls='tis-bg', a=True):
@@ -157,9 +157,9 @@ S.append(hero)
 
 # 2 WHO WE ARE
 S.append(section('welcome', '6,6', [
-    col('wel-a', W6, [image('wel-i1', HOME('who-we-are-library.jpg'), 'Girls reading at a table in the school library', 'tis-img tis-g1', 722, 1000),
-                      image('wel-i2', HOME('who-we-are-classroom.jpg'), 'Young pupils in a bright classroom answering their teacher beside an interactive screen', 'tis-img tis-g2', 822, 635),
-                      image('wel-i3', HOME('who-we-are-sport.jpg'), 'A student in boxing gloves training in front of a “Start training” wall mural', 'tis-img tis-g3', 822, 635),
+    col('wel-a', W6, [image('wel-i1', HOME('who-we-are-library.jpg'), 'Students reading together at a table in the library of Thamer International Schools, Jeddah', 'tis-img tis-g1', 722, 1000),
+                      image('wel-i2', HOME('who-we-are-classroom.jpg'), 'Young pupils answering their teacher beside an interactive screen in a bright T.I.S. classroom', 'tis-img tis-g2', 822, 635),
+                      image('wel-i3', HOME('who-we-are-sport.jpg'), 'A T.I.S. student in boxing gloves training in front of a “Start training” wall mural', 'tis-img tis-g3', 822, 635),
                       text('wel-badge', '<p><strong>25+</strong> years of experience</p>', 'tis-badge', a=False)], 'col-md-6', 'tis-grid'),
     col('wel-b', W6, [text('wel-k', '<p>Who We Are</p>', 'tis-k'),
                       heading('wel-h', 'A community of leaders and learners'),
@@ -184,7 +184,7 @@ reasons = [('fas fa-award', 'Excellence beyond the classroom', 'Academic achieve
            ('fas fa-users', 'A diverse and inclusive community', 'Every student is valued, encouraged and supported to reach their full potential.'),
            ('fas fa-graduation-cap', 'Dedicated educators, outstanding results', 'Strong results in internal and external examinations, driven by highly qualified, passionate educators.')]
 S.append(section('why', '6,6', [
-    col('why-a', W6, [image('why-i', HOME('why-choose-tis.jpg'), 'Two pupils dressed as characters from a story, holding wands, on a book day', 'tis-img tis-shot', 1538, 900)], 'col-md-6', 'tis-shot-c'),
+    col('why-a', W6, [image('why-i', HOME('why-choose-tis.jpg'), 'Two Thamer International Schools pupils dressed as storybook characters, holding wands, on a book day', 'tis-img tis-shot', 1538, 900)], 'col-md-6', 'tis-shot-c'),
     col('why-b', W6, [text('why-k', '<p>Why Choose T.I.S.?</p>', 'tis-k'),
                       heading('why-h', 'Students are our highest priority'),
                       text('why-t', '<p>T.I.S. is highly committed to providing students with the best level of education: an international environment, dedicated educators, modern facilities and a culture of leadership and student empowerment.</p>'),
@@ -227,10 +227,10 @@ S.append(section('jour-h', '12', [col('jour-hc', W12, [
     text('jour-p', '<p>T.I.S. initiates learners on an exciting journey to acquire academic knowledge through a well-studied curriculum, one connected stage at a time.</p>', 'tis-intro')],
     'col-md-12', 'tis-head')], 'tis-r-journey tis-r-journey-top tis-dark', bg='#17426f',
     pad=PAD('110px 0px 36px 0px', '100px 0px 32px 0px', '88px 0px 28px 0px', '72px 0px 24px 0px', '64px 0px 20px 0px'), label='Our Educational Journey: heading'))
-stages = [('Kindergarten', 'Early years', 'journey-kindergarten.jpg', 'Kindergarten pupils playing with modelling dough with their teacher', URL['primary'], 'A caring, playful start where our youngest learners build curiosity and confidence.', 1000, 1000),
-          ('Primary', 'Up to Grade 5', 'journey-primary.jpg', 'Girls in school uniform chatting together on a bench in the school garden', URL['primary'], 'The primary curriculum develops each learner’s skills in the core subjects.', 900, 900),
-          ('Lower Secondary', 'Grades 6–8', 'journey-lower-secondary.jpg', 'Smiling girls giving a thumbs-up as they crowd into a classroom doorway', URL['lower'], 'Prepares students for the senior school, combining both American and British standards.', 900, 900),
-          ('Upper Secondary', 'Grades 9–12', 'journey-upper-secondary.jpg', 'Upper secondary students in lab coats in a science laboratory', URL['upper'], 'Two programmes, British and American; each learner chooses to be placed in one of them.', 900, 900)]
+stages = [('Kindergarten', 'Early years', 'journey-kindergarten.jpg', 'Kindergarten pupils playing with modelling dough with their teacher at Thamer International Schools', URL['primary'], 'A caring, playful start where our youngest learners build curiosity and confidence.', 1000, 1000),
+          ('Primary', 'Up to Grade 5', 'journey-primary.jpg', 'Primary school girls in uniform chatting together on a bench in the T.I.S. school garden', URL['primary'], 'The primary curriculum develops each learner’s skills in the core subjects.', 900, 900),
+          ('Lower Secondary', 'Grades 6–8', 'journey-lower-secondary.jpg', 'Smiling lower secondary girls giving a thumbs-up at a classroom doorway at T.I.S.', URL['lower'], 'Prepares students for the senior school, combining both American and British standards.', 900, 900),
+          ('Upper Secondary', 'Grades 9–12', 'journey-upper-secondary.jpg', 'Upper secondary students in lab coats in a science laboratory at Thamer International Schools', URL['upper'], 'Two programmes, British and American; each learner chooses to be placed in one of them.', 900, 900)]
 jcols = []
 for i, (t, tag, img, alt, u, tx, w, h) in enumerate(stages):
     f = feature(f'jour-s{i}', t, u, img=HOME(img), alt=alt, body=f'<p class="tis-tag">{tag}</p><p>{tx}</p>', cls='tis-stage', delay=110 * i, btn=f'Explore {t}')
@@ -254,7 +254,7 @@ S.append(section('news', '12', [col('news-c', W12, [
 
 # 8 ADMISSIONS
 S.append(section('admit', '6,6', [
-    col('adm-a', W6, [image('adm-i', HOME('admissions-portrait.jpg'), 'A young pupil smiling beside a chalkboard drawing that reads “It’s crazy hair in the air”', 'tis-img tis-pic', 1500, 1500, a=True),
+    col('adm-a', W6, [image('adm-i', HOME('admissions-portrait.jpg'), 'A smiling young T.I.S. pupil beside a chalkboard drawing that reads “It’s crazy hair in the air”', 'tis-img tis-pic', 1500, 1500, a=True),
                       text('adm-chip', '<p><strong>Within a day</strong> Expect a reply to your enquiry</p>', 'tis-chip', a=False)], 'col-md-6', 'tis-pic-c'),
     col('adm-b', W6, [text('adm-k', '<p>Admissions</p>', 'tis-k'),
                       heading('adm-h', 'Your child’s journey to excellence starts here'),
@@ -266,20 +266,20 @@ S.append(section('admit', '6,6', [
 ], 'tis-r-admit', pad=PAD('120px 0px 120px 0px', '110px 0px 110px 0px', '90px 0px 90px 0px', '72px 0px 72px 0px', '64px 0px 64px 0px'), label='Admissions', center=True))
 
 # 9 ACCREDITATIONS: text on the left, twelve plain logos on the right (native Image addons, no cards, no section background).
-# The logo files are the school's own: uploaded to images/accreditations/ and copied to images/home/accreditations/, which the page uses
-ACC = lambda n: f'/images/home/accreditations/{n}'
-LOGOS = [('cognia-accredited.png', 'Cognia accredited', 519, 523),
-         ('cognia-school-of-distinction-2021.png', 'Cognia School of Distinction 2021', 560, 478),
-         ('cambridge-international-school.png', 'Cambridge International Education: Cambridge International School', 1401, 610),
-         ('pearson-edexcel.png', 'Pearson Edexcel', 797, 226),
-         ('oxford-aqa-approved-centre.png', 'Oxford International AQA Examinations Approved Centre', 1260, 1088),
-         ('college-board.png', 'College Board', 512, 88),
-         ('act.png', 'ACT', 886, 244),
-         ('international-school-award.png', 'International School Award', 778, 573),
-         ('ministry-of-education.png', 'Ministry of Education, Saudi Arabia', 1198, 612),
-         ('saudi-leading-schools.png', 'Saudi Leading Schools', 1100, 482),
-         ('aroqa.png', 'AROQA School Accreditation', 1201, 1200),
-         ('iso-9001-ias.png', 'ISO 9001:2015 certified (BQSR, IAS accredited)', 442, 432)]
+# The logo files are the school's own, in images/accreditations/
+ACC = lambda n: f'/images/accreditations/{n}'
+LOGOS = [('cognia-accredited.png', 'Cognia accredited school seal', 519, 523),
+         ('cognia-school-of-distinction-2021.png', 'Cognia School of Distinction 2021 badge', 560, 478),
+         ('cambridge-international-school.png', 'Cambridge International School logo, Cambridge International Education', 1401, 610),
+         ('pearson-edexcel.png', 'Pearson Edexcel logo', 797, 226),
+         ('oxford-aqa-approved-centre.png', 'Oxford International AQA Examinations Approved Centre logo', 1260, 1088),
+         ('college-board.png', 'College Board logo', 512, 88),
+         ('act.png', 'ACT logo', 886, 244),
+         ('international-school-award.png', 'International School Award logo', 778, 573),
+         ('ministry-of-education.png', 'Ministry of Education of Saudi Arabia logo', 1198, 612),
+         ('saudi-leading-schools.png?v=2', 'Saudi Leading Schools logo', 1100, 482),
+         ('aroqa.png', 'AROQA School Accreditation seal', 1201, 1200),
+         ('iso-9001-ias.png', 'ISO 9001:2015 certification mark, BQSR, IAS accredited', 442, 432)]
 acc_logos = []
 for i, (f, t, w, h) in enumerate(LOGOS):
     x = image(f'acc-l{i}', ACC(f), t, 'tis-logo', w, h); x['settings']['link'] = link(URL['accred']); x['settings']['position'] = 'sppb-text-center'
