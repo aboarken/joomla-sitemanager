@@ -33,6 +33,11 @@ $native = json_encode([
         ],
     ],
 ], JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES);
+// Codex (also used by the ChatGPT desktop app) reads TOML; the name is limited to [a-z0-9-], a valid bare key
+$codex = '[mcp_servers.' . $name . "]\n"
+    . 'url = ' . json_encode($mcp, JSON_UNESCAPED_SLASHES) . "\n"
+    . 'http_headers = { "Authorization" = "Bearer YOUR_TOKEN" }';
+$deepseekGuide = 'https://api-docs.deepseek.com/quick_start/agent_integrations/claude_code/';
 ?>
 <div class="sitemanager sm-connect">
 	<?php if (!$this->urls['https']) : ?>
@@ -83,7 +88,7 @@ $native = json_encode([
 						</tr>
 					</thead>
 					<tbody>
-						<?php foreach (['CLAUDE_CODE', 'DESKTOP', 'OTHER', 'REST'] as $way) : ?>
+						<?php foreach (['CLAUDE_CODE', 'DESKTOP', 'CHATGPT', 'GEMINI', 'DEEPSEEK', 'OTHER', 'REST'] as $way) : ?>
 							<tr>
 								<th scope="row"><a href="#sm-way-<?php echo strtolower($way); ?>"><?php echo Text::_('COM_SITEMANAGER_CONNECT_WAY_' . $way); ?></a></th>
 								<td><?php echo Text::_('COM_SITEMANAGER_CONNECT_WAY_' . $way . '_FOR'); ?></td>
@@ -115,6 +120,21 @@ $native = json_encode([
 				<li><?php echo Text::_('COM_SITEMANAGER_CONNECT_DESKTOP_4'); ?></li>
 			</ol>
 			<pre class="sm-pre user-select-all"><?php echo $this->escape($desktop); ?></pre>
+
+			<h3 class="h6 mt-4" id="sm-way-chatgpt"><?php echo Text::_('COM_SITEMANAGER_CONNECT_WAY_CHATGPT'); ?></h3>
+			<p><?php echo Text::_('COM_SITEMANAGER_CONNECT_CHATGPT_DESC'); ?></p>
+			<pre class="sm-pre user-select-all"><?php echo $this->escape($codex); ?></pre>
+			<p><?php echo Text::sprintf('COM_SITEMANAGER_CONNECT_CHATGPT_AFTER', $this->escape($name)); ?></p>
+
+			<h3 class="h6 mt-4" id="sm-way-gemini"><?php echo Text::_('COM_SITEMANAGER_CONNECT_WAY_GEMINI'); ?></h3>
+			<p><?php echo Text::_('COM_SITEMANAGER_CONNECT_GEMINI_DESC'); ?></p>
+			<pre class="sm-pre user-select-all">gemini mcp add --transport http --scope user --header "Authorization: Bearer YOUR_TOKEN" <?php echo $this->escape($name); ?> <?php echo $this->escape($mcp); ?></pre>
+			<p><?php echo Text::sprintf('COM_SITEMANAGER_CONNECT_GEMINI_AFTER', $this->escape($name)); ?></p>
+
+			<h3 class="h6 mt-4" id="sm-way-deepseek"><?php echo Text::_('COM_SITEMANAGER_CONNECT_WAY_DEEPSEEK'); ?></h3>
+			<p><?php echo Text::_('COM_SITEMANAGER_CONNECT_DEEPSEEK_DESC'); ?></p>
+			<p><a href="<?php echo $this->escape($deepseekGuide); ?>" target="_blank" rel="noopener noreferrer"><?php echo Text::_('COM_SITEMANAGER_CONNECT_DEEPSEEK_GUIDE'); ?></a></p>
+			<p><?php echo Text::_('COM_SITEMANAGER_CONNECT_DEEPSEEK_AFTER'); ?></p>
 
 			<h3 class="h6 mt-4" id="sm-way-other"><?php echo Text::_('COM_SITEMANAGER_CONNECT_WAY_OTHER'); ?></h3>
 			<p><?php echo Text::_('COM_SITEMANAGER_CONNECT_OTHER_DESC'); ?></p>

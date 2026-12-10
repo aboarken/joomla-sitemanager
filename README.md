@@ -204,6 +204,9 @@ each way to connect (who it is for and what you need) and how to check that the 
 |---|---|---|
 | Claude Code | Claude Code in a terminal or code editor | One command |
 | Claude desktop app | The Claude app and other apps that can only start programs on your computer | Node.js and the `mcp-remote` bridge |
+| ChatGPT and Codex | The ChatGPT desktop app and OpenAI's Codex in a terminal or code editor (not ChatGPT in a web browser) | Three lines in Codex's `config.toml` |
+| Gemini CLI | Google's Gemini in a terminal | One command |
+| DeepSeek | DeepSeek's models inside an assistant that can connect to MCP servers | A DeepSeek API key and Claude Code, Codex or another assistant |
 | Other AI apps (remote MCP) | Apps and editors that can add a remote MCP server by address, with a header | The MCP address and the header |
 | REST API | Your own scripts, automation tools and tests | Any HTTP client, such as curl |
 
@@ -216,6 +219,36 @@ each way to connect (who it is for and what you need) and how to check that the 
 ```bash
 claude mcp add --transport http sitemanager https://example.com/api/index.php/v1/sitemanager/mcp --header "Authorization: Bearer YOUR_TOKEN"
 ```
+
+### ChatGPT and Codex
+
+ChatGPT in a web browser signs in to MCP servers only with OAuth and cannot send a token, so it cannot connect.
+Codex can, and the ChatGPT desktop app, the Codex CLI and the Codex IDE extension share its settings in
+`~/.codex/config.toml`:
+
+```toml
+[mcp_servers.sitemanager]
+url = "https://example.com/api/index.php/v1/sitemanager/mcp"
+http_headers = { "Authorization" = "Bearer YOUR_TOKEN" }
+```
+
+To keep the token out of the file, use `bearer_token_env_var = "SITEMANAGER_TOKEN"` instead of `http_headers` and set
+that environment variable.
+
+### Gemini CLI
+
+```bash
+gemini mcp add --transport http --scope user --header "Authorization: Bearer YOUR_TOKEN" sitemanager https://example.com/api/index.php/v1/sitemanager/mcp
+```
+
+Check it with `gemini mcp list`. Do not add `--trust`: it turns off Gemini's confirmation before each tool call.
+
+### DeepSeek
+
+Run DeepSeek's models inside an assistant that can connect to MCP servers, as DeepSeek's
+[Agent Integrations](https://api-docs.deepseek.com/quick_start/agent_integrations/claude_code/) guides describe for
+Claude Code, Codex and others, then connect that assistant as above. What the assistant reads through Site Manager is
+then sent to DeepSeek.
 
 ### Claude desktop app and other MCP clients
 
