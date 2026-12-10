@@ -25,16 +25,6 @@
 .sp-page-builder .sppb-section.tis-r-why::before{content:"";position:absolute;left:0;right:0;bottom:calc(100% - 1px);height:calc(var(--tis-slant) + 1px);background:var(--tis-tint);clip-path:polygon(0 0,100% 100%,0 100%);pointer-events:none}
 
 /* 5. Why Choose T.I.S.: dots down the right edge and along the bottom (one layer, cut to an L shape) */
-.sp-page-builder .sppb-section.tis-r-why::after{content:"";position:absolute;inset:0;z-index:0;pointer-events:none;opacity:.38;
- background:radial-gradient(circle at 9px 9px,var(--tis-green) 2px,transparent 2.4px) right 0 bottom 36px/18px 18px;
- -webkit-mask:linear-gradient(#000 0 0) right 0 bottom 36px/108px 468px no-repeat,linear-gradient(#000 0 0) right 0 bottom 36px/648px 72px no-repeat;
- mask:linear-gradient(#000 0 0) right 0 bottom 36px/108px 468px no-repeat,linear-gradient(#000 0 0) right 0 bottom 36px/648px 72px no-repeat}
-@media (max-width:1199.98px){.sp-page-builder .sppb-section.tis-r-why::after{
- -webkit-mask:linear-gradient(#000 0 0) right 0 bottom 36px/36px 324px no-repeat,linear-gradient(#000 0 0) right 0 bottom 36px/432px 54px no-repeat;
- mask:linear-gradient(#000 0 0) right 0 bottom 36px/36px 324px no-repeat,linear-gradient(#000 0 0) right 0 bottom 36px/432px 54px no-repeat}}
-@media (max-width:767.98px){.sp-page-builder .sppb-section.tis-r-why::after{background-position:right 0 bottom 18px;
- -webkit-mask:linear-gradient(#000 0 0) right 0 bottom 18px/18px 216px no-repeat,linear-gradient(#000 0 0) right 0 bottom 18px/216px 36px no-repeat;
- mask:linear-gradient(#000 0 0) right 0 bottom 18px/18px 216px no-repeat,linear-gradient(#000 0 0) right 0 bottom 18px/216px 36px no-repeat}}
 
 /* 6. Admissions: same language as the other light sections (no dark panel, no ring) */
 .sp-page-builder .page-content .sppb-section.tis-r-admit{overflow:visible;background:var(--tis-tint)!important;padding-top:calc(var(--tis-slant) + 84px)!important}
@@ -60,3 +50,35 @@
 /* hero: a little less blue shading over the video (page 166 only) */
 .sp-page-builder .tis-r-hero .sppb-row-overlay{background:linear-gradient(180deg,rgba(16,48,79,.6) 0,rgba(16,48,79,0) 170px),linear-gradient(95deg,rgba(16,48,79,.8) 0%,rgba(23,66,111,.58) 38%,rgba(23,66,111,.16) 70%,rgba(23,66,111,.05) 100%),linear-gradient(0deg,rgba(16,48,79,.8) 0,rgba(16,48,79,0) 150px)!important}
 @media (max-width:991.98px){.sp-page-builder .tis-r-hero .sppb-row-overlay{background:linear-gradient(180deg,rgba(16,48,79,.68) 0,rgba(23,66,111,.66) 45%,rgba(16,48,79,.9) 100%)!important}}
+
+/* Why photo: dot block tucked behind its bottom-right corner (page 166 only) */
+.sp-page-builder .tis-shot{position:relative}
+.sp-page-builder .tis-shot>.sppb-addon-content{position:relative;z-index:1;height:100%}
+.sp-page-builder .tis-shot::before{content:"";position:absolute;z-index:0;right:-30px;bottom:-30px;width:198px;height:198px;background:radial-gradient(circle at 9px 9px,var(--tis-green) 2px,transparent 2.4px) 0 0/18px 18px;opacity:.5;pointer-events:none}
+@media (max-width:991.98px){.sp-page-builder .tis-shot::before{right:-12px;bottom:-22px;width:144px;height:144px}}
+@media (max-width:575.98px){.sp-page-builder .tis-shot::before{right:-10px;bottom:-18px;width:108px;height:108px}}
+
+/* green moving ribbon from /home-2, above the Academic Programmes bar (page 166 only) */
+#sp-page-builder .sppb-section.tis-r-band,.sp-page-builder .sppb-section.tis-r-band{z-index:5!important;background:transparent!important;margin-top:-34px;margin-bottom:150px}
+.sp-page-builder .sppb-section.tis-r-band>.sppb-row-container{max-width:none!important;width:100%}
+.sp-page-builder .tis-r-band :is(a,button):focus-visible{outline-color:var(--tis-gold)}
+.sp-page-builder .tis-ribbon .sppb-addon-content{position:relative;width:110vw;margin-left:calc(50% - 55vw);transform:rotate(-2deg);background:var(--tis-green);color:#fff;box-shadow:0 18px 40px -16px rgba(16,48,79,.6);overflow:hidden;border-block:3px solid rgba(255,255,255,.18)}
+.sp-page-builder .tis-ribbon .tis-track{display:flex;width:max-content;animation:tis-marquee 48s linear infinite}
+.sp-page-builder .tis-ribbon ul{display:flex;flex:none;margin:0;padding:0;list-style:none}
+.sp-page-builder .tis-ribbon li{display:flex;align-items:center;gap:26px;padding:20px 0 20px 26px;font-size:clamp(18px,2vw,26px);font-weight:700;white-space:nowrap}
+.sp-page-builder .tis-ribbon li::after{font-family:"Font Awesome 6 Free"!important;font-weight:900;content:"\f005";color:var(--tis-gold);font-size:.7em}
+.sp-page-builder .tis-ribbon:hover .tis-track{animation-play-state:paused}
+@keyframes tis-marquee{to{transform:translateX(-50%)}}
+@media (prefers-reduced-motion:reduce){.sp-page-builder .tis-ribbon .tis-track{animation:none}}
+.sp-page-builder .page-content .sppb-section.tis-r-welcome{padding-bottom:130px!important}
+@media (max-width:1199.98px){#sp-page-builder .sppb-section.tis-r-band,.sp-page-builder .sppb-section.tis-r-band{margin-bottom:118px}.sp-page-builder .page-content .sppb-section.tis-r-welcome{padding-bottom:120px!important}}
+@media (max-width:767.98px){#sp-page-builder .sppb-section.tis-r-band,.sp-page-builder .sppb-section.tis-r-band{margin-top:-26px;margin-bottom:86px}.sp-page-builder .page-content .sppb-section.tis-r-welcome{padding-bottom:96px!important}}
+
+/* Admissions photo: navy angled backing behind the picture (page 166 only) */
+.sp-page-builder .sppb-column.tis-pic-c .addon-root-image::before{display:block;inset:-20px -20px -20px -20px;border:0;border-radius:36px 36px 128px 36px;background:linear-gradient(135deg,var(--tis-navy) 0%,var(--tis-navy-d) 100%);transform:rotate(-4deg);box-shadow:0 24px 48px -24px rgba(16,48,79,.55)}
+.sp-page-builder .sppb-column.tis-pic-c>.sppb-column-addons{padding:22px 34px 34px 22px!important}
+@media (max-width:991.98px){.sp-page-builder .sppb-column.tis-pic-c .addon-root-image::before{inset:-14px;transform:rotate(-3deg)}}
+@media (max-width:575.98px){.sp-page-builder .sppb-column.tis-pic-c .addon-root-image::before{inset:-10px;border-radius:30px 30px 110px 30px}.sp-page-builder .sppb-column.tis-pic-c>.sppb-column-addons{padding:14px 24px 28px 12px!important}}
+/* "Within a day" note sits lower, over the hand at the bottom of the photo */
+.sp-page-builder .sppb-column.tis-pic-c>.sppb-column-addons>.addon-root-text-block{bottom:18px!important}
+@media (max-width:575.98px){.sp-page-builder .sppb-column.tis-pic-c>.sppb-column-addons>.addon-root-text-block{bottom:12px!important}}

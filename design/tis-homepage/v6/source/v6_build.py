@@ -169,6 +169,12 @@ S.append(section('welcome', '6,6', [
                       buttons('wel-btns', [('Learn More About T.I.S.', URL['about'], 'primary', False), ('Our Core Values', URL['values'], 'outline', False)])], 'col-md-6'),
 ], 'tis-r-welcome', pad=PAD('120px 0px 120px 0px', '110px 0px 110px 0px', '90px 0px 100px 0px', '72px 0px 90px 0px', '64px 0px 80px 0px'), label='Who We Are', center=True))
 
+# 2b GREEN RIBBON (as on /home-2): words move with CSS only; the second copy is hidden from screen readers. Page 166: sits above the Academic Programmes bar
+ribbon_words = ['Academic Excellence', 'Leaders Community', 'Character', 'Global Learners', 'Leadership', 'Unique Experience', 'Innovation', 'Pre-K–12']
+ribbon_ul = ''.join(f'<li>{w}</li>' for w in ribbon_words)
+S.append(section('band', '12', [col('band-c', W12, [text('band-t', f'<div class="tis-track"><ul>{ribbon_ul}</ul><ul aria-hidden="true">{ribbon_ul}</ul></div>', 'tis-ribbon', a=False)], 'col-md-12')],
+                 'tis-r-band', bg='#2b6843', pad=PAD('0px 0px 0px 0px', '0px 0px 0px 0px', '0px 0px 0px 0px', '0px 0px 0px 0px', '0px 0px 0px 0px'), label='Green ribbon (moving words)'))
+
 # 3 ACADEMIC PROGRAMMES BAR (replaces the green ribbon): a floating card of five native Feature addons, each a link to its programme page
 progs = [('Cambridge Checkpoint', 'British Programme', URL['checkpoint'], 'fas fa-clipboard-check'),
          ('IGCSEs and A Levels', 'British Programme', URL['igcse'], 'fas fa-book-open'),
