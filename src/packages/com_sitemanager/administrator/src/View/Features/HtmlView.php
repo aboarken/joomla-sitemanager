@@ -135,13 +135,48 @@ class HtmlView extends SitemanagerView
             'blocked'  => (bool) $user['block'],
             'groups'   => $groups,
             'access'   => $this->services->permissions()->effective($all),
+            'connect'  => $this->connectChecks((int) $user['id'], $all),
+        ];
+    }
+
+    /**
+     * What Joomla itself asks before a user's API token works: each check with true (fine) or false (missing).
+     *
+     * @param  list<int>  $groups  All groups of the user, inherited ones included
+     *
+     * @return array<string, bool>
+     */
+    private function connectChecks(int $userId, array $groups): array
+    {
+        $db   = $this->services->db();
+        $rows = $db->setQuery(
+            $db->createQuery()->select($db->quoteName(['profile_key', 'profile_value']))->from($db->quoteName('#__user_profiles'))
+                ->where($db->quoteName('user_id') . ' = ' . $userId)
+                ->where($db->quoteName('profile_key') . ' LIKE ' . $db->quote('joomlatoken.%'))
+        )->loadAssocList('profile_key', 'profile_value');
+
+        $plugins = $db->setQuery(
+            $db->createQuery()->select($db->quoteName(['folder', 'enabled', 'params']))->from($db->quoteName('#__extensions'))
+                ->where($db->quoteName('type') . ' = ' . $db->quote('plugin'))
+                ->where($db->quoteName('element') . ' = ' . $db->quote('token'))
+        )->loadAssocList('folder');
+
+        // The "User - Joomla API Token" plugin holds the groups that may use a token (default: Super Users only)
+        $params  = json_decode((string) ($plugins['user']['params'] ?? ''), true);
+        $allowed = \is_array($params) && \array_key_exists('allowedUserGroups', $params) ? array_map('intval', (array) $params['allowedUserGroups']) : [8];
+
+        return [
+            'plugins' => !empty($plugins['user']['enabled']) && !empty($plugins['api-authentication']['enabled']),
+            'token'   => !empty($rows['joomlatoken.token']) && !empty($rows['joomlatoken.enabled']),
+            'groups'  => !$allowed || (bool) array_intersect($groups, $allowed),
+            'acl'     => Access::check($userId, 'core.admin') || Access::check($userId, 'core.api', 'com_sitemanager'),
         ];
     }
 
     protected function toolbar(): void
     {
         if ($this->canAdmin) {
-            ToolbarHelper::apply('features.save', 'JSAVE');
+            ToolbarHelper::apply('features.save');
         }
     }
 }
