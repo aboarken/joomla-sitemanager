@@ -16,8 +16,7 @@
 @media (max-width:1199.98px){.sp-page-builder .page-content .sppb-section.tis-r-welcome{padding-bottom:120px!important}.sp-page-builder .page-content .sppb-section.tis-r-why{padding-top:120px!important}}
 @media (max-width:767.98px){.sp-page-builder .page-content .sppb-section.tis-r-welcome{padding-bottom:90px!important}.sp-page-builder .page-content .sppb-section.tis-r-why{padding-top:90px!important}}
 
-/* 4. Why Choose T.I.S.: slanted top edge, high on the left */
-.sp-page-builder .sppb-section.tis-r-why::before{content:"";position:absolute;left:0;right:0;bottom:calc(100% - 1px);height:calc(var(--tis-slant) + 1px);background:var(--tis-tint);clip-path:polygon(0 0,100% 100%,0 100%);pointer-events:none}
+/* Why Choose T.I.S.: straight top edge (the slant was removed on request) */
 
 /* 5. Why Choose T.I.S.: dots down the right edge and along the bottom (one layer, cut to an L shape) */
 
@@ -123,3 +122,10 @@
 }
 .sp-page-builder .sppb-column.tis-acc-grid>.sppb-column-addons>.addon-root-image>.clearfix{display:flex;align-items:center;justify-content:center;width:100%}
 .sp-page-builder .sppb-column.tis-acc-grid>.sppb-column-addons>.addon-root-image>.clearfix::before,.sp-page-builder .sppb-column.tis-acc-grid>.sppb-column-addons>.addon-root-image>.clearfix::after{display:none}
+
+/* spacing audit (page 166 only): Accreditations gets the same space above as below; News matches the other sections on tablets and phones */
+.sp-page-builder .page-content .sppb-section.tis-r-accred{padding-top:110px!important}
+@media (max-width:1199.98px){.sp-page-builder .page-content .sppb-section.tis-r-accred{padding-top:96px!important}}
+@media (max-width:991.98px){.sp-page-builder .page-content .sppb-section.tis-r-accred{padding-top:88px!important}.sp-page-builder .page-content .sppb-section.tis-r-news{padding-top:88px!important;padding-bottom:88px!important}}
+@media (max-width:767.98px){.sp-page-builder .page-content .sppb-section.tis-r-accred{padding-top:72px!important}.sp-page-builder .page-content .sppb-section.tis-r-news{padding-top:72px!important;padding-bottom:72px!important}}
+@media (max-width:575.98px){.sp-page-builder .page-content .sppb-section.tis-r-accred{padding-top:64px!important}.sp-page-builder .page-content .sppb-section.tis-r-news{padding-top:64px!important;padding-bottom:64px!important}}
