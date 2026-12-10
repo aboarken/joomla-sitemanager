@@ -3,6 +3,12 @@
 All notable changes to Site Manager are listed here. The format follows [Keep a Changelog](https://keepachangelog.com/)
 and the project uses [Semantic Versioning](https://semver.org/).
 
+## [0.3.7] - 2026-12-10
+
+### Changed
+- **Dashboard layout:** *Pending approvals* is now under *Permissions* (left column), and *Last 10 actions* is under
+  *Detected on this site* (right column).
+
 ## [0.3.6] - 2026-12-10
 
 ### Added
