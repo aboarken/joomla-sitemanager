@@ -27,8 +27,8 @@ final class PagesActions extends AbstractActions
     {
         $available = fn (Context $ctx): bool => $this->services->pageBuilders()->detected() !== [];
         $one       = ['pathVars' => ['builder' => '[a-z0-9_]+', 'id' => '\d+'], 'available' => $available];
-        $builder   = ['builder' => S::str('Page builder id from pages_builders, e.g. sppagebuilder.')];
-        $contentDoc = 'content is the layout in the builder\'s own format (SP Page Builder: list of rows, each {settings, columns: [{settings, addons: [{name, settings}]}]}; read a page first and keep its structure).';
+        $builder   = ['builder' => S::str('Page builder id from pages_builders, e.g. sppagebuilder or yootheme.')];
+        $contentDoc = 'content is the layout in the builder\'s own format (SP Page Builder: list of rows, each {settings, columns: [{settings, addons: [{name, settings}]}]}; YOOtheme Pro: one {type: "layout", children: [...]} tree of {type, props, children} nodes, layout > section > row > column > elements; its pages are articles, so create is refused and delete moves the article to the trash; read a page first and keep its structure).';
 
         return [
             $this->action('pages_builders', 'pages', false, 'GET', 'builders', 'List the page builders installed on this site.', [], [], [$this, 'builders'], ['available' => $available]),

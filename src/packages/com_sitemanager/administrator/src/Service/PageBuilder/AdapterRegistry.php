@@ -12,6 +12,7 @@ namespace Aboarken\Component\Sitemanager\Administrator\Service\PageBuilder;
 
 \defined('_JEXEC') or die;
 use Aboarken\Component\Sitemanager\Administrator\Service\PageBuilder\Adapter\SpPageBuilderAdapter;
+use Aboarken\Component\Sitemanager\Administrator\Service\PageBuilder\Adapter\YoothemeAdapter;
 use Joomla\Database\DatabaseInterface;
 
 /**
@@ -22,6 +23,7 @@ class AdapterRegistry
     /** Built-in adapters */
     public const ADAPTERS = [
         SpPageBuilderAdapter::class,
+        YoothemeAdapter::class,
     ];
 
     /** @var list<class-string<PageBuilderAdapterInterface>> */
