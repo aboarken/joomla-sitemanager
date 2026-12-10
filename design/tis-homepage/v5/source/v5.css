@@ -122,7 +122,7 @@ body #sp-main-body{padding-top:0}
 .sp-page-builder .sppb-column.tis-shot-c{height:100%}
 .sp-page-builder .sppb-column.tis-shot-c>.sppb-column-addons{position:sticky;top:110px}
 .sp-page-builder .tis-shot{height:min(780px,82vh)}
-.sp-page-builder .tis-shot img{border-radius:0 28px 28px 0;object-position:50% 40%;box-shadow:var(--tis-deep)}
+.sp-page-builder .tis-shot img{border-radius:0 28px 28px 0;object-position:46% 40%;box-shadow:var(--tis-deep)}
 @media (min-width:992px){.sp-page-builder .tis-r-why .sppb-column.tis-shot-c{margin-left:calc((100vw - 100%) / -2 + 50%)}}
 @media (min-width:992px){.sp-page-builder .tis-r-why [id^=column-wrap-id]:first-child .sppb-column.tis-shot-c{margin-left:calc(-1 * max(15px,(100vw - 1110px) / 2) - 15px);margin-right:28px}}
 .sp-page-builder .sppb-column.tis-why-c>.sppb-column-addons{display:grid;grid-template-columns:repeat(4,1fr);column-gap:16px}
@@ -215,7 +215,7 @@ body #sp-main-body{padding-top:0}
 .sp-page-builder .tis-stage .sppb-img-container img{display:block!important;width:100%;aspect-ratio:1/1;object-fit:cover;transition:transform .6s var(--tis-ease)}
 .sp-page-builder .tis-stage:hover .sppb-img-container img{transform:scale(1.06)}
 .sp-page-builder .sppb-section.tis-r-journey [id^=column-wrap-id]:nth-child(2) .tis-stage img{object-position:58% 50%}
-.sp-page-builder .sppb-section.tis-r-journey [id^=column-wrap-id]:nth-child(3) .tis-stage img{object-position:50% 30%}
+.sp-page-builder .sppb-section.tis-r-journey [id^=column-wrap-id]:nth-child(3) .tis-stage img{object-position:58% 50%}
 .sp-page-builder .sppb-section.tis-r-journey [id^=column-wrap-id]:nth-child(4) .tis-stage img{object-position:50% 40%}
 .sp-page-builder .tis-stage .sppb-media-content{display:flex;flex-direction:column;flex:1;padding:20px 22px 24px;text-align:left}
 .sp-page-builder .tis-stage .sppb-feature-box-title{order:2;margin:4px 0 8px;font-size:21px;font-weight:700;line-height:1.25}
@@ -493,7 +493,7 @@ body #sp-main-body{padding-top:0}
 /* why: photo as wide as the preview (to 30px short of the centre), text lower, figures panel without seams */
 @media (min-width:1200px){.sp-page-builder .tis-r-why [id^=column-wrap-id]:first-child .sppb-column.tis-shot-c{margin-left:calc(555px - 50vw);margin-right:0;width:calc(50vw - 30px)}}
 @media (min-width:992px) and (max-width:1199.98px){.sp-page-builder .tis-r-why [id^=column-wrap-id]:first-child .sppb-column.tis-shot-c{margin-left:calc(465px - 50vw);margin-right:0;width:calc(50vw - 30px)}}
-@media (min-width:992px){.sp-page-builder .tis-shot{height:780px;max-height:calc(100vh - 140px)}.sp-page-builder .tis-shot img{border-radius:0 40px 40px 0;object-position:53% 40%}.sp-page-builder .sppb-column.tis-shot-c>.sppb-column-addons{top:110px}
+@media (min-width:992px){.sp-page-builder .tis-shot{height:780px;max-height:calc(100vh - 140px)}.sp-page-builder .tis-shot img{border-radius:0 40px 40px 0;object-position:46% 40%}.sp-page-builder .sppb-column.tis-shot-c>.sppb-column-addons{top:110px}
  .sp-page-builder .sppb-column.tis-why-c{padding-top:100px}.sp-page-builder .sppb-section.tis-r-why{padding-top:120px!important}}
 .sp-page-builder .sppb-column.tis-why-c>.sppb-column-addons>.addon-root-animated-number{box-shadow:none!important;margin-right:-1px}
 /* admissions information: path column as in the preview */
