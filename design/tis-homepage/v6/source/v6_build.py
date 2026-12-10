@@ -190,7 +190,7 @@ reasons = [('fas fa-award', 'Excellence beyond the classroom', 'Academic achieve
            ('fas fa-users', 'A diverse and inclusive community', 'Every student is valued, encouraged and supported to reach their full potential.'),
            ('fas fa-graduation-cap', 'Dedicated educators, outstanding results', 'Strong results in internal and external examinations, driven by highly qualified, passionate educators.')]
 S.append(section('why', '6,6', [
-    col('why-a', W6, [image('why-i', HOME('slide-5.jpg'), 'Smiling girls giving a thumbs-up as they crowd into a classroom doorway', 'tis-img tis-shot')], 'col-md-6', 'tis-shot-c'),
+    col('why-a', W6, [image('why-i', HOME('slide-7.jpg'), 'Two pupils dressed as characters from a story, holding wands, on a book day', 'tis-img tis-shot')], 'col-md-6', 'tis-shot-c'),
     col('why-b', W6, [text('why-k', '<p>Why Choose T.I.S.?</p>', 'tis-k'),
                       heading('why-h', 'Students are our highest priority'),
                       text('why-t', '<p>T.I.S. is highly committed to providing students with the best level of education: an international environment, dedicated educators, modern facilities and a culture of leadership and student empowerment.</p>'),
@@ -235,7 +235,7 @@ S.append(section('jour-h', '12', [col('jour-hc', W12, [
     pad=PAD('110px 0px 36px 0px', '100px 0px 32px 0px', '88px 0px 28px 0px', '72px 0px 24px 0px', '64px 0px 20px 0px'), label='Our Educational Journey: heading'))
 stages = [('Kindergarten', 'Early years', 'about-60.jpg', 'Kindergarten pupils playing with modelling dough with their teacher', URL['primary'], 'A caring, playful start where our youngest learners build curiosity and confidence.', 1500, 1000),
           ('Primary', 'Up to Grade 5', 'slide-22.jpg', 'Girls in school uniform chatting together on a bench in the school garden', URL['primary'], 'The primary curriculum develops each learner’s skills in the core subjects.', 1920, 900),
-          ('Lower Secondary', 'Grades 6–8', 'slide-7.jpg', 'Two pupils dressed as characters from a story, holding wands, on a book day', URL['lower'], 'Prepares students for the senior school, combining both American and British standards.', 1920, 900),
+          ('Lower Secondary', 'Grades 6–8', 'slide-5.jpg', 'Smiling girls giving a thumbs-up as they crowd into a classroom doorway', URL['lower'], 'Prepares students for the senior school, combining both American and British standards.', 1920, 900),
           ('Upper Secondary', 'Grades 9–12', 'slide-27.jpg', 'Upper secondary students in lab coats in a science laboratory', URL['upper'], 'Two programmes, British and American; each learner chooses to be placed in one of them.', 1920, 900)]
 jcols = []
 for i, (t, tag, img, alt, u, tx, w, h) in enumerate(stages):
@@ -291,6 +291,11 @@ S.append(section('accred', '5,7', [
 ], 'tis-r-accred', pad=PAD('40px 0px 110px 0px', '36px 0px 100px 0px', '24px 0px 88px 0px', '16px 0px 72px 0px', '8px 0px 64px 0px'), label='Accreditations: text and logos', center=True))
 
 CSS = open('/tmp/claude-0/s/203032586177/scratchpad/work/v6.css').read()
+# page 166 only: crop positions for the swapped photos (slide-7 in Why Choose T.I.S., slide-5 on the Lower Secondary card)
+CSS += ('\n/* photo positions after swapping slide-5 and slide-7 */\n'
+        '.sp-page-builder .tis-shot img{object-position:46% 40%}\n'
+        '@media (min-width:992px){.sp-page-builder .tis-shot img{object-position:46% 40%}}\n'
+        '.sp-page-builder .sppb-section.tis-r-journey [id^=column-wrap-id]:nth-child(3) .tis-stage img{object-position:58% 50%}\n')
 OUT = '/tmp/claude-0/s/203032586177/scratchpad/out/v6'
 json.dump(S, open(OUT + '/content.json', 'w'), ensure_ascii=False)
 open(OUT + '/page.css', 'w').write(CSS)
