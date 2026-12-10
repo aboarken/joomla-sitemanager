@@ -60,6 +60,14 @@ The package installs:
 
 Both plugins are enabled during installation. **Nothing is reachable yet**: the master switch is off.
 
+### Updates
+
+From version 0.3.7 Joomla finds new versions itself: they appear in **System › Update › Extensions**, like the updates
+of any other extension, and are installed from there. Joomla reads
+`https://github.com/aboarken/joomla-sitemanager/releases/latest/download/update.xml`, a file every GitHub release
+publishes with the version, the download address and the SHA-256 and SHA-512 checksums of the package, which Joomla
+checks before installing. A site on an older version needs 0.3.7 (or newer) installed by hand once.
+
 ## Quick start
 
 1. **Create an API token**: *Users › Manage › (your user) › Joomla API Token* tab. Make sure the plugins
