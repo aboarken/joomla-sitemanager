@@ -150,16 +150,16 @@ hero = section('hero', '12', [col('hero-c', W12, [
 ], 'col-md-12', 'tis-hero-c')], 'tis-r-hero', bg='#17426f', pad=PAD('120px 0px 0px 0px', '120px 0px 0px 0px', '140px 0px 0px 0px', '140px 0px 0px 0px', '128px 0px 0px 0px'),
     label='Hero: video background + quick links')
 st = hero['settings']
-st.update(background_type='video', background_image={"src": HOME('slide-22.jpg'), "width": 1920, "height": 900},
+st.update(background_type='video', background_image={"src": HOME('hero-video-poster.jpg'), "width": 1920, "height": 900},
           background_video_mp4={"src": VIDEO}, external_background_video=0, video_loop=1,
           overlay_type='overlay_gradient', gradient_overlay={"color": "rgba(16, 48, 79, 0.88)", "color2": "rgba(16, 48, 79, 0.35)", "deg": "100", "type": "linear"})
 S.append(hero)
 
 # 2 WHO WE ARE
 S.append(section('welcome', '6,6', [
-    col('wel-a', W6, [image('wel-i1', HOME('about-42.jpg'), 'Girls reading at a table in the school library', 'tis-img tis-g1', 1500, 1000),
-                      image('wel-i2', HOME('slide-21.jpg'), 'Young pupils in a bright classroom answering their teacher beside an interactive screen', 'tis-img tis-g2'),
-                      image('wel-i3', HOME('slide-24.jpg'), 'A student in boxing gloves training in front of a “Start training” wall mural', 'tis-img tis-g3'),
+    col('wel-a', W6, [image('wel-i1', HOME('who-we-are-library.jpg'), 'Girls reading at a table in the school library', 'tis-img tis-g1', 722, 1000),
+                      image('wel-i2', HOME('who-we-are-classroom.jpg'), 'Young pupils in a bright classroom answering their teacher beside an interactive screen', 'tis-img tis-g2', 822, 635),
+                      image('wel-i3', HOME('who-we-are-sport.jpg'), 'A student in boxing gloves training in front of a “Start training” wall mural', 'tis-img tis-g3', 822, 635),
                       text('wel-badge', '<p><strong>25+</strong> years of experience</p>', 'tis-badge', a=False)], 'col-md-6', 'tis-grid'),
     col('wel-b', W6, [text('wel-k', '<p>Who We Are</p>', 'tis-k'),
                       heading('wel-h', 'A community of leaders and learners'),
@@ -184,7 +184,7 @@ reasons = [('fas fa-award', 'Excellence beyond the classroom', 'Academic achieve
            ('fas fa-users', 'A diverse and inclusive community', 'Every student is valued, encouraged and supported to reach their full potential.'),
            ('fas fa-graduation-cap', 'Dedicated educators, outstanding results', 'Strong results in internal and external examinations, driven by highly qualified, passionate educators.')]
 S.append(section('why', '6,6', [
-    col('why-a', W6, [image('why-i', HOME('slide-7.jpg'), 'Two pupils dressed as characters from a story, holding wands, on a book day', 'tis-img tis-shot')], 'col-md-6', 'tis-shot-c'),
+    col('why-a', W6, [image('why-i', HOME('why-choose-tis.jpg'), 'Two pupils dressed as characters from a story, holding wands, on a book day', 'tis-img tis-shot', 1538, 900)], 'col-md-6', 'tis-shot-c'),
     col('why-b', W6, [text('why-k', '<p>Why Choose T.I.S.?</p>', 'tis-k'),
                       heading('why-h', 'Students are our highest priority'),
                       text('why-t', '<p>T.I.S. is highly committed to providing students with the best level of education: an international environment, dedicated educators, modern facilities and a culture of leadership and student empowerment.</p>'),
@@ -216,7 +216,7 @@ S.append(section('ainfo', '7,5', [
                              '<li><strong>Telephone</strong> <a href="tel:+966126392400">+966 12 639 2400</a> or <a href="tel:+966126986400">+966 12 698 6400</a>, extension 313</li></ul>', 'tis-office'),
                         buttons('ainfo-reg', [('Register Now', URL['register'], 'primary', False)], 'tis-bg tis-office-btn'),
                         *[feature(f'ainfo-t{i}', t, u, icon=ic, pos='left', tag='p', cls='tis-tile', delay=50 * i) for i, (u, t, ic) in enumerate(tiles)],
-                        image('ainfo-i', HOME('home-4.jpg'), 'The Thamer International Schools building in Jeddah, home of the Admission Office', 'tis-img tis-apic', 1668, 659, a=True),
+                        image('ainfo-i', HOME('admissions-info-campus.jpg'), 'The Thamer International Schools building in Jeddah, home of the Admission Office', 'tis-img tis-apic', 1668, 659, a=True),
                         text('ainfo-cap', '<p><strong>Visit us</strong> Meet our registrar or book a school tour</p>', 'tis-acap', a=False)],
         'col-md-5', 'tis-aside'),
 ], 'tis-r-ainfo', pad=PAD('0px 0px 110px 0px', '0px 0px 100px 0px', '0px 0px 88px 0px', '0px 0px 72px 0px', '0px 0px 64px 0px'), label='Admissions information: steps and office'))
@@ -227,10 +227,10 @@ S.append(section('jour-h', '12', [col('jour-hc', W12, [
     text('jour-p', '<p>T.I.S. initiates learners on an exciting journey to acquire academic knowledge through a well-studied curriculum, one connected stage at a time.</p>', 'tis-intro')],
     'col-md-12', 'tis-head')], 'tis-r-journey tis-r-journey-top tis-dark', bg='#17426f',
     pad=PAD('110px 0px 36px 0px', '100px 0px 32px 0px', '88px 0px 28px 0px', '72px 0px 24px 0px', '64px 0px 20px 0px'), label='Our Educational Journey: heading'))
-stages = [('Kindergarten', 'Early years', 'about-60.jpg', 'Kindergarten pupils playing with modelling dough with their teacher', URL['primary'], 'A caring, playful start where our youngest learners build curiosity and confidence.', 1500, 1000),
-          ('Primary', 'Up to Grade 5', 'slide-22.jpg', 'Girls in school uniform chatting together on a bench in the school garden', URL['primary'], 'The primary curriculum develops each learner’s skills in the core subjects.', 1920, 900),
-          ('Lower Secondary', 'Grades 6–8', 'slide-5.jpg', 'Smiling girls giving a thumbs-up as they crowd into a classroom doorway', URL['lower'], 'Prepares students for the senior school, combining both American and British standards.', 1920, 900),
-          ('Upper Secondary', 'Grades 9–12', 'slide-27.jpg', 'Upper secondary students in lab coats in a science laboratory', URL['upper'], 'Two programmes, British and American; each learner chooses to be placed in one of them.', 1920, 900)]
+stages = [('Kindergarten', 'Early years', 'journey-kindergarten.jpg', 'Kindergarten pupils playing with modelling dough with their teacher', URL['primary'], 'A caring, playful start where our youngest learners build curiosity and confidence.', 1000, 1000),
+          ('Primary', 'Up to Grade 5', 'journey-primary.jpg', 'Girls in school uniform chatting together on a bench in the school garden', URL['primary'], 'The primary curriculum develops each learner’s skills in the core subjects.', 900, 900),
+          ('Lower Secondary', 'Grades 6–8', 'journey-lower-secondary.jpg', 'Smiling girls giving a thumbs-up as they crowd into a classroom doorway', URL['lower'], 'Prepares students for the senior school, combining both American and British standards.', 900, 900),
+          ('Upper Secondary', 'Grades 9–12', 'journey-upper-secondary.jpg', 'Upper secondary students in lab coats in a science laboratory', URL['upper'], 'Two programmes, British and American; each learner chooses to be placed in one of them.', 900, 900)]
 jcols = []
 for i, (t, tag, img, alt, u, tx, w, h) in enumerate(stages):
     f = feature(f'jour-s{i}', t, u, img=HOME(img), alt=alt, body=f'<p class="tis-tag">{tag}</p><p>{tx}</p>', cls='tis-stage', delay=110 * i, btn=f'Explore {t}')
@@ -254,7 +254,7 @@ S.append(section('news', '12', [col('news-c', W12, [
 
 # 8 ADMISSIONS
 S.append(section('admit', '6,6', [
-    col('adm-a', W6, [image('adm-i', HOME('about-61.jpg'), 'A young pupil smiling beside a chalkboard drawing that reads “It’s crazy hair in the air”', 'tis-img tis-pic', 1500, 2000, a=True),
+    col('adm-a', W6, [image('adm-i', HOME('admissions-portrait.jpg'), 'A young pupil smiling beside a chalkboard drawing that reads “It’s crazy hair in the air”', 'tis-img tis-pic', 1500, 1500, a=True),
                       text('adm-chip', '<p><strong>Within a day</strong> Expect a reply to your enquiry</p>', 'tis-chip', a=False)], 'col-md-6', 'tis-pic-c'),
     col('adm-b', W6, [text('adm-k', '<p>Admissions</p>', 'tis-k'),
                       heading('adm-h', 'Your child’s journey to excellence starts here'),
