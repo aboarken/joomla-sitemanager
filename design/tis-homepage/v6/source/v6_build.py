@@ -249,21 +249,21 @@ S.append(section('news', '12', [col('news-c', W12, [
     text('news-k', '<p>Latest News</p>', 'tis-k'), heading('news-h', 'News and achievements'),
     text('news-p', '<p>T.I.S. continues to demonstrate its commitment to academic excellence through recent achievements and ongoing efforts to secure prestigious educational accreditations.</p>', 'tis-intro'),
     art,
-    buttons('news-btns', [('View All News', URL['news'], 'primary', False), ('Events', URL['events'], 'outline', False), ('Achievements', URL['achievements'], 'outline', False)])],
+    buttons('news-btns', [('View All News', URL['news'], 'primary', False), ('Events', URL['events'], 'outline', False), ('Achievements', URL['achievements'], 'outline', False), ('Blog', 'https://www.tis.edu.sa/multimedia/publications/blog', 'outline', False), ('Newsletters', 'https://www.tis.edu.sa/multimedia/publications/newsletters', 'outline', False)])],
     'col-md-12', 'tis-head')], 'tis-r-news', bg='#f4f6f9', pad=PAD('100px 0px 100px 0px', '90px 0px 90px 0px', '72px 0px 72px 0px', '56px 0px 56px 0px', '48px 0px 48px 0px'), label='News (Articles addon)'))
 
 # 8 ADMISSIONS
 S.append(section('admit', '6,6', [
     col('adm-a', W6, [image('adm-i', HOME('admissions-portrait.jpg'), 'A smiling young T.I.S. pupil beside a chalkboard drawing that reads “It’s crazy hair in the air”', 'tis-img tis-pic', 1500, 1500, a=True),
                       text('adm-chip', '<p><strong>Within a day</strong> Expect a reply to your enquiry</p>', 'tis-chip', a=False)], 'col-md-6', 'tis-pic-c'),
-    col('adm-b', W6, [text('adm-k', '<p>Admissions</p>', 'tis-k'),
+    col('adm-b', W6, [text('adm-k', '<p>Contact Us</p>', 'tis-k'),
                       heading('adm-h', 'Your child’s journey to excellence starts here'),
                       text('adm-t', '<p>Discover an inspiring learning environment where knowledge, character and leadership come together to prepare students for a successful future.</p>'
                            '<p>Complete the online enquiry form and we will send you information about your child’s study options. You can expect to hear from us within a day; detailed questions may take a little longer.</p>'),
-                      buttons('adm-btns', [('Make an Enquiry', URL['enquiry'], 'primary', False), ('Explore Admissions', URL['admissions'], 'outline', False)]),
-                      text('adm-c', f'<ul class="tis-contact"><li>Thamer International Schools, Jeddah, Saudi Arabia</li><li><a href="{URL["whatsapp"]}" target="_blank" rel="noopener">WhatsApp +966 12 697 7033<span class="tis-sr"> (opens in a new tab)</span></a></li><li><a href="{URL["contact"]}">Send us a message</a></li></ul>')],
+                      buttons('adm-btns', [('Make an Enquiry', URL['enquiry'], 'primary', False), ('Send a Message', URL['contact'], 'outline', False)]),
+                      text('adm-c', f'<ul class="tis-contact"><li>Thamer International Schools, Jeddah, Saudi Arabia</li><li><a href="{URL["whatsapp"]}" target="_blank" rel="noopener">WhatsApp +966 12 697 7033<span class="tis-sr"> (opens in a new tab)</span></a></li><li><a href="https://surveys.tis.edu.sa/help-us-improve" target="_blank" rel="noopener">Help us Improve<span class="tis-sr"> (opens in a new tab)</span></a></li></ul>')],
         'col-md-6', 'tis-admit'),
-], 'tis-r-admit', pad=PAD('120px 0px 120px 0px', '110px 0px 110px 0px', '90px 0px 90px 0px', '72px 0px 72px 0px', '64px 0px 64px 0px'), label='Admissions', center=True))
+], 'tis-r-admit', pad=PAD('120px 0px 120px 0px', '110px 0px 110px 0px', '90px 0px 90px 0px', '72px 0px 72px 0px', '64px 0px 64px 0px'), label='Contact Us', center=True))
 
 # 9 ACCREDITATIONS: text on the left, twelve plain logos on the right (native Image addons, no cards, no section background).
 # The logo files are the school's own, in images/accreditations/

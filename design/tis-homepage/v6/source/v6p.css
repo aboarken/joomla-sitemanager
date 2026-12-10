@@ -134,3 +134,6 @@
 /* accreditation logos: a little bigger */
 @media (min-width:576px) and (max-width:1199.98px){.sp-page-builder .tis-logo img{max-height:96px!important}.sp-page-builder .sppb-column.tis-acc-grid>.sppb-column-addons>.addon-root-image{min-height:136px}}
 @media (max-width:575.98px){.sp-page-builder .tis-logo img{max-height:72px!important}.sp-page-builder .sppb-column.tis-acc-grid>.sppb-column-addons>.addon-root-image{min-height:112px;padding:14px 8px}}
+
+/* Contact Us block: third line is now "Help us Improve" (survey), so a lightbulb icon in place of the envelope (page 166 only) */
+.sp-page-builder .tis-r-admit .tis-contact li:nth-child(3)::before{content:"\f0eb"}
