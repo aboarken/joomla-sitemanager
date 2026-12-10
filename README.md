@@ -216,6 +216,10 @@ each way to connect (who it is for and what you need) and how to check that the 
 
 * REST base URL: `https://example.com/api/index.php/v1/sitemanager/`
 * MCP endpoint: `https://example.com/api/index.php/v1/sitemanager/mcp` (Streamable HTTP transport)
+* Without `index.php` (`https://example.com/api/v1/sitemanager/`) when the web server rewrites `/api/`. The *Connect*
+  screen and the Dashboard show this shorter form only when **Use URL Rewriting** is on in the Global Configuration, the
+  site has a `.htaccess` file, and that file has Joomla's active rule sending this site's `/api/` requests to
+  `api/index.php`. Otherwise they show the form with `index.php`, which works on every server.
 * Header: `Authorization: Bearer YOUR_TOKEN` (or `X-Joomla-Token: YOUR_TOKEN`)
 
 ### Claude Code

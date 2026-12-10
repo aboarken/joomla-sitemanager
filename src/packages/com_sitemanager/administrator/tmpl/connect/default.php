@@ -104,6 +104,9 @@ $deepseekGuide = 'https://api-docs.deepseek.com/quick_start/agent_integrations/c
 				<li><?php echo Text::_('COM_SITEMANAGER_REST_URL'); ?>: <code class="user-select-all"><?php echo $this->escape($rest); ?></code></li>
 				<li><?php echo Text::_('COM_SITEMANAGER_CONNECT_HEADER'); ?>: <code class="user-select-all">Authorization: Bearer YOUR_TOKEN</code></li>
 			</ul>
+			<?php if ($this->urls['long'] !== $rest) : ?>
+				<p class="small text-muted"><?php echo Text::sprintf('COM_SITEMANAGER_CONNECT_SHORT_URLS', '<code class="user-select-all">' . $this->escape($this->urls['long']) . '</code>'); ?></p>
+			<?php endif; ?>
 			<div class="alert alert-info"><?php echo Text::_('COM_SITEMANAGER_CONNECT_TOKEN_NOTE'); ?></div>
 
 			<h3 class="h6 mt-4" id="sm-way-claude_code"><?php echo Text::_('COM_SITEMANAGER_CONNECT_WAY_CLAUDE_CODE'); ?></h3>

@@ -18,6 +18,12 @@ and the project uses [Semantic Versioning](https://semver.org/).
   A name opens the user's full check on the Permissions screen. Blocked users are counted but not listed, and after 25
   users the list says how many more there are.
 
+- **Shorter API addresses:** the Connect screen and the Dashboard show the REST and MCP addresses without `index.php`
+  (`/api/v1/sitemanager/`) when all of these hold: "Use URL Rewriting" is on in the Global Configuration, the site has a
+  `.htaccess` file, and that file has Joomla's active rule sending this site's `/api/` requests to `api/index.php`. If
+  any is missing, the full form with `index.php` is shown as before. With the short form, the Connect screen also shows
+  the full form for apps that cannot reach the short one.
+
 ### Fixed
 - **Dark mode:** the Dashboard's permission list and the code boxes on the Connect screen had a light background with
   white text. They now use the admin template's own background colour.
