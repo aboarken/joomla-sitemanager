@@ -16,7 +16,9 @@ use Aboarken\Component\Sitemanager\Administrator\Service\Clock;
 use Aboarken\Component\Sitemanager\Administrator\Service\Context;
 use Aboarken\Component\Sitemanager\Administrator\Service\Features;
 use Aboarken\Component\Sitemanager\Administrator\Service\Services;
+use Joomla\CMS\Access\Access;
 use Joomla\CMS\Factory;
+use Joomla\CMS\Helper\UserGroupsHelper;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\Plugin\PluginHelper;
 use Joomla\CMS\Uri\Uri;
@@ -143,6 +145,31 @@ final class AdminSupport
         }
 
         return false;
+    }
+
+    /**
+     * Whether Joomla lets this user use the Site Manager API: Super User, or the permission
+     * "Use the Site Manager API and MCP server" (core.api) on the component.
+     */
+    public static function canUseApi(int $userId): bool
+    {
+        return Access::check($userId, 'core.admin') || Access::check($userId, 'core.api', 'com_sitemanager');
+    }
+
+    /**
+     * Every user group with its parent: id => parent id (0 for the root).
+     *
+     * @return array<int, int>
+     */
+    public static function groupParents(): array
+    {
+        $out = [];
+
+        foreach (UserGroupsHelper::getInstance()->getAll() as $g) {
+            $out[(int) $g->id] = (int) $g->parent_id;
+        }
+
+        return $out;
     }
 
     /**

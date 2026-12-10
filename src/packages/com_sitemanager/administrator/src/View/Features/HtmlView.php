@@ -12,6 +12,8 @@ namespace Aboarken\Component\Sitemanager\Administrator\View\Features;
 
 \defined('_JEXEC') or die;
 
+use Aboarken\Component\Sitemanager\Administrator\Admin\AdminSupport;
+use Aboarken\Component\Sitemanager\Administrator\Service\AccessOverview;
 use Aboarken\Component\Sitemanager\Administrator\Service\Features;
 use Aboarken\Component\Sitemanager\Administrator\Service\PermissionItems;
 use Aboarken\Component\Sitemanager\Administrator\View\SitemanagerView;
@@ -148,29 +150,8 @@ class HtmlView extends SitemanagerView
      */
     private function connectChecks(int $userId, array $groups): array
     {
-        $db   = $this->services->db();
-        $rows = $db->setQuery(
-            $db->createQuery()->select($db->quoteName(['profile_key', 'profile_value']))->from($db->quoteName('#__user_profiles'))
-                ->where($db->quoteName('user_id') . ' = ' . $userId)
-                ->where($db->quoteName('profile_key') . ' LIKE ' . $db->quote('joomlatoken.%'))
-        )->loadAssocList('profile_key', 'profile_value');
-
-        $plugins = $db->setQuery(
-            $db->createQuery()->select($db->quoteName(['folder', 'enabled', 'params']))->from($db->quoteName('#__extensions'))
-                ->where($db->quoteName('type') . ' = ' . $db->quote('plugin'))
-                ->where($db->quoteName('element') . ' = ' . $db->quote('token'))
-        )->loadAssocList('folder');
-
-        // The "User - Joomla API Token" plugin holds the groups that may use a token (default: Super Users only)
-        $params  = json_decode((string) ($plugins['user']['params'] ?? ''), true);
-        $allowed = \is_array($params) && \array_key_exists('allowedUserGroups', $params) ? array_map('intval', (array) $params['allowedUserGroups']) : [8];
-
-        return [
-            'plugins' => !empty($plugins['user']['enabled']) && !empty($plugins['api-authentication']['enabled']),
-            'token'   => !empty($rows['joomlatoken.token']) && !empty($rows['joomlatoken.enabled']),
-            'groups'  => !$allowed || (bool) array_intersect($groups, $allowed),
-            'acl'     => Access::check($userId, 'core.admin') || Access::check($userId, 'core.api', 'com_sitemanager'),
-        ];
+        return (new AccessOverview($this->services->db(), $this->services->permissions()))
+            ->connectChecks($userId, $groups, AdminSupport::canUseApi($userId));
     }
 
     protected function toolbar(): void

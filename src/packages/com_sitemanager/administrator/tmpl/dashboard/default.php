@@ -114,6 +114,62 @@ $token  = HTMLHelper::_('form.token');
 					<h2 class="card-title h4"><?php echo Text::_('COM_SITEMANAGER_DASH_FEATURES'); ?>
 						<a class="btn btn-sm btn-outline-primary float-end" href="<?php echo Route::_('index.php?option=com_sitemanager&view=features'); ?>"><?php echo Text::_('COM_SITEMANAGER_DASH_EDIT_FEATURES'); ?></a>
 					</h2>
+					<?php $people = $d['people']; ?>
+					<h3 class="h6" id="sm-who"><?php echo Text::_('COM_SITEMANAGER_DASH_WHO'); ?>
+						<span class="badge bg-secondary"><?php echo (int) $people['total']; ?></span>
+					</h3>
+					<?php if (!$people['users']) : ?>
+						<p class="small text-muted"><?php echo Text::_('COM_SITEMANAGER_DASH_WHO_NONE'); ?></p>
+					<?php else : ?>
+						<p class="small text-muted mb-2"><?php echo Text::_('COM_SITEMANAGER_DASH_WHO_DESC'); ?></p>
+						<div class="table-responsive">
+							<table class="table table-sm align-middle sm-who">
+								<thead>
+									<tr>
+										<th scope="col"><?php echo Text::_('COM_SITEMANAGER_DASH_WHO_USER'); ?></th>
+										<th scope="col"><?php echo Text::_('COM_SITEMANAGER_DASH_WHO_ACCESS'); ?></th>
+										<th scope="col"><?php echo Text::_('COM_SITEMANAGER_DASH_WHO_CONNECT'); ?></th>
+									</tr>
+								</thead>
+								<tbody>
+								<?php foreach ($people['users'] as $u) : ?>
+									<?php $missing = array_keys(array_filter($u['connect'], static fn ($fine) => !$fine)); ?>
+									<tr>
+										<td>
+											<a href="<?php echo Route::_('index.php?option=com_sitemanager&view=features&check=' . rawurlencode($u['username'])); ?>#sm-check-user"><?php echo $this->escape($u['name']); ?></a>
+											<div class="small text-muted"><?php echo $this->escape($u['username']); ?>
+												· <?php echo $this->escape(implode(', ', array_map(static fn ($g) => $d['groupTitles'][$g] ?? ('#' . $g), $u['via']))); ?></div>
+										</td>
+										<td>
+											<?php if ($u['write']) : ?>
+												<span class="badge bg-<?php echo $u['critical'] ? 'danger' : 'warning text-dark'; ?>"><?php echo Text::plural('COM_SITEMANAGER_DASH_WHO_N_WRITE', $u['write']); ?></span>
+											<?php endif; ?>
+											<?php if ($u['read']) : ?>
+												<span class="badge bg-info"><?php echo Text::plural('COM_SITEMANAGER_DASH_WHO_N_READ', $u['read']); ?></span>
+											<?php endif; ?>
+										</td>
+										<td>
+											<?php if (!$missing) : ?>
+												<span class="badge bg-success"><?php echo Text::_('COM_SITEMANAGER_DASH_WHO_READY'); ?></span>
+											<?php else : ?>
+												<span class="badge bg-secondary"><?php echo Text::_('COM_SITEMANAGER_DASH_WHO_NOT_READY'); ?></span>
+												<div class="small"><?php echo implode('; ', array_map(static fn ($m) => Text::_('COM_SITEMANAGER_DASH_WHO_MISSING_' . strtoupper($m)), $missing)); ?></div>
+											<?php endif; ?>
+											<div class="small text-muted"><?php echo $u['lastUse'] ? Text::sprintf('COM_SITEMANAGER_DASH_WHO_LAST', AdminSupport::date($u['lastUse'])) : Text::_('COM_SITEMANAGER_DASH_WHO_NEVER'); ?></div>
+										</td>
+									</tr>
+								<?php endforeach; ?>
+								</tbody>
+							</table>
+						</div>
+						<?php if ($people['total'] > count($people['users'])) : ?>
+							<p class="small"><?php echo Text::sprintf('COM_SITEMANAGER_DASH_WHO_MORE', $people['total'] - count($people['users'])); ?></p>
+						<?php endif; ?>
+					<?php endif; ?>
+					<?php if ($people['blocked']) : ?>
+						<p class="small text-muted"><?php echo Text::plural('COM_SITEMANAGER_DASH_WHO_N_BLOCKED', $people['blocked']); ?></p>
+					<?php endif; ?>
+					<h3 class="h6 mt-3"><?php echo Text::_('COM_SITEMANAGER_DASH_WHO_PER_PERMISSION'); ?></h3>
 					<ul class="list-unstyled sm-feature-grid">
 						<?php foreach ($d['features'] as $key => $f) : ?>
 							<?php $risk = Features::risk($key); ?>

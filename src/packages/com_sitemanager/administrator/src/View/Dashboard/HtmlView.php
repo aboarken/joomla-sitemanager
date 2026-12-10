@@ -13,6 +13,7 @@ namespace Aboarken\Component\Sitemanager\Administrator\View\Dashboard;
 \defined('_JEXEC') or die;
 
 use Aboarken\Component\Sitemanager\Administrator\Admin\AdminSupport;
+use Aboarken\Component\Sitemanager\Administrator\Service\AccessOverview;
 use Aboarken\Component\Sitemanager\Administrator\Service\Features;
 use Aboarken\Component\Sitemanager\Administrator\Service\StateStore;
 use Aboarken\Component\Sitemanager\Administrator\View\SitemanagerView;
@@ -55,6 +56,8 @@ class HtmlView extends SitemanagerView
             'urls'        => AdminSupport::urls(),
             'plugins'     => AdminSupport::tokenPlugins(),
             'confirmMode' => $s->settings()->confirmMode(),
+            'people'      => (new AccessOverview($s->db(), $s->permissions()))->users(AdminSupport::groupParents(), [AdminSupport::class, 'canUseApi']),
+            'groupTitles' => $this->groupTitles(),
         ];
     }
 
@@ -65,12 +68,7 @@ class HtmlView extends SitemanagerView
      */
     private function permissionSummary(): array
     {
-        $titles = [];
-
-        foreach (\Joomla\CMS\Helper\UserGroupsHelper::getInstance()->getAll() as $g) {
-            $titles[(int) $g->id] = (string) $g->title;
-        }
-
+        $titles = $this->groupTitles();
         $out = [];
 
         foreach (Features::keys() as $key) {
@@ -82,5 +80,19 @@ class HtmlView extends SitemanagerView
         }
 
         return $out;
+    }
+
+    /**
+     * @return array<int, string>  group id => title
+     */
+    private function groupTitles(): array
+    {
+        $titles = [];
+
+        foreach (\Joomla\CMS\Helper\UserGroupsHelper::getInstance()->getAll() as $g) {
+            $titles[(int) $g->id] = (string) $g->title;
+        }
+
+        return $titles;
     }
 }

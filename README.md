@@ -79,6 +79,10 @@ The *Permissions* screen lists **every Joomla user group**. Choose a group, then
 * A user gets, for each permission, the **highest position of all their groups**.
 * A group with every permission *Off* has **no access** to the API; a user none of whose groups has a permission gets
   `403 group_not_allowed`.
+* The **Dashboard** shows **who has access**: every user (not blocked) whose groups, parent groups included, give at
+  least one permission, with how many permissions they can change or only read, whether Joomla accepts their API token
+  now (token plugins on, an active token, a group allowed to have a token, the Joomla permission to use the API) and when
+  they last used the REST API or the MCP server. Click a name for the full check on the *Permissions* screen.
 * When a permission is *Off* for the user, its REST endpoints answer `403 feature_off` and its MCP tools are not listed.
   When it is *Read only*, only its read endpoints work and only its read tools are listed.
 * **Every permission can be limited** (*Limited to*: *All …* or *Chosen … only*), per user group:
