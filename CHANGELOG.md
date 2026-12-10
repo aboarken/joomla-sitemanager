@@ -3,6 +3,14 @@
 All notable changes to Site Manager are listed here. The format follows [Keep a Changelog](https://keepachangelog.com/)
 and the project uses [Semantic Versioning](https://semver.org/).
 
+## [0.3.8] - 2026-12-10
+
+### Fixed
+- **Dashboard › Last 10 actions** did not fit its new, narrower place: the *Result* column was cut off and the
+  *Full log* button pushed into the table. The button is now called *Full logs*, like the *Logs* screen it opens. The user is now shown under the date, long action names wrap at their
+  underscores, and the title and the button sit side by side without overlapping. The *Permissions* block's *Change*
+  button is placed the same way.
+
 ## [0.3.7] - 2026-12-10
 
 ### Added
