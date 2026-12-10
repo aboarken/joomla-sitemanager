@@ -185,6 +185,24 @@ $token  = HTMLHelper::_('form.token');
 					</ul>
 				</div>
 			</div>
+			<div class="card mt-3">
+				<div class="card-body">
+					<h2 class="card-title h4"><?php echo Text::_('COM_SITEMANAGER_DASH_PENDING'); ?> <span class="badge bg-<?php echo $d['pending'] ? 'warning text-dark' : 'secondary'; ?>"><?php echo \count($d['pending']); ?></span></h2>
+					<?php if ($d['confirmMode'] !== 'approval') : ?>
+						<p class="text-muted small"><?php echo Text::_('COM_SITEMANAGER_APPROVALS_MODE_CODE'); ?></p>
+					<?php endif; ?>
+					<?php if ($d['pending']) : ?>
+						<ul>
+							<?php foreach (\array_slice($d['pending'], 0, 5) as $p) : ?>
+								<li><code><?php echo $this->escape($p->action); ?></code> — <?php echo AdminSupport::date($p->created); ?></li>
+							<?php endforeach; ?>
+						</ul>
+						<a class="btn btn-sm btn-warning" href="<?php echo Route::_('index.php?option=com_sitemanager&view=approvals'); ?>"><?php echo Text::_('COM_SITEMANAGER_DASH_REVIEW_APPROVALS'); ?></a>
+					<?php else : ?>
+						<p class="text-muted"><?php echo Text::_('COM_SITEMANAGER_APPROVALS_NONE'); ?></p>
+					<?php endif; ?>
+				</div>
+			</div>
 		</div>
 		<div class="col-lg-5">
 			<div class="card mb-3">
@@ -222,12 +240,7 @@ $token  = HTMLHelper::_('form.token');
 					<?php endif; ?>
 				</div>
 			</div>
-		</div>
-	</div>
-
-	<div class="row g-3 mt-1">
-		<div class="col-lg-7">
-			<div class="card">
+			<div class="card mt-3">
 				<div class="card-body">
 					<h2 class="card-title h4"><?php echo Text::_('COM_SITEMANAGER_DASH_LAST_ACTIONS'); ?>
 						<a class="btn btn-sm btn-outline-primary float-end" href="<?php echo Route::_('index.php?option=com_sitemanager&view=logs'); ?>"><?php echo Text::_('COM_SITEMANAGER_DASH_FULL_LOG'); ?></a>
@@ -255,26 +268,6 @@ $token  = HTMLHelper::_('form.token');
 								</tbody>
 							</table>
 						</div>
-					<?php endif; ?>
-				</div>
-			</div>
-		</div>
-		<div class="col-lg-5">
-			<div class="card">
-				<div class="card-body">
-					<h2 class="card-title h4"><?php echo Text::_('COM_SITEMANAGER_DASH_PENDING'); ?> <span class="badge bg-<?php echo $d['pending'] ? 'warning text-dark' : 'secondary'; ?>"><?php echo \count($d['pending']); ?></span></h2>
-					<?php if ($d['confirmMode'] !== 'approval') : ?>
-						<p class="text-muted small"><?php echo Text::_('COM_SITEMANAGER_APPROVALS_MODE_CODE'); ?></p>
-					<?php endif; ?>
-					<?php if ($d['pending']) : ?>
-						<ul>
-							<?php foreach (\array_slice($d['pending'], 0, 5) as $p) : ?>
-								<li><code><?php echo $this->escape($p->action); ?></code> — <?php echo AdminSupport::date($p->created); ?></li>
-							<?php endforeach; ?>
-						</ul>
-						<a class="btn btn-sm btn-warning" href="<?php echo Route::_('index.php?option=com_sitemanager&view=approvals'); ?>"><?php echo Text::_('COM_SITEMANAGER_DASH_REVIEW_APPROVALS'); ?></a>
-					<?php else : ?>
-						<p class="text-muted"><?php echo Text::_('COM_SITEMANAGER_APPROVALS_NONE'); ?></p>
 					<?php endif; ?>
 				</div>
 			</div>

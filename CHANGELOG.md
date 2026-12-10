@@ -3,6 +3,19 @@
 All notable changes to Site Manager are listed here. The format follows [Keep a Changelog](https://keepachangelog.com/)
 and the project uses [Semantic Versioning](https://semver.org/).
 
+## [0.3.7] - 2026-12-10
+
+### Added
+- **Update address:** the package now has a Joomla update server, so new versions appear in **System › Update ›
+  Extensions** and can be installed from there. Every GitHub release publishes `update.xml` (version, download
+  address, SHA-256 and SHA-512 checksums), and sites read it from
+  `https://github.com/aboarken/joomla-sitemanager/releases/latest/download/update.xml`. Sites on an older version need
+  this version installed by hand once.
+
+### Changed
+- **Dashboard layout:** *Pending approvals* is now under *Permissions* (left column), and *Last 10 actions* is under
+  *Detected on this site* (right column).
+
 ## [0.3.6] - 2026-12-10
 
 ### Added

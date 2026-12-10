@@ -2,7 +2,8 @@ name: Release
 
 # Releases happen automatically: when a commit on main carries a version that has no published release yet
 # (src/pkg_sitemanager.xml), this workflow tests and builds the package, creates the tag v<version>, and publishes
-# the GitHub release with pkg_sitemanager-<version>.zip and its SHA-256 checksum. A draft release for that version
+# the GitHub release with pkg_sitemanager-<version>.zip, its SHA-256 checksum and update.xml (the Joomla update
+# server file that installed sites read to find new versions). A draft release for that version
 # is published as well. To release, merge a pull request that raises the version (see build/version.sh).
 #
 # It also runs when a v* tag is pushed or a release is published by hand, and can be started from the Actions tab.
@@ -87,6 +88,9 @@ jobs:
           build/build.sh
           cp dist/pkg_sitemanager.zip "dist/pkg_sitemanager-$VERSION.zip"
           (cd dist && sha256sum "pkg_sitemanager-$VERSION.zip" > "pkg_sitemanager-$VERSION.zip.sha256")
+          # The Joomla update server file: sites read it from releases/latest/download/update.xml
+          build/update-xml.sh "$VERSION" "dist/pkg_sitemanager-$VERSION.zip" "$GITHUB_REPOSITORY"
+          cat dist/update.xml
 
       - name: Release notes from CHANGELOG.md
         if: steps.plan.outputs.skip != 'true'
@@ -106,7 +110,7 @@ jobs:
           VERSION="${{ steps.plan.outputs.version }}"
           TAG="${{ steps.plan.outputs.tag }}"
           SHA="${{ steps.plan.outputs.sha }}"
-          FILES="dist/pkg_sitemanager-$VERSION.zip dist/pkg_sitemanager-$VERSION.zip.sha256"
+          FILES="dist/pkg_sitemanager-$VERSION.zip dist/pkg_sitemanager-$VERSION.zip.sha256 dist/update.xml"
 
           ID="$(gh api "repos/$GITHUB_REPOSITORY/releases?per_page=100" --jq "[.[] | select(.tag_name == \"$TAG\")][0].id // empty")"
 
