@@ -3,6 +3,31 @@
 All notable changes to Site Manager are listed here. The format follows [Keep a Changelog](https://keepachangelog.com/)
 and the project uses [Semantic Versioning](https://semver.org/).
 
+## [0.3.5] - 2026-12-10
+
+### Added
+- **Dashboard › Permissions › Who has access:** every user (not blocked) whose groups give at least one permission,
+  parent groups included. For each user it shows:
+  - the groups the access comes from;
+  - how many permissions they can change and how many they can only read (red when a critical permission can be
+    changed);
+  - whether they can connect now, and if not what is missing (a token plugin is off, no active API token, their group
+    may not have a token, or the Joomla permission to use the API is missing);
+  - when they last used the REST API or the MCP server.
+
+  A name opens the user's full check on the Permissions screen. Blocked users are counted but not listed, and after 25
+  users the list says how many more there are.
+
+- **Shorter API addresses:** the Connect screen and the Dashboard show the REST and MCP addresses without `index.php`
+  (`/api/v1/sitemanager/`) when all of these hold: "Use URL Rewriting" is on in the Global Configuration, the site has a
+  `.htaccess` file, and that file has Joomla's active rule sending this site's `/api/` requests to `api/index.php`. If
+  any is missing, the full form with `index.php` is shown as before. With the short form, the Connect screen also shows
+  the full form for apps that cannot reach the short one.
+
+### Fixed
+- **Dark mode:** the Dashboard's permission list and the code boxes on the Connect screen had a light background with
+  white text. They now use the admin template's own background colour.
+
 ## [0.3.4] - 2026-12-10
 
 ### Added
