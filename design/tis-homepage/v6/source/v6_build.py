@@ -266,8 +266,8 @@ S.append(section('admit', '6,6', [
 ], 'tis-r-admit', pad=PAD('120px 0px 120px 0px', '110px 0px 110px 0px', '90px 0px 90px 0px', '72px 0px 72px 0px', '64px 0px 64px 0px'), label='Admissions', center=True))
 
 # 9 ACCREDITATIONS: text on the left, twelve plain logos on the right (native Image addons, no cards, no section background).
-# The logo files are the school's own, uploaded to images/accreditations/
-ACC = lambda n: f'/images/accreditations/{n}'
+# The logo files are the school's own: uploaded to images/accreditations/ and copied to images/home/accreditations/, which the page uses
+ACC = lambda n: f'/images/home/accreditations/{n}'
 LOGOS = [('cognia-accredited.png', 'Cognia accredited', 519, 523),
          ('cognia-school-of-distinction-2021.png', 'Cognia School of Distinction 2021', 560, 478),
          ('cambridge-international-school.png', 'Cambridge International Education: Cambridge International School', 1401, 610),
@@ -277,7 +277,7 @@ LOGOS = [('cognia-accredited.png', 'Cognia accredited', 519, 523),
          ('act.png', 'ACT', 886, 244),
          ('international-school-award.png', 'International School Award', 778, 573),
          ('ministry-of-education.png', 'Ministry of Education, Saudi Arabia', 1198, 612),
-         ('saudi-leading-schools.png?v=2', 'Saudi Leading Schools', 1100, 482),
+         ('saudi-leading-schools.png', 'Saudi Leading Schools', 1100, 482),
          ('aroqa.png', 'AROQA School Accreditation', 1201, 1200),
          ('iso-9001-ias.png', 'ISO 9001:2015 certified (BQSR, IAS accredited)', 442, 432)]
 acc_logos = []
