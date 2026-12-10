@@ -169,11 +169,10 @@ S.append(section('welcome', '6,6', [
                       buttons('wel-btns', [('Learn More About T.I.S.', URL['about'], 'primary', False), ('Our Core Values', URL['values'], 'outline', False)])], 'col-md-6'),
 ], 'tis-r-welcome', pad=PAD('120px 0px 120px 0px', '110px 0px 110px 0px', '90px 0px 100px 0px', '72px 0px 90px 0px', '64px 0px 80px 0px'), label='Who We Are', center=True))
 
-# 2b GREEN RIBBON (as on /home-2): words move with CSS only; the second copy is hidden from screen readers. Page 166: sits above the Academic Programmes bar
+# 2b COMMUNITY SLIDER: words move with CSS only; the second copy is hidden from screen readers. It is the last addon inside the Academic Programmes card
 ribbon_words = ['Academic Excellence', 'Leaders Community', 'Character', 'Global Learners', 'Leadership', 'Unique Experience', 'Innovation', 'Pre-K–12']
 ribbon_ul = ''.join(f'<li>{w}</li>' for w in ribbon_words)
-S.append(section('band', '12', [col('band-c', W12, [text('band-t', f'<div class="tis-track"><ul>{ribbon_ul}</ul><ul aria-hidden="true">{ribbon_ul}</ul></div>', 'tis-ribbon', a=False)], 'col-md-12')],
-                 'tis-r-band', bg='#2b6843', pad=PAD('0px 0px 0px 0px', '0px 0px 0px 0px', '0px 0px 0px 0px', '0px 0px 0px 0px', '0px 0px 0px 0px'), label='Green ribbon (moving words)'))
+ribbon = text('band-t', f'<div class="tis-vals"><div class="tis-vals-h"><p class="tis-vals-k">Thamer International Schools</p><p class="tis-vals-t">A Community of Leaders and Learners</p></div><div class="tis-vals-w"><div class="tis-track"><ul>{ribbon_ul}</ul><ul aria-hidden="true">{ribbon_ul}</ul></div></div></div>', 'tis-ribbon', a=False)
 
 # 3 ACADEMIC PROGRAMMES BAR (replaces the green ribbon): a floating card of five native Feature addons, each a link to its programme page
 progs = [('Cambridge Checkpoint', 'British Programme', URL['checkpoint'], 'fas fa-clipboard-check'),
@@ -187,7 +186,7 @@ S.append(section('acad', '3,9', [
     col('acad-b', R('75%', '75%', '100%', '100%', '100%'),
         [interact(feature(f'acad-p{i}', t, u, icon=ic, body=f'<p>{tag}</p>', pos='left', tag='h3', cls='tis-prog', a=False),
                   [(0, {'move': 46, 'opacity': 0}), (12 + 3 * i, {'move': 0, 'opacity': 1}), (100, {'move': 0})])
-         for i, (t, tag, u, ic) in enumerate(progs)], 'col-md-9', 'tis-acad-list'),
+         for i, (t, tag, u, ic) in enumerate(progs)] + [ribbon], 'col-md-9', 'tis-acad-list'),
 ], 'tis-r-acad', pad=PAD('0px 0px 0px 0px', '0px 0px 0px 0px', '0px 0px 0px 0px', '0px 0px 0px 0px', '0px 0px 0px 0px'), label='Academic Programmes bar'))
 
 # 4 WHY CHOOSE T.I.S.
@@ -291,7 +290,10 @@ for i, (f, t, w, h) in enumerate(LOGOS):
 S.append(section('accred', '5,7', [
     col('acc-a', W5, [text('acc-k', '<p>Accreditations and Recognition</p>', 'tis-k'),
                       heading('acc-h', 'Recognised by leading international bodies'),
-                      text('acc-t', '<p>T.I.S. perseveres to acquire the accreditations needed to reach the pinnacle of academic excellence.</p>'),
+                      text('acc-t', '<p>T.I.S. is proud to be recognised and accredited by leading international and national educational bodies, reflecting our commitment to high-quality education and global standards.</p>'
+                                    '<p>T.I.S. perseveres to acquire the accreditations needed to reach the pinnacle of academic excellence.</p>'
+                                    '<ul class="tis-ticks tis-ticks-1"><li>Fully accredited by Cognia</li><li>Cambridge International Attached Centre in Jeddah</li>'
+                                    '<li>Certified SAT Examination Centre since May 2017</li><li>Accredited by the Ministry of Education as a Leading International School</li></ul>'),
                       buttons('acc-btn', [('View Our Accreditations', URL['accred'], 'primary', False)])], 'col-md-5', 'tis-acc-text'),
     col('acc-b', W7, acc_logos, 'col-md-7', 'tis-acc-grid'),
 ], 'tis-r-accred', pad=PAD('40px 0px 110px 0px', '36px 0px 100px 0px', '24px 0px 88px 0px', '16px 0px 72px 0px', '8px 0px 64px 0px'), label='Accreditations: text and logos', center=True))

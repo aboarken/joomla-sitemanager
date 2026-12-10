@@ -26,59 +26,128 @@
 
 /* 5. Why Choose T.I.S.: dots down the right edge and along the bottom (one layer, cut to an L shape) */
 
-/* 6. Admissions: same language as the other light sections (no dark panel, no ring) */
-.sp-page-builder .page-content .sppb-section.tis-r-admit{overflow:visible;background:var(--tis-tint)!important;padding-top:calc(var(--tis-slant) + 84px)!important}
-.sp-page-builder .sppb-section.tis-r-admit::before{top:auto!important;left:0!important;right:0!important;bottom:calc(100% - 1px)!important;height:calc(var(--tis-slant) + 1px);border-radius:0!important;background:var(--tis-tint);box-shadow:none;clip-path:polygon(0 100%,100% 0,100% 100%);pointer-events:none}
-.sp-page-builder .sppb-section.tis-r-admit::after{display:none!important}
-@media (min-width:1200px){.sp-page-builder .sppb-section.tis-r-admit>.sppb-row-container{max-width:1140px}}
-@media (min-width:1400px){.sp-page-builder .sppb-section.tis-r-admit>.sppb-row-container{max-width:1320px}}
-.sp-page-builder .sppb-column.tis-admit{background:none;border-radius:0!important;padding:0;box-shadow:none;border-left:0;margin:0!important}
-@media (min-width:992px){.sp-page-builder .sppb-column.tis-admit{padding-left:clamp(20px,4vw,64px)}}
-.sp-page-builder .sppb-column.tis-pic-c>.sppb-column-addons{margin:0!important;padding:0 26px 26px 0!important;width:100%!important}
-.sp-page-builder .sppb-column.tis-pic-c>.sppb-column-addons::before{left:auto;right:0;bottom:0;width:58%;height:56%}
-.sp-page-builder .sppb-column.tis-pic-c .addon-root-image::before{display:none}
-.sp-page-builder .tis-r-admit .tis-pic img,.sp-page-builder .tis-r-admit .tis-pic .sppb-addon-single-image-container{border-radius:28px 28px 120px 28px}
-.sp-page-builder .tis-r-admit .tis-pic img{aspect-ratio:6/5}
-.sp-page-builder .sppb-column.tis-pic-c>.sppb-column-addons>.addon-root-text-block{left:auto;right:0;bottom:58px}
-.sp-page-builder .tis-r-admit .tis-contact{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:28px!important}
-.sp-page-builder .tis-r-admit .tis-contact li{padding:8px 16px 8px 10px;border-radius:16px;background:#fff;border:1px solid rgba(23,66,111,.08);box-shadow:0 12px 26px -18px rgba(16,48,79,.4);transition:transform .35s var(--tis-ease),box-shadow .35s}
-.sp-page-builder .tis-r-admit .tis-contact li:first-child{grid-column:1 / -1}
-.sp-page-builder .tis-r-admit .tis-contact li:hover{transform:translateY(-3px);box-shadow:0 18px 30px -18px rgba(16,48,79,.45)}
-@media (max-width:991.98px){.sp-page-builder .sppb-column.tis-pic-c>.sppb-column-addons{margin-bottom:40px!important}}
-@media (max-width:575.98px){.sp-page-builder .tis-r-admit .tis-contact{grid-template-columns:1fr}.sp-page-builder .sppb-column.tis-pic-c>.sppb-column-addons>.addon-root-text-block{bottom:40px}}
 
 /* hero: a little less blue shading over the video (page 166 only) */
 .sp-page-builder .tis-r-hero .sppb-row-overlay{background:linear-gradient(180deg,rgba(16,48,79,.6) 0,rgba(16,48,79,0) 170px),linear-gradient(95deg,rgba(16,48,79,.8) 0%,rgba(23,66,111,.58) 38%,rgba(23,66,111,.16) 70%,rgba(23,66,111,.05) 100%),linear-gradient(0deg,rgba(16,48,79,.8) 0,rgba(16,48,79,0) 150px)!important}
 @media (max-width:991.98px){.sp-page-builder .tis-r-hero .sppb-row-overlay{background:linear-gradient(180deg,rgba(16,48,79,.68) 0,rgba(23,66,111,.66) 45%,rgba(16,48,79,.9) 100%)!important}}
 
-/* Why photo: dot block tucked behind its bottom-right corner (page 166 only) */
+/* Why photo: the same dot block as behind the Admissions photo, showing past its right and bottom edges (page 166 only) */
 .sp-page-builder .tis-shot{position:relative}
 .sp-page-builder .tis-shot>.sppb-addon-content{position:relative;z-index:1;height:100%}
-.sp-page-builder .tis-shot::before{content:"";position:absolute;z-index:0;right:-30px;bottom:-30px;width:198px;height:198px;background:radial-gradient(circle at 9px 9px,var(--tis-green) 2px,transparent 2.4px) 0 0/18px 18px;opacity:.5;pointer-events:none}
-@media (max-width:991.98px){.sp-page-builder .tis-shot::before{right:-12px;bottom:-22px;width:144px;height:144px}}
-@media (max-width:575.98px){.sp-page-builder .tis-shot::before{right:-10px;bottom:-18px;width:108px;height:108px}}
+.sp-page-builder .tis-shot::before{content:"";position:absolute;z-index:0;right:-28px;bottom:-28px;width:62%;height:58%;border-radius:24px;background:radial-gradient(circle at 2px 2px,var(--tis-green) 2px,transparent 0) 0 0/16px 16px;opacity:.35;pointer-events:none}
+@media (max-width:991.98px){.sp-page-builder .tis-shot::before{right:-13px;bottom:-24px}}
+@media (max-width:575.98px){.sp-page-builder .tis-shot::before{right:-12px;bottom:-20px}}
 
-/* green moving ribbon from /home-2, above the Academic Programmes bar (page 166 only) */
-#sp-page-builder .sppb-section.tis-r-band,.sp-page-builder .sppb-section.tis-r-band{z-index:5!important;background:transparent!important;margin-top:-34px;margin-bottom:150px}
-.sp-page-builder .sppb-section.tis-r-band>.sppb-row-container{max-width:none!important;width:100%}
-.sp-page-builder .tis-r-band :is(a,button):focus-visible{outline-color:var(--tis-gold)}
-.sp-page-builder .tis-ribbon .sppb-addon-content{position:relative;width:110vw;margin-left:calc(50% - 55vw);transform:rotate(-2deg);background:var(--tis-green);color:#fff;box-shadow:0 18px 40px -16px rgba(16,48,79,.6);overflow:hidden;border-block:3px solid rgba(255,255,255,.18)}
-.sp-page-builder .tis-ribbon .tis-track{display:flex;width:max-content;animation:tis-marquee 48s linear infinite}
+/* Academic Programmes and the Community slider share one card (page 166 only) */
+.sp-page-builder .sppb-column.tis-acad-list>.sppb-column-addons>.addon-root-text-block{grid-column:1 / -1;min-width:0;border-top:1px solid rgba(23,66,111,.1)}
+.sp-page-builder .tis-acad-list .addon-root-text-block>div,.sp-page-builder .tis-acad-list .tis-ribbon,.sp-page-builder .tis-acad-list .tis-ribbon .sppb-addon-content{height:100%}
+.sp-page-builder .tis-vals{display:flex;align-items:stretch;height:100%;min-width:0}
+.sp-page-builder .tis-vals-h{position:relative;flex:0 0 268px;display:flex;flex-direction:column;justify-content:center;gap:4px;padding:14px 22px;overflow:hidden;background:linear-gradient(135deg,var(--tis-green) 0%,#1f4f32 100%);color:#fff}
+.sp-page-builder .tis-vals-h::after{content:"";position:absolute;right:-30px;bottom:-30px;width:76px;height:76px;border-radius:50%;border:2px dotted rgba(255,193,37,.5);pointer-events:none}
+.sp-page-builder .tis-vals .tis-vals-k{display:inline-flex;align-items:center;gap:8px;margin:0;font-size:13px;font-weight:500;line-height:1.4;color:#fff}
+.sp-page-builder .tis-vals .tis-vals-k::before{content:"";flex:0 0 20px;width:20px;height:20px;border-radius:50%;border:2px dotted var(--tis-gold)}
+.sp-page-builder .tis-vals .tis-vals-t{margin:0;font-size:16px;font-weight:700;line-height:1.25;color:#fff}
+.sp-page-builder .tis-vals-w{flex:1 1 0;min-width:0;display:flex;align-items:center;overflow:hidden;-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 36px);mask-image:linear-gradient(90deg,transparent 0,#000 36px)}
+.sp-page-builder .tis-ribbon .tis-track{display:flex;width:max-content;animation:tis-marquee 60s linear infinite}
 .sp-page-builder .tis-ribbon ul{display:flex;flex:none;margin:0;padding:0;list-style:none}
-.sp-page-builder .tis-ribbon li{display:flex;align-items:center;gap:26px;padding:20px 0 20px 26px;font-size:clamp(18px,2vw,26px);font-weight:700;white-space:nowrap}
-.sp-page-builder .tis-ribbon li::after{font-family:"Font Awesome 6 Free"!important;font-weight:900;content:"\f005";color:var(--tis-gold);font-size:.7em}
-.sp-page-builder .tis-ribbon:hover .tis-track{animation-play-state:paused}
+.sp-page-builder .tis-ribbon li{position:relative;display:flex;align-items:center;gap:10px;padding:16px 24px;white-space:nowrap;font-size:15.5px;font-weight:700;line-height:1.25;color:var(--tis-navy)}
+.sp-page-builder .tis-ribbon li::after{content:"";position:absolute;right:0;top:24%;bottom:24%;border-left:1px solid rgba(23,66,111,.12)}
+.sp-page-builder .tis-ribbon li::before{display:grid;place-items:center;flex:0 0 38px;width:38px;height:38px;border-radius:12px;background:var(--tis-tint);color:var(--tis-green);font-family:"Font Awesome 6 Free"!important;font-weight:900;font-size:16px;line-height:1;content:"\f005"}
+.sp-page-builder .tis-ribbon li:nth-child(1)::before{content:"\f19d"}
+.sp-page-builder .tis-ribbon li:nth-child(2)::before{content:"\f0c0"}
+.sp-page-builder .tis-ribbon li:nth-child(3)::before{content:"\f559"}
+.sp-page-builder .tis-ribbon li:nth-child(4)::before{content:"\f0ac"}
+.sp-page-builder .tis-ribbon li:nth-child(5)::before{content:"\f024"}
+.sp-page-builder .tis-ribbon li:nth-child(6)::before{content:"\f005"}
+.sp-page-builder .tis-ribbon li:nth-child(7)::before{content:"\f0eb"}
+.sp-page-builder .tis-ribbon li:nth-child(8)::before{content:"\f549"}
+.sp-page-builder .tis-vals:hover .tis-track{animation-play-state:paused}
 @keyframes tis-marquee{to{transform:translateX(-50%)}}
-@media (prefers-reduced-motion:reduce){.sp-page-builder .tis-ribbon .tis-track{animation:none}}
-.sp-page-builder .page-content .sppb-section.tis-r-welcome{padding-bottom:130px!important}
-@media (max-width:1199.98px){#sp-page-builder .sppb-section.tis-r-band,.sp-page-builder .sppb-section.tis-r-band{margin-bottom:118px}.sp-page-builder .page-content .sppb-section.tis-r-welcome{padding-bottom:120px!important}}
-@media (max-width:767.98px){#sp-page-builder .sppb-section.tis-r-band,.sp-page-builder .sppb-section.tis-r-band{margin-top:-26px;margin-bottom:86px}.sp-page-builder .page-content .sppb-section.tis-r-welcome{padding-bottom:96px!important}}
+@media (prefers-reduced-motion:reduce){.sp-page-builder .tis-ribbon .tis-track{animation:none}.sp-page-builder .tis-vals-w{overflow-x:auto;-webkit-mask-image:none;mask-image:none}}
+/* desktop: two full-width rows in one card. Row 1: navy heading + the five programmes. Row 2: green heading + the moving names */
+@media (min-width:1200px){
+ .sp-page-builder .tis-r-acad{--tis-headw:268px;--tis-valsh:112px}
+ .sp-page-builder .sppb-column.tis-acad-list>.sppb-column-addons{min-height:100%;grid-template-rows:1fr auto}
+ .sp-page-builder .tis-r-acad .sppb-row>[id^=column-wrap-id]:first-child{flex-basis:var(--tis-headw)!important;width:var(--tis-headw)!important}
+ .sp-page-builder .sppb-column.tis-acad-h>.sppb-column-addons{padding:22px 24px calc(var(--tis-valsh) + 18px)}
+ .sp-page-builder .tis-acad-h .tis-k p{white-space:nowrap;font-size:13.5px}
+ .sp-page-builder .tis-acad-h .tis-acad-t .sppb-addon-title{font-size:20px;white-space:nowrap}
+ .sp-page-builder .tis-vals .tis-vals-k{white-space:nowrap}
+ .sp-page-builder .tis-r-acad .sppb-row>[id^=column-wrap-id]:first-child::after{bottom:calc(var(--tis-valsh) - 32px)}
+ .sp-page-builder .sppb-column.tis-acad-list>.sppb-column-addons>.addon-root-text-block{position:relative;z-index:2;margin-left:calc(-1 * var(--tis-headw));border-top:0}
+ .sp-page-builder .tis-vals{height:var(--tis-valsh)}
+ .sp-page-builder .tis-vals-h{flex-basis:var(--tis-headw);gap:6px;padding:16px 22px}
+ .sp-page-builder .tis-vals .tis-vals-k{font-size:12.5px;gap:10px}
+ .sp-page-builder .tis-vals .tis-vals-k::before{flex-basis:26px;width:26px;height:26px}
+ .sp-page-builder .tis-vals .tis-vals-t{font-size:17px}
+ .sp-page-builder .tis-vals-h::after{right:-32px;bottom:-32px;width:92px;height:92px}
+ .sp-page-builder .tis-ribbon li{padding:20px 30px;font-size:17px;gap:12px}
+ .sp-page-builder .tis-ribbon li::before{flex-basis:46px;width:46px;height:46px;border-radius:14px;font-size:19px}
+}
+@media (min-width:1400px){
+ .sp-page-builder .tis-r-acad{--tis-headw:320px}
+ .sp-page-builder .sppb-column.tis-acad-h>.sppb-column-addons{padding:30px 34px calc(var(--tis-valsh) + 30px)}
+ .sp-page-builder .tis-vals-h{padding:16px 34px}
+ .sp-page-builder .tis-vals .tis-vals-k{font-size:14px}
+ .sp-page-builder .tis-vals .tis-vals-t{font-size:20px}
+ .sp-page-builder .tis-acad-h .tis-k p{font-size:inherit}
+ .sp-page-builder .tis-acad-h .tis-acad-t .sppb-addon-title{font-size:24px}
+}
+/* very wide screens: everything on one row. Academic Programmes on the left, then the Community slider */
+@media (min-width:1800px){
+ .sp-page-builder .sppb-column.tis-acad-h>.sppb-column-addons{padding:30px 34px}
+ .sp-page-builder .tis-r-acad .sppb-row>[id^=column-wrap-id]:first-child::after{bottom:-32px}
+ .sp-page-builder .sppb-column.tis-acad-list>.sppb-column-addons{grid-template-columns:repeat(5,minmax(0,1fr)) minmax(0,4.2fr)}
+ .sp-page-builder .sppb-column.tis-acad-list>.sppb-column-addons>.addon-root-text-block{grid-column:auto;margin-left:0}
+ .sp-page-builder .tis-vals{height:100%}
+ .sp-page-builder .tis-vals-h{flex-basis:300px;padding:16px 30px}
+ .sp-page-builder .tis-prog .sppb-addon-content{padding:22px 12px}
+ .sp-page-builder .tis-prog .sppb-media{gap:10px}
+ .sp-page-builder .tis-prog .sppb-icon-container{width:38px;height:38px;border-radius:12px}
+ .sp-page-builder .tis-prog .sppb-icon-container i{font-size:16px}
+ .sp-page-builder .tis-prog .sppb-feature-box-title{font-size:14.5px}
+ .sp-page-builder .tis-prog .sppb-addon-text{font-size:11.5px;white-space:normal}
+}
+@media (max-width:1199.98px){
+ .sp-page-builder .tis-vals{flex-direction:column}
+ .sp-page-builder .tis-vals-h{flex:none;flex-direction:row;align-items:center;justify-content:space-between;gap:16px;padding:14px 24px}
+ .sp-page-builder .tis-vals-w{flex:none;width:100%}
+}
+@media (max-width:575.98px){.sp-page-builder .tis-vals-h{flex-direction:column;align-items:flex-start;gap:4px;padding:16px 20px}.sp-page-builder .tis-ribbon li{padding:14px 20px}}
+/* accreditations: the tick list is one column here */
+.sp-page-builder .tis-ticks.tis-ticks-1{grid-template-columns:1fr;gap:10px;margin-top:18px!important}
+.sp-page-builder .tis-r-accred .tis-acc-text .tis-t p+p{margin-top:12px}
 
-/* Admissions photo: navy angled backing behind the picture (page 166 only) */
-.sp-page-builder .sppb-column.tis-pic-c .addon-root-image::before{display:block;inset:-20px -20px -20px -20px;border:0;border-radius:36px 36px 128px 36px;background:linear-gradient(135deg,var(--tis-navy) 0%,var(--tis-navy-d) 100%);transform:rotate(-4deg);box-shadow:0 24px 48px -24px rgba(16,48,79,.55)}
-.sp-page-builder .sppb-column.tis-pic-c>.sppb-column-addons{padding:22px 34px 34px 22px!important}
-@media (max-width:991.98px){.sp-page-builder .sppb-column.tis-pic-c .addon-root-image::before{inset:-14px;transform:rotate(-3deg)}}
-@media (max-width:575.98px){.sp-page-builder .sppb-column.tis-pic-c .addon-root-image::before{inset:-10px;border-radius:30px 30px 110px 30px}.sp-page-builder .sppb-column.tis-pic-c>.sppb-column-addons{padding:14px 24px 28px 12px!important}}
-/* "Within a day" note sits lower, over the hand at the bottom of the photo */
-.sp-page-builder .sppb-column.tis-pic-c>.sppb-column-addons>.addon-root-text-block{bottom:18px!important}
-@media (max-width:575.98px){.sp-page-builder .sppb-column.tis-pic-c>.sppb-column-addons>.addon-root-text-block{bottom:12px!important}}
+/* Admissions: the /home-2 design again (card on the navy-to-green panel), mirrored: text left, photo right; no gold frame, no ring (page 166 only) */
+.sp-page-builder .sppb-section.tis-r-admit::after{display:none!important}
+.sp-page-builder .sppb-column.tis-pic-c .addon-root-image::before{display:none!important}
+@media (min-width:992px){
+ .sp-page-builder .tis-r-admit .sppb-row{flex-direction:row-reverse}
+ .sp-page-builder .sppb-section.tis-r-admit::before{left:24px;right:34%;background:radial-gradient(circle at 15% 20%,rgba(255,193,37,.22),transparent 32%),linear-gradient(225deg,var(--tis-navy) 0%,#1d5a52 60%,var(--tis-green) 100%)}
+ .sp-page-builder .sppb-column.tis-pic-c>.sppb-column-addons{padding:0 28px 28px 0;margin:0 0 0 -36px}
+ .sp-page-builder .sppb-column.tis-pic-c>.sppb-column-addons::before{left:auto;right:0}
+ .sp-page-builder .sppb-column.tis-pic-c>.sppb-column-addons>.addon-root-text-block{left:auto;right:0;bottom:56px}
+}
+@media (min-width:1200px){.sp-page-builder .sppb-column.tis-pic-c>.sppb-column-addons{margin-left:-36px;margin-right:max(-110px,calc((min(1320px,100vw - 64px) - 100vw) / 2 + 1px))}}
+
+/* Who We Are: the same space between the photos and the text as in Why Choose T.I.S. (85px) */
+@media (min-width:992px){.sp-page-builder .tis-r-welcome .sppb-column.tis-grid>.sppb-column-addons{margin-right:55px}}
+
+/* the Academic Programmes + Community card runs the full width of the page */
+#sp-page-builder .sppb-section.tis-r-acad>.sppb-row-container,.sp-page-builder .sppb-section.tis-r-acad>.sppb-row-container{max-width:none!important;width:100%!important;padding-left:0!important;padding-right:0!important}
+.sp-page-builder .tis-r-acad .sppb-row{border-radius:0;box-shadow:0 30px 60px -24px rgba(16,48,79,.38)}
+@media (min-width:1200px){.sp-page-builder .tis-r-acad .sppb-row>[id^=column-wrap-id]:last-child{max-width:none!important}}
+
+/* no light sweep across the Why photo and the Admissions photo */
+.sp-page-builder .tis-shot .sppb-addon-single-image-container::after,.sp-page-builder .tis-pic .sppb-addon-single-image-container::after{display:none!important;animation:none!important}
+
+/* Admissions card: no gold line; photo and card keep the same space left and right on tablets and phones */
+.sp-page-builder .sppb-column.tis-admit{border-left:0!important;border-right:0!important}
+@media (max-width:991.98px){
+ .sp-page-builder .sppb-section.tis-r-admit::before{left:0;right:0;border-radius:0}
+ .sp-page-builder .sppb-column.tis-pic-c>.sppb-column-addons{width:min(100%,640px)!important;margin:0 auto!important;padding:0 0 24px 0!important}
+ .sp-page-builder .sppb-column.tis-admit{margin:-70px 0 0!important}
+}
+
+/* hero quick links on phones: Microsoft 365 starts at the left like the others */
+@media (max-width:767.98px){.sp-page-builder .tis-hero-c>.sppb-column-addons>.addon-root-feature:nth-child(5) .sppb-addon-content{justify-content:flex-start}}
