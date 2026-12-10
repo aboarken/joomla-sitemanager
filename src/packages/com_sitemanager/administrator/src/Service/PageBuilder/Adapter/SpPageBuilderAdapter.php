@@ -31,6 +31,9 @@ final class SpPageBuilderAdapter implements PageBuilderAdapterInterface
     /** Fields callers may set (besides content) */
     private const WRITABLE = ['title', 'published', 'language', 'access', 'catid', 'css', 'og_title', 'og_image', 'og_description', 'attribs', 'active'];
 
+    /** How deep nested rows may go (the editor itself allows one level) */
+    private const MAX_NESTING = 3;
+
     /** Columns listed in page lists */
     private const LIST_FIELDS = ['id', 'title', 'published', 'language', 'access', 'catid', 'created_on', 'created_by', 'modified', 'modified_by', 'hits', 'version'];
 
@@ -299,23 +302,71 @@ final class SpPageBuilderAdapter implements PageBuilderAdapterInterface
                     throw ApiException::invalid('COM_SITEMANAGER_ERR_PAGE_ROW', (string) $i);
                 }
 
-                foreach ($row['columns'] as $j => $col) {
-                    if (!\is_array($col) || (isset($col['addons']) && !\is_array($col['addons']))) {
-                        throw ApiException::invalid('COM_SITEMANAGER_ERR_PAGE_COLUMN', $i . '.' . $j);
-                    }
-
-                    foreach ((array) ($col['addons'] ?? []) as $k => $addon) {
-                        if (!\is_array($addon) || !isset($addon['name']) || !\is_string($addon['name'])) {
-                            throw ApiException::invalid('COM_SITEMANAGER_ERR_PAGE_ADDON', $i . '.' . $j . '.' . $k);
-                        }
-                    }
-                }
+                self::validateColumns($row['columns'], (string) $i, 0);
             }
         }
 
         if (isset($data['published']) && !\in_array((int) $data['published'], [0, 1, -2], true)) {
             throw ApiException::invalid('COM_SITEMANAGER_ERR_PAGE_PUBLISHED');
         }
+    }
+
+    /**
+     * Check the columns of a row, and of the nested rows inside them.
+     *
+     * A column holds add-ons, which need a name, and may also hold nested rows: the editor stores those in the
+     * column's add-on list as {"type": "inner_row", "columns": [...]} without a name. Their columns are checked
+     * the same way. Error positions are dotted paths, e.g. 0.1.2.0.3 for add-on 3 of column 0 of the nested row
+     * that is item 2 of column 1 of row 0.
+     *
+     * @param  array<mixed>  $columns
+     */
+    private static function validateColumns(array $columns, string $path, int $depth): void
+    {
+        foreach ($columns as $j => $col) {
+            if (!\is_array($col) || (isset($col['addons']) && !\is_array($col['addons']))) {
+                throw ApiException::invalid('COM_SITEMANAGER_ERR_PAGE_COLUMN', $path . '.' . $j);
+            }
+
+            foreach ((array) ($col['addons'] ?? []) as $k => $addon) {
+                $at = $path . '.' . $j . '.' . $k;
+
+                if (self::isNestedRow($addon)) {
+                    if ($depth >= self::MAX_NESTING) {
+                        throw ApiException::invalid('COM_SITEMANAGER_ERR_PAGE_NESTING', $at, self::MAX_NESTING);
+                    }
+
+                    if (!\is_array($addon['columns'] ?? null)) {
+                        throw ApiException::invalid('COM_SITEMANAGER_ERR_PAGE_ROW', $at);
+                    }
+
+                    self::validateColumns($addon['columns'], $at, $depth + 1);
+
+                    continue;
+                }
+
+                if (!\is_array($addon) || !isset($addon['name']) || !\is_string($addon['name'])) {
+                    throw ApiException::invalid('COM_SITEMANAGER_ERR_PAGE_ADDON', $at);
+                }
+            }
+        }
+    }
+
+    /**
+     * A nested row inside a column: marked "type": "inner_row" by the editor (older data may only have
+     * columns and no name).
+     */
+    private static function isNestedRow(mixed $item): bool
+    {
+        if (!\is_array($item)) {
+            return false;
+        }
+
+        if (($item['type'] ?? null) === 'inner_row') {
+            return true;
+        }
+
+        return !isset($item['name']) && \array_key_exists('columns', $item);
     }
 
     /**

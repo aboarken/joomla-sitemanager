@@ -3,6 +3,13 @@
 All notable changes to Site Manager are listed here. The format follows [Keep a Changelog](https://keepachangelog.com/)
 and the project uses [Semantic Versioning](https://semver.org/).
 
+## [0.3.3] - 2026-12-10
+
+### Fixed
+- **SP Page Builder:** a page with a row inside a column (a nested row, which the SP Page Builder editor can make) was
+  refused with "Add-on … has no name". Nested rows are accepted now, and their columns and add-ons are checked like the
+  page's own. Rows can be nested up to 3 levels deep; a deeper one is refused with a clear message.
+
 ## [0.3.2] - 2026-12-09
 
 Found by testing every permission on a real Joomla 6.2 site (Off, Read only, Read and write, and each kind of
