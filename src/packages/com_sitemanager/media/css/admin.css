@@ -74,7 +74,7 @@
 
 /* Permissions: a slightly narrower column for the user groups and "Check a user" */
 @media (min-width: 1200px) {
-  .sitemanager .sm-groups-col { flex: 0 0 16.75rem; width: 16.75rem; max-width: 16.75rem; }
+  .sitemanager .sm-groups-col { flex: 0 0 18.75rem; width: 18.75rem; max-width: 18.75rem; }
   .sitemanager .sm-perms-col { flex: 1 1 0; width: auto; max-width: none; min-width: 0; }
 }
 
