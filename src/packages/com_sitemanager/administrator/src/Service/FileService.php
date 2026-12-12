@@ -475,7 +475,7 @@ class FileService
     {
         // Every setting that is a secret by name (password, smtppass, any "..._key", "..._secret", "...token"...)
         return (string) preg_replace_callback(
-            '/(public\s+\$(\w+)\s*=\s*)([\'"])(.*?)(?<!\\\\)\3\s*;/s',
+            '/((?:public|var|protected|private)\s+(?:\??[\w\\\\]+\s+)?\$(\w+)\s*=\s*)([\'"])(.*?)(?<!\\\\)\3\s*;/s',
             static fn ($m) => SecretMask::isSecretConfigKey($m[2]) ? $m[1] . "'" . ($m[4] === '' ? 'not set' : 'set') . "';" : $m[0],
             $php
         ) ?: $php;
@@ -497,16 +497,17 @@ class FileService
             $data = self::maskConfiguration($data);
         }
 
-        $config = $this->isConfigurationFile($abs) || preg_match('/class\s+JConfig\b/', $data) === 1;
-
         if ($this->isLogFile($abs, $data)) {
             $data = implode("\n", array_map([SecretMask::class, 'scrubLine'], explode("\n", $data)));
-        } elseif (!$config && self::isCodeFile($abs) && \strlen($data) <= 2097152) {
-            // Passwords and keys written into code and data files ($apiSecret = '...', "api_key": "...")
-            $data = SecretMask::maskCode($data);
         }
 
-        return $this->services->secretValues()->redactText($data);
+        // Passwords and keys written into code and data files ($apiSecret = '...', "api_key": "..."): always, whatever
+        // else the file looks like and however large it is, so nothing in the file can switch this off
+        if (self::isCodeFile($abs)) {
+            $data = SecretMask::maskCode($data, self::isYamlFile($abs));
+        }
+
+        return $this->services->secretValues()->redactText(SecretMask::maskPrivateKeys($data));
     }
 
     /**
@@ -518,6 +519,43 @@ class FileService
         $ext = FileTypes::extension((string) preg_replace('/^.*#/', '', $name));
 
         return \in_array($ext, ['php', 'phtml', 'inc', 'json', 'yml', 'yaml'], true);
+    }
+
+    private static function isYamlFile(string $name): bool
+    {
+        return \in_array(FileTypes::extension((string) preg_replace('/^.*#/', '', $name)), ['yml', 'yaml'], true);
+    }
+
+    /**
+     * A copy or a move must not turn a file into one that shows more than the original does: a credentials file
+     * under another name, a JSON file with keys in it saved as .txt, a log file taken out of the log folder.
+     */
+    private function assertNotLaundered(string $srcAbs, string $dstAbs): void
+    {
+        if (FileTypes::isCredentialsFile($srcAbs)) {
+            throw ApiException::forbidden('credentials_file', 'COM_SITEMANAGER_ERR_CREDENTIALS_FILE');
+        }
+
+        $size = (int) @filesize($srcAbs);
+
+        if ($size === 0) {
+            return;
+        }
+
+        // Too large to check: media and archives pass, anything that could be text does not
+        if ($size > 33554432) {
+            if (FileTypes::isText($srcAbs) || self::isCodeFile($srcAbs)) {
+                throw ApiException::forbidden('secrets_hidden', 'COM_SITEMANAGER_ERR_COPY_SECRETS');
+            }
+
+            return;
+        }
+
+        $content = (string) file_get_contents($srcAbs);
+
+        if ($this->protectedContent($srcAbs, $content) !== $this->protectedContent($dstAbs, $content)) {
+            throw ApiException::forbidden('secrets_hidden', 'COM_SITEMANAGER_ERR_COPY_SECRETS');
+        }
     }
 
     /**
@@ -533,16 +571,29 @@ class FileService
         }
 
         try {
-            for ($i = 0; $i < $zip->numFiles && $i < 20000; $i++) {
+            if ($zip->numFiles > 20000) {
+                throw ApiException::forbidden('protected_archive', 'COM_SITEMANAGER_ERR_PROTECTED_ARCHIVE');
+            }
+
+            for ($i = 0; $i < $zip->numFiles; $i++) {
                 $stat = $zip->statIndex($i);
                 $name = (string) ($stat['name'] ?? '');
                 $base = strtolower(basename($name));
+                $ext  = FileTypes::extension($base);
+                $size = (int) ($stat['size'] ?? 0);
+                // By name: configurations, credentials, database dumps, key stores, and archives inside the archive
                 $bad  = $base === 'configuration.php' || FileTypes::isCredentialsFile($name)
-                    || \in_array(FileTypes::extension($base), ['sql', 'jpa', 'jps', 'htpasswd', 'pem', 'key', 'p12', 'pfx', 'kdbx'], true);
+                    || \in_array($ext, ['sql', 'jpa', 'jps', 'htpasswd', 'pem', 'key', 'p12', 'pfx', 'kdbx', 'zip', 'gz', 'tgz', 'tar', 'bz2', 'xz', '7z', 'rar'], true);
 
-                if (!$bad && (int) ($stat['size'] ?? 0) > 0 && (int) $stat['size'] <= 1048576 && FileTypes::isText($base)) {
-                    $content = (string) $zip->getFromIndex($i);
-                    $bad     = $this->protectedContent($abs . '#' . $name, $content) !== $content;
+                if (!$bad && $size > 0) {
+                    if ($size <= 16777216) {
+                        // By content, whatever the entry is called
+                        $content = (string) $zip->getFromIndex($i);
+                        $bad     = $this->protectedContent($abs . '#' . $name, $content) !== $content;
+                    } else {
+                        // Too large to check: only media passes
+                        $bad = !\in_array($ext, ['mp4', 'webm', 'mp3', 'ogg', 'wav', 'mov', 'pdf', 'jpg', 'jpeg', 'png', 'gif', 'webp', 'avif'], true);
+                    }
                 }
 
                 if ($bad) {
@@ -657,17 +708,26 @@ class FileService
         $exists = is_file($loc['abs']);
 
         if ($expectSha !== null && $expectSha !== '' && $exists && !hash_equals($expectSha, (string) hash_file('sha256', $loc['abs']))) {
-            throw ApiException::conflict('changed', 'COM_SITEMANAGER_ERR_FILE_CHANGED');
+            // A file read with its secrets hidden was given the hash of what was shown
+            $shown = filesize($loc['abs']) <= 33554432 ? hash('sha256', $this->protectedContent($loc['abs'], (string) file_get_contents($loc['abs']))) : '';
+
+            if (!hash_equals($expectSha, $shown)) {
+                throw ApiException::conflict('changed', 'COM_SITEMANAGER_ERR_FILE_CHANGED');
+            }
         }
 
         // A file that was read with its secrets hidden must not be written back with the placeholders in it
-        if ($exists && str_contains($data, SecretValues::PLACEHOLDER) && filesize($loc['abs']) <= 5242880) {
+        $restored = false;
+
+        if ($exists && str_contains($data, SecretValues::PLACEHOLDER) && filesize($loc['abs']) <= 33554432) {
             $old = (string) file_get_contents($loc['abs']);
 
             // Values that were hidden by name go back in from the stored file; a hidden value that cannot be placed
             // (a secret in the middle of a text) stops the write
             if (self::isCodeFile($loc['abs'])) {
-                $data = SecretMask::restoreCode($data, $old);
+                $before   = $data;
+                $data     = SecretMask::restoreCode($data, $old, self::isYamlFile($loc['abs']));
+                $restored = $data !== $before;
             }
 
             if (str_contains($data, SecretValues::PLACEHOLDER) && !str_contains($old, SecretValues::PLACEHOLDER) && $this->protectedContent($loc['abs'], $old) !== $old) {
@@ -686,15 +746,21 @@ class FileService
             'path'    => $loc['rel'],
             'action'  => $exists ? 'update' : 'create',
             'size'    => \strlen($data),
-            'sha256'  => hash('sha256', $data),
+            // Of the content as a read would show it: the hash of the real file would let hidden values be guessed
+            'sha256'  => hash('sha256', $restored ? $this->protectedContent($loc['abs'], $data) : $data),
         ] + $notes;
+
+        if ($restored) {
+            $result['secrets_kept'] = true;
+        }
 
         if ($exists) {
             $old              = (string) file_get_contents($loc['abs']);
-            $result['changed'] = $old !== $data;
+            // With hidden values put back, "unchanged" would confirm a guess of a hidden value
+            $result['changed'] = $restored ? true : $old !== $data;
             $result['previous_size'] = \strlen($old);
 
-            if (FileTypes::isText($loc['rel']) && \strlen($old) < 2000000 && \strlen($data) < 2000000) {
+            if (!$restored && FileTypes::isText($loc['rel']) && \strlen($old) < 2000000 && \strlen($data) < 2000000) {
                 $result['diff'] = self::diffSummary($old, $data);
             }
         }
@@ -804,6 +870,8 @@ class FileService
         if ($folder) {
             $this->assertFolderContents($ctx, $src['abs'], $dst, true);
         } else {
+            // Under its new name the file must not show more than it does now
+            $this->assertNotLaundered($src['abs'], $dst['abs']);
             // The content must be acceptable under its new name (a .txt renamed to .svg or .php is a new upload)
             [$data, $notes] = $this->checkedSource($src['abs'], $dst['rel']);
             $result        += $notes;
@@ -875,6 +943,8 @@ class FileService
             if ($this->isConfigurationFile($src['abs'])) {
                 throw ApiException::forbidden('never_write', 'COM_SITEMANAGER_ERR_CONFIGURATION_PHP');
             }
+
+            $this->assertNotLaundered($src['abs'], $dst['abs']);
 
             [$data, $notes] = $this->checkedSource($src['abs'], $dst['rel']);
             $data         ??= (string) file_get_contents($src['abs']);
@@ -957,6 +1027,8 @@ class FileService
             }
 
             $name = $item->getFilename();
+            // The same file in its new place must not show more than it does here
+            $this->assertNotLaundered($path, $dst['abs'] . '/' . substr($path, \strlen($abs) + 1));
             // PHP files are read from (or removed from, on a move) their own folder: that folder must be chosen too
             $ok   = $phpOk && $this->phpOk($ctx, $changesSource ? Features::WRITE : Features::READ, self::folderOf($guard->relative($path), false));
 
@@ -1155,7 +1227,13 @@ class FileService
             }
 
             // A zip would carry the file as it is: files that are masked when read alone are left out
-            if ($item->getSize() <= 5242880) {
+            // Text of any size is checked; a text too large to check is left out, media passes
+            if (FileTypes::isText($abs) || self::isCodeFile($abs) || $item->getSize() <= 5242880) {
+                if ($item->getSize() > 67108864) {
+                    $skipped++;
+                    continue;
+                }
+
                 $content = (string) file_get_contents($abs);
 
                 if ($this->protectedContent($abs, $content) !== $content) {

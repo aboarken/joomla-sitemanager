@@ -277,6 +277,188 @@ final class SecretsTest extends TestCase
 
     // ------------------------------------------------------------------ database
 
+    // ------------------------------------------------------------------ found by the review of 0.3.10
+
+    public function testManySecretsAndOddBytesDoNotBreakTheFilter(): void
+    {
+        $many = [];
+
+        for ($i = 0; $i < 1500; $i++) {
+            $many[] = 'k' . $i . '_' . bin2hex(random_bytes(20));
+        }
+
+        $values = SecretValues::of($many);
+        self::assertStringNotContainsString($many[1499], $values->redactText('x ' . $many[1499] . ' y'), 'no size limit, and never the text as it was');
+
+        // A secret that is not valid UTF-8 must not match everywhere, and one with letters outside ASCII is found backwards
+        $odd = SecretValues::of(["p\xE4ssw0rd-99", 'pässwörd-12']);
+        self::assertSame('Hello world', $odd->redactText('Hello world'));
+        self::assertSame('[secret] [secret]', $odd->redactText("p\xE4ssw0rd-99 21-dröwssäp"));
+    }
+
+    public function testNamesInCodeFilesAreNarrowerThanInSettings(): void
+    {
+        $json = '{"license": "GPL-2.0-or-later", "key": "listkey1", "license_key": "abc-123456"}';
+        self::assertSame('{"license": "GPL-2.0-or-later", "key": "listkey1", "license_key": "[secret]"}', SecretMask::maskCode($json));
+
+        $yaml = "api_key: abc123def\nname: visible\npassword: \"quoted99\"\ntitle: some long title here\n";
+        self::assertSame("api_key: [secret]\nname: visible\npassword: \"[secret]\"\ntitle: some long title here\n", SecretMask::maskCode($yaml, true));
+        self::assertSame($yaml, SecretMask::restoreCode(SecretMask::maskCode($yaml, true), $yaml, true));
+
+        self::assertSame('x [secret] y', SecretMask::maskPrivateKeys("x -----BEGIN RSA PRIVATE KEY-----\nabc\n-----END RSA PRIVATE KEY----- y"));
+    }
+
+    public function testHiddenValuesAreNotGuessedIntoPlaceWhenLinesWereRemoved(): void
+    {
+        $old    = "<?php\n\$a['token'] = 'first111';\n\$b['token'] = 'second22';\n";
+        $masked = SecretMask::maskCode($old);
+
+        self::assertSame($old, SecretMask::restoreCode($masked, $old));
+
+        // The first line removed: the remaining "[secret]" must not get the first value
+        $edited = "<?php\n\$b['token'] = '[secret]';\n";
+        self::assertSame($edited, SecretMask::restoreCode($edited, $old));
+    }
+
+    public function testOldStyleConfigurationPropertiesAreMasked(): void
+    {
+        $masked = FileService::maskConfiguration("<?php\nclass JConfig {\n\tvar \$password = 'oldStylePass1';\n\tpublic string \$secret = 'typedSecret22';\n}\n");
+
+        self::assertStringNotContainsString('oldStylePass1', $masked);
+        self::assertStringNotContainsString('typedSecret22', $masked);
+    }
+
+    public function testACopyOrMoveCannotMakeAFileShowMore(): void
+    {
+        file_put_contents($this->root . '/libraries/auth.json', '{"github-oauth": {"github.com": "ghp_abcdef123456"}}');
+        file_put_contents($this->root . '/libraries/app.json', '{"api_key": "k_12345678"}');
+        file_put_contents($this->root . '/administrator/logs/x.txt', "login failed password=unknownPass1\n");
+        file_put_contents($this->root . '/images/plain.txt', "nothing secret\n");
+
+        $this->refused(fn () => $this->fs->copy($this->ctx, 'libraries/auth.json', 'images/a.txt', 'files', false), 'credentials_file');
+        $this->refused(fn () => $this->fs->move($this->ctx, 'libraries/auth.json', 'images/b.json', 'files', false), 'credentials_file');
+        $this->refused(fn () => $this->fs->copy($this->ctx, 'libraries/app.json', 'images/app.txt', 'files', false), 'secrets_hidden');
+        $this->refused(fn () => $this->fs->move($this->ctx, 'libraries/app.json', 'images/app.txt', 'files', false), 'secrets_hidden');
+        $this->refused(fn () => $this->fs->copy($this->ctx, 'administrator/logs/x.txt', 'images/l.txt', 'files', false), 'secrets_hidden');
+        $this->refused(fn () => $this->fs->copy($this->ctx, 'libraries', 'images/lib', 'files', true), 'credentials_file');
+
+        foreach (['a.txt', 'b.json', 'app.txt', 'l.txt', 'lib'] as $name) {
+            self::assertFileDoesNotExist($this->root . '/images/' . $name);
+        }
+
+        // Kept as the same kind of file, the copy shows no more than the original
+        $this->fs->copy($this->ctx, 'libraries/app.json', 'images/app2.json', 'files', false);
+        self::assertStringNotContainsString('k_12345678', $this->fs->readFile($this->ctx, 'images/app2.json', 'files')['content']);
+        $this->fs->copy($this->ctx, 'images/plain.txt', 'images/plain2.txt', 'files', false);
+        self::assertFileExists($this->root . '/images/plain2.txt');
+    }
+
+    public function testTheCodeMaskCannotBeSwitchedOffFromInsideTheFile(): void
+    {
+        // A marker that makes the file look like a configuration, and padding past two megabytes
+        file_put_contents($this->root . '/libraries/a.json', '{"n":"class JConfig","api_key":"k_12345678"}');
+        file_put_contents($this->root . '/libraries/big.json', '{"pad":"' . str_repeat('x', 2200000) . '","api_key":"k_87654321"}');
+
+        self::assertStringNotContainsString('k_12345678', $this->fs->readFile($this->ctx, 'libraries/a.json', 'files')['content']);
+        self::assertStringNotContainsString('k_87654321', $this->fs->protectedContent($this->root . '/libraries/big.json', (string) file_get_contents($this->root . '/libraries/big.json')));
+    }
+
+    public function testArchivesAreCheckedByContentAndNestedArchivesRefused(): void
+    {
+        $make = function (string $name, array $entries): void {
+            $zip = new \ZipArchive();
+            $zip->open($this->root . '/images/' . $name, \ZipArchive::CREATE);
+
+            foreach ($entries as $entry => $content) {
+                $zip->addFromString($entry, $content);
+            }
+
+            $zip->close();
+        };
+        $config = (string) file_get_contents($this->root . '/configuration.php');
+
+        $make('renamed.zip', ['conf.bak' => $config]);
+        $make('nested.zip', ['inner.zip' => 'PK']);
+        $make('large.zip', ['notes.txt' => str_repeat('a', 1500000) . $config]);
+
+        foreach (['renamed.zip', 'nested.zip', 'large.zip'] as $name) {
+            $this->refused(fn () => $this->fs->readFile($this->ctx, 'images/' . $name, 'files'), 'protected_archive');
+        }
+
+        // A large text file with a secret in it is left out of a zip made here
+        file_put_contents($this->root . '/images/big.txt', str_repeat("line\n", 1200000) . 'dbPassw0rd-123');
+        $zip = new \ZipArchive();
+        $zip->open($this->fs->zipFolder($this->ctx, 'images', 'files')->file);
+        self::assertFalse($zip->locateName('big.txt'));
+    }
+
+    public function testTheHashOfAMaskedReadIsAcceptedOnWrite(): void
+    {
+        $file = $this->root . '/libraries/conf.php';
+        file_put_contents($file, "<?php\n\$apiSecret = 'live_abcdef';\n\$title = 'Old';\n");
+
+        $read  = $this->fs->readFile($this->ctx, 'libraries/conf.php', 'php');
+        $saved = $this->fs->writeFile($this->ctx, 'libraries/conf.php', 'php', str_replace('Old', 'New', $read['content']), true, $read['sha256']);
+
+        self::assertSame("<?php\n\$apiSecret = 'live_abcdef';\n\$title = 'New';\n", file_get_contents($file));
+        self::assertTrue($saved['secrets_kept']);
+        self::assertArrayNotHasKey('diff', $saved);
+        self::assertSame($this->fs->readFile($this->ctx, 'libraries/conf.php', 'php')['sha256'], $saved['sha256'], 'the hash of what a read shows');
+        $this->refused(fn () => $this->fs->writeFile($this->ctx, 'libraries/conf.php', 'php', 'x', true, str_repeat('0', 64)), 'changed');
+    }
+
+    public function testSettingsColumnsAreNotReachedThroughTheDatabase(): void
+    {
+        $guard = new SqlGuard('joomla', 'jos_', ['jos_modules', 'jos_menu', 'jos_content', 'jos_template_styles', 'jos_categories'], ['public']);
+        $check = static function (string $sql) use ($guard): bool {
+            [, $tokens] = $guard->tokenize($sql);
+
+            try {
+                DatabaseActions::checkSettingsTables($tokens, 'jos_');
+            } catch (ApiException $e) {
+                self::assertSame('column_protected', $e->errorCode);
+
+                return false;
+            }
+
+            return true;
+        };
+
+        foreach ([
+            'SELECT id, title, position FROM #__modules WHERE published = 1',
+            'SELECT m.id, m.title FROM #__modules m JOIN #__content c ON c.id = m.id',
+            'SELECT COUNT(*) FROM #__menu',
+            "SELECT id, link FROM #__menu WHERE link LIKE '%id=5%'",
+            'SELECT * FROM #__content',
+            'SELECT id*2 FROM #__modules',
+            "UPDATE #__modules SET title='x' WHERE id=1",
+            'SELECT params FROM #__categories',
+        ] as $sql) {
+            self::assertTrue($check($sql), $sql);
+        }
+
+        foreach ([
+            'SELECT * FROM #__modules',
+            'SELECT params AS p FROM #__modules',
+            "SELECT CONCAT(' ',params) FROM #__modules",
+            'SELECT SUBSTRING(params,1,25) a, SUBSTRING(params,26,25) b FROM #__modules',
+            'SELECT m.* FROM #__modules m',
+            'SELECT row_to_json(m) FROM #__modules m',
+            'SELECT m::text FROM #__modules m',
+            'TABLE #__modules',
+            'SELECT title FROM #__content UNION ALL SELECT params FROM #__modules',
+            'SELECT x FROM (SELECT * FROM #__modules) s',
+            "SELECT id FROM #__modules WHERE params LIKE '%a%'",
+            'UPDATE #__content SET metadesc=(SELECT params FROM #__modules WHERE id=1) WHERE id=1',
+            'UPDATE #__modules SET title=params WHERE id=1',
+            'SELECT jos_modules FROM jos_modules',
+            'SELECT t.* FROM #__template_styles t',
+            "UPDATE #__modules SET title='x' WHERE id=1 RETURNING *",
+        ] as $sql) {
+            self::assertFalse($check($sql), $sql);
+        }
+    }
+
     public function testSettingsAreMaskedInAnyColumnOfAQueryResult(): void
     {
         $row = DatabaseActions::cleanRow(['p' => '{"api_key":"moduleKey-555555","layout":"default"}', 'title' => 'Plain text']);
@@ -289,6 +471,7 @@ final class SecretsTest extends TestCase
     {
         self::assertContains('mail_templates', DatabaseActions::NO_READ);
         self::assertContains('scheduler_tasks', DatabaseActions::NO_READ);
+        self::assertSame(['modules', 'menu', 'template_styles'], DatabaseActions::SETTINGS_TABLES);
     }
 
     public function testEncodingFunctionsAreRefused(): void

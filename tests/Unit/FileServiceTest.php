@@ -120,13 +120,13 @@ final class FileServiceTest extends TestCase
     {
         // PHP files only in images/; the whole site may be read and written
         mkdir($this->root . '/cli/sub', 0777, true);
-        file_put_contents($this->root . '/cli/sub/secret.php', '<?php echo 1;');
+        file_put_contents($this->root . '/cli/sub/tool.php', '<?php echo 1;');
         $this->s->enable(['files' => Features::WRITE, 'php' => Features::WRITE, 'wholesite' => Features::WRITE, 'templates' => Features::OFF], [8], ['php' => ['images']]);
 
         $this->refused(fn () => $this->fs->copy($this->ctx, 'cli/sub', 'images/sub', 'files', true), 'type_php');
-        self::assertFileDoesNotExist($this->root . '/images/sub/secret.php');
+        self::assertFileDoesNotExist($this->root . '/images/sub/tool.php');
         $this->refused(fn () => $this->fs->move($this->ctx, 'cli/sub', 'images/sub', 'files', true), 'type_php');
-        self::assertFileExists($this->root . '/cli/sub/secret.php');
+        self::assertFileExists($this->root . '/cli/sub/tool.php');
     }
 
     public function testALinkCannotLeadOutOfTheChosenFolders(): void

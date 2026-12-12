@@ -52,6 +52,14 @@ final class DatabaseActions extends AbstractActions
         // Where updates are downloaded from
         'update_sites', 'update_sites_extensions', 'updates'];
 
+    /**
+     * Tables whose "params" column holds the settings of modules, menu items and template styles, with the keys
+     * and passwords in them. Through the database permission the rest of these tables is readable, the settings
+     * are not: no "params", no "*", no row as a whole. The Modules, Menus and Templates tools show the settings,
+     * with the secrets masked.
+     */
+    public const SETTINGS_TABLES = ['modules', 'menu', 'template_styles'];
+
     /** Columns never read (password hashes, MFA secrets) */
     public const NO_COLUMNS = ['PASSWORD', 'OTPKEY', 'OTEP'];
 
@@ -403,13 +411,123 @@ final class DatabaseActions extends AbstractActions
     }
 
     /**
+     * A statement that names a table with settings (SETTINGS_TABLES) must list plain columns: it may not use the
+     * settings column, "*", or the table or its alias as a whole row. Otherwise the settings could be returned under
+     * another name, cut in pieces or wrapped in a function, past the masks of the response.
+     *
+     * @param  list<array{t: string, v: string, u: string, o: int, d: int}>  $tokens
+     */
+    public static function checkSettingsTables(array $tokens, string $prefix): void
+    {
+        $count = \count($tokens);
+        $rows  = [];   // Names that stand for a whole row of a settings table: the table name and its aliases
+        $found = null;
+
+        foreach ($tokens as $i => $t) {
+            if ($t['t'] !== 'word' && $t['t'] !== 'ident') {
+                continue;
+            }
+
+            $name = strtolower($t['v']);
+            $bare = $prefix !== '' && str_starts_with($name, $prefix) ? substr($name, \strlen($prefix)) : ($prefix === '' ? $name : null);
+
+            if ($bare === null || !\in_array($bare, self::SETTINGS_TABLES, true)) {
+                continue;
+            }
+
+            $found       = $t['v'];
+            $rows[$name] = true;
+
+            // FROM table [AS] alias
+            $j = $i + 1;
+
+            if ($j < $count && $tokens[$j]['u'] === 'AS') {
+                $j++;
+            }
+
+            if ($j < $count && ($tokens[$j]['t'] === 'word' || $tokens[$j]['t'] === 'ident')
+                && !\in_array($tokens[$j]['u'], ['WHERE', 'JOIN', 'ON', 'USING', 'LEFT', 'RIGHT', 'INNER', 'OUTER', 'FULL', 'CROSS', 'NATURAL', 'ORDER', 'GROUP',
+                    'HAVING', 'LIMIT', 'OFFSET', 'UNION', 'INTERSECT', 'EXCEPT', 'SET', 'VALUES', 'SELECT', 'RETURNING', 'FOR', 'WINDOW', 'FETCH', 'AS'], true)) {
+                $rows[strtolower($tokens[$j]['v'])] = true;
+            }
+        }
+
+        if ($found === null) {
+            return;
+        }
+
+        $refuse = static fn () => new ApiException(403, 'column_protected', Lang::t('COM_SITEMANAGER_ERR_DB_SETTINGS', $found));
+
+        foreach ($tokens as $i => $t) {
+            $prev = $tokens[$i - 1] ?? null;
+            $next = $tokens[$i + 1] ?? null;
+
+            if ($t['t'] === 'sym' && $t['v'] === '*') {
+                // count(*) is the only star that is not "every column"; multiplication has a value before it
+                $counting   = $prev !== null && $prev['v'] === '(' && $next !== null && $next['v'] === ')';
+                $arithmetic = $prev !== null && (\in_array($prev['t'], ['num', 'str'], true) || $prev['v'] === ')'
+                    || (\in_array($prev['t'], ['word', 'ident'], true) && !\in_array($prev['u'], ['SELECT', 'DISTINCT', 'ALL', 'RETURNING'], true)));
+
+                if (!$counting && !$arithmetic) {
+                    throw $refuse();
+                }
+
+                continue;
+            }
+
+            if ($t['t'] !== 'word' && $t['t'] !== 'ident') {
+                continue;
+            }
+
+            if ($t['u'] === 'PARAMS' || $t['u'] === 'TABLE') {
+                throw $refuse();
+            }
+
+            // The table or its alias as a value (row_to_json(m), m::text): a row carries its settings.
+            // After FROM, JOIN, UPDATE, INTO or a comma in the FROM list it names the table; with a dot it names a column.
+            if (isset($rows[strtolower($t['v'])])) {
+                $qualifies = $next !== null && $next['v'] === '.';
+                $declared  = $prev !== null && (\in_array($prev['u'], ['FROM', 'JOIN', 'UPDATE', 'INTO', 'AS', 'ONLY'], true)
+                    || (isset($tokens[$i - 1]) && isset($rows[strtolower($prev['v'])])));
+
+                if ($qualifies && isset($tokens[$i + 2]) && $tokens[$i + 2]['v'] === '*') {
+                    throw $refuse();
+                }
+
+                if (!$qualifies && !$declared) {
+                    // A comma-separated FROM list: "FROM a, modules m"
+                    $inFrom = false;
+
+                    for ($k = $i - 1; $k >= 0; $k--) {
+                        if (\in_array($tokens[$k]['u'], ['FROM', 'JOIN'], true)) {
+                            $inFrom = true;
+                            break;
+                        }
+
+                        if (\in_array($tokens[$k]['u'], ['SELECT', 'WHERE', 'ON', 'SET', 'ORDER', 'GROUP', 'HAVING', 'RETURNING', '('], true)) {
+                            break;
+                        }
+                    }
+
+                    if (!$inFrom) {
+                        throw $refuse();
+                    }
+                }
+            }
+        }
+    }
+
+    /**
      * Refuse statements that touch secret tables or columns, or (for writes) tables that could lock the admin out.
      */
     private function checkSensitive(SqlGuard $guard, string $sql, bool $write): void
     {
         [, $tokens] = $guard->tokenize($sql);
         $prefix     = strtolower($this->db()->getPrefix());
-        $blocked    = $write ? self::NO_WRITE : self::NO_READ;
+        // A write can read as well (UPDATE ... SET x = (SELECT ...), RETURNING): what is never read stays unread
+        $blocked    = $write ? array_values(array_unique(array_merge(self::NO_WRITE, self::NO_READ))) : self::NO_READ;
+
+        self::checkSettingsTables($tokens, $prefix);
 
         foreach ($tokens as $t) {
             if ($t['t'] !== 'word' && $t['t'] !== 'ident') {

@@ -132,9 +132,12 @@ final class FileTypes
     public static function isCredentialsFile(string $name): bool
     {
         $base = strtolower(basename(str_replace('\\', '/', $name)));
+        // A backup or a renamed copy is still the same file: "auth.json.bak", "wp-config.php.old", "id_rsa~"
+        $base = (string) preg_replace('/(\.(bak|old|orig|save|backup|copy|tmp|txt|\d+)|~)+$/', '', $base);
 
-        return preg_match('/^(auth\.json|credentials?(\.[a-z0-9_-]+)?\.json|secrets?(\.[a-z0-9_-]+)?\.(json|ya?ml|php|txt)|client_secret.*\.json'
-            . '|service[-_]?account.*\.json|wp-config(-sample)?\.php|\.env(\..*)?|\.npmrc|\.netrc|\.my\.cnf|\.pgpass|id_(rsa|dsa|ecdsa|ed25519)(\.pub)?)$/', $base) === 1;
+        return preg_match('/^(auth\.json|credentials?(\.[a-z0-9_-]+)?(\.json)?|secrets?(\.[a-z0-9_-]+)?\.(json|ya?ml|php|txt)|secrets?|client_secret.*\.json'
+            . '|service[-_]?account.*\.json|firebase-adminsdk.*\.json|wp-config(-sample)?\.php|config\.inc\.php|\.env(\..*)?|.+\.env|\.npmrc|\.netrc|\.pypirc'
+            . '|\.git-credentials|\.my\.cnf|\.pgpass|id_(rsa|dsa|ecdsa|ed25519)(\.pub)?)$/', $base) === 1;
     }
 
     public static function isNeverWritable(string $name): bool

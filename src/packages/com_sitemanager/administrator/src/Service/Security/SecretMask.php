@@ -49,6 +49,8 @@ final class SecretMask
      */
     public static function scrubLine(string $line): string
     {
+        $original = $line;
+
         $line = (string) preg_replace('~([a-z][a-z0-9+.-]*://)[^\s/:@]+:[^\s/@]+@~i', '$1[secret]@', $line);
         // The arguments of a stack trace ("#0 file.php(12): connect('host', 'user', 'password')") can be anything
         $line = (string) preg_replace_callback(
@@ -64,11 +66,14 @@ final class SecretMask
         );
         $line = (string) preg_replace('/\b(Bearer|Basic)\s+[A-Za-z0-9._~+\/=-]{8,}/i', '$1 [secret]', $line);
 
-        return (string) preg_replace(
+        $line = preg_replace(
             '/\b((?:[a-z0-9_]*(?:password|passwd|passphrase|passcode|secret|token|api[_-]?key|auth[_-]?key|private[_-]?key|credential)[a-z0-9_]*|pwd|pass|authorization|key))(["\']?\s*(?:=>|=|:)\s*)("[^"]*"|\'[^\']*\'|[^\s,;)\]}]+)/i',
             '$1$2[secret]',
             $line
         );
+
+        // A pattern that gave up (a line of many kilobytes) must not let the line through as it was
+        return $line === null || ($line === '' && $original !== '') ? '[line removed: too long to check for secrets]' : $line;
     }
 
     public static function isSecretKey(string $key): bool
@@ -165,15 +170,34 @@ final class SecretMask
 
     public const CODE_MASK = '[secret]';
 
+    /** YAML with a quoted value: password: "abc123" */
+    private const YAML_QUOTED = '/^(?<pre>[ \t-]*(?<k>[\w.-]+)[ \t]*:[ \t]+)(?<q>[\'"])(?<v>[^\'"\s]{6,})\k<q>/m';
+
+    /** Unquoted YAML: "api_key: abc123" on a line of its own */
+    private const YAML_PATTERN = '/^(?<pre>[ \t-]*(?<k>[\w.-]+)[ \t]*:[ \t]+)(?<q>)(?<v>\[secret\]|(?![\'"|>&*!\[{])[^\s#]{6,})[ \t]*$/m';
+
+    /**
+     * A name in a code or data file that holds a secret. Narrower than for settings: "license" is the licence of a
+     * package there ("GPL-2.0-or-later"), and a bare "key" is the key of a list.
+     */
+    public static function isSecretCodeKey(string $key): bool
+    {
+        if (preg_match('/^(licen[sc]e|key|_key)$/i', $key) === 1) {
+            return false;
+        }
+
+        return self::isSecretKey($key);
+    }
+
     /**
      * Hide the passwords and keys written into a PHP, JSON or YAML file.
      */
-    public static function maskCode(string $text): string
+    public static function maskCode(string $text, bool $yaml = false): string
     {
-        foreach (self::CODE_PATTERNS as $pattern) {
+        foreach (self::codePatterns($yaml) as $pattern) {
             $text = preg_replace_callback(
                 $pattern,
-                static fn ($m) => self::isSecretKey($m['k']) ? $m['pre'] . $m['q'] . self::CODE_MASK . $m['q'] : $m[0],
+                static fn ($m) => self::isSecretCodeKey($m['k']) ? $m['pre'] . $m['q'] . self::CODE_MASK . $m['q'] : $m[0],
                 $text
             ) ?? $text;
         }
@@ -182,31 +206,54 @@ final class SecretMask
     }
 
     /**
-     * Put the hidden values of maskCode() back into a file that is being saved: each "[secret]" takes the value the
-     * same name had, in the same order, in the stored file.
+     * Private keys in PEM form, in any text.
      */
-    public static function restoreCode(string $new, string $stored): string
+    public static function maskPrivateKeys(string $text): string
     {
-        foreach (self::CODE_PATTERNS as $pattern) {
+        if (!str_contains($text, 'PRIVATE KEY-----')) {
+            return $text;
+        }
+
+        return preg_replace('/-----BEGIN ([A-Z0-9 ]*)PRIVATE KEY-----.*?-----END \1PRIVATE KEY-----/s', self::CODE_MASK, $text) ?? self::CODE_MASK;
+    }
+
+    /**
+     * Put the hidden values of maskCode() back into a file that is being saved: each "[secret]" takes the value the
+     * same name had, in the same order, in the stored file. A name that now appears a different number of times
+     * (a line was added or removed) is left alone: guessing which value belongs where could put a secret in the
+     * wrong place.
+     */
+    public static function restoreCode(string $new, string $stored, bool $yaml = false): string
+    {
+        foreach (self::codePatterns($yaml) as $pattern) {
             $originals = [];
+            $count     = [];
 
             if (preg_match_all($pattern, $stored, $all, PREG_SET_ORDER)) {
                 foreach ($all as $m) {
-                    if (self::isSecretKey($m['k'])) {
+                    if (self::isSecretCodeKey($m['k'])) {
                         $originals[$m['k']][] = $m['v'];
                     }
                 }
             }
 
+            if (preg_match_all($pattern, $new, $all, PREG_SET_ORDER)) {
+                foreach ($all as $m) {
+                    if (self::isSecretCodeKey($m['k'])) {
+                        $count[$m['k']] = ($count[$m['k']] ?? 0) + 1;
+                    }
+                }
+            }
+
             $seen = [];
-            $new  = preg_replace_callback($pattern, static function ($m) use (&$seen, $originals) {
-                if (!self::isSecretKey($m['k'])) {
+            $new  = preg_replace_callback($pattern, static function ($m) use (&$seen, $originals, $count) {
+                if (!self::isSecretCodeKey($m['k'])) {
                     return $m[0];
                 }
 
                 $n = $seen[$m['k']] = ($seen[$m['k']] ?? -1) + 1;
 
-                if ($m['v'] !== self::CODE_MASK || !isset($originals[$m['k']][$n])) {
+                if ($m['v'] !== self::CODE_MASK || !isset($originals[$m['k']][$n]) || \count($originals[$m['k']]) !== ($count[$m['k']] ?? 0)) {
                     return $m[0];
                 }
 
@@ -215,6 +262,14 @@ final class SecretMask
         }
 
         return $new;
+    }
+
+    /**
+     * @return list<string>
+     */
+    private static function codePatterns(bool $yaml): array
+    {
+        return $yaml ? array_merge(self::CODE_PATTERNS, [self::YAML_QUOTED, self::YAML_PATTERN]) : self::CODE_PATTERNS;
     }
 
     private static function hide(mixed $value): mixed
