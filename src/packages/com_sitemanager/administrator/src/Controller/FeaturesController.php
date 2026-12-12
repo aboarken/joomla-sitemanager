@@ -69,7 +69,7 @@ class FeaturesController extends BaseController
                 ), static fn ($i) => $i !== '')), 0, self::MAX_ITEMS);
             }
 
-            $new[$key] = ['mode' => $mode, 'scope' => $scope];
+            $new[$key] = ['mode' => $mode, 'scope' => $scope, 'approval' => Features::clampApproval($key, (string) ($p['approval'] ?? ''))];
         }
 
         $this->apply($group, $new, (string) $this->input->post->get('password', '', 'raw'));
@@ -77,7 +77,7 @@ class FeaturesController extends BaseController
     }
 
     /**
-     * @param  array<string, array{mode: int, scope: ?list<string>}>  $new
+     * @param  array<string, array{mode: int, scope: ?list<string>, approval: string}>  $new
      */
     private function apply(int $group, array $new, string $password): bool
     {
@@ -105,6 +105,18 @@ class FeaturesController extends BaseController
                 && ($n['scope'] === null || array_diff($n['scope'], $old['scope']));
 
             if (Features::isCritical($key) && ($n['mode'] > $old['mode'] || ($n['mode'] > Features::OFF && $wider))) {
+                $raised[] = $key;
+            }
+
+            $oldApproval = $old['approval'] ?? Features::APPROVAL_DEFAULT;
+
+            if ($n['mode'] > Features::OFF && $n['approval'] !== $oldApproval) {
+                $diff[] = $key . ':approval_' . $n['approval'];
+            }
+
+            // Letting changes through without any approval also needs the password
+            if ($n['mode'] >= Features::WRITE && $n['approval'] === Features::APPROVAL_NONE
+                && ($oldApproval !== Features::APPROVAL_NONE || $old['mode'] < Features::WRITE)) {
                 $raised[] = $key;
             }
         }

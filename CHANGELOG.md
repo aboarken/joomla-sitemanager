@@ -3,6 +3,22 @@
 All notable changes to Site Manager are listed here. The format follows [Keep a Changelog](https://keepachangelog.com/)
 and the project uses [Semantic Versioning](https://semver.org/).
 
+## [0.6.0] - 2026-12-12
+
+### Added
+- **Choose which changes need approval, per user group and permission.** On the Permissions screen, each permission
+  on *Read and write* has an **Approval** choice:
+  - **Risky changes only** (default): Site Manager's built-in rules, as before, for example deleting a user or a
+    folder;
+  - **Every change**: every change of that permission waits for approval (or a confirmation code, as set in Options);
+  - **No approval**: changes go through straight away. Choosing it needs your password, like turning on a Critical
+    permission.
+
+  PHP files, Whole-site file access, Database, Console commands, Install and uninstall, and the Joomla core update
+  always need approval, and so do file changes that touch PHP files, `.htaccess`, `web.config` or paths outside the
+  usual folders: *No approval* is not offered there and is refused if stored by other means. A user in several groups
+  gets the strictest choice of the groups that give the permission. *Check a user* shows the approval that applies.
+
 ## [0.5.1] - 2026-12-12
 
 ### Security

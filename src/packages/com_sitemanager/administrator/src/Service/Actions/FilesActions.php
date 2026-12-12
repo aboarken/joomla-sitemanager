@@ -59,6 +59,7 @@ class FilesActions extends AbstractActions
                 'expected_sha256' => S::str('Only write when the current file still has this SHA-256 (from the read tool), to avoid overwriting someone else\'s change.'),
             ], ['path', 'content'], fn ($p, $c) => $this->files()->writeFile($c, (string) $p['path'], $this->via, FileService::decode((string) $p['content'], (string) ($p['encoding'] ?? 'utf8')), (bool) ($p['create_folders'] ?? true), $p['expected_sha256'] ?? null), [
                 'confirm' => fn ($p, $c) => $this->needsConfirm($c, (string) ($p['path'] ?? '')),
+                'confirmLocked' => true,
                 'destructive' => true,
                 'summary' => fn ($p, $c) => $this->summaryText('write', (string) $p['path'], $c, $p),
             ]),
@@ -67,30 +68,36 @@ class FilesActions extends AbstractActions
                 'overwrite' => S::bool('Replace an existing file at the new path (default false).'),
             ], ['path', 'to'], fn ($p, $c) => $this->files()->move($c, (string) $p['path'], (string) $p['to'], $this->via, false, (bool) ($p['overwrite'] ?? false)), [
                 'confirm' => fn ($p, $c) => $this->needsConfirm($c, (string) ($p['path'] ?? '')) || $this->needsConfirm($c, (string) ($p['to'] ?? '')),
+            'confirmLocked' => true,
             ]),
             $this->action($fp . '_copy', $f, true, 'POST', $b . 'file/copy', 'Copy a file.', $path + [
                 'to'        => S::str('Path of the copy, relative to the Joomla root.'),
                 'overwrite' => S::bool('Replace an existing file (default false).'),
             ], ['path', 'to'], fn ($p, $c) => $this->files()->copy($c, (string) $p['path'], (string) $p['to'], $this->via, false, (bool) ($p['overwrite'] ?? false)), [
                 'confirm' => fn ($p, $c) => $this->needsConfirm($c, (string) ($p['to'] ?? '')),
+            'confirmLocked' => true,
             ]),
             $this->action($fp . '_delete', $f, true, 'DELETE', $b . 'file', 'Delete a file (it is backed up first and can be restored).', $path, ['path'],
                 fn ($p, $c) => $this->files()->deleteFile($c, (string) $p['path'], $this->via), [
                     'confirm' => fn ($p, $c) => $this->needsConfirm($c, (string) ($p['path'] ?? '')),
+                'confirmLocked' => true,
                 ]),
             $this->action($dp . '_create', $f, true, 'POST', $b . 'folder', 'Create a folder.', $path, ['path'],
                 fn ($p, $c) => $this->files()->createFolder($c, (string) $p['path'], $this->via), [
                     'confirm' => fn ($p, $c) => $this->needsConfirm($c, (string) ($p['path'] ?? '')),
+                'confirmLocked' => true,
                 ]),
             $this->action($dp . '_move', $f, true, 'PATCH', $b . 'folder', 'Rename or move a folder.', $path + [
                 'to' => S::str('New path relative to the Joomla root.'),
             ], ['path', 'to'], fn ($p, $c) => $this->files()->move($c, (string) $p['path'], (string) $p['to'], $this->via, true), [
                 'confirm' => fn ($p, $c) => $this->needsConfirm($c, (string) ($p['path'] ?? '')) || $this->needsConfirm($c, (string) ($p['to'] ?? '')),
+            'confirmLocked' => true,
             ]),
             $this->action($dp . '_copy', $f, true, 'POST', $b . 'folder/copy', 'Copy a folder with everything inside.', $path + [
                 'to' => S::str('Path of the copy, relative to the Joomla root.'),
             ], ['path', 'to'], fn ($p, $c) => $this->files()->copy($c, (string) $p['path'], (string) $p['to'], $this->via, true), [
                 'confirm' => fn ($p, $c) => $this->needsConfirm($c, (string) ($p['to'] ?? '')),
+            'confirmLocked' => true,
             ]),
             $this->action($dp . '_delete', $f, true, 'DELETE', $b . 'folder', 'Delete a folder. Always needs two-step confirmation. Non-empty folders only when "recursive" is true and the settings allow deleting whole folders.', $path + [
                 'recursive' => S::bool('Delete the folder with everything inside (default false: empty folders only).'),
@@ -106,6 +113,7 @@ class FilesActions extends AbstractActions
                 'overwrite'  => S::bool('Replace existing files (default false).'),
             ], ['path'], fn ($p, $c) => $this->files()->unzip($c, $p['zip_path'] ?? null, $p['zip_base64'] ?? null, (string) $p['path'], $this->via, (bool) ($p['overwrite'] ?? false)), [
                 'confirm' => fn ($p, $c) => $this->needsConfirm($c, (string) ($p['path'] ?? '')),
+                'confirmLocked' => true,
                 'destructive' => true,
             ]),
             $this->action($fp . '_search', $f, false, 'GET', $b . 'search', 'Search for text inside the text files of a folder (at most 200 matches).', $path + [

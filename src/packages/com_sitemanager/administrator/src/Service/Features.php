@@ -23,6 +23,13 @@ final class Features
     public const READ  = 1;
     public const WRITE = 2;
 
+    /** Approval per user group and permission: the built-in rules, every change, or none */
+    public const APPROVAL_DEFAULT = 'default';
+    public const APPROVAL_ALWAYS  = 'always';
+    public const APPROVAL_NONE    = 'none';
+    /** Permissions whose changes always keep their approval, whatever is chosen: they can run code or replace Joomla */
+    public const APPROVAL_LOCKED  = ['php', 'wholesite', 'database', 'console', 'installer', 'coreupdate'];
+
     public const RISK_LOW      = 'low';
     public const RISK_MEDIUM   = 'medium';
     public const RISK_HIGH     = 'high';
@@ -139,6 +146,22 @@ final class Features
             'read_write', 'write', 'rw' => self::WRITE,
             'read_only', 'read', 'ro'   => self::READ,
             default                     => self::OFF,
+        };
+    }
+
+    /** Whether "no approval" may be chosen for a permission */
+    public static function approvalLocked(string $key): bool
+    {
+        return !self::exists($key) || self::isCritical($key) || \in_array($key, self::APPROVAL_LOCKED, true);
+    }
+
+    /** An approval setting as stored: unknown values, and "none" where it may not be chosen, become the default */
+    public static function clampApproval(string $key, string $approval): string
+    {
+        return match (true) {
+            $approval === self::APPROVAL_ALWAYS                                  => self::APPROVAL_ALWAYS,
+            $approval === self::APPROVAL_NONE && !self::approvalLocked($key)     => self::APPROVAL_NONE,
+            default                                                              => self::APPROVAL_DEFAULT,
         };
     }
 }

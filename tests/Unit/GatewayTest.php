@@ -345,6 +345,55 @@ final class GatewayTest extends TestCase
         self::assertSame(200, $this->call('database_get')->status);
     }
 
+    public function testApprovalCanBeChosenPerGroupAndPermission(): void
+    {
+        $setApproval = function (int $group, string $permission, string $approval): void {
+            $perms                           = $this->s->permissions()->forGroup($group);
+            $perms[$permission]['approval']  = $approval;
+            $this->s->permissions()->saveGroup($group, $perms);
+        };
+        $this->s->enable(['content' => Features::WRITE, 'database' => Features::WRITE], [6, 7]);
+        $ctx = static fn (array $groups) => TestServices::context($groups);
+
+        // Built-in rules: an ordinary change goes through, a built-in confirmation stays
+        self::assertSame(200, $this->call('content_set', ['value' => 'x'], $ctx([6]))->status);
+        self::assertSame(409, $this->call('content_drop', [], $ctx([6]))->status);
+
+        // Every change
+        $setApproval(6, 'content', Features::APPROVAL_ALWAYS);
+        self::assertSame(409, $this->call('content_set', ['value' => 'x'], $ctx([6]))->status);
+        // A read never needs it
+        self::assertSame(200, $this->call('content_get', [], $ctx([6]))->status);
+
+        // No approval: the built-in confirmation goes, one that guards something Critical stays
+        $setApproval(7, 'content', Features::APPROVAL_NONE);
+        self::assertSame(200, $this->call('content_drop', [], $ctx([7]))->status);
+        self::assertSame(409, $this->call('content_guarded', [], $ctx([7]))->status);
+
+        // In two groups, the strictest choice wins
+        self::assertSame(409, $this->call('content_set', ['value' => 'x'], $ctx([6, 7]))->status);
+        self::assertSame(Features::APPROVAL_ALWAYS, $this->s->permissions()->approval([6, 7], 'content'));
+
+        // A group that does not give the permission does not count
+        $setApproval(6, 'content', Features::APPROVAL_DEFAULT);
+        $perms = $this->s->permissions()->forGroup(6);
+        $perms['content'] = ['mode' => Features::OFF, 'scope' => null, 'approval' => Features::APPROVAL_ALWAYS];
+        $this->s->permissions()->saveGroup(6, $perms);
+        self::assertSame(Features::APPROVAL_NONE, $this->s->permissions()->approval([6, 7], 'content'));
+
+        // Critical permissions always need approval: "No approval" is not stored for them
+        $setApproval(7, 'database', Features::APPROVAL_NONE);
+        self::assertSame(Features::APPROVAL_DEFAULT, $this->s->permissions()->approval([7], 'database'));
+        self::assertSame(409, $this->call('database_set', ['value' => 'x'], $ctx([7]))->status);
+
+        foreach (['installer', 'coreupdate', 'php', 'wholesite', 'console'] as $locked) {
+            self::assertSame(Features::APPROVAL_DEFAULT, Features::clampApproval($locked, Features::APPROVAL_NONE), $locked);
+            self::assertSame(Features::APPROVAL_ALWAYS, Features::clampApproval($locked, Features::APPROVAL_ALWAYS), $locked);
+        }
+
+        self::assertSame(Features::APPROVAL_DEFAULT, Features::clampApproval('content', 'whatever'));
+    }
+
     public function testApprovalModeThroughGateway(): void
     {
         $s = TestServices::make(['confirm_mode' => 'approval'], [$this->fake]);
