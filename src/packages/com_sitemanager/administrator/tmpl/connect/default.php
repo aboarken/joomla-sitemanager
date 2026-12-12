@@ -204,7 +204,7 @@ $check = [AdminSupport::class, 'checkItem'];
 				<a class="btn btn-outline-primary" href="<?php echo Route::_('index.php?option=com_sitemanager&view=dashboard'); ?>">
 					<span class="icon-power-off" aria-hidden="true"></span> <?php echo Text::_('COM_SITEMANAGER_CONNECT_STEP2_MASTER'); ?>
 				</a>
-				<span class="badge bg-<?php echo $this->master ? 'warning text-dark' : 'secondary'; ?>"><?php echo Text::_($this->master ? 'COM_SITEMANAGER_DASH_MASTER_IS_ON' : 'COM_SITEMANAGER_DASH_MASTER_IS_OFF'); ?></span>
+				<span class="badge bg-<?php echo $this->master ? 'success' : 'secondary'; ?>"><?php echo Text::_($this->master ? 'COM_SITEMANAGER_DASH_MASTER_IS_ON' : 'COM_SITEMANAGER_DASH_MASTER_IS_OFF'); ?></span>
 			</div>
 		</div>
 	</section>

@@ -24,7 +24,7 @@ $token  = HTMLHelper::_('form.token');
 
 	<?php
 	$stats = [
-		['power-off', $d['master'] ? Text::_('COM_SITEMANAGER_DASH_MASTER_IS_ON') : Text::_('COM_SITEMANAGER_DASH_MASTER_IS_OFF'), Text::_('COM_SITEMANAGER_DASH_MASTER'), '#sm-master', $d['master'] ? 'text-warning' : ''],
+		['power-off', $d['master'] ? Text::_('COM_SITEMANAGER_DASH_MASTER_IS_ON') : Text::_('COM_SITEMANAGER_DASH_MASTER_IS_OFF'), Text::_('COM_SITEMANAGER_DASH_MASTER'), '#sm-master', $d['master'] ? 'text-success' : ''],
 		['users', (string) $d['people']['total'], Text::_('COM_SITEMANAGER_DASH_WHO'), '#sm-who', ''],
 		['clock', (string) \count($d['pending']), Text::_('COM_SITEMANAGER_DASH_PENDING'), Route::_('index.php?option=com_sitemanager&view=approvals'), $d['pending'] ? 'text-warning' : ''],
 		['list', $d['log'] ? AdminSupport::date($d['log'][0]->created) : '—', Text::_('COM_SITEMANAGER_DASH_LAST_ACTION'), Route::_('index.php?option=com_sitemanager&view=logs'), ''],
@@ -81,11 +81,11 @@ $token  = HTMLHelper::_('form.token');
 
 	<div class="row g-3">
 		<div class="col-lg-7">
-			<div id="sm-master" class="card h-100 sm-master <?php echo $d['master'] ? 'border-warning' : ''; ?>">
+			<div id="sm-master" class="card h-100 sm-master <?php echo $d['master'] ? 'border-success' : ''; ?>">
 				<div class="card-body">
 					<?php echo AdminSupport::cardTitle('power-off', Text::_('COM_SITEMANAGER_DASH_MASTER')); ?>
 					<?php if ($d['master']) : ?>
-						<p class="fs-5"><span class="badge bg-warning text-dark"><?php echo Text::_('COM_SITEMANAGER_DASH_MASTER_IS_ON'); ?></span>
+						<p class="fs-5"><span class="badge bg-success"><?php echo Text::_('COM_SITEMANAGER_DASH_MASTER_IS_ON'); ?></span>
 							<?php if ($d['until'] > 0) : ?>
 								<?php echo Text::sprintf('COM_SITEMANAGER_DASH_UNTIL', AdminSupport::date(gmdate('Y-m-d H:i:s', $d['until']))); ?>
 							<?php else : ?>
