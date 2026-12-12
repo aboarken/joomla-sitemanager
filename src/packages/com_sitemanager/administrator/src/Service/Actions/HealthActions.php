@@ -14,6 +14,7 @@ namespace Aboarken\Component\Sitemanager\Administrator\Service\Actions;
 use Aboarken\Component\Sitemanager\Administrator\Service\Context;
 use Aboarken\Component\Sitemanager\Administrator\Service\Schema as S;
 use Aboarken\Component\Sitemanager\Administrator\Service\Security\LockoutGuard;
+use Aboarken\Component\Sitemanager\Administrator\Service\Security\SecretMask;
 use Aboarken\Component\Sitemanager\Administrator\Service\Security\PathGuard;
 use Joomla\CMS\Factory;
 
@@ -307,6 +308,8 @@ final class HealthActions extends AbstractActions
 
         return array_map(static function ($l) use ($secrets) {
             $l = PathGuard::maskPaths(mb_substr($l, 0, 2000), JPATH_ROOT, \dirname(JPATH_ROOT));
+            // "password=...", "token: ...", Bearer headers and addresses with a password in them
+            $l = SecretMask::scrubLine($l);
 
             return $secrets ? str_replace($secrets, '[secret]', $l) : $l;
         }, $out);

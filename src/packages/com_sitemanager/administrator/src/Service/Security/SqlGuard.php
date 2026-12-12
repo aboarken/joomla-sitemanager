@@ -34,6 +34,9 @@ final class SqlGuard
         'DATABASE', 'SCHEMA', 'USER', 'ROLE', 'TABLESPACE', 'SERVER', 'EVENT', 'TRIGGER', 'PROCEDURE', 'FUNCTION',
         'CURRENT_USER', 'SESSION_USER', 'CURRENT_ROLE', 'SYSTEM_USER', 'CURRENT_CATALOG', 'INET_SERVER_ADDR',
         'INET_SERVER_PORT', 'VERSION_COMPILE_OS',
+        // Re-encoding a value would carry a secret past the masks of the response
+        'ENCODE', 'DECODE', 'TO_HEX', 'HEX', 'UNHEX', 'TO_BASE64', 'FROM_BASE64', 'COMPRESS', 'UNCOMPRESS', 'CONVERT_TO',
+        'CONVERT_FROM', 'AES_ENCRYPT', 'AES_DECRYPT', 'ENCRYPT', 'DES_ENCRYPT', 'DES_DECRYPT',
     ];
 
     /** Databases and schemas that are never readable. */

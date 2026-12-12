@@ -3,6 +3,43 @@
 All notable changes to Site Manager are listed here. The format follows [Keep a Changelog](https://keepachangelog.com/)
 and the project uses [Semantic Versioning](https://semver.org/).
 
+## [0.3.10] - 2026-12-12
+
+Passwords, keys and tokens are kept out of every response. Found and checked with marked secrets planted in every
+place a Joomla 6.2 test site keeps one (configuration, extension and module settings, mail templates, tasks, users,
+sessions, log files, PHP and JSON files), then read back through every tool as a user with every permission.
+
+### Security
+- **Global configuration:** every setting whose name says it is a secret is hidden, not only Joomla's own list.
+  Before, `smtp_oauth2_client_secret`, `smtp_oauth2_refresh_token` and settings added by others (a `..._key`, a
+  `...password`) were shown when `configuration.php` was read as a file, and some in *Site information* and
+  `config_get`.
+- **Copies of the configuration:** a file with a Joomla configuration in it is masked whatever it is called. Before,
+  `configuration.php.bak` or a copy saved as `.txt` showed the database password.
+- **Search:** `files_search` showed the matching lines of `configuration.php`, including the database password and
+  the site secret. Search results now go through the same masks as reading the file.
+- **Secrets by value:** the site's secrets are replaced by `[secret]` in every response and error message, also in
+  another letter case, backwards or as hexadecimal.
+- **Settings:** more names count as secrets (`pwd`, `passcode`, `salt`, `bearer`, `dsn`, `connection_string`,
+  `webhook…`, `authKey`, `pin`, `..._iv`). Before, those were shown in extension, module, menu item, template style
+  and task settings.
+- **Database:** settings were masked only in a column called `params`; `SELECT params AS p` showed them. JSON is now
+  masked in every column. Mail templates (their own SMTP password) and scheduled tasks (request keys) are no longer
+  read through the database permission. `HEX`, `ENCODE`, `TO_BASE64` and similar functions are refused.
+- **Log files:** the Joomla logs in *Health check*, and log files read as files, lose `password=…`, `token: …`,
+  Bearer and Basic headers, passwords in addresses and the arguments of stack traces. Log files are left out of zips.
+- **PHP, JSON and YAML files:** passwords and keys written into them are shown as `[secret]`. Saving the file puts
+  the real values back; a write that would destroy a hidden value is refused (`secrets_hidden`).
+- **Credential files** (`auth.json`, `.env`, `secrets.json`, service-account files, `wp-config.php`) are never read.
+- **Zips:** files that are masked when read alone are left out of zips made by Site Manager, and a zip that holds a
+  configuration, a credentials file or a database dump is not handed out.
+
+### Not covered
+- A secret Site Manager does not know (in an extension's own table, or in a file in a form the masks do not
+  recognise) is read like other content by a group with *Database*, *PHP files* or *Whole-site file access*.
+- With *Database*, a secret in a readable table can still be worked out a few characters at a time.
+- SECURITY.md has a new section, "What masking cannot promise".
+
 ## [0.3.9] - 2026-12-12
 
 ### Added

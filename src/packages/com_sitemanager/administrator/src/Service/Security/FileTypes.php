@@ -125,6 +125,18 @@ final class FileTypes
         }
     }
 
+    /**
+     * Files that exist to hold credentials (Composer's auth.json, Google service accounts, another system's
+     * configuration): never read, searched or zipped, whatever the permission.
+     */
+    public static function isCredentialsFile(string $name): bool
+    {
+        $base = strtolower(basename(str_replace('\\', '/', $name)));
+
+        return preg_match('/^(auth\.json|credentials?(\.[a-z0-9_-]+)?\.json|secrets?(\.[a-z0-9_-]+)?\.(json|ya?ml|php|txt)|client_secret.*\.json'
+            . '|service[-_]?account.*\.json|wp-config(-sample)?\.php|\.env(\..*)?|\.npmrc|\.netrc|\.my\.cnf|\.pgpass|id_(rsa|dsa|ecdsa|ed25519)(\.pub)?)$/', $base) === 1;
+    }
+
     public static function isNeverWritable(string $name): bool
     {
         return \in_array(strtolower(basename(str_replace('\\', '/', $name))), self::NEVER_WRITE_NAMES, true);

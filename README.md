@@ -168,6 +168,10 @@ Always on, cannot be turned off (details in [SECURITY.md](SECURITY.md)):
   *Web Services Login* (`core.login.api`) in the Global Configuration, *Use the Site Manager API and MCP server*
   (`core.api`, Joomla 6.2.1+) on the component, a group the *User - Joomla API Token* plugin allows, and the normal
   create / edit / delete / edit-state permissions for what they change.
+* **Secrets stay on the site.** Passwords, keys and tokens are replaced before a response leaves: in the Global
+  Configuration and its copies, in the settings of extensions, modules, menu items, template styles and tasks, in
+  log lines, in PHP, JSON and YAML files, in search results, zips and database results. The tables with logins and
+  keys are never read. What this cannot promise is in [SECURITY.md](SECURITY.md#what-masking-cannot-promise).
 * **The master switch closes Site Manager only.** Joomla's own Web Services API stays open to anyone who holds a
   valid Joomla API token. The Dashboard warns when a Super User has an active token; see
   [Give the AI assistant its own account](#give-the-ai-assistant-its-own-account).

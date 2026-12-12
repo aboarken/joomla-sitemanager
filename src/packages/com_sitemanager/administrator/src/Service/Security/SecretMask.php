@@ -26,7 +26,50 @@ final class SecretMask
     /** Keys whose content is never touched (page layouts, file and article text) */
     private const SKIP = ['content', 'diff', 'introtext', 'fulltext', 'articletext'];
 
-    private const PATTERN = '/(password|passwd|passphrase|pass$|secret|token|licen[sc]e|api_?key|private_?key|_key$|^key$|dlid|download_?id|credential|authori[sz]ation|_auth$|^auth$)/i';
+    private const PATTERN = '/(password|passwd|passphrase|passcode|(?<!by)pass$|pwd$|secret|token|bearer|licen[sc]e|credential|authori[sz]ation'
+        . '|salt$|^dsn$|_dsn$|connection_?string|webhook|dlid|download_?id'
+        . '|(api|auth|app|access|private|secret|consumer|client|encryption|encrypt|signing|master|server|hmac|crypt)_?key$'
+        . '|_key$|^key$|_auth$|^auth$|(^|_)pin$|(^|_)iv$)/i';
+
+    /** Settings of the Global Configuration (configuration.php) that are secrets whatever their name says */
+    public const CONFIG_KEYS = ['password', 'secret', 'smtppass', 'proxy_pass', 'redis_server_auth', 'session_redis_server_auth',
+        'memcached_server_auth', 'dbsslkey', 'smtp_oauth2_client_secret', 'smtp_oauth2_refresh_token', 'ftp_pass'];
+
+    /**
+     * A property of configuration.php that holds a secret: the known ones, and any whose name says so.
+     */
+    public static function isSecretConfigKey(string $key): bool
+    {
+        return \in_array(strtolower($key), self::CONFIG_KEYS, true) || self::isSecretKey($key);
+    }
+
+    /**
+     * Take the secrets out of a line of a log file: "password=...", "token: ...", Bearer and Basic headers, and the
+     * user and password inside an address.
+     */
+    public static function scrubLine(string $line): string
+    {
+        $line = (string) preg_replace('~([a-z][a-z0-9+.-]*://)[^\s/:@]+:[^\s/@]+@~i', '$1[secret]@', $line);
+        // The arguments of a stack trace ("#0 file.php(12): connect('host', 'user', 'password')") can be anything
+        $line = (string) preg_replace_callback(
+            '/(#\d+\s[^\n]*?\):\s*[\w\\\\:>{}-]+\()([^\n]*?)(\)(?=\s*(?:#\d+\s|$)))/',
+            static fn ($m) => $m[1] . preg_replace('/\'(?:[^\'\\\\]|\\\\.)*\'|"(?:[^"\\\\]|\\\\.)*"/', "'...'", $m[2]) . $m[3],
+            $line
+        );
+        // The same when the trace has no file part ("#0 connect('host', 'user', 'password')")
+        $line = (string) preg_replace_callback(
+            '/(#\d+\s+[\w\\\\:>{}-]+\()([^\n]*?)(\)(?=\s*(?:#\d+\s|$)))/',
+            static fn ($m) => $m[1] . preg_replace('/\'(?:[^\'\\\\]|\\\\.)*\'|"(?:[^"\\\\]|\\\\.)*"/', "'...'", $m[2]) . $m[3],
+            $line
+        );
+        $line = (string) preg_replace('/\b(Bearer|Basic)\s+[A-Za-z0-9._~+\/=-]{8,}/i', '$1 [secret]', $line);
+
+        return (string) preg_replace(
+            '/\b((?:[a-z0-9_]*(?:password|passwd|passphrase|passcode|secret|token|api[_-]?key|auth[_-]?key|private[_-]?key|credential)[a-z0-9_]*|pwd|pass|authorization|key))(["\']?\s*(?:=>|=|:)\s*)("[^"]*"|\'[^\']*\'|[^\s,;)\]}]+)/i',
+            '$1$2[secret]',
+            $line
+        );
+    }
 
     public static function isSecretKey(string $key): bool
     {
@@ -100,6 +143,78 @@ final class SecretMask
         }
 
         return $changes;
+    }
+
+    /**
+     * Ways a password or key is written into code and data files; in each, group "k" is the name and "v" the value.
+     * Only quoted values of six or more characters without spaces count: that is what keys and passwords look like,
+     * and it leaves sentences and labels alone.
+     */
+    private const CODE_PATTERNS = [
+        // $apiSecret = '...';  public $password = "...";  const API_KEY = '...';
+        '/(?<pre>(?<![\w$\'"])\$?(?<k>[A-Za-z_]\w*)\s*(?<![=!<>])=(?![=>])\s*)(?<q>[\'"])(?<v>[^\'"\s]{6,})\k<q>/',
+        // 'password' => '...'
+        '/(?<pre>[\'"](?<k>[\w.-]+)[\'"]\s*=>\s*)(?<q>[\'"])(?<v>[^\'"\s]{6,})\k<q>/',
+        // define('DB_PASSWORD', '...')
+        '/(?<pre>\bdefine\s*\(\s*[\'"](?<k>\w+)[\'"]\s*,\s*)(?<q>[\'"])(?<v>[^\'"\s]{6,})\k<q>/i',
+        // $settings['api_key'] = '...'
+        '/(?<pre>\[\s*[\'"](?<k>[\w.-]+)[\'"]\s*\]\s*(?<![=!<>])=(?![=>])\s*)(?<q>[\'"])(?<v>[^\'"\s]{6,})\k<q>/',
+        // "api_key": "..."
+        '/(?<pre>[\'"](?<k>[\w.-]+)[\'"]\s*:\s*)(?<q>[\'"])(?<v>[^\'"\s]{6,})\k<q>/',
+    ];
+
+    public const CODE_MASK = '[secret]';
+
+    /**
+     * Hide the passwords and keys written into a PHP, JSON or YAML file.
+     */
+    public static function maskCode(string $text): string
+    {
+        foreach (self::CODE_PATTERNS as $pattern) {
+            $text = preg_replace_callback(
+                $pattern,
+                static fn ($m) => self::isSecretKey($m['k']) ? $m['pre'] . $m['q'] . self::CODE_MASK . $m['q'] : $m[0],
+                $text
+            ) ?? $text;
+        }
+
+        return $text;
+    }
+
+    /**
+     * Put the hidden values of maskCode() back into a file that is being saved: each "[secret]" takes the value the
+     * same name had, in the same order, in the stored file.
+     */
+    public static function restoreCode(string $new, string $stored): string
+    {
+        foreach (self::CODE_PATTERNS as $pattern) {
+            $originals = [];
+
+            if (preg_match_all($pattern, $stored, $all, PREG_SET_ORDER)) {
+                foreach ($all as $m) {
+                    if (self::isSecretKey($m['k'])) {
+                        $originals[$m['k']][] = $m['v'];
+                    }
+                }
+            }
+
+            $seen = [];
+            $new  = preg_replace_callback($pattern, static function ($m) use (&$seen, $originals) {
+                if (!self::isSecretKey($m['k'])) {
+                    return $m[0];
+                }
+
+                $n = $seen[$m['k']] = ($seen[$m['k']] ?? -1) + 1;
+
+                if ($m['v'] !== self::CODE_MASK || !isset($originals[$m['k']][$n])) {
+                    return $m[0];
+                }
+
+                return $m['pre'] . $m['q'] . $originals[$m['k']][$n] . $m['q'];
+            }, $new) ?? $new;
+        }
+
+        return $new;
     }
 
     private static function hide(mixed $value): mixed

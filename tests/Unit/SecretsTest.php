@@ -1,0 +1,307 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Aboarken\Component\Sitemanager\Tests\Unit;
+
+use Aboarken\Component\Sitemanager\Administrator\Service\Actions\DatabaseActions;
+use Aboarken\Component\Sitemanager\Administrator\Service\ApiException;
+use Aboarken\Component\Sitemanager\Administrator\Service\Context;
+use Aboarken\Component\Sitemanager\Administrator\Service\Features;
+use Aboarken\Component\Sitemanager\Administrator\Service\FileService;
+use Aboarken\Component\Sitemanager\Administrator\Service\Security\FileTypes;
+use Aboarken\Component\Sitemanager\Administrator\Service\Security\SecretMask;
+use Aboarken\Component\Sitemanager\Administrator\Service\Security\SecretValues;
+use Aboarken\Component\Sitemanager\Administrator\Service\Security\SqlGuard;
+use Aboarken\Component\Sitemanager\Tests\Support\Fs;
+use Aboarken\Component\Sitemanager\Tests\Support\TestServices;
+use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\TestCase;
+
+/**
+ * Passwords, keys and tokens never leave the site: not by name, not by value, not through a copy, a search, a zip,
+ * a log or a database query.
+ */
+final class SecretsTest extends TestCase
+{
+    private string $root;
+
+    private TestServices $s;
+
+    private FileService $fs;
+
+    private Context $ctx;
+
+    protected function setUp(): void
+    {
+        $this->root = Fs::tempDir('secrets') . '/site';
+        mkdir($this->root . '/images', 0777, true);
+        mkdir($this->root . '/tmp');
+        mkdir($this->root . '/libraries');
+        mkdir($this->root . '/administrator/logs', 0777, true);
+        mkdir($this->root . '/administrator/language/en-GB', 0777, true);
+        mkdir($this->root . '/administrator/manifests/packages', 0777, true);
+        file_put_contents($this->root . '/configuration.php', "<?php\nclass JConfig {\n\tpublic \$sitename = 'My Site';\n\tpublic \$password = 'dbPassw0rd-123';\n"
+            . "\tpublic \$secret = 'siteSecret4567';\n\tpublic \$smtppass = 'mailPassw0rd!';\n\tpublic \$smtp_oauth2_client_secret = 'oauthClient99';\n"
+            . "\tpublic \$custom_api_key = 'customKey-abcdef';\n\tpublic \$log_path = '" . $this->root . "/administrator/logs';\n}\n");
+        file_put_contents($this->root . '/administrator/language/en-GB/com_sitemanager.ini', "A=\"b\"\n");
+        file_put_contents($this->root . '/administrator/manifests/packages/pkg_sitemanager.xml', '<extension/>');
+
+        $this->s = TestServices::make([], [], $this->root);
+        $db      = $this->s->db();
+        $db->setQuery('CREATE TABLE jos_extensions (extension_id INTEGER PRIMARY KEY, name TEXT, type TEXT, element TEXT, client_id INT, params TEXT)')->execute();
+        $db->setQuery('CREATE TABLE jos_template_styles (id INTEGER PRIMARY KEY, template TEXT, client_id INT, home TEXT, params TEXT)')->execute();
+        $db->setQuery('CREATE TABLE jos_modules (id INTEGER PRIMARY KEY, params TEXT)')->execute();
+        $db->setQuery("INSERT INTO jos_extensions VALUES (1,'cassiopeia','template','cassiopeia',0,'{}')")->execute();
+        $db->setQuery("INSERT INTO jos_extensions VALUES (2,'ldap','plugin','ldap',0," . $db->quote('{"host":"ldap.example.com","ldap_password":"ldapPassw0rd-77","smtp":{"pwd":"nestedPwd-8888"}}') . ')')->execute();
+        $db->setQuery("INSERT INTO jos_template_styles VALUES (1,'cassiopeia',0,'1','{}')")->execute();
+        $db->setQuery('INSERT INTO jos_modules VALUES (1,' . $db->quote('{"api_key":"moduleKey-555555","layout":"default"}') . ')')->execute();
+
+        $this->fs  = $this->s->files();
+        $this->ctx = TestServices::context();
+        $this->s->enable(['files' => Features::WRITE, 'wholesite' => Features::WRITE, 'php' => Features::WRITE, 'templates' => Features::OFF]);
+    }
+
+    private function refused(callable $fn, string $code): void
+    {
+        try {
+            $fn();
+        } catch (ApiException $e) {
+            self::assertSame($code, $e->errorCode, $e->getMessage());
+
+            return;
+        }
+
+        self::fail('Expected a refusal with code ' . $code);
+    }
+
+    // ------------------------------------------------------------------ by name
+
+    #[DataProvider('names')]
+    public function testSecretNames(string $name, bool $secret): void
+    {
+        self::assertSame($secret, SecretMask::isSecretKey($name), $name);
+    }
+
+    public static function names(): array
+    {
+        $out = [];
+
+        foreach (['password', 'smtppass', 'pwd', 'smtp_pwd', 'salt', 'authKey', 'apikey', 'api_key', 'bearer', 'dsn', 'connection_string',
+            'webhook_url', 'passcode', 'pin', 'encryption_iv', 'client_secret', 'access_token', 'private_key', 'licence', 'downloadid'] as $n) {
+            $out[$n] = [$n, true];
+        }
+
+        foreach (['metakey', 'sitename', 'smtpauth', 'layout', 'spinner', 'shipping', 'keywords', 'show_title', 'captcha', 'smtpsecure',
+            'author', 'bypass', 'username', 'host'] as $n) {
+            $out[$n] = [$n, false];
+        }
+
+        return $out;
+    }
+
+    public function testConfigurationSecretsByName(): void
+    {
+        $masked = FileService::maskConfiguration((string) file_get_contents($this->root . '/configuration.php'));
+
+        foreach (['dbPassw0rd-123', 'siteSecret4567', 'mailPassw0rd!', 'oauthClient99', 'customKey-abcdef'] as $secret) {
+            self::assertStringNotContainsString($secret, $masked);
+        }
+
+        self::assertStringContainsString("\$sitename = 'My Site'", $masked);
+        self::assertStringContainsString("\$custom_api_key = 'set'", $masked);
+    }
+
+    public function testLogLinesAreScrubbed(): void
+    {
+        $line = SecretMask::scrubLine("ERROR login failed password=abc123 token: ZZZ9 user=bob Authorization: Bearer abcdefghijk mysql://u:pw@host/db");
+        self::assertSame('ERROR login failed password=[secret] token: [secret] user=bob Authorization: [secret] [secret] mysql://[secret]@host/db', $line);
+
+        $trace = SecretMask::scrubLine("#0 /site/Db.php(42): PDO->__construct('mysql:host=x', 'root', 'hunter2pass', Array) #1 /site/y.php(3): Foo::bar(\"a b\", 3)");
+        self::assertStringNotContainsString('hunter2pass', $trace);
+        self::assertStringContainsString('Foo::bar(', $trace);
+
+        $plain = '2026-12-12 INFO User admin saved article 12 (title: Hello world)';
+        self::assertSame($plain, SecretMask::scrubLine($plain));
+    }
+
+    public function testSecretsInCodeAreHiddenAndPutBackOnSave(): void
+    {
+        $php = "<?php\n\$apiSecret = 'live_abcdef';\n\$config = ['db_password' => 's3cr3tvalue', 'title' => 'Hello world'];\ndefine('SMTP_PASS', 'mailpass99');\n"
+            . "\$this->token = 'tok_live_1234';\n\$settings['api_key'] = 'k_12345678';\nif (\$password == 'comparison') {}\n\$label = 'Password field';\n";
+        $masked = SecretMask::maskCode($php);
+
+        foreach (['live_abcdef', 's3cr3tvalue', 'mailpass99', 'tok_live_1234', 'k_12345678'] as $secret) {
+            self::assertStringNotContainsString($secret, $masked);
+        }
+
+        // Comparisons, labels and other settings stay readable
+        self::assertStringContainsString("== 'comparison'", $masked);
+        self::assertStringContainsString("'Password field'", $masked);
+        self::assertStringContainsString("'title' => 'Hello world'", $masked);
+
+        // Saving the masked file with a change elsewhere keeps the real values
+        self::assertSame(str_replace('Hello world', 'Hello there', $php), SecretMask::restoreCode(str_replace('Hello world', 'Hello there', $masked), $php));
+
+        $json = SecretMask::maskCode('{"api_key": "abcdef123456", "name": "visible-name", "smtp": {"password": "p4ssw0rd!"}}');
+        self::assertSame('{"api_key": "[secret]", "name": "visible-name", "smtp": {"password": "[secret]"}}', $json);
+    }
+
+    // ------------------------------------------------------------------ by value
+
+    public function testKnownValuesAreReplacedHoweverTheyAreWritten(): void
+    {
+        $values = SecretValues::of(['dbPassw0rd-123', 'short', 'disabled']);
+
+        self::assertSame(['dbPassw0rd-123'], $values->values(), 'short values and plain settings are not secrets');
+        self::assertSame('x [secret] y', $values->redactText('x dbPassw0rd-123 y'));
+        self::assertSame('[secret]', $values->redactText('DBPASSW0RD-123'), 'another letter case');
+        self::assertSame('[secret]', $values->redactText(strrev('dbPassw0rd-123')), 'backwards');
+        self::assertSame('[secret]', $values->redactText(bin2hex('dbPassw0rd-123')), 'hexadecimal');
+        self::assertSame(['a' => ['b' => 'is [secret]'], 'n' => 5], $values->redact(['a' => ['b' => 'is dbPassw0rd-123'], 'n' => 5]));
+        self::assertTrue($values->contains('...dbPassw0rd-123...'));
+        self::assertFalse($values->contains('nothing here'));
+    }
+
+    public function testTheSitesSecretsAreCollected(): void
+    {
+        $values = $this->s->secretValues()->values();
+
+        foreach (['dbPassw0rd-123', 'siteSecret4567', 'mailPassw0rd!', 'oauthClient99', 'customKey-abcdef', 'ldapPassw0rd-77', 'nestedPwd-8888', 'moduleKey-555555'] as $secret) {
+            self::assertContains($secret, $values);
+        }
+
+        // Plain words, names and numbers under a secret-looking name are left to the masks by name
+        $likely = (new \ReflectionMethod(SecretValues::class, 'looksRandom'));
+
+        foreach (['ordering' => false, 'cassiopeia_extended' => false, '12345678' => false, 'Some Sentence here' => false, 'k_12345678' => true, 'p@ssword!' => true] as $value => $random) {
+            self::assertSame($random, $likely->invoke(null, (string) $value), (string) $value);
+        }
+
+        self::assertNotContains('ldap.example.com', $values);
+        self::assertNotContains('My Site', $values);
+    }
+
+    // ------------------------------------------------------------------ files
+
+    public function testACopyOfTheConfigurationIsMaskedToo(): void
+    {
+        copy($this->root . '/configuration.php', $this->root . '/configuration.bak.txt');
+        copy($this->root . '/configuration.php', $this->root . '/libraries/old-config.php');
+
+        foreach (['configuration.bak.txt', 'libraries/old-config.php'] as $path) {
+            $read = $this->fs->readFile($this->ctx, $path, 'files');
+            self::assertStringNotContainsString('dbPassw0rd-123', $read['content'], $path);
+            self::assertStringContainsString("\$password = 'set'", $read['content'], $path);
+            self::assertTrue($read['secrets_hidden']);
+
+            // As base64 the content is masked before it is encoded
+            $raw = (string) base64_decode($this->fs->readFile($this->ctx, $path, 'files', 'base64')['content']);
+            self::assertStringNotContainsString('dbPassw0rd-123', $raw, $path);
+        }
+    }
+
+    public function testASearchDoesNotShowWhatAReadHides(): void
+    {
+        copy($this->root . '/configuration.php', $this->root . '/configuration.bak.txt');
+        file_put_contents($this->root . '/libraries/conf.php', "<?php\n\$apiSecret = 'live_abcdef';\n");
+        file_put_contents($this->root . '/images/note.txt', "the database password is dbPassw0rd-123\n");
+
+        foreach (['dbPassw0rd-123', 'live_abcdef', 'siteSecret4567'] as $needle) {
+            self::assertSame([], $this->fs->search($this->ctx, '', $needle, 'files')['matches'], $needle);
+        }
+
+        $hits = json_encode($this->fs->search($this->ctx, '', 'password', 'files')['matches']);
+        self::assertStringNotContainsString('dbPassw0rd-123', (string) $hits);
+        self::assertStringContainsString('[secret]', (string) $hits);
+    }
+
+    public function testLogFilesAreScrubbedAndLeftOutOfZips(): void
+    {
+        file_put_contents($this->root . '/administrator/logs/error.php', "#\n#<?php die('Forbidden.'); ?>\n2026-12-12 ERROR login failed password=unknownPass1 for bob\n");
+
+        $read = $this->fs->readFile($this->ctx, 'administrator/logs/error.php', 'files')['content'];
+        self::assertStringNotContainsString('unknownPass1', $read);
+        self::assertStringContainsString('password=[secret]', $read);
+
+        $zip = new \ZipArchive();
+        $zip->open($this->fs->zipFolder($this->ctx, 'administrator/logs', 'files')->file);
+        self::assertFalse($zip->locateName('error.php'));
+    }
+
+    public function testCredentialFilesAreNeverRead(): void
+    {
+        file_put_contents($this->root . '/libraries/auth.json', '{"http-basic": {}}');
+        file_put_contents($this->root . '/libraries/composer.json', '{"name": "x/y"}');
+
+        self::assertTrue(FileTypes::isCredentialsFile('administrator/secrets.json'));
+        self::assertTrue(FileTypes::isCredentialsFile('.env.local'));
+        self::assertFalse(FileTypes::isCredentialsFile('composer.json'));
+        $this->refused(fn () => $this->fs->readFile($this->ctx, 'libraries/auth.json', 'files'), 'credentials_file');
+        self::assertSame('{"name": "x/y"}', $this->fs->readFile($this->ctx, 'libraries/composer.json', 'files')['content']);
+    }
+
+    public function testAZipWithAConfigurationInsideIsNotHandedOut(): void
+    {
+        $zip = new \ZipArchive();
+        $zip->open($this->root . '/images/backup.zip', \ZipArchive::CREATE);
+        $zip->addFromString('site/configuration.php', (string) file_get_contents($this->root . '/configuration.php'));
+        $zip->close();
+
+        $zip = new \ZipArchive();
+        $zip->open($this->root . '/images/photos.zip', \ZipArchive::CREATE);
+        $zip->addFromString('readme.txt', 'holiday photos');
+        $zip->close();
+
+        $this->refused(fn () => $this->fs->readFile($this->ctx, 'images/backup.zip', 'files'), 'protected_archive');
+        self::assertSame('base64', $this->fs->readFile($this->ctx, 'images/photos.zip', 'files')['encoding']);
+    }
+
+    public function testAMaskedFileKeepsItsSecretsWhenItIsSaved(): void
+    {
+        $file = $this->root . '/libraries/conf.php';
+        file_put_contents($file, "<?php\n\$apiSecret = 'live_abcdef';\n\$title = 'Old';\n");
+
+        $shown = $this->fs->readFile($this->ctx, 'libraries/conf.php', 'php')['content'];
+        self::assertStringContainsString("\$apiSecret = '[secret]'", $shown);
+
+        $this->fs->writeFile($this->ctx, 'libraries/conf.php', 'php', str_replace('Old', 'New', $shown));
+        self::assertSame("<?php\n\$apiSecret = 'live_abcdef';\n\$title = 'New';\n", file_get_contents($file));
+
+        // A hidden value that cannot be put back stops the write
+        file_put_contents($this->root . '/images/note.txt', "the database password is dbPassw0rd-123\n");
+        $shown = $this->fs->readFile($this->ctx, 'images/note.txt', 'files')['content'];
+        $this->refused(fn () => $this->fs->writeFile($this->ctx, 'images/note.txt', 'files', $shown . "more\n"), 'secrets_hidden');
+        self::assertStringContainsString('dbPassw0rd-123', (string) file_get_contents($this->root . '/images/note.txt'));
+    }
+
+    // ------------------------------------------------------------------ database
+
+    public function testSettingsAreMaskedInAnyColumnOfAQueryResult(): void
+    {
+        $row = DatabaseActions::cleanRow(['p' => '{"api_key":"moduleKey-555555","layout":"default"}', 'title' => 'Plain text']);
+
+        self::assertSame('{"api_key":"********","layout":"default"}', $row['p']);
+        self::assertSame('Plain text', $row['title']);
+    }
+
+    public function testMailTemplatesAndTasksAreNotReadThroughTheDatabase(): void
+    {
+        self::assertContains('mail_templates', DatabaseActions::NO_READ);
+        self::assertContains('scheduler_tasks', DatabaseActions::NO_READ);
+    }
+
+    public function testEncodingFunctionsAreRefused(): void
+    {
+        $guard = new SqlGuard('joomla', 'jos_', ['jos_modules'], ['public']);
+
+        foreach (["SELECT encode(params::bytea, 'hex') FROM #__modules", 'SELECT HEX(params) FROM #__modules', 'SELECT TO_BASE64(params) FROM #__modules'] as $sql) {
+            try {
+                $guard->analyse($sql, false);
+                self::fail('Not refused: ' . $sql);
+            } catch (ApiException $e) {
+                self::assertSame('sql_rejected', $e->errorCode);
+            }
+        }
+    }
+}

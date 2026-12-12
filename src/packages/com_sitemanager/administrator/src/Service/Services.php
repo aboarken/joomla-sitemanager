@@ -159,6 +159,14 @@ class Services
         return $this->once('files', fn () => new FileService($this, $this->root));
     }
 
+    /**
+     * The secrets of this site by value, taken out of every response (see SecretValues).
+     */
+    public function secretValues(): Security\SecretValues
+    {
+        return $this->once('secretValues', fn () => new Security\SecretValues($this->root, $this->db));
+    }
+
     public function gateway(): Gateway
     {
         return $this->once('gateway', fn () => new Gateway($this));
