@@ -53,7 +53,7 @@ class HtmlView extends SitemanagerView
         $this->site    = preg_replace('/[^a-z0-9-]+/', '-', strtolower((string) Factory::getApplication()->get('sitename', 'site'))) ?: 'site';
 
         try {
-            $this->assistant = (new AssistantAccount($this->services->db()))->status();
+            $this->assistant = (new AssistantAccount($this->services->db(), $this->services->state()))->status();
         } catch (\Throwable) {
             $this->assistant = [];
         }

@@ -3,6 +3,28 @@
 All notable changes to Site Manager are listed here. The format follows [Keep a Changelog](https://keepachangelog.com/)
 and the project uses [Semantic Versioning](https://semver.org/).
 
+## [0.5.1] - 2026-12-12
+
+### Security
+Fixes from an independent security review of 0.5.0.
+- **The setup button no longer takes over a group or user it did not make.** Site Manager now remembers the group
+  and user it set up. An "AI Assistant" group that it did not set up, or that has other members or groups under it,
+  is refused and left as it is. A user "ai" it did not set up (including one made by 0.5.0) gets a new random
+  password and a new token when the setup runs, so a password or token someone else knew stops working.
+- **The assistant's account signs in with its token only.** The setup denies the "AI Assistant" group Joomla's
+  administrator and site login (Manager allows the administrator login). The Connect checklist shows it.
+- **The assistant cannot make itself another way in.** With Users on Read and write it may no longer:
+  - put anyone into a user group that can sign in to the Joomla administrator;
+  - change the email address, username or password of an account that can sign in to the administrator, or of
+    its own account (a new address followed by "Forgot password" would hand it that account).
+  Names, blocking and other fields stay as they were.
+- **The extra Joomla rights of 0.5.0 last only while Site Manager handles the request.** They are taken away again
+  straight after, also for Joomla's session user, and a scheduled task run through Site Manager runs without them.
+
+### Upgrading
+- Accounts set up with 0.5.0: open **Site Manager › Connect** and click **Complete the setup**. The user "ai" gets a
+  new token: put it into your AI app.
+
 ## [0.5.0] - 2026-12-12
 
 ### Changed

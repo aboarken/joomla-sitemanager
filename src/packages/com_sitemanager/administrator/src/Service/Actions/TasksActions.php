@@ -11,6 +11,7 @@ declare(strict_types=1);
 namespace Aboarken\Component\Sitemanager\Administrator\Service\Actions;
 
 \defined('_JEXEC') or die;
+use Aboarken\Component\Sitemanager\Administrator\Service\ApiUser;
 use Aboarken\Component\Sitemanager\Administrator\Service\ApiException;
 use Aboarken\Component\Sitemanager\Administrator\Service\Context;
 use Aboarken\Component\Sitemanager\Administrator\Service\Features;
@@ -172,7 +173,8 @@ final class TasksActions extends AbstractActions
         $this->model('com_scheduler', 'Tasks');
 
         try {
-            $result = (new Scheduler())->runTask(['id' => $id, 'allowDisabled' => $allowDisabled, 'allowConcurrent' => false]);
+            // The task's routine is code Site Manager does not control: it runs with Joomla's own rights only
+            $result = ApiUser::withoutExtraRights(static fn () => (new Scheduler())->runTask(['id' => $id, 'allowDisabled' => $allowDisabled, 'allowConcurrent' => false]));
         } catch (\Throwable $e) {
             throw new ApiException(422, 'task_failed', Lang::t('COM_SITEMANAGER_ERR_TASK_FAILED'), [], $e);
         }

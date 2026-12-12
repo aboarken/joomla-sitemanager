@@ -77,7 +77,7 @@ class SitemanagerController extends BaseController
             }
         }
 
-        $this->send($services->gateway()->run($action, $params, $ctx));
+        $this->send($this->withSiteManagerRights($ctx, fn () => $services->gateway()->run($action, $params, $ctx)));
     }
 
     /**
@@ -130,7 +130,7 @@ class SitemanagerController extends BaseController
             return;
         }
 
-        $result = $services->mcp()->handle($raw, $ctx);
+        $result = $this->withSiteManagerRights($ctx, fn () => $services->mcp()->handle($raw, $ctx));
 
         if ($result['body'] === null) {
             $this->sendJson(202, null);
@@ -164,13 +164,6 @@ class SitemanagerController extends BaseController
         $groups = array_values(array_map('intval', $user ? $user->getAuthorisedGroups() : []));
         $client = RequestInfo::clientIp($_SERVER, $this->behindProxy());
 
-        // While Site Manager handles this request, its permissions stand in for Joomla's rights to create, edit,
-        // publish and delete (see JoomlaRights): nothing is stored in Joomla's permissions
-        if ($user && $user->id && $groups) {
-            $permissions = Services::joomla()->permissions();
-            $this->app->loadIdentity(ApiUser::from($user, static fn (string $action, ?string $asset): bool => JoomlaRights::allows($permissions, $groups, $action, $asset)));
-        }
-
         return new Context(
             userId: (int) ($user->id ?? 0),
             username: (string) ($user->username ?? ''),
@@ -181,6 +174,43 @@ class SitemanagerController extends BaseController
             https: RequestInfo::isHttps($_SERVER, $this->behindProxy()),
             forwarded: $client['forwarded']
         );
+    }
+
+    /**
+     * Run Site Manager's handling of the request with its permissions standing in for Joomla's rights to create,
+     * edit, publish and delete (see JoomlaRights), then put Joomla's own user back: nothing is stored in Joomla's
+     * permissions, and code that runs after (other plugins, the response) sees only Joomla's own rights.
+     *
+     * @template T
+     * @param  \Closure(): T  $handle
+     *
+     * @return T
+     */
+    private function withSiteManagerRights(Context $ctx, \Closure $handle): mixed
+    {
+        $user = $this->app->getIdentity();
+
+        if (!$user || !$user->id || !$ctx->groups || $user instanceof ApiUser) {
+            return $handle();
+        }
+
+        $permissions = Services::joomla()->permissions();
+        $groups      = $ctx->groups;
+        $api         = ApiUser::from($user, static fn (string $action, ?string $asset): bool => JoomlaRights::allows($permissions, $groups, $action, $asset));
+        $session     = $this->app->getSession();
+        // The deprecated Factory::getUser() reads the user from the session: the same user for both ways in.
+        // The API's session lives in memory only (it is never stored), and the user is put back below.
+        $stored      = $session->get('user');
+
+        $this->app->loadIdentity($api);
+        $session->set('user', $api);
+
+        try {
+            return $handle();
+        } finally {
+            $this->app->loadIdentity($user);
+            $session->set('user', $stored);
+        }
     }
 
     private function token(): string

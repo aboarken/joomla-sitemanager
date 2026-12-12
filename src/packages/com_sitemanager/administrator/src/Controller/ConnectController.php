@@ -57,11 +57,11 @@ class ConnectController extends BaseController
             return;
         }
 
-        $account = new AssistantAccount(AdminSupport::services()->db());
+        $account = new AssistantAccount(AdminSupport::services()->db(), AdminSupport::services()->state());
         $before  = $account->status();
         // When everything is in place the button asks for a new token; otherwise it completes what is missing and
         // keeps a token that works
-        $ready   = $before['group'] && $before['user'] && $before['login'] && $before['plugin'] && $before['api'] && $before['token'] && $before['plugins_on'];
+        $ready   = $before['group'] && $before['user'] && $before['login'] && $before['plugin'] && $before['api'] && $before['token'] && $before['plugins_on'] && $before['no_login'];
 
         try {
             $done = $account->setUp((string) $this->app->get('secret'), (bool) $ready);
@@ -80,6 +80,6 @@ class ConnectController extends BaseController
 
         AdminSupport::log('assistant_setup', 'group #' . $done['group'] . ', user #' . $done['user'] . ($done['created'] ? ' (created: ' . implode(', ', $done['created']) . ')' : '')
             . ($done['token'] !== null ? ', new API token' : ', token kept'));
-        $this->setMessage(Text::_($done['token'] === null ? 'COM_SITEMANAGER_ASSISTANT_DONE_COMPLETED' : ($ready ? 'COM_SITEMANAGER_ASSISTANT_DONE_TOKEN' : 'COM_SITEMANAGER_ASSISTANT_DONE')));
+        $this->setMessage(Text::_($done['token'] === null ? 'COM_SITEMANAGER_ASSISTANT_DONE_COMPLETED' : ($ready || $before['adopt'] ? 'COM_SITEMANAGER_ASSISTANT_DONE_TOKEN' : 'COM_SITEMANAGER_ASSISTANT_DONE')));
     }
 }
