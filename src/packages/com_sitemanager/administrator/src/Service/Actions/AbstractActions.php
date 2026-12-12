@@ -354,6 +354,23 @@ abstract class AbstractActions implements ActionProviderInterface
             throw new ApiException(500, 'form_error', $this->modelError($model));
         }
 
+        // Fields Joomla locks for this user (publishing dates, state, featured without the "Edit State" right) are
+        // not sent back with their stored values: Joomla refuses a locked field that carries a value, and keeps the
+        // stored one when it is left out. A locked field the caller asked to change is refused here, with the reason:
+        // Joomla itself would drop the change without a word.
+        foreach (array_keys($data) as $field) {
+            if (!\is_string($field) || !$form->getField($field)
+                || !\in_array(strtolower((string) $form->getFieldAttribute($field, 'disabled', '')), ['true', '1', 'disabled'], true)) {
+                continue;
+            }
+
+            if (\array_key_exists($field, $changes) && ($before === null || (string) json_encode($changes[$field]) !== (string) json_encode($before[$field] ?? null))) {
+                throw ApiException::forbidden('acl_denied', 'COM_SITEMANAGER_ERR_FIELD_LOCKED', $field);
+            }
+
+            unset($data[$field]);
+        }
+
         $valid = $model->validate($form, $data);
 
         if ($valid === false) {

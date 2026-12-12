@@ -3,6 +3,16 @@
 All notable changes to Site Manager are listed here. The format follows [Keep a Changelog](https://keepachangelog.com/)
 and the project uses [Semantic Versioning](https://semver.org/).
 
+## [0.3.14] - 2026-12-12
+
+### Fixed
+- **Editing an article failed for an account that may edit but not publish** ("Invalid field: Start Publishing").
+  Joomla locks the publishing fields (state, start and finish publishing, featured, ordering) for a user without its
+  *Edit State* permission, and Site Manager sent their stored values back with every change. They are now left out,
+  and Joomla keeps them as they are.
+- **Changing a locked field** (unpublishing without *Edit State*) answered "ok" while Joomla dropped the change. It is
+  now refused with the reason.
+
 ## [0.3.13] - 2026-12-12
 
 ### Changed
