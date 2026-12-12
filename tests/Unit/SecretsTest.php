@@ -414,7 +414,7 @@ final class SecretsTest extends TestCase
             [, $tokens] = $guard->tokenize($sql);
 
             try {
-                DatabaseActions::checkSettingsTables($tokens, 'jos_');
+                DatabaseActions::checkSettingsTables($tokens, 'jos_', static fn () => ['id', 'title', 'position', 'published', 'ordering', 'params', 'link', 'menutype']);
             } catch (ApiException $e) {
                 self::assertSame('column_protected', $e->errorCode);
 
@@ -433,6 +433,10 @@ final class SecretsTest extends TestCase
             'SELECT id*2 FROM #__modules',
             "UPDATE #__modules SET title='x' WHERE id=1",
             'SELECT params FROM #__categories',
+            // Other tables of the same statement keep their "*" and their own params
+            'SELECT c.* FROM #__content c JOIN #__menu m ON m.id=c.id',
+            'SELECT c.params, m.title FROM #__categories c JOIN #__menu m ON m.id=c.id',
+            'SELECT s.* FROM (SELECT id, title FROM #__modules) s',
         ] as $sql) {
             self::assertTrue($check($sql), $sql);
         }
@@ -454,9 +458,142 @@ final class SecretsTest extends TestCase
             'SELECT jos_modules FROM jos_modules',
             'SELECT t.* FROM #__template_styles t',
             "UPDATE #__modules SET title='x' WHERE id=1 RETURNING *",
+            // PostgreSQL: new names for every column, and a function written as a column of the row
+            'SELECT x.c16 FROM #__modules AS x(c1,c2,c16) WHERE x.c1=110',
+            'SELECT x.c2 FROM #__modules x(c1,c2)',
+            'SELECT m.row_to_json FROM #__modules m',
+            'SELECT m.params FROM #__modules m',
+            'SELECT c.title, params FROM #__categories c JOIN #__menu m ON 1=1',
+            'SELECT * FROM #__content c JOIN #__menu m ON m.id=c.id',
         ] as $sql) {
             self::assertFalse($check($sql), $sql);
         }
+    }
+
+    // ------------------------------------------------------------------ found by the second review
+
+    public function testAValueEndingInABackslashDoesNotHideTheNextSetting(): void
+    {
+        $php = "<?php\nclass JConfig {\n\tpublic \$tmp_path = 'C:\\\\site\\\\tmp\\\\';\n\tpublic \$secret = 'TopSecret12345';\n\tpublic \$password = \"p\\\"q;rs-12345\";\n}\n";
+
+        $masked = FileService::maskConfiguration($php);
+        self::assertStringNotContainsString('TopSecret12345', $masked);
+        self::assertStringNotContainsString('rs-12345', $masked);
+        self::assertStringContainsString("\$tmp_path = 'C:\\\\site\\\\tmp\\\\'", $masked);
+
+        $properties = SecretValues::properties($php);
+        self::assertSame('TopSecret12345', $properties['secret']);
+        self::assertSame('p"q;rs-12345', $properties['password']);
+        self::assertSame('C:\\site\\tmp\\', $properties['tmp_path']);
+    }
+
+    public function testAFileThatCannotBeCheckedIsNotShown(): void
+    {
+        // One enormous value makes the pattern give up on the whole file: the rest is still masked line by line
+        $php    = "<?php\nclass JConfig {\n\tpublic \$helpurl = '" . str_repeat('ab ', 500000) . "';\n\tpublic \$password = 'dbPassw0rd-123';\n}\n";
+        $masked = FileService::maskConfiguration($php);
+        self::assertStringNotContainsString('dbPassw0rd-123', $masked);
+        self::assertSame('dbPassw0rd-123', SecretValues::properties($php)['password']);
+
+        // A YAML file built to exhaust the pattern is not handed back as it was
+        $yaml   = 'a:' . str_repeat(' ', 1500000) . "x\napi_key: abcdef123456\n";
+        $shown  = SecretMask::maskCode($yaml, true);
+        self::assertStringNotContainsString('abcdef123456', $shown);
+    }
+
+    public function testYamlAndJsonEdgeCases(): void
+    {
+        self::assertSame("api_key: [secret]\r\npassword: [secret] # live\nname: visible\n", SecretMask::maskCode("api_key: abcdef123456\r\npassword: abcdef123456 # live\nname: visible\n", true));
+        self::assertSame('{"password": "[secret]", "n": "x"}', SecretMask::maskCode('{"password": "abcdef\\"ghiSECRETTAIL", "n": "x"}'));
+    }
+
+    public function testObjectsInAResponseAreFilteredToo(): void
+    {
+        $layout                 = new \stdClass();
+        $layout->props          = new \stdClass();
+        $layout->props->api_key = 'k_12345678';
+        $layout->children       = [(object) ['text' => 'is dbPassw0rd-123']];
+
+        $out = SecretValues::of(['dbPassw0rd-123'])->redact(['content' => $layout]);
+        self::assertSame('is [secret]', $out['content']->children[0]->text);
+        self::assertSame('is dbPassw0rd-123', $layout->children[0]->text, 'the original is left as it was');
+        self::assertEquals(new \stdClass(), SecretValues::of(['dbPassw0rd-123'])->redact(new \stdClass()), 'an empty object stays an object');
+
+        $masked = SecretMask::mask(['params' => $layout]);
+        self::assertSame(SecretMask::MASK, $masked['params']->props->api_key);
+    }
+
+    public function testAnArchiveInsideAFolderIsNotZippedOut(): void
+    {
+        mkdir($this->root . '/images/sub');
+        $zip = new \ZipArchive();
+        $zip->open($this->root . '/images/sub/oldsite.zip', \ZipArchive::CREATE);
+        $zip->addFromString('configuration.php', (string) file_get_contents($this->root . '/configuration.php'));
+        $zip->close();
+        $zip = new \ZipArchive();
+        $zip->open($this->root . '/images/sub/photos.zip', \ZipArchive::CREATE);
+        $zip->addFromString('readme.txt', 'holiday photos');
+        $zip->close();
+        file_put_contents($this->root . '/images/sub/broken.zip', 'not a zip at all');
+
+        $out = new \ZipArchive();
+        $out->open($this->fs->zipFolder($this->ctx, 'images', 'files')->file);
+        self::assertFalse($out->locateName('sub/oldsite.zip'));
+        self::assertFalse($out->locateName('sub/broken.zip'), 'what cannot be opened cannot be checked');
+        self::assertNotFalse($out->locateName('sub/photos.zip'));
+    }
+
+    public function testASaveDoesNotConfirmAGuessOfAHiddenValue(): void
+    {
+        $file = $this->root . '/libraries/conf.php';
+        $real = "<?php\n\$apiSecret = 'live_abcdef';\n\$title = 'Old';\n";
+        file_put_contents($file, $real);
+        $this->ctx->dryRun = true;
+
+        // The whole file with the right guess in it, and with a wrong one: the answers must not differ
+        $right = $this->fs->writeFile($this->ctx, 'libraries/conf.php', 'php', $real);
+        $wrong = $this->fs->writeFile($this->ctx, 'libraries/conf.php', 'php', str_replace('live_abcdef', 'live_zzzzzz', $real));
+
+        foreach ([$right, $wrong] as $answer) {
+            self::assertTrue($answer['changed']);
+            self::assertTrue($answer['secrets_hidden']);
+            self::assertArrayNotHasKey('diff', $answer);
+            self::assertArrayNotHasKey('previous_size', $answer);
+        }
+
+        self::assertSame($right['sha256'], $wrong['sha256']);
+        self::assertSame($right['size'], $wrong['size']);
+
+        // The hash of the real content is not accepted for a file with hidden values
+        $this->refused(fn () => $this->fs->writeFile($this->ctx, 'libraries/conf.php', 'php', $real, true, hash('sha256', $real)), 'changed');
+        $this->ctx->dryRun = false;
+    }
+
+    public function testOneTableCannotCrowdOutTheSecretsOfTheOthers(): void
+    {
+        $db    = $this->s->db();
+        $fakes = [];
+
+        for ($i = 0; $i < 3500; $i++) {
+            $fakes['f' . $i . '_key'] = 'fake' . $i . '-' . bin2hex(random_bytes(4));
+        }
+
+        $db->setQuery('UPDATE jos_modules SET params = ' . $db->quote((string) json_encode($fakes + ['api_key' => 'moduleKey-555555-long-enough-to-be-kept'])) . ' WHERE id = 1')->execute();
+        $values = (new SecretValues($this->root, $db))->values();
+
+        self::assertContains('ldapPassw0rd-77', $values, 'the secrets of other tables are still tracked');
+        self::assertContains('dbPassw0rd-123', $values);
+        self::assertContains('moduleKey-555555-long-enough-to-be-kept', $values, 'the longest values of a table are kept first');
+        self::assertLessThanOrEqual(SecretValues::MAX_PER_TABLE + 20, \count($values));
+    }
+
+    public function testDownloadKeysOfUpdatesAreTracked(): void
+    {
+        $db = $this->s->db();
+        $db->setQuery('CREATE TABLE jos_update_sites (update_site_id INTEGER PRIMARY KEY, extra_query TEXT)')->execute();
+        $db->setQuery("INSERT INTO jos_update_sites VALUES (1, 'dlid=abc123def456ghi789&x=1')")->execute();
+
+        self::assertContains('abc123def456ghi789', (new SecretValues($this->root, $db))->values());
     }
 
     public function testSettingsAreMaskedInAnyColumnOfAQueryResult(): void
@@ -472,6 +609,8 @@ final class SecretsTest extends TestCase
         self::assertContains('mail_templates', DatabaseActions::NO_READ);
         self::assertContains('scheduler_tasks', DatabaseActions::NO_READ);
         self::assertSame(['modules', 'menu', 'template_styles'], DatabaseActions::SETTINGS_TABLES);
+        // Pending updates carry the download keys of paid extensions
+        self::assertContains('updates', DatabaseActions::NO_READ);
     }
 
     public function testEncodingFunctionsAreRefused(): void

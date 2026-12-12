@@ -49,6 +49,11 @@ final class SecretMask
      */
     public static function scrubLine(string $line): string
     {
+        // Log lines are short; a line of many kilobytes is cut before the patterns run on it
+        if (\strlen($line) > 8000) {
+            $line = substr($line, 0, 8000) . ' [line shortened]';
+        }
+
         $original = $line;
 
         $line = (string) preg_replace('~([a-z][a-z0-9+.-]*://)[^\s/:@]+:[^\s/@]+@~i', '$1[secret]@', $line);
@@ -95,6 +100,17 @@ final class SecretMask
      */
     public static function mask(mixed $data, bool $inSettings = false): mixed
     {
+        // Plain objects (a page layout, decoded JSON) are walked like arrays, on a copy
+        if ($data instanceof \stdClass) {
+            $copy = clone $data;
+
+            foreach (self::mask(get_object_vars($data), $inSettings) as $k => $v) {
+                $copy->{$k} = $v;
+            }
+
+            return $copy;
+        }
+
         if (!\is_array($data)) {
             return $data;
         }
@@ -110,7 +126,7 @@ final class SecretMask
 
             if ($settings && !\is_int($key) && self::isSecretKey($name)) {
                 $data[$key] = self::hide($value);
-            } elseif (\is_array($value)) {
+            } elseif (\is_array($value) || $value instanceof \stdClass) {
                 $data[$key] = self::mask($value, $settings);
             } elseif (\is_string($value) && $name === 'params' && str_starts_with(ltrim($value), '{')) {
                 // Settings stored as JSON text (for example a database row)
@@ -157,24 +173,27 @@ final class SecretMask
      */
     private const CODE_PATTERNS = [
         // $apiSecret = '...';  public $password = "...";  const API_KEY = '...';
-        '/(?<pre>(?<![\w$\'"])\$?(?<k>[A-Za-z_]\w*)\s*(?<![=!<>])=(?![=>])\s*)(?<q>[\'"])(?<v>[^\'"\s]{6,})\k<q>/',
+        '/(?<pre>(?<![\w$\'"])\$?(?<k>[A-Za-z_]\w*)\s*(?<![=!<>])=(?![=>])\s*)(?<q>[\'"])(?<v>(?:[^\'"\s\\\\]|\\\\.){6,})\k<q>/',
         // 'password' => '...'
-        '/(?<pre>[\'"](?<k>[\w.-]+)[\'"]\s*=>\s*)(?<q>[\'"])(?<v>[^\'"\s]{6,})\k<q>/',
+        '/(?<pre>[\'"](?<k>[\w.-]+)[\'"]\s*=>\s*)(?<q>[\'"])(?<v>(?:[^\'"\s\\\\]|\\\\.){6,})\k<q>/',
         // define('DB_PASSWORD', '...')
-        '/(?<pre>\bdefine\s*\(\s*[\'"](?<k>\w+)[\'"]\s*,\s*)(?<q>[\'"])(?<v>[^\'"\s]{6,})\k<q>/i',
+        '/(?<pre>\bdefine\s*\(\s*[\'"](?<k>\w+)[\'"]\s*,\s*)(?<q>[\'"])(?<v>(?:[^\'"\s\\\\]|\\\\.){6,})\k<q>/i',
         // $settings['api_key'] = '...'
-        '/(?<pre>\[\s*[\'"](?<k>[\w.-]+)[\'"]\s*\]\s*(?<![=!<>])=(?![=>])\s*)(?<q>[\'"])(?<v>[^\'"\s]{6,})\k<q>/',
+        '/(?<pre>\[\s*[\'"](?<k>[\w.-]+)[\'"]\s*\]\s*(?<![=!<>])=(?![=>])\s*)(?<q>[\'"])(?<v>(?:[^\'"\s\\\\]|\\\\.){6,})\k<q>/',
         // "api_key": "..."
-        '/(?<pre>[\'"](?<k>[\w.-]+)[\'"]\s*:\s*)(?<q>[\'"])(?<v>[^\'"\s]{6,})\k<q>/',
+        '/(?<pre>[\'"](?<k>[\w.-]+)[\'"]\s*:\s*)(?<q>[\'"])(?<v>(?:[^\'"\s\\\\]|\\\\.){6,})\k<q>/',
     ];
 
     public const CODE_MASK = '[secret]';
 
+    /** Shown in place of a file or a line that could not be checked */
+    public const UNCHECKED = '[not shown: this content could not be checked for secrets]';
+
     /** YAML with a quoted value: password: "abc123" */
-    private const YAML_QUOTED = '/^(?<pre>[ \t-]*(?<k>[\w.-]+)[ \t]*:[ \t]+)(?<q>[\'"])(?<v>[^\'"\s]{6,})\k<q>/m';
+    private const YAML_QUOTED = '/^(?<pre>[ \t-]{0,200}(?<k>[\w.-]+)[ \t]{0,50}:[ \t]{1,50})(?<q>[\'"])(?<v>(?:[^\'"\s\\\\]|\\\\.){6,})\k<q>/m';
 
     /** Unquoted YAML: "api_key: abc123" on a line of its own */
-    private const YAML_PATTERN = '/^(?<pre>[ \t-]*(?<k>[\w.-]+)[ \t]*:[ \t]+)(?<q>)(?<v>\[secret\]|(?![\'"|>&*!\[{])[^\s#]{6,})[ \t]*$/m';
+    private const YAML_PATTERN = '/^(?<pre>[ \t-]{0,200}(?<k>[\w.-]+)[ \t]{0,50}:[ \t]{1,50})(?<q>)(?<v>\[secret\]|(?![\'"|>&*!\[{])[^\s#]{6,})(?=[ \t]{0,200}(?:#[^\n]*)?\r?$)/m';
 
     /**
      * A name in a code or data file that holds a secret. Narrower than for settings: "license" is the licence of a
@@ -199,7 +218,12 @@ final class SecretMask
                 $pattern,
                 static fn ($m) => self::isSecretCodeKey($m['k']) ? $m['pre'] . $m['q'] . self::CODE_MASK . $m['q'] : $m[0],
                 $text
-            ) ?? $text;
+            );
+
+            // A pattern that gave up must not hand the file back as it was
+            if ($text === null) {
+                return self::UNCHECKED;
+            }
         }
 
         return $text;
@@ -214,7 +238,7 @@ final class SecretMask
             return $text;
         }
 
-        return preg_replace('/-----BEGIN ([A-Z0-9 ]*)PRIVATE KEY-----.*?-----END \1PRIVATE KEY-----/s', self::CODE_MASK, $text) ?? self::CODE_MASK;
+        return preg_replace('/-----BEGIN ([A-Z0-9 ]*)PRIVATE KEY-----.*?-----END \1PRIVATE KEY-----/s', self::CODE_MASK, $text) ?? self::UNCHECKED;
     }
 
     /**

@@ -474,11 +474,23 @@ class FileService
     public static function maskConfiguration(string $php): string
     {
         // Every setting that is a secret by name (password, smtppass, any "..._key", "..._secret", "...token"...)
-        return (string) preg_replace_callback(
-            '/((?:public|var|protected|private)\s+(?:\??[\w\\\\]+\s+)?\$(\w+)\s*=\s*)([\'"])(.*?)(?<!\\\\)\3\s*;/s',
-            static fn ($m) => SecretMask::isSecretConfigKey($m[2]) ? $m[1] . "'" . ($m[4] === '' ? 'not set' : 'set') . "';" : $m[0],
-            $php
-        ) ?: $php;
+        $hide = static fn ($m) => SecretMask::isSecretConfigKey($m['k']) ? $m['pre'] . "'" . ($m['v'] === '' ? 'not set' : 'set') . "';" : $m[0];
+        $out  = preg_replace_callback(SecretValues::PROPERTY, $hide, $php);
+
+        if ($out !== null) {
+            return $out;
+        }
+
+        // The pattern gave up on the file as a whole (one enormous value): line by line, and a line that still
+        // cannot be checked is not shown
+        $lines = preg_split('/\r\n|\n|\r/', $php) ?: [];
+
+        foreach ($lines as $i => $line) {
+            $masked    = \strlen($line) > 65536 ? null : preg_replace_callback(SecretValues::PROPERTY, $hide, $line);
+            $lines[$i] = $masked ?? '// ' . SecretMask::UNCHECKED;
+        }
+
+        return implode("\n", $lines);
     }
 
     /**
@@ -566,8 +578,9 @@ class FileService
     {
         $zip = new \ZipArchive();
 
+        // Named .zip but not readable as one: its content cannot be checked
         if ($zip->open($abs, \ZipArchive::RDONLY) !== true) {
-            return;
+            throw ApiException::forbidden('protected_archive', 'COM_SITEMANAGER_ERR_PROTECTED_ARCHIVE');
         }
 
         try {
@@ -592,7 +605,7 @@ class FileService
                         $bad     = $this->protectedContent($abs . '#' . $name, $content) !== $content;
                     } else {
                         // Too large to check: only media passes
-                        $bad = !\in_array($ext, ['mp4', 'webm', 'mp3', 'ogg', 'wav', 'mov', 'pdf', 'jpg', 'jpeg', 'png', 'gif', 'webp', 'avif'], true);
+                        $bad = !\in_array($ext, self::MEDIA_TYPES, true);
                     }
                 }
 
@@ -604,6 +617,9 @@ class FileService
             $zip->close();
         }
     }
+
+    /** Large files that are what they say they are: pictures, sound, video, PDF */
+    private const MEDIA_TYPES = ['mp4', 'webm', 'mp3', 'ogg', 'wav', 'mov', 'pdf', 'jpg', 'jpeg', 'png', 'gif', 'webp', 'avif', 'ico', 'woff', 'woff2', 'ttf', 'otf'];
 
     /** The Joomla log folder with a slash at the end ('' when there is none), found once */
     private ?string $logPath = null;
@@ -707,11 +723,23 @@ class FileService
 
         $exists = is_file($loc['abs']);
 
-        if ($expectSha !== null && $expectSha !== '' && $exists && !hash_equals($expectSha, (string) hash_file('sha256', $loc['abs']))) {
-            // A file read with its secrets hidden was given the hash of what was shown
-            $shown = filesize($loc['abs']) <= 33554432 ? hash('sha256', $this->protectedContent($loc['abs'], (string) file_get_contents($loc['abs']))) : '';
+        // Does the stored file hold values that a read hides? Then nothing in the answer may depend on them:
+        // otherwise a write with a guess in it ("unchanged", an empty diff, a matching hash) would confirm the guess
+        $shownOld = null;
 
-            if (!hash_equals($expectSha, $shown)) {
+        if ($exists && filesize($loc['abs']) <= 33554432) {
+            $stored   = (string) file_get_contents($loc['abs']);
+            $shownOld = $this->protectedContent($loc['abs'], $stored);
+        }
+
+        $hidden   = $shownOld !== null && $shownOld !== $stored;
+        $sentSize = \strlen($data);
+
+        if ($expectSha !== null && $expectSha !== '' && $exists) {
+            // A file read with its secrets hidden was given the hash of what was shown, and only that one is accepted
+            $current = $hidden ? hash('sha256', (string) $shownOld) : (string) hash_file('sha256', $loc['abs']);
+
+            if (!hash_equals($expectSha, $current)) {
                 throw ApiException::conflict('changed', 'COM_SITEMANAGER_ERR_FILE_CHANGED');
             }
         }
@@ -745,22 +773,26 @@ class FileService
         $result = [
             'path'    => $loc['rel'],
             'action'  => $exists ? 'update' : 'create',
-            'size'    => \strlen($data),
-            // Of the content as a read would show it: the hash of the real file would let hidden values be guessed
-            'sha256'  => hash('sha256', $restored ? $this->protectedContent($loc['abs'], $data) : $data),
+            // As it was sent: with hidden values put back the real size would give their length away
+            'size'    => $hidden || $restored ? $sentSize : \strlen($data),
+            // Of the content as a read would show it
+            'sha256'  => hash('sha256', $hidden || $restored ? $this->protectedContent($loc['abs'], $data) : $data),
         ] + $notes;
 
         if ($restored) {
             $result['secrets_kept'] = true;
         }
 
-        if ($exists) {
+        if ($exists && ($hidden || $restored)) {
+            // No "unchanged", previous size or diff: each would tell something about the hidden values
+            $result['changed']        = true;
+            $result['secrets_hidden'] = true;
+        } elseif ($exists) {
             $old              = (string) file_get_contents($loc['abs']);
-            // With hidden values put back, "unchanged" would confirm a guess of a hidden value
-            $result['changed'] = $restored ? true : $old !== $data;
+            $result['changed'] = $old !== $data;
             $result['previous_size'] = \strlen($old);
 
-            if (!$restored && FileTypes::isText($loc['rel']) && \strlen($old) < 2000000 && \strlen($data) < 2000000) {
+            if (FileTypes::isText($loc['rel']) && \strlen($old) < 2000000 && \strlen($data) < 2000000) {
                 $result['diff'] = self::diffSummary($old, $data);
             }
         }
@@ -1227,8 +1259,18 @@ class FileService
             }
 
             // A zip would carry the file as it is: files that are masked when read alone are left out
-            // Text of any size is checked; a text too large to check is left out, media passes
-            if (FileTypes::isText($abs) || self::isCodeFile($abs) || $item->getSize() <= 5242880) {
+            // An archive inside the folder is opened and checked like one that is read alone; text of any size is
+            // checked by content; of the rest, what is too large to check passes only when it is media
+            $ext = FileTypes::extension($item->getFilename());
+
+            if ($ext === 'zip') {
+                try {
+                    $this->assertArchiveReadable($abs);
+                } catch (ApiException) {
+                    $skipped++;
+                    continue;
+                }
+            } elseif (FileTypes::isText($abs) || self::isCodeFile($abs) || $item->getSize() <= 5242880) {
                 if ($item->getSize() > 67108864) {
                     $skipped++;
                     continue;
@@ -1240,6 +1282,9 @@ class FileService
                     $skipped++;
                     continue;
                 }
+            } elseif (!\in_array($ext, self::MEDIA_TYPES, true)) {
+                $skipped++;
+                continue;
             }
 
             $total += $item->getSize();
