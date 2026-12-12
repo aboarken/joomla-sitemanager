@@ -1,0 +1,475 @@
+<?php
+
+/**
+ * @package     Site Manager
+ * @copyright   (C) 2026 Site Manager contributors
+ * @license     GNU General Public License version 2 or later; see LICENSE.txt
+ */
+
+declare(strict_types=1);
+
+namespace Aboarken\Component\Sitemanager\Administrator\Admin;
+
+\defined('_JEXEC') or die;
+
+use Joomla\CMS\Access\Access;
+use Joomla\CMS\Factory;
+use Joomla\CMS\Table\Asset;
+use Joomla\CMS\Table\User as UserTable;
+use Joomla\CMS\Uri\Uri;
+use Joomla\CMS\User\UserHelper;
+use Joomla\Database\DatabaseInterface;
+use Joomla\Database\ParameterType;
+
+/**
+ * The account an AI assistant connects with, set up in one go:
+ *
+ * 1. the user group "AI Assistant" under Manager (Joomla's rights for content, menus and modules);
+ * 2. the user "ai" in that group only, with a long random password nobody needs (no mail is sent to it);
+ * 3. "Web Services Login" for the group (Global Configuration);
+ * 4. the group allowed in the "User - Joomla API Token" plugin, and both token plugins on;
+ * 5. "Use the Site Manager API and MCP server" for the group, on Site Manager only;
+ * 6. a new API token for the user, shown once.
+ *
+ * Site Manager's own permissions for the group are left as they are (all Off for a new group): they are set on the
+ * Permissions screen. Nothing else is changed: no other group, user or setting.
+ */
+final class AssistantAccount
+{
+    public const GROUP_TITLE = 'AI Assistant';
+
+    public const USERNAME = 'ai';
+
+    public const PARENT_TITLE = 'Manager';
+
+    public function __construct(private readonly DatabaseInterface $db)
+    {
+    }
+
+    /**
+     * What is in place now.
+     *
+     * @return array{group: ?int, user: ?int, parent: ?int, login: bool, plugin: bool, api: bool, token: bool, plugins_on: bool}
+     */
+    public function status(): array
+    {
+        $group  = $this->groupId();
+        $user   = $this->userId();
+        $parent = $this->parentId();
+
+        return [
+            'group'      => $group,
+            'user'       => $user,
+            'parent'     => $parent,
+            'login'      => $group !== null && $this->ruleAllows(1, 'core.login.api', $group),
+            'plugin'     => $group !== null && \in_array($group, $this->tokenPluginGroups(), true),
+            'api'        => $group !== null && ($id = $this->componentAssetId()) !== null && $this->ruleAllows($id, 'core.api', $group),
+            'token'      => $user !== null && $this->hasActiveToken($user),
+            'plugins_on' => $this->tokenPluginsEnabled(),
+        ];
+    }
+
+    /**
+     * Set everything up (or complete what is missing) and make a new token.
+     *
+     * @return array{group: int, user: int, token: string, created: list<string>}
+     *
+     * @throws \RuntimeException  with a language key, when something on the site stands in the way
+     */
+    public function setUp(string $siteSecret): array
+    {
+        $created = [];
+        $parent  = $this->parentId();
+
+        if ($parent === null) {
+            throw new \RuntimeException('COM_SITEMANAGER_ASSISTANT_ERR_NO_MANAGER');
+        }
+
+        // Everything that would stop the setup is checked before anything is changed
+        $group = $this->groupId();
+        $user  = $this->userId();
+
+        // A user called "ai" that is also in other groups (or not in ours) was not made here: it is left alone
+        if ($user !== null && ($group === null || $this->groupsOf($user) !== [$group])) {
+            throw new \RuntimeException('COM_SITEMANAGER_ASSISTANT_ERR_USER_TAKEN');
+        }
+
+        // A group with Super User rights would make the account a Super User
+        if ($group !== null && Access::checkGroup($group, 'core.admin')) {
+            throw new \RuntimeException('COM_SITEMANAGER_ASSISTANT_ERR_GROUP_SUPER');
+        }
+
+        if ($this->componentAssetId() === null) {
+            throw new \RuntimeException('COM_SITEMANAGER_ASSISTANT_ERR_NO_ASSET');
+        }
+
+        // 1. The group
+        if ($group === null) {
+            $group     = $this->createGroup($parent);
+            $created[] = 'group';
+        }
+
+        // 4. The token plugin first: a user saved in a group it does not allow gets no token
+        $this->allowInTokenPlugin($group);
+        $this->enableTokenPlugins();
+
+        // 2. The user
+        if ($user === null) {
+            $user      = $this->createUser($group);
+            $created[] = 'user';
+        }
+
+        // 3. and 5. The two Joomla permissions
+        $this->allowRule(1, 'core.login.api', $group);
+        $asset = $this->componentAssetId();
+
+        if ($asset === null) {
+            throw new \RuntimeException('COM_SITEMANAGER_ASSISTANT_ERR_NO_ASSET');
+        }
+
+        $this->allowRule($asset, 'core.api', $group);
+
+        // 6. A new token: the one shown before stops working
+        $token = $this->newToken($user, $siteSecret);
+
+        return ['group' => $group, 'user' => $user, 'token' => $token, 'created' => $created];
+    }
+
+    /**
+     * The token as Joomla shows it in the user's profile, for a seed: base64("sha256:<user id>:<hmac>").
+     */
+    public static function tokenFor(int $userId, string $seed, string $siteSecret): string
+    {
+        $hmac = hash_hmac('sha256', (string) base64_decode($seed, true), $siteSecret);
+
+        return base64_encode('sha256:' . $userId . ':' . $hmac);
+    }
+
+    // ------------------------------------------------------------------ finding
+
+    public function groupId(): ?int
+    {
+        $parent = $this->parentId();
+
+        if ($parent === null) {
+            return null;
+        }
+
+        $db    = $this->db;
+        $title = self::GROUP_TITLE;
+        $id    = $db->setQuery(
+            $db->createQuery()->select($db->quoteName('id'))->from($db->quoteName('#__usergroups'))
+                ->where($db->quoteName('title') . ' = :title')->where($db->quoteName('parent_id') . ' = :parent')
+                ->bind(':title', $title)->bind(':parent', $parent, ParameterType::INTEGER),
+            0,
+            1
+        )->loadResult();
+
+        return $id ? (int) $id : null;
+    }
+
+    public function userId(): ?int
+    {
+        $db   = $this->db;
+        $name = self::USERNAME;
+        $id   = $db->setQuery(
+            $db->createQuery()->select($db->quoteName('id'))->from($db->quoteName('#__users'))
+                ->where($db->quoteName('username') . ' = :name')->bind(':name', $name),
+            0,
+            1
+        )->loadResult();
+
+        return $id ? (int) $id : null;
+    }
+
+    /**
+     * Joomla's "Manager" group: by its title, or the group Joomla installs it as (id 6) when it was renamed.
+     */
+    private function parentId(): ?int
+    {
+        $db    = $this->db;
+        $title = self::PARENT_TITLE;
+        $id    = $db->setQuery(
+            $db->createQuery()->select($db->quoteName('id'))->from($db->quoteName('#__usergroups'))
+                ->where($db->quoteName('title') . ' = :title')->bind(':title', $title)
+                ->order($db->quoteName('id')),
+            0,
+            1
+        )->loadResult();
+
+        if (!$id) {
+            $id = $db->setQuery($db->createQuery()->select($db->quoteName('id'))->from($db->quoteName('#__usergroups'))->where($db->quoteName('id') . ' = 6'))->loadResult();
+        }
+
+        // Under a Super User group the account would be a Super User
+        return $id && !Access::checkGroup((int) $id, 'core.admin') ? (int) $id : null;
+    }
+
+    /**
+     * @return list<int>
+     */
+    private function groupsOf(int $userId): array
+    {
+        $db  = $this->db;
+        $ids = array_map('intval', $db->setQuery(
+            $db->createQuery()->select($db->quoteName('group_id'))->from($db->quoteName('#__user_usergroup_map'))
+                ->where($db->quoteName('user_id') . ' = ' . $userId)
+        )->loadColumn());
+        sort($ids);
+
+        return $ids;
+    }
+
+    private function componentAssetId(): ?int
+    {
+        $db = $this->db;
+        $id = $db->setQuery(
+            $db->createQuery()->select($db->quoteName('id'))->from($db->quoteName('#__assets'))
+                ->where($db->quoteName('name') . ' = ' . $db->quote('com_sitemanager'))
+        )->loadResult();
+
+        return $id ? (int) $id : null;
+    }
+
+    private function hasActiveToken(int $userId): bool
+    {
+        $db   = $this->db;
+        $rows = $db->setQuery(
+            $db->createQuery()->select($db->quoteName(['profile_key', 'profile_value']))->from($db->quoteName('#__user_profiles'))
+                ->where($db->quoteName('user_id') . ' = ' . $userId)
+                ->where($db->quoteName('profile_key') . ' LIKE ' . $db->quote('joomlatoken.%'))
+        )->loadAssocList('profile_key', 'profile_value');
+
+        return !empty($rows['joomlatoken.token']) && !empty($rows['joomlatoken.enabled']);
+    }
+
+    // ------------------------------------------------------------------ rules
+
+    private function ruleAllows(int $assetId, string $action, int $group): bool
+    {
+        $rules = json_decode((string) $this->db->setQuery(
+            $this->db->createQuery()->select($this->db->quoteName('rules'))->from($this->db->quoteName('#__assets'))
+                ->where($this->db->quoteName('id') . ' = ' . $assetId)
+        )->loadResult(), true);
+
+        return \is_array($rules) && (int) ($rules[$action][(string) $group] ?? 0) === 1;
+    }
+
+    /**
+     * Allow one action for one group on one asset, keeping every other rule as it is.
+     */
+    private function allowRule(int $assetId, string $action, int $group): void
+    {
+        $table = new Asset($this->db);
+
+        if (!$table->load($assetId)) {
+            throw new \RuntimeException('COM_SITEMANAGER_ASSISTANT_ERR_NO_ASSET');
+        }
+
+        $rules = json_decode((string) $table->rules, true);
+        $rules = \is_array($rules) ? $rules : [];
+
+        if ((int) ($rules[$action][(string) $group] ?? 0) === 1) {
+            return;
+        }
+
+        $rules[$action]                  = \is_array($rules[$action] ?? null) ? $rules[$action] : [];
+        $rules[$action][(string) $group] = 1;
+        $table->rules                    = (string) json_encode($rules);
+
+        if (!$table->store()) {
+            throw new \RuntimeException('COM_SITEMANAGER_ASSISTANT_ERR_SAVE');
+        }
+
+        // Joomla keeps the rules in memory for the rest of the request
+        Access::clearStatics();
+    }
+
+    // ------------------------------------------------------------------ token plugins
+
+    /**
+     * @return list<int>
+     */
+    private function tokenPluginGroups(): array
+    {
+        $params = json_decode((string) $this->pluginParams(), true);
+
+        if (!\is_array($params) || !\array_key_exists('allowedUserGroups', $params)) {
+            // Joomla's default: Super Users only
+            return [8];
+        }
+
+        return array_map('intval', (array) $params['allowedUserGroups']);
+    }
+
+    private function pluginParams(): string
+    {
+        $db = $this->db;
+
+        return (string) $db->setQuery(
+            $db->createQuery()->select($db->quoteName('params'))->from($db->quoteName('#__extensions'))
+                ->where($db->quoteName('type') . ' = ' . $db->quote('plugin'))
+                ->where($db->quoteName('folder') . ' = ' . $db->quote('user'))
+                ->where($db->quoteName('element') . ' = ' . $db->quote('token'))
+        )->loadResult();
+    }
+
+    private function allowInTokenPlugin(int $group): void
+    {
+        $params = json_decode($this->pluginParams(), true);
+        $params = \is_array($params) ? $params : [];
+        $groups = $this->tokenPluginGroups();
+
+        // An empty list means "every group" to the plugin: adding one would shut all the others out
+        if (\array_key_exists('allowedUserGroups', $params) && (array) $params['allowedUserGroups'] === []) {
+            return;
+        }
+
+        if (\in_array($group, $groups, true)) {
+            return;
+        }
+
+        $groups[]                  = $group;
+        $params['allowedUserGroups'] = array_map('strval', $groups);
+        $db                        = $this->db;
+        $json                      = (string) json_encode($params);
+
+        $db->setQuery(
+            $db->createQuery()->update($db->quoteName('#__extensions'))->set($db->quoteName('params') . ' = :params')
+                ->where($db->quoteName('type') . ' = ' . $db->quote('plugin'))
+                ->where($db->quoteName('folder') . ' = ' . $db->quote('user'))
+                ->where($db->quoteName('element') . ' = ' . $db->quote('token'))
+                ->bind(':params', $json)
+        )->execute();
+    }
+
+    private function tokenPluginsEnabled(): bool
+    {
+        $db = $this->db;
+
+        return (int) $db->setQuery(
+            $db->createQuery()->select('COUNT(*)')->from($db->quoteName('#__extensions'))
+                ->where($db->quoteName('type') . ' = ' . $db->quote('plugin'))
+                ->where($db->quoteName('element') . ' = ' . $db->quote('token'))
+                ->where($db->quoteName('folder') . ' IN (' . $db->quote('user') . ', ' . $db->quote('api-authentication') . ')')
+                ->where($db->quoteName('enabled') . ' = 1')
+        )->loadResult() === 2;
+    }
+
+    private function enableTokenPlugins(): void
+    {
+        $db = $this->db;
+        $db->setQuery(
+            $db->createQuery()->update($db->quoteName('#__extensions'))->set($db->quoteName('enabled') . ' = 1')
+                ->where($db->quoteName('type') . ' = ' . $db->quote('plugin'))
+                ->where($db->quoteName('element') . ' = ' . $db->quote('token'))
+                ->where($db->quoteName('folder') . ' IN (' . $db->quote('user') . ', ' . $db->quote('api-authentication') . ')')
+        )->execute();
+    }
+
+    // ------------------------------------------------------------------ creating
+
+    private function createGroup(int $parent): int
+    {
+        $app   = Factory::getApplication();
+        $model = $app->bootComponent('com_users')->getMVCFactory()->createModel('Group', 'Administrator', ['ignore_request' => true]);
+
+        if (!$model || !$model->save(['id' => 0, 'title' => self::GROUP_TITLE, 'parent_id' => $parent])) {
+            throw new \RuntimeException('COM_SITEMANAGER_ASSISTANT_ERR_SAVE');
+        }
+
+        $id = $this->groupId();
+
+        if ($id === null) {
+            throw new \RuntimeException('COM_SITEMANAGER_ASSISTANT_ERR_SAVE');
+        }
+
+        return $id;
+    }
+
+    private function createUser(int $group): int
+    {
+        // Through the users table, not User::save(): that runs the user plugins, and Joomla's own one mails a new
+        // account its password. The account gets no mail; its token is made below.
+        $password = rtrim(strtr(base64_encode(random_bytes(36)), '+/', '-_'), '=') . 'A1!';
+        $table    = new UserTable($this->db, Factory::getApplication()->getDispatcher());
+        $data     = [
+            'name'          => self::GROUP_TITLE,
+            'username'      => self::USERNAME,
+            'email'         => $this->freeEmail(),
+            'password'      => UserHelper::hashPassword($password),
+            'block'         => 0,
+            'sendEmail'     => 0,
+            'registerDate'  => Factory::getDate()->toSql(),
+            'requireReset'  => 0,
+            'params'        => '{}',
+            'groups'        => [$group],
+        ];
+
+        if (!$table->bind($data) || !$table->check() || !$table->store()) {
+            throw new \RuntimeException('COM_SITEMANAGER_ASSISTANT_ERR_SAVE');
+        }
+
+        $id = (int) $table->id;
+
+        // The table writes the group map from "groups"; make sure it is exactly the one group
+        if ($id <= 0 || $this->groupsOf($id) !== [$group]) {
+            throw new \RuntimeException('COM_SITEMANAGER_ASSISTANT_ERR_SAVE');
+        }
+
+        return $id;
+    }
+
+    /**
+     * An address for the account. Joomla needs one and it must be unique; the account never sends or receives mail.
+     */
+    private function freeEmail(): string
+    {
+        $host = strtolower((string) Uri::getInstance(Uri::root())->getHost());
+        $host = preg_replace('/^www\./', '', $host) ?? '';
+
+        if (!str_contains($host, '.') || filter_var($host, FILTER_VALIDATE_IP) !== false) {
+            $host = 'example.com';
+        }
+
+        $db = $this->db;
+
+        for ($i = 0; $i < 100; $i++) {
+            $email = 'ai-assistant' . ($i ? '-' . $i : '') . '@' . $host;
+            $taken = (int) $db->setQuery(
+                $db->createQuery()->select('COUNT(*)')->from($db->quoteName('#__users'))
+                    ->where('LOWER(' . $db->quoteName('email') . ') = :email')->bind(':email', $email)
+            )->loadResult();
+
+            if (!$taken) {
+                return $email;
+            }
+        }
+
+        throw new \RuntimeException('COM_SITEMANAGER_ASSISTANT_ERR_SAVE');
+    }
+
+    /**
+     * Store a new token seed for the user (as the token plugin does) and return the token for display.
+     */
+    private function newToken(int $userId, string $siteSecret): string
+    {
+        $seed = base64_encode(random_bytes(32));
+        $db   = $this->db;
+
+        $db->setQuery(
+            $db->createQuery()->delete($db->quoteName('#__user_profiles'))
+                ->where($db->quoteName('user_id') . ' = ' . $userId)
+                ->where($db->quoteName('profile_key') . ' LIKE ' . $db->quote('joomlatoken.%'))
+        )->execute();
+
+        $db->setQuery(
+            $db->createQuery()->insert($db->quoteName('#__user_profiles'))
+                ->columns($db->quoteName(['user_id', 'profile_key', 'profile_value', 'ordering']))
+                ->values($userId . ', ' . $db->quote('joomlatoken.token') . ', ' . $db->quote($seed) . ', 1')
+                ->values($userId . ', ' . $db->quote('joomlatoken.enabled') . ', ' . $db->quote('1') . ', 2')
+        )->execute();
+
+        return self::tokenFor($userId, $seed, $siteSecret);
+    }
+}

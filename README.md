@@ -243,6 +243,14 @@ logs. The token alone does not open the administrator login.
 A separate account in its own user group limits a leaked token to Site Manager, where the master switch, the
 permissions and the logs apply. You can also block it or reset its token without touching your own login.
 
+**One click:** *Site Manager › Connect › Set up the AI assistant account* (Super Users, with their password) does
+steps 1 to 5 below and shows the new API token once. It creates only what is missing, changes nothing else on the
+site, sends no email, and leaves Site Manager's permissions for the group Off. If a user called `ai` already exists
+in other groups, it is left alone and the setup stops before changing anything. The same button later makes a new
+token; the old one stops working at once. Then set the group's permissions (step 6).
+
+By hand, the steps are:
+
 1. **Create the group.** *Users › Groups › New*: title `AI Assistant`, Group Parent **Manager**. The parent sets the
    most the assistant can ever do in Joomla: Manager is enough for content, menus and modules. Choose Administrator
    only if it must manage users, extensions or templates. Never put it under Super Users.
