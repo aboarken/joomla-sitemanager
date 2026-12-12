@@ -44,6 +44,19 @@ $deepseekGuide = 'https://api-docs.deepseek.com/quick_start/agent_integrations/c
 		<div class="alert alert-warning"><?php echo Text::_('COM_SITEMANAGER_WARN_NO_HTTPS'); ?></div>
 	<?php endif; ?>
 
+	<div class="card border-warning mb-4" id="sm-account">
+		<div class="card-body">
+			<h2 class="h5"><span class="icon-exclamation-triangle text-warning" aria-hidden="true"></span> <?php echo Text::_('COM_SITEMANAGER_CONNECT_ACCOUNT'); ?></h2>
+			<p><?php echo Text::_('COM_SITEMANAGER_CONNECT_ACCOUNT_WHY'); ?></p>
+			<ol class="mb-2">
+				<?php for ($i = 1; $i <= 7; $i++) : ?>
+					<li class="mb-1"><?php echo Text::_('COM_SITEMANAGER_CONNECT_ACCOUNT_' . $i); ?></li>
+				<?php endfor; ?>
+			</ol>
+			<p class="small text-muted mb-0"><?php echo Text::_('COM_SITEMANAGER_CONNECT_ACCOUNT_SUPER'); ?></p>
+		</div>
+	</div>
+
 	<ol class="sm-steps">
 		<li>
 			<h2 class="h5"><?php echo Text::_('COM_SITEMANAGER_CONNECT_STEP_PLUGINS'); ?></h2>

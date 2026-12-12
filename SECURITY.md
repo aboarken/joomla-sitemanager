@@ -9,6 +9,10 @@ risky it is, and what the package can never do, whatever the switches say.
 After installation **nothing is reachable**:
 
 * The **master switch** is OFF. While it is off, every REST endpoint and the MCP server answer `403`.
+  It closes Site Manager only: Joomla's own Web Services API stays open to anyone who holds a valid Joomla API token,
+  with the Joomla rights of that token's user. Give the AI assistant its own account in its own user group, not a
+  Super User's token (README, "Give the AI assistant its own account"). The Dashboard warns when a Super User has an
+  active API token.
 * Only **Super Users** have permissions: *Site information* and *Health check* on *Read only*; everything else is
   *Off*, and every other user group has no access.
 * Requests need a valid **Joomla API token** (core *API Authentication – Web Services Joomla Token* plugin) of a user in

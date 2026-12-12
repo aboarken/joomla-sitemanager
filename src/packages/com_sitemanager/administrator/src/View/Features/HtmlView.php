@@ -151,7 +151,7 @@ class HtmlView extends SitemanagerView
     private function connectChecks(int $userId, array $groups): array
     {
         return (new AccessOverview($this->services->db(), $this->services->permissions()))
-            ->connectChecks($userId, $groups, AdminSupport::canUseApi($userId));
+            ->connectChecks($userId, $groups, AdminSupport::canUseApi($userId), AdminSupport::canLoginApi($userId));
     }
 
     protected function toolbar(): void

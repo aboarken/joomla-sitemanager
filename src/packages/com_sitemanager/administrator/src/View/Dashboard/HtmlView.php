@@ -42,6 +42,7 @@ class HtmlView extends SitemanagerView
             $builders[] = ['name' => $a->name(), 'version' => $a->version()];
         }
 
+        $overview   = new AccessOverview($s->db(), $s->permissions());
         $this->data = [
             'master'      => $state->isMasterOn(),
             'until'       => $state->getInt(StateStore::MASTER_UNTIL),
@@ -56,7 +57,9 @@ class HtmlView extends SitemanagerView
             'urls'        => AdminSupport::urls(),
             'plugins'     => AdminSupport::tokenPlugins(),
             'confirmMode' => $s->settings()->confirmMode(),
-            'people'      => (new AccessOverview($s->db(), $s->permissions()))->users(AdminSupport::groupParents(), [AdminSupport::class, 'canUseApi']),
+            'people'      => $overview->users(AdminSupport::groupParents(), [AdminSupport::class, 'canUseApi'], AccessOverview::LIMIT, [AdminSupport::class, 'canLoginApi']),
+            // Super Users whose API token is active: it opens Joomla's own API, which the master switch does not close
+            'superTokens' => $overview->usersWithActiveToken(AdminSupport::superGroups()),
             'groupTitles' => $this->groupTitles(),
         ];
     }
