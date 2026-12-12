@@ -8,6 +8,7 @@
 
 \defined('_JEXEC') or die;
 
+use Aboarken\Component\Sitemanager\Administrator\Admin\AdminSupport;
 use Joomla\CMS\Factory;
 use Joomla\CMS\HTML\HTMLHelper;
 use Joomla\CMS\Language\Text;
@@ -48,38 +49,13 @@ $ways  = ['CLAUDE_CODE', 'DESKTOP', 'CHATGPT', 'GEMINI', 'DEEPSEEK', 'OTHER', 'R
 
 $wa = Factory::getApplication()->getDocument()->getWebAssetManager();
 $wa->useScript('bootstrap.tab');
-$wa->addInlineScript(<<<'JS'
-document.addEventListener('click', (e) => {
-    const btn = e.target.closest('[data-sm-copy]');
-    if (!btn) { return; }
-    const el = document.getElementById(btn.dataset.smCopy);
-    const text = el.value !== undefined ? el.value : el.textContent;
-    const done = () => { const old = btn.innerHTML; btn.innerHTML = btn.dataset.smCopied; setTimeout(() => { btn.innerHTML = old; }, 1500); };
-    if (navigator.clipboard && window.isSecureContext) {
-        navigator.clipboard.writeText(text).then(done);
-    } else {
-        const range = document.createRange(); range.selectNodeContents(el);
-        const sel = window.getSelection(); sel.removeAllRanges(); sel.addRange(range);
-        if (el.select) { el.select(); }
-        document.execCommand('copy'); done();
-    }
-});
-JS);
 
-/** A code block with a Copy button */
-$code = function (string $id, string $text, bool $pre = true): string {
-    $copy = '<button type="button" class="btn btn-sm btn-outline-secondary sm-copy" data-sm-copy="' . $id . '" data-sm-copied="'
-        . $this->escape('<span class="icon-check" aria-hidden="true"></span> ' . Text::_('COM_SITEMANAGER_CONNECT_COPIED')) . '">'
-        . '<span class="icon-copy" aria-hidden="true"></span> ' . Text::_('COM_SITEMANAGER_CONNECT_COPY') . '</button>';
-
-    return $pre
-        ? '<div class="sm-code">' . $copy . '<pre class="sm-pre mb-0" id="' . $id . '">' . $this->escape($text) . '</pre></div>'
-        : '<div class="input-group input-group-sm"><input type="text" class="form-control font-monospace" id="' . $id . '" value="' . $this->escape($text) . '" readonly>' . str_replace('btn-sm ', '', $copy) . '</div>';
-};
-$check = static fn (bool $fine, string $label): string => '<li class="' . ($fine ? '' : 'text-muted') . '"><span class="icon-' . ($fine ? 'check text-success' : 'times text-danger') . '" aria-hidden="true"></span> ' . $label . '</li>';
+/** A value or a block of code with a Copy button */
+$code  = static fn (string $id, string $text, bool $pre = true): string => $pre ? AdminSupport::codeBlock($id, $text) : AdminSupport::copyField($id, $text);
+$check = [AdminSupport::class, 'checkItem'];
 ?>
 <div class="sitemanager sm-connect">
-	<p class="lead"><?php echo Text::_('COM_SITEMANAGER_CONNECT_INTRO'); ?></p>
+	<?php echo AdminSupport::intro(Text::_('COM_SITEMANAGER_CONNECT_INTRO')); ?>
 
 	<?php if (!$this->urls['https']) : ?>
 		<div class="alert alert-warning"><?php echo Text::_('COM_SITEMANAGER_WARN_NO_HTTPS'); ?></div>
@@ -90,7 +66,7 @@ $check = static fn (bool $fine, string $label): string => '<li class="' . ($fine
 		<div class="col-lg-8">
 			<div class="card h-100">
 				<div class="card-body">
-					<h2 class="h5"><span class="icon-link" aria-hidden="true"></span> <?php echo Text::_('COM_SITEMANAGER_CONNECT_DETAILS'); ?></h2>
+					<?php echo AdminSupport::cardTitle('link', Text::_('COM_SITEMANAGER_CONNECT_DETAILS')); ?>
 					<p class="small text-muted"><?php echo Text::_('COM_SITEMANAGER_CONNECT_DETAILS_DESC'); ?></p>
 					<div class="mb-2">
 						<label class="form-label small fw-bold" for="sm-mcp-url"><?php echo Text::_('COM_SITEMANAGER_MCP_URL'); ?></label>
@@ -115,8 +91,8 @@ $check = static fn (bool $fine, string $label): string => '<li class="' . ($fine
 		<div class="col-lg-4">
 			<div class="card h-100">
 				<div class="card-body">
-					<h2 class="h5"><span class="icon-check-square" aria-hidden="true"></span> <?php echo Text::_('COM_SITEMANAGER_CONNECT_READY'); ?></h2>
-					<ul class="list-unstyled sm-ready mb-3">
+					<?php echo AdminSupport::cardTitle('check-square', Text::_('COM_SITEMANAGER_CONNECT_READY')); ?>
+					<ul class="list-unstyled sm-checklist mb-3">
 						<?php echo $check($ready, Text::_('COM_SITEMANAGER_CONNECT_READY_ACCOUNT')); ?>
 						<?php echo $check($this->groupHasPermissions, Text::_('COM_SITEMANAGER_CONNECT_READY_PERMISSIONS')); ?>
 						<?php echo $check($this->master, Text::_($this->master ? 'COM_SITEMANAGER_CONNECT_READY_MASTER_ON' : 'COM_SITEMANAGER_CONNECT_READY_MASTER_OFF')); ?>
@@ -151,7 +127,7 @@ $check = static fn (bool $fine, string $label): string => '<li class="' . ($fine
 			<?php if ($this->canAdmin && $a) : ?>
 				<div class="row g-3">
 					<div class="col-md-6">
-						<ul class="list-unstyled small mb-0 sm-assistant-checks">
+						<ul class="list-unstyled small mb-0 sm-checklist">
 							<?php foreach ([
 								'group'  => (bool) $a['group'],
 								'user'   => (bool) $a['user'],
@@ -174,7 +150,7 @@ $check = static fn (bool $fine, string $label): string => '<li class="' . ($fine
 									<div class="input-group mb-2">
 										<input type="password" class="form-control" id="sm-assistant-password" name="password" autocomplete="current-password" required>
 										<button type="submit" class="btn <?php echo $ready ? 'btn-outline-primary' : 'btn-primary'; ?>">
-											<span class="icon-<?php echo $ready ? 'refresh' : 'user-plus'; ?>" aria-hidden="true"></span>
+											<span class="icon-<?php echo $ready ? 'refresh' : 'user'; ?>" aria-hidden="true"></span>
 											<?php echo Text::_($ready ? 'COM_SITEMANAGER_ASSISTANT_BUTTON_TOKEN' : 'COM_SITEMANAGER_ASSISTANT_BUTTON'); ?>
 										</button>
 									</div>

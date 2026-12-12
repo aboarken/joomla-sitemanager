@@ -3,6 +3,31 @@
 All notable changes to Site Manager are listed here. The format follows [Keep a Changelog](https://keepachangelog.com/)
 and the project uses [Semantic Versioning](https://semver.org/).
 
+## [0.4.0] - 2026-12-12
+
+### Changed
+- **One design on every admin screen**, the same as the Connect screen:
+  - a sentence at the top that says what the screen is for;
+  - every part in a card with an icon and a title, and its buttons or count on the right;
+  - longer explanations folded away ("How permissions work", "What is logged", "How backups work", "What the
+    columns mean"), open on demand;
+  - friendly empty states instead of plain text;
+  - addresses with a Copy button (Dashboard, Connect).
+- **Dashboard:** four figures at the top (master switch, who has access, pending approvals, last action), each
+  linking to its place; connection details with Copy buttons.
+- **Permissions:** the permissions table is in a card; on screens narrower than 1200 px the user groups and *Check a
+  user* sit above it instead of in a squeezed column.
+- **Logs and Backups:** filters and the list each in their own card, with the number of entries; the backup folder
+  in its own card.
+- **Approvals:** *Waiting for your decision* and *Earlier requests* as cards.
+
+### Fixed
+- Wide tables (Logs, Backups, Approvals, Permissions) made the whole admin page scroll sideways; they now scroll
+  inside their card. The page number list wraps on narrow screens.
+- The Logs filters *Result* and *User* were too narrow to read on wide screens.
+- Error messages in the Logs showed `&quot;` instead of quotes.
+- The copy buttons share one script for every screen.
+
 ## [0.3.14] - 2026-12-12
 
 ### Added

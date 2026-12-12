@@ -7,6 +7,38 @@
 
   const options = (window.Joomla && Joomla.getOptions) ? Joomla.getOptions('com_sitemanager', {}) : {};
 
+  // Copy buttons: data-sm-copy names the field or block whose text is copied
+  document.addEventListener('click', (e) => {
+    const btn = e.target.closest('[data-sm-copy]');
+    if (!btn) {
+      return;
+    }
+    const el = document.getElementById(btn.dataset.smCopy);
+    if (!el) {
+      return;
+    }
+    const text = el.value !== undefined ? el.value : el.textContent;
+    const done = () => {
+      const old = btn.innerHTML;
+      btn.innerHTML = btn.dataset.smCopied || old;
+      setTimeout(() => { btn.innerHTML = old; }, 1500);
+    };
+    if (navigator.clipboard && window.isSecureContext) {
+      navigator.clipboard.writeText(text).then(done);
+    } else {
+      const range = document.createRange();
+      range.selectNodeContents(el);
+      const sel = window.getSelection();
+      sel.removeAllRanges();
+      sel.addRange(range);
+      if (el.select) {
+        el.select();
+      }
+      document.execCommand('copy');
+      done();
+    }
+  });
+
   document.addEventListener('DOMContentLoaded', () => {
     // Emergency stop: one confirmation
     document.querySelectorAll('.sm-stop-form').forEach((form) => {

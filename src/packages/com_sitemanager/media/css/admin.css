@@ -47,6 +47,22 @@
 .sitemanager .sm-code { position: relative; }
 .sitemanager .sm-code .sm-copy { position: absolute; top: .4rem; inset-inline-end: .4rem; }
 .sitemanager .sm-code .sm-pre { padding-inline-end: 6rem; }
-.sitemanager .sm-ready li, .sitemanager .sm-assistant-checks li { margin-bottom: .35rem; }
-.sitemanager.sm-connect details > summary { cursor: pointer; color: var(--link-color, var(--bs-link-color)); }
 .sitemanager .sm-way-tabs .nav-link { border: 1px solid var(--bs-border-color, #dee2e6); }
+.sitemanager .sm-intro { max-width: 70rem; }
+.sitemanager .sm-card-icon { color: var(--bs-primary, #0d6efd); margin-inline-end: .25rem; }
+.sitemanager .sm-help > summary, .sitemanager details > summary { cursor: pointer; color: var(--link-color, var(--bs-link-color)); }
+.sitemanager .sm-empty-icon { font-size: 2rem; opacity: .5; }
+.sitemanager .sm-checklist li { margin-bottom: .35rem; }
+.sitemanager .card > .card-body > .table-responsive:last-child, .sitemanager .card > .card-body > .table-responsive:last-child > .table { margin-bottom: 0; }
+.sitemanager .sm-stat { display: flex; flex-direction: column; }
+.sitemanager .sm-stat { min-width: 0; }
+.sitemanager .sm-stat .sm-stat-value { font-size: 1.5rem; font-weight: 600; line-height: 1.2; overflow-wrap: anywhere; }
+.sitemanager .sm-stat .sm-stat-label { font-size: .875rem; color: var(--bs-secondary-color, #6c757d); }
+/* Wide tables scroll inside their card instead of stretching the card (and the page) */
+.sitemanager .card, .sitemanager .card-body, .sitemanager form, .sitemanager [class*="col-"] { min-width: 0; }
+.sitemanager .table-responsive { max-width: 100%; position: relative; }
+.sitemanager .sm-pre { overflow-wrap: anywhere; }
+/* Joomla's admin frame grows to the widest content; this keeps it at the width of the window */
+.sitemanager { contain: inline-size; }
+.sitemanager .pagination { flex-wrap: wrap; }
+.sitemanager .badge { white-space: normal; text-align: start; }

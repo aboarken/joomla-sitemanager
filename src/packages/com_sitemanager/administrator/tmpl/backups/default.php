@@ -19,12 +19,22 @@ $backups = $this->services->backups();
 $token   = Session::getFormToken();
 ?>
 <div class="sitemanager">
-	<div class="mb-3">
-		<?php echo Text::_('COM_SITEMANAGER_DASH_BACKUP_FOLDER'); ?>: <?php echo AdminSupport::backupLocationHtml(); ?>
-	</div>
+	<?php echo AdminSupport::intro(Text::_('COM_SITEMANAGER_BACKUPS_INTRO')); ?>
 	<form action="<?php echo Route::_('index.php?option=com_sitemanager&view=backups'); ?>" method="post" name="adminForm" id="adminForm">
-		<div class="mb-3 d-flex gap-2 align-items-end">
-			<div>
+		<div class="row g-3 mb-3">
+			<div class="col-lg-8">
+				<div class="card h-100">
+					<div class="card-body">
+						<?php echo AdminSupport::cardTitle('folder', Text::_('COM_SITEMANAGER_DASH_BACKUP_FOLDER')); ?>
+						<div><?php echo AdminSupport::backupLocationHtml(); ?></div>
+						<?php echo AdminSupport::help(Text::_('COM_SITEMANAGER_HELP_BACKUPS'), '<p class="small mb-0">' . Text::_('COM_SITEMANAGER_BACKUPS_HELP') . '</p>', 'mt-2 small'); ?>
+					</div>
+				</div>
+			</div>
+			<div class="col-lg-4">
+				<div class="card h-100">
+					<div class="card-body">
+				<?php echo AdminSupport::cardTitle('filter', Text::_('COM_SITEMANAGER_FILTERS')); ?>
 				<label for="sm-type" class="form-label"><?php echo Text::_('COM_SITEMANAGER_BACKUP_TYPE'); ?></label>
 				<select id="sm-type" name="type" class="form-select" onchange="this.form.submit()">
 					<option value=""><?php echo Text::_('JALL'); ?></option>
@@ -32,10 +42,15 @@ $token   = Session::getFormToken();
 						<option value="<?php echo $t; ?>" <?php echo $this->type === $t ? 'selected' : ''; ?>><?php echo Text::_('COM_SITEMANAGER_BACKUP_TYPE_' . strtoupper($t)); ?></option>
 					<?php endforeach; ?>
 				</select>
+					</div>
+				</div>
 			</div>
 		</div>
+		<div class="card mb-3">
+			<div class="card-body">
+		<?php echo AdminSupport::cardTitle('archive', Text::_('COM_SITEMANAGER_TITLE_BACKUPS'), $this->pagination && $this->pagination->total ? '<span class="badge bg-secondary">' . (int) $this->pagination->total . '</span>' : ''); ?>
 		<?php if (!$this->items) : ?>
-			<div class="alert alert-info"><?php echo Text::_('COM_SITEMANAGER_BACKUPS_EMPTY'); ?></div>
+			<?php echo AdminSupport::emptyState('archive', Text::_('COM_SITEMANAGER_BACKUPS_EMPTY')); ?>
 		<?php else : ?>
 			<div class="table-responsive">
 				<table class="table table-striped table-sm align-middle">
@@ -82,6 +97,8 @@ $token   = Session::getFormToken();
 			</div>
 			<?php echo $this->pagination->getListFooter(); ?>
 		<?php endif; ?>
+			</div>
+		</div>
 		<input type="hidden" name="task" value="">
 		<input type="hidden" name="id" value="">
 		<input type="hidden" name="boxchecked" value="0">

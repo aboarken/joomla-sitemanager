@@ -20,14 +20,14 @@ $disabled = $this->canAdmin ? '' : ' disabled';
 $current  = array_values(array_filter($this->groups, fn ($g) => $g['id'] === $this->group))[0] ?? ['title' => ''];
 ?>
 <div class="sitemanager">
-	<p class="lead"><?php echo Text::_('COM_SITEMANAGER_FEATURES_INTRO'); ?></p>
+	<?php echo AdminSupport::intro(Text::_('COM_SITEMANAGER_FEATURES_INTRO_SHORT')); ?>
 
 	<div class="row">
-		<div class="col-lg-3 mb-3">
+		<div class="col-xl-3 mb-3">
 			<div class="card">
 				<div class="card-body">
-					<h2 class="h5"><?php echo Text::_('COM_SITEMANAGER_USER_GROUPS'); ?></h2>
-					<p class="small text-muted"><?php echo Text::_('COM_SITEMANAGER_USER_GROUPS_DESC'); ?></p>
+					<?php echo AdminSupport::cardTitle('users', Text::_('COM_SITEMANAGER_USER_GROUPS')); ?>
+					<?php echo AdminSupport::help(Text::_('COM_SITEMANAGER_HELP_HOW_GROUPS'), '<p class="small mb-0">' . Text::_('COM_SITEMANAGER_USER_GROUPS_DESC') . '</p>', 'mb-3 small'); ?>
 					<nav class="list-group sm-group-list" aria-label="<?php echo $this->escape(Text::_('COM_SITEMANAGER_USER_GROUPS')); ?>">
 						<?php foreach ($this->groups as $g) : ?>
 							<a class="list-group-item list-group-item-action d-flex justify-content-between align-items-center<?php echo $g['id'] === $this->group ? ' active' : ''; ?>"
@@ -47,7 +47,7 @@ $current  = array_values(array_filter($this->groups, fn ($g) => $g['id'] === $th
 
 			<div class="card mt-3 sm-check-user" id="sm-check-user">
 				<div class="card-body">
-					<h2 class="h5"><?php echo Text::_('COM_SITEMANAGER_CHECK_USER'); ?></h2>
+					<?php echo AdminSupport::cardTitle('search', Text::_('COM_SITEMANAGER_CHECK_USER')); ?>
 					<p class="small text-muted"><?php echo Text::_('COM_SITEMANAGER_CHECK_USER_DESC'); ?></p>
 					<form action="<?php echo Route::_('index.php?option=com_sitemanager&view=features'); ?>#sm-check-user" method="get" class="mb-3">
 						<input type="hidden" name="option" value="com_sitemanager">
@@ -123,8 +123,11 @@ $current  = array_values(array_filter($this->groups, fn ($g) => $g['id'] === $th
 			</div>
 		</div>
 
-		<div class="col-lg-9">
-			<h2 class="h4"><?php echo Text::sprintf('COM_SITEMANAGER_PERMISSIONS_OF', $this->escape($current['title'])); ?></h2>
+		<div class="col-xl-9">
+			<div class="card">
+			<div class="card-body">
+			<?php echo AdminSupport::cardTitle('lock', Text::sprintf('COM_SITEMANAGER_PERMISSIONS_OF', $this->escape($current['title']))); ?>
+			<?php echo AdminSupport::help(Text::_('COM_SITEMANAGER_HELP_HOW_PERMISSIONS'), '<p class="small mb-0">' . Text::_('COM_SITEMANAGER_FEATURES_INTRO') . '</p>', 'mb-3 small'); ?>
 
 			<form action="<?php echo Route::_('index.php?option=com_sitemanager&view=features&group=' . $this->group); ?>" method="post" name="adminForm" id="adminForm" class="sm-features-form">
 				<div class="table-responsive">
@@ -228,6 +231,8 @@ $current  = array_values(array_filter($this->groups, fn ($g) => $g['id'] === $th
 				<input type="hidden" name="task" value="features.save">
 				<?php echo HTMLHelper::_('form.token'); ?>
 			</form>
+			</div>
+			</div>
 		</div>
 	</div>
 </div>
