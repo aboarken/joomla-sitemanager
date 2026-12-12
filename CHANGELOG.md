@@ -3,6 +3,21 @@
 All notable changes to Site Manager are listed here. The format follows [Keep a Changelog](https://keepachangelog.com/)
 and the project uses [Semantic Versioning](https://semver.org/).
 
+## [0.4.2] - 2026-12-12
+
+### Changed
+- **The setup button now gives every Joomla permission the AI account needs**, so Joomla's permission screens are
+  never needed. Besides the permissions to connect, it gives the *AI Assistant* group Joomla's rights to make the
+  changes Site Manager may allow: create, edit, publish and delete on articles (and their categories, tags, custom
+  fields and workflow transitions), contacts, menus, modules, users, templates, redirects, language overrides and
+  scheduled tasks. Joomla checks these on every change; before, an account whose group lacked them (for example on a
+  site where Manager may not edit) got "Your Joomla permissions do not allow this" although Site Manager allowed the
+  change. What the assistant may actually do is still decided on Site Manager's Permissions screen, where everything
+  starts Off. *Access Web Services* (Joomla's own API) and the administrator login are not given.
+- **Complete the setup:** when an account set up by an earlier version lacks something, the button reads *Complete
+  the setup*, adds what is missing and keeps the token the assistant has. A new checklist line shows whether the
+  Joomla rights are in place.
+
 ## [0.4.1] - 2026-12-12
 
 ### Changed

@@ -29,7 +29,11 @@ use Joomla\Database\ParameterType;
  * 3. "Web Services Login" for the group (Global Configuration);
  * 4. the group allowed in the "User - Joomla API Token" plugin, and both token plugins on;
  * 5. "Use the Site Manager API and MCP server" for the group, on Site Manager only;
- * 6. a new API token for the user, shown once.
+ * 6. Joomla's rights to make the changes Site Manager may allow (create, edit, publish, delete) for the group, on
+ *    the components Site Manager works with: Joomla checks them on every change, and without them a permission set
+ *    in Site Manager would be refused. What the assistant may actually do is decided by Site Manager's permissions;
+ *    "Access Web Services" (Joomla's own API) and the administrator login are not given;
+ * 7. a new API token for the user, shown once (kept as it is when only something else was missing).
  *
  * Site Manager's own permissions for the group are left as they are (all Off for a new group): they are set on the
  * Permissions screen. Nothing else is changed: no other group, user or setting.
@@ -42,6 +46,25 @@ final class AssistantAccount
 
     public const PARENT_TITLE = 'Manager';
 
+    /**
+     * The Joomla rights Site Manager's tools need, per component. Joomla checks them when a change is saved,
+     * published or deleted (categories, tags, custom fields and workflows of articles and contacts are checked on the
+     * component they belong to).
+     */
+    public const JOOMLA_RIGHTS = [
+        'com_content'   => ['core.create', 'core.edit', 'core.edit.own', 'core.edit.state', 'core.delete', 'core.execute.transition'],
+        'com_contact'   => ['core.create', 'core.edit', 'core.edit.own', 'core.edit.state', 'core.delete'],
+        'com_tags'      => ['core.create', 'core.edit', 'core.edit.state', 'core.delete'],
+        'com_fields'    => ['core.create', 'core.edit', 'core.edit.state', 'core.delete'],
+        'com_menus'     => ['core.create', 'core.edit', 'core.edit.state', 'core.delete'],
+        'com_modules'   => ['core.create', 'core.edit', 'core.edit.state', 'core.delete'],
+        'com_users'     => ['core.create', 'core.edit', 'core.edit.state', 'core.delete'],
+        'com_templates' => ['core.create', 'core.edit', 'core.edit.state', 'core.delete'],
+        'com_redirect'  => ['core.create', 'core.edit', 'core.edit.state', 'core.delete'],
+        'com_languages' => ['core.create', 'core.edit', 'core.delete'],
+        'com_scheduler' => ['core.create', 'core.edit', 'core.edit.state', 'core.delete', 'core.testrun'],
+    ];
+
     public function __construct(private readonly DatabaseInterface $db)
     {
     }
@@ -49,7 +72,7 @@ final class AssistantAccount
     /**
      * What is in place now.
      *
-     * @return array{group: ?int, user: ?int, parent: ?int, login: bool, plugin: bool, api: bool, token: bool, plugins_on: bool}
+     * @return array{group: ?int, user: ?int, parent: ?int, login: bool, plugin: bool, api: bool, rights: bool, token: bool, plugins_on: bool}
      */
     public function status(): array
     {
@@ -64,19 +87,22 @@ final class AssistantAccount
             'login'      => $group !== null && $this->ruleAllows(1, 'core.login.api', $group),
             'plugin'     => $group !== null && \in_array($group, $this->tokenPluginGroups(), true),
             'api'        => $group !== null && ($id = $this->componentAssetId()) !== null && $this->ruleAllows($id, 'core.api', $group),
+            'rights'     => $group !== null && $this->hasJoomlaRights($group),
             'token'      => $user !== null && $this->hasActiveToken($user),
             'plugins_on' => $this->tokenPluginsEnabled(),
         ];
     }
 
     /**
-     * Set everything up (or complete what is missing) and make a new token.
+     * Set everything up (or complete what is missing).
      *
-     * @return array{group: int, user: int, token: string, created: list<string>}
+     * @param  bool  $newToken  Make a new token even when the user has an active one (the old one stops working)
+     *
+     * @return array{group: int, user: int, token: ?string, created: list<string>}
      *
      * @throws \RuntimeException  with a language key, when something on the site stands in the way
      */
-    public function setUp(string $siteSecret): array
+    public function setUp(string $siteSecret, bool $newToken = true): array
     {
         $created = [];
         $parent  = $this->parentId();
@@ -129,8 +155,11 @@ final class AssistantAccount
 
         $this->allowRule($asset, 'core.api', $group);
 
-        // 6. A new token: the one shown before stops working
-        $token = $this->newToken($user, $siteSecret);
+        // 6. Joomla's rights for the changes Site Manager may allow
+        $this->grantJoomlaRights($group);
+
+        // 7. A new token (the one shown before stops working), unless only something else had to be completed
+        $token = $newToken || !$this->hasActiveToken($user) ? $this->newToken($user, $siteSecret) : null;
 
         return ['group' => $group, 'user' => $user, 'token' => $token, 'created' => $created];
     }
@@ -244,6 +273,45 @@ final class AssistantAccount
     }
 
     // ------------------------------------------------------------------ rules
+
+    /**
+     * Asset ids of the components in JOOMLA_RIGHTS that are installed: name => id.
+     *
+     * @return array<string, int>
+     */
+    private function rightsAssets(): array
+    {
+        $db    = $this->db;
+        $names = array_keys(self::JOOMLA_RIGHTS);
+        $rows  = $db->setQuery(
+            $db->createQuery()->select($db->quoteName(['id', 'name']))->from($db->quoteName('#__assets'))
+                ->whereIn($db->quoteName('name'), $names, ParameterType::STRING)
+        )->loadAssocList('name', 'id');
+
+        return array_map('intval', $rows);
+    }
+
+    private function hasJoomlaRights(int $group): bool
+    {
+        foreach ($this->rightsAssets() as $name => $id) {
+            foreach (self::JOOMLA_RIGHTS[$name] as $action) {
+                if (!$this->ruleAllows($id, $action, $group)) {
+                    return false;
+                }
+            }
+        }
+
+        return true;
+    }
+
+    private function grantJoomlaRights(int $group): void
+    {
+        foreach ($this->rightsAssets() as $name => $id) {
+            foreach (self::JOOMLA_RIGHTS[$name] as $action) {
+                $this->allowRule($id, $action, $group);
+            }
+        }
+    }
 
     private function ruleAllows(int $assetId, string $action, int $group): bool
     {

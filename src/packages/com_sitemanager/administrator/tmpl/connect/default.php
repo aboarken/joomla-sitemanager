@@ -44,7 +44,7 @@ $codex = '[mcp_servers.' . $name . "]\n"
     . 'http_headers = { "Authorization" = "Bearer ' . $token . '" }';
 $deepseekGuide = 'https://api-docs.deepseek.com/quick_start/agent_integrations/claude_code/';
 $a     = $this->assistant;
-$ready = $a && $a['group'] && $a['user'] && $a['login'] && $a['plugin'] && $a['api'] && $a['token'] && $a['plugins_on'];
+$ready = $a && $a['group'] && $a['user'] && $a['login'] && $a['plugin'] && $a['api'] && $a['rights'] && $a['token'] && $a['plugins_on'];
 $ways  = ['CLAUDE_CODE', 'DESKTOP', 'CHATGPT', 'GEMINI', 'DEEPSEEK', 'OTHER', 'REST'];
 
 $wa = Factory::getApplication()->getDocument()->getWebAssetManager();
@@ -134,6 +134,7 @@ $check = [AdminSupport::class, 'checkItem'];
 								'login'  => $a['login'],
 								'plugin' => $a['plugin'] && $a['plugins_on'],
 								'api'    => $a['api'],
+								'rights' => $a['rights'],
 								'token'  => $a['token'],
 							] as $key => $fine) : ?>
 								<?php echo $check($fine, Text::_('COM_SITEMANAGER_ASSISTANT_CHECK_' . strtoupper($key))); ?>
@@ -151,13 +152,13 @@ $check = [AdminSupport::class, 'checkItem'];
 										<input type="password" class="form-control" id="sm-assistant-password" name="password" autocomplete="current-password" required>
 										<button type="submit" class="btn <?php echo $ready ? 'btn-outline-primary' : 'btn-primary'; ?>">
 											<span class="icon-<?php echo $ready ? 'refresh' : 'user'; ?>" aria-hidden="true"></span>
-											<?php echo Text::_($ready ? 'COM_SITEMANAGER_ASSISTANT_BUTTON_TOKEN' : 'COM_SITEMANAGER_ASSISTANT_BUTTON'); ?>
+											<?php echo Text::_($ready ? 'COM_SITEMANAGER_ASSISTANT_BUTTON_TOKEN' : ($a['user'] && $a['token'] ? 'COM_SITEMANAGER_ASSISTANT_BUTTON_COMPLETE' : 'COM_SITEMANAGER_ASSISTANT_BUTTON')); ?>
 										</button>
 									</div>
 									<input type="hidden" name="task" value="connect.setupAssistant">
 									<?php echo HTMLHelper::_('form.token'); ?>
 								</form>
-								<p class="small text-muted mb-0"><?php echo Text::_($ready ? 'COM_SITEMANAGER_ASSISTANT_NOTE_TOKEN' : 'COM_SITEMANAGER_ASSISTANT_NOTE'); ?></p>
+								<p class="small text-muted mb-0"><?php echo Text::_($ready ? 'COM_SITEMANAGER_ASSISTANT_NOTE_TOKEN' : ($a['user'] && $a['token'] ? 'COM_SITEMANAGER_ASSISTANT_NOTE_COMPLETE' : 'COM_SITEMANAGER_ASSISTANT_NOTE')); ?></p>
 							<?php endif; ?>
 						</div>
 					</div>

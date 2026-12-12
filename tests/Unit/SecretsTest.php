@@ -605,6 +605,26 @@ final class SecretsTest extends TestCase
         self::assertSame('sha256:42:' . hash_hmac('sha256', '0123456789abcdef0123456789abcdef', 'siteSecret'), base64_decode($token));
     }
 
+    public function testTheAssistantGetsTheJoomlaRightsSiteManagerChecks(): void
+    {
+        $rights = \Aboarken\Component\Sitemanager\Administrator\Admin\AssistantAccount::JOOMLA_RIGHTS;
+
+        // Every component whose Joomla rights the tools check (categories, fields and workflows on their component)
+        foreach (['com_content', 'com_contact', 'com_tags', 'com_menus', 'com_modules', 'com_users', 'com_templates', 'com_redirect', 'com_languages', 'com_scheduler'] as $component) {
+            self::assertArrayHasKey($component, $rights);
+            self::assertContains('core.edit', $rights[$component], $component);
+        }
+
+        self::assertContains('core.edit.state', $rights['com_content']);
+        self::assertContains('core.delete', $rights['com_content']);
+        self::assertContains('core.testrun', $rights['com_scheduler']);
+
+        // Never Joomla's own API, the administrator login or Super User rights
+        foreach ($rights as $actions) {
+            self::assertEmpty(array_intersect($actions, ['core.api', 'core.login.admin', 'core.admin', 'core.manage', 'core.options']));
+        }
+    }
+
     public function testSettingsAreMaskedInAnyColumnOfAQueryResult(): void
     {
         $row = DatabaseActions::cleanRow(['p' => '{"api_key":"moduleKey-555555","layout":"default"}', 'title' => 'Plain text']);
