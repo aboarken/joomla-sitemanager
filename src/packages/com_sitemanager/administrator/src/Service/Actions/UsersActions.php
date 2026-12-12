@@ -380,6 +380,78 @@ final class UsersActions extends AbstractActions
         return $out;
     }
 
+    // ------------------------------------------------------------------ accounts that open the administrator
+
+    /** Fields that decide who can sign in to an account: its address (for "Forgot password"), name and password */
+    private const SIGN_IN_FIELDS = ['email', 'username', 'password', 'password2', 'requireReset'];
+
+    /**
+     * Groups that let their members sign in to the Joomla administrator (Joomla's "Administrator Login").
+     *
+     * @param  list<int>  $groups
+     *
+     * @return list<int>
+     */
+    private static function adminLoginGroups(array $groups): array
+    {
+        return array_values(array_filter($groups, static fn (int $g) => $g > 0 && (bool) Access::checkGroup($g, 'core.login.admin')));
+    }
+
+    /**
+     * The assistant may not put anyone into a group that can sign in to the administrator: that would be an account
+     * outside Site Manager, with a password the assistant chose. Joomla's own Super User checks stay as they are.
+     * An Undo puts back what was there before, so it is not checked.
+     *
+     * @param  list<int>  $groups   The groups the account will have
+     * @param  list<int>  $current  The groups it has now
+     */
+    private function requireNoAdminLogin(Context $ctx, array $groups, array $current = []): void
+    {
+        if ($ctx->internal) {
+            return;
+        }
+
+        if (self::adminLoginGroups(array_values(array_diff(array_map('intval', $groups), $current)))) {
+            throw ApiException::forbidden('admin_login_group', 'COM_SITEMANAGER_ERR_ADMIN_LOGIN_GROUP');
+        }
+    }
+
+    /**
+     * Who can sign in to an account that opens the administrator, or to the assistant's own account, is not the
+     * assistant's to change: a new address followed by "Forgot password" would give it that account.
+     *
+     * @param  array<string, mixed>  $data
+     */
+    private function requireSignInUntouched(Context $ctx, int $userId, array $data): void
+    {
+        if ($ctx->internal || !array_intersect(array_keys($data), self::SIGN_IN_FIELDS)) {
+            return;
+        }
+
+        $current = $this->getItem($this->userModel(), $userId);
+        $changed = false;
+
+        foreach (self::SIGN_IN_FIELDS as $field) {
+            if (!\array_key_exists($field, $data)) {
+                continue;
+            }
+
+            $new = $data[$field];
+
+            if (\in_array($field, ['password', 'password2'], true) ? (string) $new !== '' : (string) $new !== (string) ($current[$field] ?? '')) {
+                $changed = true;
+            }
+        }
+
+        if (!$changed) {
+            return;
+        }
+
+        if ($userId === $ctx->userId || Access::check($userId, 'core.login.admin')) {
+            throw ApiException::forbidden('admin_account', 'COM_SITEMANAGER_ERR_ADMIN_ACCOUNT');
+        }
+    }
+
     /**
      * @param  array<string, mixed>  $data
      *
@@ -416,6 +488,7 @@ final class UsersActions extends AbstractActions
             $this->requireGroups($ctx, array_map('intval', (array) $data['groups']), Features::WRITE);
         }
 
+        $this->requireNoAdminLogin($ctx, array_map('intval', (array) $data['groups']));
         $groups = $data['groups'];
         $prep   = $this->saveItem($model, null, $data, self::FORMS, static function (array $d) {
             $d['password']  = $d['password'] ?? '';
@@ -456,7 +529,10 @@ final class UsersActions extends AbstractActions
             $cur = $current;
             sort($cur);
             $groups = $sorted === $cur ? null : $data['groups'];
+            $this->requireNoAdminLogin($ctx, $data['groups'], $current);
         }
+
+        $this->requireSignInUntouched($ctx, $id, $data);
 
         $this->checkLockout($ctx, $id, [
             'password' => (string) ($data['password'] ?? ''),
@@ -597,6 +673,7 @@ final class UsersActions extends AbstractActions
             return ['id' => $id, 'groups' => $current, 'changed' => false];
         }
 
+        $this->requireNoAdminLogin($ctx, $groups, $current);
         $this->checkLockout($ctx, $id, ['groups' => $groups]);
 
         if ($ctx->dryRun) {

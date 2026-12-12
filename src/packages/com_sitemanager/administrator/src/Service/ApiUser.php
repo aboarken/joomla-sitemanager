@@ -23,6 +23,9 @@ class ApiUser extends User
     /** @var (\Closure(string, ?string): bool)|null */
     private ?\Closure $extra = null;
 
+    /** The user as Joomla loaded it, with only Joomla's own rights */
+    private ?User $original = null;
+
     /**
      * @param  \Closure(string, ?string): bool  $extra  Whether Site Manager gives a right on an asset
      */
@@ -34,9 +37,49 @@ class ApiUser extends User
             $self->{$key} = $value;
         }
 
-        $self->extra = $extra;
+        $self->extra    = $extra;
+        $self->original = $user;
 
         return $self;
+    }
+
+    /**
+     * The same user with only Joomla's own rights, for code Site Manager starts but does not control (a scheduled
+     * task's routine, for example).
+     */
+    public function original(): User
+    {
+        return $this->original ?? $this;
+    }
+
+    /**
+     * Run code as the user with only Joomla's own rights, then come back.
+     *
+     * @template T
+     * @param  \Closure(): T  $run
+     *
+     * @return T
+     */
+    public static function withoutExtraRights(\Closure $run): mixed
+    {
+        $app  = \Joomla\CMS\Factory::getApplication();
+        $user = $app->getIdentity();
+
+        if (!$user instanceof self) {
+            return $run();
+        }
+
+        $session = $app->getSession();
+        $stored  = $session->get('user');
+        $app->loadIdentity($user->original());
+        $session->set('user', $user->original());
+
+        try {
+            return $run();
+        } finally {
+            $app->loadIdentity($user);
+            $session->set('user', $stored);
+        }
     }
 
     public function authorise($action, $assetname = null)

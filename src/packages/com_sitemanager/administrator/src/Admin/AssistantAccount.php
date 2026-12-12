@@ -12,6 +12,7 @@ namespace Aboarken\Component\Sitemanager\Administrator\Admin;
 
 \defined('_JEXEC') or die;
 
+use Aboarken\Component\Sitemanager\Administrator\Service\StateStore;
 use Joomla\CMS\Access\Access;
 use Joomla\CMS\Factory;
 use Joomla\CMS\Table\Asset;
@@ -44,14 +45,18 @@ final class AssistantAccount
 
     public const PARENT_TITLE = 'Manager';
 
-    public function __construct(private readonly DatabaseInterface $db)
+    /** Site Manager state keys: the group and user the setup made or took over, so they are never taken over twice */
+    public const STATE_GROUP = 'assistant_group';
+    public const STATE_USER  = 'assistant_user';
+
+    public function __construct(private readonly DatabaseInterface $db, private readonly ?StateStore $state = null)
     {
     }
 
     /**
      * What is in place now.
      *
-     * @return array{group: ?int, user: ?int, parent: ?int, login: bool, plugin: bool, api: bool, token: bool, plugins_on: bool}
+     * @return array{group: ?int, user: ?int, parent: ?int, login: bool, plugin: bool, api: bool, token: bool, plugins_on: bool, adopt: bool, no_login: bool}
      */
     public function status(): array
     {
@@ -68,6 +73,10 @@ final class AssistantAccount
             'api'        => $group !== null && ($id = $this->componentAssetId()) !== null && $this->ruleAllows($id, 'core.api', $group),
             'token'      => $user !== null && $this->hasActiveToken($user),
             'plugins_on' => $this->tokenPluginsEnabled(),
+            // The account signs in with its token only: never to the administrator or the site
+            // A user "ai" that Site Manager has not set up itself gets a new password and token when the setup runs
+            'adopt'      => $user !== null && $this->ownUser() !== $user,
+            'no_login'   => $group !== null && $this->ruleIs(1, 'core.login.admin', $group, 0) && $this->ruleIs(1, 'core.login.site', $group, 0),
         ];
     }
 
@@ -107,6 +116,17 @@ final class AssistantAccount
             throw new \RuntimeException('COM_SITEMANAGER_ASSISTANT_ERR_NO_ASSET');
         }
 
+        // A group of that name that Site Manager did not make, or that has grown other members or groups under it,
+        // is someone else's: taking it over would hand them the assistant's access
+        if ($group !== null && ($this->hasChildGroups($group) || $this->hasOtherMembers($group, $user)
+            || ($this->ownGroup() !== null && $this->ownGroup() !== $group))) {
+            throw new \RuntimeException('COM_SITEMANAGER_ASSISTANT_ERR_GROUP_TAKEN');
+        }
+
+        // A user "ai" that Site Manager did not make may have a password, an address or a token someone knows:
+        // it gets a new random password and a new token
+        $adoptUser = $user !== null && $this->ownUser() !== $user;
+
         // 1. The group
         if ($group === null) {
             $group     = $this->createGroup($parent);
@@ -121,17 +141,27 @@ final class AssistantAccount
         if ($user === null) {
             $user      = $this->createUser($group);
             $created[] = 'user';
+        } elseif ($adoptUser) {
+            $this->resetPassword($user);
+            $newToken = true;
         }
 
+        $this->state?->set(self::STATE_GROUP, $group);
+        $this->state?->set(self::STATE_USER, $user);
+
+        // The account signs in with its token only: never to the administrator (Manager allows that) or the site
+        $this->setRule(1, 'core.login.admin', $group, 0);
+        $this->setRule(1, 'core.login.site', $group, 0);
+
         // 3. and 5. The two Joomla permissions
-        $this->allowRule(1, 'core.login.api', $group);
+        $this->setRule(1, 'core.login.api', $group, 1);
         $asset = $this->componentAssetId();
 
         if ($asset === null) {
             throw new \RuntimeException('COM_SITEMANAGER_ASSISTANT_ERR_NO_ASSET');
         }
 
-        $this->allowRule($asset, 'core.api', $group);
+        $this->setRule($asset, 'core.api', $group, 1);
 
         // 6. A new token (the one shown before stops working), unless only something else had to be completed
         $token = $newToken || !$this->hasActiveToken($user) ? $this->newToken($user, $siteSecret) : null;
@@ -259,10 +289,22 @@ final class AssistantAccount
         return \is_array($rules) && (int) ($rules[$action][(string) $group] ?? 0) === 1;
     }
 
+    /** Whether one action is set explicitly to $value (1 allowed, 0 denied) for one group on one asset */
+    private function ruleIs(int $assetId, string $action, int $group, int $value): bool
+    {
+        $rules = json_decode((string) $this->db->setQuery(
+            $this->db->createQuery()->select($this->db->quoteName('rules'))->from($this->db->quoteName('#__assets'))
+                ->where($this->db->quoteName('id') . ' = ' . $assetId)
+        )->loadResult(), true);
+
+        return \is_array($rules) && \is_array($rules[$action] ?? null) && \array_key_exists((string) $group, $rules[$action])
+            && (int) $rules[$action][(string) $group] === $value;
+    }
+
     /**
-     * Allow one action for one group on one asset, keeping every other rule as it is.
+     * Set one action for one group on one asset (1 allowed, 0 denied), keeping every other rule as it is.
      */
-    private function allowRule(int $assetId, string $action, int $group): void
+    private function setRule(int $assetId, string $action, int $group, int $value): void
     {
         $table = new Asset($this->db);
 
@@ -273,12 +315,12 @@ final class AssistantAccount
         $rules = json_decode((string) $table->rules, true);
         $rules = \is_array($rules) ? $rules : [];
 
-        if ((int) ($rules[$action][(string) $group] ?? 0) === 1) {
+        if (\is_array($rules[$action] ?? null) && \array_key_exists((string) $group, $rules[$action]) && (int) $rules[$action][(string) $group] === $value) {
             return;
         }
 
         $rules[$action]                  = \is_array($rules[$action] ?? null) ? $rules[$action] : [];
-        $rules[$action][(string) $group] = 1;
+        $rules[$action][(string) $group] = $value;
         $table->rules                    = (string) json_encode($rules);
 
         if (!$table->store()) {
@@ -368,6 +410,55 @@ final class AssistantAccount
                 ->where($db->quoteName('type') . ' = ' . $db->quote('plugin'))
                 ->where($db->quoteName('element') . ' = ' . $db->quote('token'))
                 ->where($db->quoteName('folder') . ' IN (' . $db->quote('user') . ', ' . $db->quote('api-authentication') . ')')
+        )->execute();
+    }
+
+    // ------------------------------------------------------------------ taking over
+
+    private function ownGroup(): ?int
+    {
+        $id = $this->state?->getInt(self::STATE_GROUP) ?? 0;
+
+        return $id > 0 ? $id : null;
+    }
+
+    private function ownUser(): ?int
+    {
+        $id = $this->state?->getInt(self::STATE_USER) ?? 0;
+
+        return $id > 0 ? $id : null;
+    }
+
+    private function hasChildGroups(int $group): bool
+    {
+        $db = $this->db;
+
+        return (int) $db->setQuery(
+            $db->createQuery()->select('COUNT(*)')->from($db->quoteName('#__usergroups'))->where($db->quoteName('parent_id') . ' = ' . $group)
+        )->loadResult() > 0;
+    }
+
+    private function hasOtherMembers(int $group, ?int $user): bool
+    {
+        $db = $this->db;
+
+        return (int) $db->setQuery(
+            $db->createQuery()->select('COUNT(*)')->from($db->quoteName('#__user_usergroup_map'))
+                ->where($db->quoteName('group_id') . ' = ' . $group)->where($db->quoteName('user_id') . ' <> ' . (int) $user)
+        )->loadResult() > 0;
+    }
+
+    /** A long random password nobody knows (the account uses its token only); a password reset it asked for is cleared */
+    private function resetPassword(int $userId): void
+    {
+        $hash = UserHelper::hashPassword(rtrim(strtr(base64_encode(random_bytes(36)), '+/', '-_'), '=') . 'A1!');
+        $db   = $this->db;
+
+        $db->setQuery(
+            $db->createQuery()->update($db->quoteName('#__users'))
+                ->set($db->quoteName('password') . ' = :hash')->set($db->quoteName('requireReset') . ' = 0')
+                ->set($db->quoteName('activation') . ' = ' . $db->quote(''))
+                ->where($db->quoteName('id') . ' = ' . $userId)->bind(':hash', $hash)
         )->execute();
     }
 

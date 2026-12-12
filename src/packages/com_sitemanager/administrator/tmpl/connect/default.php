@@ -44,7 +44,7 @@ $codex = '[mcp_servers.' . $name . "]\n"
     . 'http_headers = { "Authorization" = "Bearer ' . $token . '" }';
 $deepseekGuide = 'https://api-docs.deepseek.com/quick_start/agent_integrations/claude_code/';
 $a     = $this->assistant;
-$ready = $a && $a['group'] && $a['user'] && $a['login'] && $a['plugin'] && $a['api'] && $a['token'] && $a['plugins_on'];
+$ready = $a && $a['group'] && $a['user'] && $a['login'] && $a['plugin'] && $a['api'] && $a['token'] && $a['plugins_on'] && $a['no_login'];
 $ways  = ['CLAUDE_CODE', 'DESKTOP', 'CHATGPT', 'GEMINI', 'DEEPSEEK', 'OTHER', 'REST'];
 
 $wa = Factory::getApplication()->getDocument()->getWebAssetManager();
@@ -135,6 +135,7 @@ $check = [AdminSupport::class, 'checkItem'];
 								'plugin' => $a['plugin'] && $a['plugins_on'],
 								'api'    => $a['api'],
 								'token'  => $a['token'],
+								'no_login' => $a['no_login'],
 							] as $key => $fine) : ?>
 								<?php echo $check($fine, Text::_('COM_SITEMANAGER_ASSISTANT_CHECK_' . strtoupper($key))); ?>
 							<?php endforeach; ?>
@@ -157,7 +158,7 @@ $check = [AdminSupport::class, 'checkItem'];
 									<input type="hidden" name="task" value="connect.setupAssistant">
 									<?php echo HTMLHelper::_('form.token'); ?>
 								</form>
-								<p class="small text-muted mb-0"><?php echo Text::_($ready ? 'COM_SITEMANAGER_ASSISTANT_NOTE_TOKEN' : ($a['user'] && $a['token'] ? 'COM_SITEMANAGER_ASSISTANT_NOTE_COMPLETE' : 'COM_SITEMANAGER_ASSISTANT_NOTE')); ?></p>
+								<p class="small text-muted mb-0"><?php echo Text::_($ready ? 'COM_SITEMANAGER_ASSISTANT_NOTE_TOKEN' : ($a['adopt'] ? 'COM_SITEMANAGER_ASSISTANT_NOTE_ADOPT' : ($a['user'] && $a['token'] ? 'COM_SITEMANAGER_ASSISTANT_NOTE_COMPLETE' : 'COM_SITEMANAGER_ASSISTANT_NOTE'))); ?></p>
 							<?php endif; ?>
 						</div>
 					</div>
