@@ -245,7 +245,15 @@ permissions and the logs apply. You can also block it or reset its token without
 
 **One click:** *Site Manager › Connect › Set up the AI assistant account* (Super Users, with their password) does
 steps 1 to 5 below and shows the new API token once. It creates only what is missing, changes nothing else on the
-site, sends no email, and leaves Site Manager's permissions for the group Off. If a user called `ai` already exists
+site, and sends no email. When something is missing on an account set up earlier, the button reads *Complete the
+setup* and keeps the token that works.
+
+**Joomla's permission screens are never needed.** Joomla checks create, edit, publish and delete on every change.
+While Site Manager handles a request of the assistant, a group with **Read and write** on a Site Manager permission
+has these Joomla rights on the components of that permission: Content (articles, categories, contacts, tags, custom
+fields, workflows), Menus, Modules, Users, Templates, Redirects, Language overrides and Scheduled tasks. Nothing is
+stored in Joomla's permissions, so people in the same group get no extra rights on the site. Super User rights, the
+administrator login, Joomla's own API and component options are never given this way. If a user called `ai` already exists
 in other groups, it is left alone and the setup stops before changing anything. The same button later makes a new
 token; the old one stops working at once. Then set the group's permissions (step 6).
 

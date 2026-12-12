@@ -151,13 +151,13 @@ $check = [AdminSupport::class, 'checkItem'];
 										<input type="password" class="form-control" id="sm-assistant-password" name="password" autocomplete="current-password" required>
 										<button type="submit" class="btn <?php echo $ready ? 'btn-outline-primary' : 'btn-primary'; ?>">
 											<span class="icon-<?php echo $ready ? 'refresh' : 'user'; ?>" aria-hidden="true"></span>
-											<?php echo Text::_($ready ? 'COM_SITEMANAGER_ASSISTANT_BUTTON_TOKEN' : 'COM_SITEMANAGER_ASSISTANT_BUTTON'); ?>
+											<?php echo Text::_($ready ? 'COM_SITEMANAGER_ASSISTANT_BUTTON_TOKEN' : ($a['user'] && $a['token'] ? 'COM_SITEMANAGER_ASSISTANT_BUTTON_COMPLETE' : 'COM_SITEMANAGER_ASSISTANT_BUTTON')); ?>
 										</button>
 									</div>
 									<input type="hidden" name="task" value="connect.setupAssistant">
 									<?php echo HTMLHelper::_('form.token'); ?>
 								</form>
-								<p class="small text-muted mb-0"><?php echo Text::_($ready ? 'COM_SITEMANAGER_ASSISTANT_NOTE_TOKEN' : 'COM_SITEMANAGER_ASSISTANT_NOTE'); ?></p>
+								<p class="small text-muted mb-0"><?php echo Text::_($ready ? 'COM_SITEMANAGER_ASSISTANT_NOTE_TOKEN' : ($a['user'] && $a['token'] ? 'COM_SITEMANAGER_ASSISTANT_NOTE_COMPLETE' : 'COM_SITEMANAGER_ASSISTANT_NOTE')); ?></p>
 							<?php endif; ?>
 						</div>
 					</div>

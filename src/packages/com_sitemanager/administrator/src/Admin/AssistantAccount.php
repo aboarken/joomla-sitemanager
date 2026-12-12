@@ -29,10 +29,12 @@ use Joomla\Database\ParameterType;
  * 3. "Web Services Login" for the group (Global Configuration);
  * 4. the group allowed in the "User - Joomla API Token" plugin, and both token plugins on;
  * 5. "Use the Site Manager API and MCP server" for the group, on Site Manager only;
- * 6. a new API token for the user, shown once.
+ * 6. a new API token for the user, shown once (kept as it is when only something else was missing).
  *
  * Site Manager's own permissions for the group are left as they are (all Off for a new group): they are set on the
- * Permissions screen. Nothing else is changed: no other group, user or setting.
+ * Permissions screen, and they also stand in for Joomla's rights to create, edit, publish and delete during the
+ * assistant's requests (see JoomlaRights), so Joomla's permission screens are never needed. Nothing else is changed:
+ * no other group, user or setting.
  */
 final class AssistantAccount
 {
@@ -70,13 +72,15 @@ final class AssistantAccount
     }
 
     /**
-     * Set everything up (or complete what is missing) and make a new token.
+     * Set everything up (or complete what is missing).
      *
-     * @return array{group: int, user: int, token: string, created: list<string>}
+     * @param  bool  $newToken  Make a new token even when the user has an active one (the old one stops working)
+     *
+     * @return array{group: int, user: int, token: ?string, created: list<string>}
      *
      * @throws \RuntimeException  with a language key, when something on the site stands in the way
      */
-    public function setUp(string $siteSecret): array
+    public function setUp(string $siteSecret, bool $newToken = true): array
     {
         $created = [];
         $parent  = $this->parentId();
@@ -129,8 +133,8 @@ final class AssistantAccount
 
         $this->allowRule($asset, 'core.api', $group);
 
-        // 6. A new token: the one shown before stops working
-        $token = $this->newToken($user, $siteSecret);
+        // 6. A new token (the one shown before stops working), unless only something else had to be completed
+        $token = $newToken || !$this->hasActiveToken($user) ? $this->newToken($user, $siteSecret) : null;
 
         return ['group' => $group, 'user' => $user, 'token' => $token, 'created' => $created];
     }

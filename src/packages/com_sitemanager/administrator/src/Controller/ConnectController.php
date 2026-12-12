@@ -58,9 +58,13 @@ class ConnectController extends BaseController
         }
 
         $account = new AssistantAccount(AdminSupport::services()->db());
+        $before  = $account->status();
+        // When everything is in place the button asks for a new token; otherwise it completes what is missing and
+        // keeps a token that works
+        $ready   = $before['group'] && $before['user'] && $before['login'] && $before['plugin'] && $before['api'] && $before['token'] && $before['plugins_on'];
 
         try {
-            $done = $account->setUp((string) $this->app->get('secret'));
+            $done = $account->setUp((string) $this->app->get('secret'), (bool) $ready);
         } catch (\Throwable $e) {
             $key = str_starts_with($e->getMessage(), 'COM_SITEMANAGER_') ? $e->getMessage() : 'COM_SITEMANAGER_ASSISTANT_ERR_SAVE';
             $this->setMessage(Text::_($key), 'error');
@@ -70,8 +74,12 @@ class ConnectController extends BaseController
             return;
         }
 
-        $this->app->getSession()->set(self::TOKEN_KEY, ['token' => $done['token'], 'user' => $done['user'], 'group' => $done['group'], 'time' => time()]);
-        AdminSupport::log('assistant_setup', 'group #' . $done['group'] . ', user #' . $done['user'] . ($done['created'] ? ' (created: ' . implode(', ', $done['created']) . ')' : '') . ', new API token');
-        $this->setMessage(Text::_($done['created'] ? 'COM_SITEMANAGER_ASSISTANT_DONE' : 'COM_SITEMANAGER_ASSISTANT_DONE_TOKEN'));
+        if ($done['token'] !== null) {
+            $this->app->getSession()->set(self::TOKEN_KEY, ['token' => $done['token'], 'user' => $done['user'], 'group' => $done['group'], 'time' => time()]);
+        }
+
+        AdminSupport::log('assistant_setup', 'group #' . $done['group'] . ', user #' . $done['user'] . ($done['created'] ? ' (created: ' . implode(', ', $done['created']) . ')' : '')
+            . ($done['token'] !== null ? ', new API token' : ', token kept'));
+        $this->setMessage(Text::_($done['token'] === null ? 'COM_SITEMANAGER_ASSISTANT_DONE_COMPLETED' : ($ready ? 'COM_SITEMANAGER_ASSISTANT_DONE_TOKEN' : 'COM_SITEMANAGER_ASSISTANT_DONE')));
     }
 }
