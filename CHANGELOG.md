@@ -6,17 +6,20 @@ and the project uses [Semantic Versioning](https://semver.org/).
 ## [0.4.2] - 2026-12-12
 
 ### Changed
-- **The setup button now gives every Joomla permission the AI account needs**, so Joomla's permission screens are
-  never needed. Besides the permissions to connect, it gives the *AI Assistant* group Joomla's rights to make the
-  changes Site Manager may allow: create, edit, publish and delete on articles (and their categories, tags, custom
-  fields and workflow transitions), contacts, menus, modules, users, templates, redirects, language overrides and
-  scheduled tasks. Joomla checks these on every change; before, an account whose group lacked them (for example on a
-  site where Manager may not edit) got "Your Joomla permissions do not allow this" although Site Manager allowed the
-  change. What the assistant may actually do is still decided on Site Manager's Permissions screen, where everything
-  starts Off. *Access Web Services* (Joomla's own API) and the administrator login are not given.
-- **Complete the setup:** when an account set up by an earlier version lacks something, the button reads *Complete
-  the setup*, adds what is missing and keeps the token the assistant has. A new checklist line shows whether the
-  Joomla rights are in place.
+- **Site Manager's permissions are enough: Joomla's permission screens are never needed.** Joomla checks create,
+  edit, publish and delete on every change. Before, a permission set to Read and write in Site Manager was still
+  refused ("Your Joomla permissions do not allow this") when the account's group lacked the same right in Joomla.
+  Now, while Site Manager handles a request of the assistant, a group with **Read and write** on a Site Manager
+  permission has these Joomla rights on the components of that permission:
+  - Content: articles, categories, contacts, tags, custom fields and workflow transitions;
+  - Menus, Modules, Users, Templates, Redirects, Language overrides, Scheduled tasks (including *Run*).
+
+  Nothing is written to Joomla's permissions, so people in the same group get no extra rights on the site, and the
+  assistant gets them only through Site Manager (master switch, *Limited to*, confirmations, backups and log). Super
+  User rights, the administrator login, Joomla's own API (*Access Web Services*), component options and access to
+  the admin screens are never given this way. Read only gives no Joomla right: Site Manager refuses changes anyway.
+- **Complete the setup:** when something is missing on an AI assistant account set up earlier, the button on the
+  Connect screen reads *Complete the setup*, adds what is missing and keeps the token the assistant has.
 
 ## [0.4.1] - 2026-12-12
 

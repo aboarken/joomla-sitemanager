@@ -61,7 +61,7 @@ class ConnectController extends BaseController
         $before  = $account->status();
         // When everything is in place the button asks for a new token; otherwise it completes what is missing and
         // keeps a token that works
-        $ready   = $before['group'] && $before['user'] && $before['login'] && $before['plugin'] && $before['api'] && $before['rights'] && $before['token'] && $before['plugins_on'];
+        $ready   = $before['group'] && $before['user'] && $before['login'] && $before['plugin'] && $before['api'] && $before['token'] && $before['plugins_on'];
 
         try {
             $done = $account->setUp((string) $this->app->get('secret'), (bool) $ready);

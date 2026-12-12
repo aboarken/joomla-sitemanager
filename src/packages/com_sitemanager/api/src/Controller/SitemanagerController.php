@@ -12,6 +12,8 @@ namespace Aboarken\Component\Sitemanager\Api\Controller;
 
 \defined('_JEXEC') or die;
 
+use Aboarken\Component\Sitemanager\Administrator\Service\ApiUser;
+use Aboarken\Component\Sitemanager\Administrator\Service\JoomlaRights;
 use Aboarken\Component\Sitemanager\Administrator\Service\ApiException;
 use Aboarken\Component\Sitemanager\Administrator\Service\BinaryResult;
 use Aboarken\Component\Sitemanager\Administrator\Service\Context;
@@ -161,6 +163,13 @@ class SitemanagerController extends BaseController
         $user   = $this->app->getIdentity();
         $groups = array_values(array_map('intval', $user ? $user->getAuthorisedGroups() : []));
         $client = RequestInfo::clientIp($_SERVER, $this->behindProxy());
+
+        // While Site Manager handles this request, its permissions stand in for Joomla's rights to create, edit,
+        // publish and delete (see JoomlaRights): nothing is stored in Joomla's permissions
+        if ($user && $user->id && $groups) {
+            $permissions = Services::joomla()->permissions();
+            $this->app->loadIdentity(ApiUser::from($user, static fn (string $action, ?string $asset): bool => JoomlaRights::allows($permissions, $groups, $action, $asset)));
+        }
 
         return new Context(
             userId: (int) ($user->id ?? 0),

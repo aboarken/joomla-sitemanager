@@ -44,7 +44,7 @@ $codex = '[mcp_servers.' . $name . "]\n"
     . 'http_headers = { "Authorization" = "Bearer ' . $token . '" }';
 $deepseekGuide = 'https://api-docs.deepseek.com/quick_start/agent_integrations/claude_code/';
 $a     = $this->assistant;
-$ready = $a && $a['group'] && $a['user'] && $a['login'] && $a['plugin'] && $a['api'] && $a['rights'] && $a['token'] && $a['plugins_on'];
+$ready = $a && $a['group'] && $a['user'] && $a['login'] && $a['plugin'] && $a['api'] && $a['token'] && $a['plugins_on'];
 $ways  = ['CLAUDE_CODE', 'DESKTOP', 'CHATGPT', 'GEMINI', 'DEEPSEEK', 'OTHER', 'REST'];
 
 $wa = Factory::getApplication()->getDocument()->getWebAssetManager();
@@ -134,7 +134,6 @@ $check = [AdminSupport::class, 'checkItem'];
 								'login'  => $a['login'],
 								'plugin' => $a['plugin'] && $a['plugins_on'],
 								'api'    => $a['api'],
-								'rights' => $a['rights'],
 								'token'  => $a['token'],
 							] as $key => $fine) : ?>
 								<?php echo $check($fine, Text::_('COM_SITEMANAGER_ASSISTANT_CHECK_' . strtoupper($key))); ?>
