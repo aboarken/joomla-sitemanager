@@ -3,7 +3,7 @@
 All notable changes to Site Manager are listed here. The format follows [Keep a Changelog](https://keepachangelog.com/)
 and the project uses [Semantic Versioning](https://semver.org/).
 
-## [0.4.2] - 2026-12-12
+## [0.5.0] - 2026-12-12
 
 ### Changed
 - **Site Manager's permissions are enough: Joomla's permission screens are never needed.** Joomla checks create,
