@@ -5,6 +5,23 @@ and the project uses [Semantic Versioning](https://semver.org/).
 
 ## [0.3.14] - 2026-12-12
 
+### Added
+- **One-click setup of the AI assistant account** on the Connect screen (Super Users, with their password). It
+  creates the group *AI Assistant* under Manager and the user *ai* in that group only, allows the group *Web
+  Services Login*, adds it to the *User - Joomla API Token* plugin (and turns both token plugins on), allows *Use
+  the Site Manager API and MCP server* on Site Manager only, and makes a new API token, shown once. Only what is
+  missing is created; nothing else on the site changes; no email is sent (the account is created without the user
+  plugins, so Joomla does not mail it a password). A user called *ai* that is in other groups is left alone, and
+  the setup stops before changing anything. The same button later replaces the token. Site Manager's permissions
+  for the group start Off.
+
+### Changed
+- **Connect screen redesigned:** the connection details (MCP address, REST address, header) at the top with Copy
+  buttons; a *Ready to connect?* checklist (account, permissions, master switch, HTTPS); then four numbered steps:
+  the account, permissions and master switch, the AI app (one tab per app, every command with a Copy button) and
+  the check. Right after a token is made it is filled into every command and setting on the page. The long
+  explanations and the manual steps fold away.
+
 ### Fixed
 - **Editing an article failed for an account that may edit but not publish** ("Invalid field: Start Publishing").
   Joomla locks the publishing fields (state, start and finish publishing, featured, ordering) for a user without its

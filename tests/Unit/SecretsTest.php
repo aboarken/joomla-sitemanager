@@ -596,6 +596,15 @@ final class SecretsTest extends TestCase
         self::assertContains('abc123def456ghi789', (new SecretValues($this->root, $db))->values());
     }
 
+    public function testTheAssistantTokenIsTheOneJoomlaShows(): void
+    {
+        // The same formula as Joomla's "User - Joomla API Token" plugin: base64("sha256:<user id>:<hmac of the seed>")
+        $seed  = base64_encode('0123456789abcdef0123456789abcdef');
+        $token = \Aboarken\Component\Sitemanager\Administrator\Admin\AssistantAccount::tokenFor(42, $seed, 'siteSecret');
+
+        self::assertSame('sha256:42:' . hash_hmac('sha256', '0123456789abcdef0123456789abcdef', 'siteSecret'), base64_decode($token));
+    }
+
     public function testSettingsAreMaskedInAnyColumnOfAQueryResult(): void
     {
         $row = DatabaseActions::cleanRow(['p' => '{"api_key":"moduleKey-555555","layout":"default"}', 'title' => 'Plain text']);
