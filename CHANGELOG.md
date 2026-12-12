@@ -3,6 +3,12 @@
 All notable changes to Site Manager are listed here. The format follows [Keep a Changelog](https://keepachangelog.com/)
 and the project uses [Semantic Versioning](https://semver.org/).
 
+## [0.7.0] - 2026-12-12
+
+### Changed
+- **Permissions page:** the column with the user groups and *Check what a user can reach* is narrower on wide
+  screens (about 250 px instead of about 290 px), leaving more room for the permissions.
+
 ## [0.6.1] - 2026-12-12
 
 ### Changed
