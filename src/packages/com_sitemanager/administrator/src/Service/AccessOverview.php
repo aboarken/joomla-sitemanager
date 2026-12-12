@@ -39,10 +39,11 @@ final class AccessOverview
      *
      * @param  array<int, int>         $parents  Every user group: id => parent id (0 for the root)
      * @param  callable(int): bool     $hasAcl   Whether a user has the Joomla permission to use the API
+     * @param  callable(int): bool     $canLogin Whether Joomla lets a user log in to its web services (default: yes)
      *
      * @return array{users: list<array<string, mixed>>, total: int, blocked: int}
      */
-    public function users(array $parents, callable $hasAcl, int $limit = self::LIMIT): array
+    public function users(array $parents, callable $hasAcl, int $limit = self::LIMIT, ?callable $canLogin = null): array
     {
         $granting = $this->grantingGroups($parents);
 
@@ -88,7 +89,7 @@ final class AccessOverview
                 'read'     => \count($access) - \count($write),
                 'write'    => \count($write),
                 'critical' => (bool) array_filter(array_keys($write), [Features::class, 'isCritical']),
-                'connect'  => $this->connectChecks($id, $groups, $hasAcl($id)),
+                'connect'  => $this->connectChecks($id, $groups, $hasAcl($id), $canLogin === null || $canLogin($id)),
                 'lastUse'  => $last[$id] ?? null,
             ];
         }
@@ -101,9 +102,11 @@ final class AccessOverview
      *
      * @param  list<int>  $groups  All groups of the user, parent groups included
      *
-     * @return array{plugins: bool, token: bool, groups: bool, acl: bool}
+     * @param  bool       $login   Joomla's "Web Services Login" permission (Global Configuration)
+     *
+     * @return array{plugins: bool, token: bool, groups: bool, login: bool, acl: bool}
      */
-    public function connectChecks(int $userId, array $groups, bool $acl): array
+    public function connectChecks(int $userId, array $groups, bool $acl, bool $login = true): array
     {
         $db   = $this->db;
         $rows = $db->setQuery(
@@ -122,8 +125,65 @@ final class AccessOverview
             'plugins' => !empty($plugins['user']['enabled']) && !empty($plugins['api-authentication']['enabled']),
             'token'   => !empty($rows['joomlatoken.token']) && !empty($rows['joomlatoken.enabled']),
             'groups'  => !$allowed || (bool) array_intersect($groups, $allowed),
+            'login'   => $login,
             'acl'     => $acl,
         ];
+    }
+
+    /**
+     * Users (not blocked) of the given groups who have an active Joomla API token, sorted by username.
+     *
+     * Used for the Super User groups: such a token opens Joomla's own Web Services API with every right, whatever
+     * the master switch says.
+     *
+     * @param  list<int>  $groupIds
+     *
+     * @return list<string>  usernames
+     */
+    public function usersWithActiveToken(array $groupIds): array
+    {
+        $groupIds = array_values(array_filter(array_map('intval', $groupIds)));
+
+        if (!$groupIds) {
+            return [];
+        }
+
+        $db   = $this->db;
+        $rows = $db->setQuery(
+            $db->createQuery()
+                ->select('DISTINCT ' . implode(', ', $db->quoteName(['u.id', 'u.username'])))
+                ->from($db->quoteName('#__users', 'u'))
+                ->join('INNER', $db->quoteName('#__user_usergroup_map', 'm') . ' ON ' . $db->quoteName('m.user_id') . ' = ' . $db->quoteName('u.id'))
+                ->where($db->quoteName('m.group_id') . ' IN (' . implode(',', $groupIds) . ')')
+                ->where($db->quoteName('u.block') . ' = 0')
+                ->order($db->quoteName('u.username'))
+        )->loadAssocList();
+
+        if (!$rows) {
+            return [];
+        }
+
+        $profiles = [];
+
+        foreach ($db->setQuery(
+            $db->createQuery()->select($db->quoteName(['user_id', 'profile_key', 'profile_value']))->from($db->quoteName('#__user_profiles'))
+                ->where($db->quoteName('user_id') . ' IN (' . implode(',', array_map(static fn ($r) => (int) $r['id'], $rows)) . ')')
+                ->where($db->quoteName('profile_key') . ' LIKE ' . $db->quote('joomlatoken.%'))
+        )->loadAssocList() as $p) {
+            $profiles[(int) $p['user_id']][(string) $p['profile_key']] = (string) $p['profile_value'];
+        }
+
+        $out = [];
+
+        foreach ($rows as $r) {
+            $p = $profiles[(int) $r['id']] ?? [];
+
+            if (!empty($p['joomlatoken.token']) && !empty($p['joomlatoken.enabled'])) {
+                $out[] = (string) $r['username'];
+            }
+        }
+
+        return $out;
     }
 
     /**

@@ -158,6 +158,32 @@ final class AdminSupport
     }
 
     /**
+     * Joomla's "Web Services Login" permission (Global Configuration): without it Joomla refuses the API token.
+     */
+    public static function canLoginApi(int $userId): bool
+    {
+        return Access::check($userId, 'core.admin') || Access::check($userId, 'core.login.api');
+    }
+
+    /**
+     * The Super User groups: every group with Joomla's core.admin right (groups under Super Users included).
+     *
+     * @return list<int>
+     */
+    public static function superGroups(): array
+    {
+        $out = [];
+
+        foreach (UserGroupsHelper::getInstance()->getAll() as $g) {
+            if (Access::checkGroup((int) $g->id, 'core.admin')) {
+                $out[] = (int) $g->id;
+            }
+        }
+
+        return $out;
+    }
+
+    /**
      * Every user group with its parent: id => parent id (0 for the root).
      *
      * @return array<int, int>

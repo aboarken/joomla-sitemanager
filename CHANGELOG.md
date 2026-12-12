@@ -3,6 +3,22 @@
 All notable changes to Site Manager are listed here. The format follows [Keep a Changelog](https://keepachangelog.com/)
 and the project uses [Semantic Versioning](https://semver.org/).
 
+## [0.3.9] - 2026-12-12
+
+### Added
+- **Warning about Super User tokens.** Site Manager uses Joomla's own API tokens, and such a token also opens
+  Joomla's own Web Services API, which the master switch does not close.
+  - **Dashboard:** a warning names every Super User (not blocked) who has an active API token, with a link to the
+    setup below. The master switch block now says that it closes Site Manager only.
+  - **Connect screen:** a new first block explains why the AI assistant should have its own account and how to set
+    it up: a group `AI Assistant` under Manager, a user `ai` in that group only, *Web Services Login* for the group,
+    the group added to the token plugin's allowed groups, and *Use the Site Manager API and MCP server* on Site
+    Manager only. On a Joomla 6.2 test site this account could use Site Manager while Joomla's own API refused its
+    token.
+  - **README:** the same explanation and steps.
+- **Check a user** and the Dashboard's *Who has access* list now also check Joomla's *Web Services Login* permission.
+  Without it Joomla answers "Forbidden", and a user was shown as ready although they could not connect.
+
 ## [0.3.8] - 2026-12-10
 
 ### Fixed

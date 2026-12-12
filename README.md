@@ -70,6 +70,8 @@ checks before installing. A site on an older version needs 0.3.7 (or newer) inst
 
 ## Quick start
 
+0. **Give the AI assistant its own account** instead of using your Super User's token: see
+   [Give the AI assistant its own account](#give-the-ai-assistant-its-own-account).
 1. **Create an API token**: *Users › Manage › (your user) › Joomla API Token* tab. Make sure the plugins
    *API Authentication – Web Services Joomla Token* and *User – Joomla API Token* are enabled
    (*System › Plugins*). The *Connect* screen of Site Manager shows their state with direct links.
@@ -163,8 +165,12 @@ Always on, cannot be turned off (details in [SECURITY.md](SECURITY.md)):
 * **Emergency stop**: the big *Stop now* button, or a file named `sitemanager.stop` in the site root.
 * **Authentication**: Joomla API token, permissions per user group, HTTPS only, optional IP allowlist, rate limit
   (default 120 requests a minute per user). Users who are not Super Users also need Joomla's own permissions:
-  *Use the Site Manager API* (`core.api`, Joomla 6.2.1+) on the component, and the normal create / edit / delete /
-  edit-state permissions for what they change.
+  *Web Services Login* (`core.login.api`) in the Global Configuration, *Use the Site Manager API and MCP server*
+  (`core.api`, Joomla 6.2.1+) on the component, a group the *User - Joomla API Token* plugin allows, and the normal
+  create / edit / delete / edit-state permissions for what they change.
+* **The master switch closes Site Manager only.** Joomla's own Web Services API stays open to anyone who holds a
+  valid Joomla API token. The Dashboard warns when a Super User has an active token; see
+  [Give the AI assistant its own account](#give-the-ai-assistant-its-own-account).
 * **Super Users only** in the admin: turning on a Critical permission for a user group, or widening what it is
   limited to, downloading or restoring backups and approving pending requests. The password check locks for 15 minutes
   after 5 wrong tries.
@@ -221,6 +227,42 @@ each way to connect (who it is for and what you need) and how to check that the 
 | DeepSeek | DeepSeek's models inside an assistant that can connect to MCP servers | A DeepSeek API key and Claude Code, Codex or another assistant |
 | Other AI apps (remote MCP) | Apps and editors that can add a remote MCP server by address, with a header | The MCP address and the header |
 | REST API | Your own scripts, automation tools and tests | Any HTTP client, such as curl |
+
+### Give the AI assistant its own account
+
+Site Manager uses Joomla's own API tokens. **A token works for Joomla's own Web Services API too, not only for Site
+Manager, and the master switch closes Site Manager only.** If the token of a Super User leaks, the attacker can read
+and change the whole site through Joomla's own API (`/api/index.php/v1/users`, `/v1/content/articles`,
+`/v1/config/application` and so on), even while Site Manager is turned off, and without its confirmation, backups or
+logs. The token alone does not open the administrator login.
+
+A separate account in its own user group limits a leaked token to Site Manager, where the master switch, the
+permissions and the logs apply. You can also block it or reset its token without touching your own login.
+
+1. **Create the group.** *Users › Groups › New*: title `AI Assistant`, Group Parent **Manager**. The parent sets the
+   most the assistant can ever do in Joomla: Manager is enough for content, menus and modules. Choose Administrator
+   only if it must manage users, extensions or templates. Never put it under Super Users.
+2. **Create the user.** *Users › Manage › New*: name and username `ai`, an email address you control, a long password.
+   On the tab *Assigned User Groups* tick only `AI Assistant` and untick Registered.
+3. **Let the group log in to web services.** *System › Global Configuration › Permissions › AI Assistant*: set
+   **Web Services Login** to Allowed. Leave **Access Web Services** as it is: it would open Joomla's own API to the
+   group.
+4. **Let the group have an API token.** *System › Plugins › User - Joomla API Token › Allowed User Groups*: add
+   `AI Assistant` (only Super Users are allowed by default).
+5. **Let the group use Site Manager, and nothing else.** *Site Manager › Options › Permissions › AI Assistant*: set
+   **Use the Site Manager API and MCP server** to Allowed.
+6. **Give the group its Site Manager permissions.** *Site Manager › Permissions › AI Assistant*: turn on only what the
+   assistant needs, and use *Limited to* to narrow it.
+7. **Check it.** *Site Manager › Permissions › Check a user*: type `ai`. Then log in as `ai`, open its profile, tab
+   *Joomla API Token*, and copy the token for the assistant.
+
+With this setup, on a Joomla 6.2 test site, the `ai` account could use Site Manager, and Joomla's own API answered
+"Access Denied" to its token for users, articles, configuration, plugins and menus.
+
+If your own Super User account has an active API token that you do not need, turn it off: your profile, tab
+*Joomla API Token*, Active: No. To make a leaked token useless, choose *Reset* on the same tab.
+
+### Addresses
 
 * REST base URL: `https://example.com/api/index.php/v1/sitemanager/`
 * MCP endpoint: `https://example.com/api/index.php/v1/sitemanager/mcp` (Streamable HTTP transport)

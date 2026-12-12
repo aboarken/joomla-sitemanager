@@ -46,6 +46,13 @@ $token  = HTMLHelper::_('form.token');
 	<?php if (!$d['urls']['https']) : ?>
 		<div class="alert alert-warning"><?php echo Text::_('COM_SITEMANAGER_WARN_NO_HTTPS'); ?></div>
 	<?php endif; ?>
+	<?php if ($d['superTokens']) : ?>
+		<div class="alert alert-warning" role="alert" id="sm-super-token">
+			<span class="icon-exclamation-triangle" aria-hidden="true"></span>
+			<?php echo Text::sprintf(count($d['superTokens']) === 1 ? 'COM_SITEMANAGER_WARN_SUPER_TOKEN' : 'COM_SITEMANAGER_WARN_SUPER_TOKEN_N', $this->escape(implode(', ', $d['superTokens']))); ?>
+			<a class="alert-link" href="<?php echo Route::_('index.php?option=com_sitemanager&view=connect'); ?>#sm-account"><?php echo Text::_('COM_SITEMANAGER_WARN_SUPER_TOKEN_LINK'); ?></a>
+		</div>
+	<?php endif; ?>
 
 	<div class="row g-3">
 		<div class="col-lg-7">
@@ -71,6 +78,7 @@ $token  = HTMLHelper::_('form.token');
 						<p class="fs-5"><span class="badge bg-secondary"><?php echo Text::_('COM_SITEMANAGER_DASH_MASTER_IS_OFF'); ?></span></p>
 						<p><?php echo Text::_('COM_SITEMANAGER_DASH_MASTER_OFF_DESC'); ?></p>
 					<?php endif; ?>
+					<p class="small text-muted mt-2 mb-0"><?php echo Text::_('COM_SITEMANAGER_DASH_MASTER_SCOPE'); ?></p>
 					<?php if ($this->canAdmin && !$d['stopped']) : ?>
 						<form action="<?php echo $action; ?>" method="post" class="row g-2 align-items-end mt-2">
 							<div class="col-auto">

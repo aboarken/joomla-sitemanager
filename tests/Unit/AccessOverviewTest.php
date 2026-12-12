@@ -168,8 +168,38 @@ final class AccessOverviewTest extends TestCase
 
         $list = $this->listed(static fn (int $id) => $id === 1);
 
-        self::assertSame(['plugins' => true, 'token' => true, 'groups' => true, 'acl' => true], $list['ready']['connect']);
-        self::assertSame(['plugins' => true, 'token' => false, 'groups' => true, 'acl' => false], $list['tokenless']['connect']);
+        self::assertSame(['plugins' => true, 'token' => true, 'groups' => true, 'login' => true, 'acl' => true], $list['ready']['connect']);
+        self::assertSame(['plugins' => true, 'token' => false, 'groups' => true, 'login' => true, 'acl' => false], $list['tokenless']['connect']);
+    }
+
+    public function testWebServicesLoginIsOneOfTheChecks(): void
+    {
+        $this->user(1, 'Ready', [8], token: true);
+        $this->user(2, 'Nologin', [8], token: true);
+
+        $users = [];
+
+        foreach ($this->overview()->users(self::TREE, static fn () => true, AccessOverview::LIMIT, static fn (int $id) => $id === 1)['users'] as $u) {
+            $users[$u['username']] = $u['connect'];
+        }
+
+        self::assertTrue($users['ready']['login']);
+        self::assertFalse($users['nologin']['login']);
+    }
+
+    public function testSuperUsersWithAnActiveTokenAreFound(): void
+    {
+        $this->user(1, 'Zed', [8], token: true);
+        $this->user(2, 'Amy', [8], token: true);
+        $this->user(3, 'Tokenless', [8]);
+        $this->user(4, 'Blocked', [8], blocked: true, token: true);
+        $this->user(5, 'Manager', [6], token: true);
+        // A token that is switched off does not count
+        $this->user(6, 'Off', [8]);
+        $this->db->setQuery("INSERT INTO #__user_profiles VALUES (6, 'joomlatoken.token', 'abc', 1), (6, 'joomlatoken.enabled', '0', 2)")->execute();
+
+        self::assertSame(['amy', 'zed'], $this->overview()->usersWithActiveToken([8]));
+        self::assertSame([], $this->overview()->usersWithActiveToken([]));
     }
 
     public function testTokenPluginSettingsAreRespected(): void
