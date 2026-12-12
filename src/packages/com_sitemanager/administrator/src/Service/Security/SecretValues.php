@@ -33,6 +33,12 @@ final class SecretValues
     /** The most values that are tracked */
     public const MAX_VALUES = 3000;
 
+    /** A property of a configuration file: groups "pre" (up to the value), "k" (name), "q" (quote) and "v" (value) */
+    public const PROPERTY = '/(?<pre>(?:public|var|protected|private)\s+(?:\??[\w\\\\]+\s+)?\$(?<k>\w+)\s*=\s*)(?<q>[\'"])(?<v>(?:(?!\k<q>)[^\\\\]|\\\\.)*)\k<q>\s*;/s';
+
+    /** The most values taken from one table: a table filled with made-up "secrets" cannot push the others out */
+    public const MAX_PER_TABLE = 500;
+
     /** Tables with settings stored as JSON: table => column */
     private const SETTINGS = [
         '#__extensions'      => 'params',
@@ -91,10 +97,31 @@ final class SecretValues
 
         if (\is_array($data)) {
             foreach ($data as $k => $v) {
-                if (\is_string($v) || \is_array($v)) {
+                if (\is_string($v) || \is_array($v) || \is_object($v)) {
                     $data[$k] = $this->redact($v);
                 }
             }
+
+            return $data;
+        }
+
+        // Objects (a page layout, decoded JSON) are walked too, on a copy
+        if ($data instanceof \stdClass) {
+            $copy = clone $data;
+
+            foreach (get_object_vars($data) as $k => $v) {
+                $copy->{$k} = $this->redact($v);
+            }
+
+            return $copy;
+        }
+
+        if ($data instanceof \JsonSerializable) {
+            return $this->redact($data->jsonSerialize());
+        }
+
+        if (\is_object($data) && !$data instanceof \Aboarken\Component\Sitemanager\Administrator\Service\BinaryResult) {
+            return $this->redact(get_object_vars($data));
         }
 
         return $data;
@@ -248,10 +275,18 @@ final class SecretValues
     {
         $out = [];
 
-        // "public $name", the older "var $name" and typed properties ("public string $name")
-        if (preg_match_all('/(?:public|var|protected|private)\s+(?:\??[\w\\\\]+\s+)?\$(\w+)\s*=\s*([\'"])(.*?)(?<!\\\\)\2\s*;/s', $php, $m, PREG_SET_ORDER)) {
-            foreach ($m as $row) {
-                $out[$row[1]] = stripcslashes($row[3]);
+        // Line by line: one very long value cannot make the pattern give up on the whole file.
+        // "public $name", the older "var $name" and typed properties ("public string $name"); the value is matched
+        // with its escapes, so a value that ends in a backslash ('C:\\tmp\\') does not swallow the next line.
+        foreach (preg_split('/\r\n|\n|\r/', $php) ?: [] as $line) {
+            if (\strlen($line) > 65536 || !str_contains($line, '$')) {
+                continue;
+            }
+
+            if (preg_match_all(self::PROPERTY, $line, $m, PREG_SET_ORDER)) {
+                foreach ($m as $row) {
+                    $out[$row['k']] = stripcslashes($row['v']);
+                }
             }
         }
 
@@ -287,11 +322,40 @@ final class SecretValues
                 continue;
             }
 
+            $found = [];
+
             foreach ($rows as $json) {
                 $settings = json_decode((string) $json, true);
 
                 if (\is_array($settings)) {
-                    self::collect($settings, $out);
+                    self::collect($settings, $found);
+                }
+            }
+
+            // Longest first: real keys are kept before short made-up ones when a table holds more than the ceiling
+            $found = array_values(array_unique(array_filter($found, static fn ($v) => self::looksRandom($v))));
+            usort($found, static fn ($a, $b) => \strlen($b) <=> \strlen($a));
+            $out = array_merge($out, \array_slice($found, 0, self::MAX_PER_TABLE));
+        }
+
+        // The download keys of paid extensions ("dlid=...") stored with their update sites and pending updates
+        foreach (['#__update_sites', '#__updates'] as $table) {
+            try {
+                $rows = $db->setQuery(
+                    $db->createQuery()->select('DISTINCT ' . $db->quoteName('extra_query'))->from($db->quoteName($table))
+                        ->where($db->quoteName('extra_query') . ' <> ' . $db->quote(''))
+                )->loadColumn();
+            } catch (\Throwable) {
+                continue;
+            }
+
+            foreach (\array_slice($rows, 0, self::MAX_PER_TABLE) as $query) {
+                parse_str((string) $query, $pairs);
+
+                foreach ($pairs as $value) {
+                    if (\is_string($value)) {
+                        $out[] = $value;
+                    }
                 }
             }
         }

@@ -3,6 +3,39 @@
 All notable changes to Site Manager are listed here. The format follows [Keep a Changelog](https://keepachangelog.com/)
 and the project uses [Semantic Versioning](https://semver.org/).
 
+## [0.3.12] - 2026-12-12
+
+Fixes from a second independent review, of 0.3.11. It confirmed the fixes of the first review, except two (the
+database rule on PostgreSQL, and zips made of a folder), and found the gaps below.
+
+### Security
+- **Zipping a folder handed out archives inside it.** A zip with `configuration.php` in it is refused when read, but
+  zipping the folder it lies in returned it as it was. Archives inside a folder are now opened and checked the same
+  way; what cannot be opened or checked is left out. Large files that are not media are left out too.
+- **PostgreSQL could rename the settings column:** `FROM #__modules AS x(c1, c2, …)` gave `params` another name, and
+  `m.row_to_json` read a whole row as if it were a column. Both are refused, and `alias.name` on modules, menu items
+  and template styles must be a real column of that table.
+- **A configuration value ending in a backslash** (`'C:\site\tmp\'`) made the mask skip the setting after it, and
+  left both out of the filter for known values. Values are now matched with their escapes.
+- **Download keys of paid extensions** were readable in the `updates` table (`extra_query`). The table is no longer
+  read through the database permission, and the keys are in the filter for known values.
+- **Objects in a response** (the layout of a YOOtheme page) were skipped by the filter for known values and by the
+  mask by name. They are walked now.
+- **Masks that give up do not hand the content back.** A file built to exhaust a pattern came back unmasked. The
+  configuration mask falls back to line by line, and a file or line that cannot be checked is not shown.
+- **A save no longer confirms a guess of a hidden value.** For a file with hidden values the answer has no
+  "unchanged", no diff and no previous size, the size is the size that was sent, and only the hash of what a read
+  shows is accepted as `expected_sha256`.
+- **YAML and JSON:** lines with Windows line endings or a trailing comment are masked; a value with an escaped quote
+  no longer leaks its end.
+- **One table cannot crowd out the others:** at most 500 values per table go into the filter for known values,
+  longest first.
+
+### Fixed
+- The database rule refused harmless statements: `c.*` and `c.params` of another table joined to modules, menu items
+  or template styles are allowed again.
+- A YAML file of long dash lines, and a log line of many kilobytes, took seconds to check.
+
 ## [0.3.11] - 2026-12-12
 
 Fixes from an independent review of 0.3.10. Each was reproduced, fixed, and tested.
