@@ -3,6 +3,15 @@
 All notable changes to Site Manager are listed here. The format follows [Keep a Changelog](https://keepachangelog.com/)
 and the project uses [Semantic Versioning](https://semver.org/).
 
+## [0.4.1] - 2026-12-12
+
+### Changed
+- **Master switch ON is green**, not orange: the ON badge, the figure at the top of the Dashboard (its tile gets a
+  light green background) and the border of the master switch card. The reminder to turn it off when the assistant
+  has finished stays yellow.
+- **The sentence at the top of each screen fits on one line** on screens 1280 px wide and wider: the sentences are
+  shorter and use the full width.
+
 ## [0.4.0] - 2026-12-12
 
 ### Changed

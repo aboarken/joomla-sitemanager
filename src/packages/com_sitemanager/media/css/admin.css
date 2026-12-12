@@ -48,7 +48,7 @@
 .sitemanager .sm-code .sm-copy { position: absolute; top: .4rem; inset-inline-end: .4rem; }
 .sitemanager .sm-code .sm-pre { padding-inline-end: 6rem; }
 .sitemanager .sm-way-tabs .nav-link { border: 1px solid var(--bs-border-color, #dee2e6); }
-.sitemanager .sm-intro { max-width: 70rem; }
+.sitemanager .sm-intro { font-size: 1.1rem; }
 .sitemanager .sm-card-icon { color: var(--bs-primary, #0d6efd); margin-inline-end: .25rem; }
 .sitemanager .sm-help > summary, .sitemanager details > summary { cursor: pointer; color: var(--link-color, var(--bs-link-color)); }
 .sitemanager .sm-empty-icon { font-size: 2rem; opacity: .5; }
@@ -66,3 +66,4 @@
 .sitemanager { contain: inline-size; }
 .sitemanager .pagination { flex-wrap: wrap; }
 .sitemanager .badge { white-space: normal; text-align: start; }
+.sitemanager a.card.sm-stat-on { background-color: var(--bs-success-bg-subtle, #d1e7dd) !important; border: 1px solid var(--bs-success, #198754) !important; }
