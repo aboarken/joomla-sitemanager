@@ -3,6 +3,12 @@
 All notable changes to Site Manager are listed here. The format follows [Keep a Changelog](https://keepachangelog.com/)
 and the project uses [Semantic Versioning](https://semver.org/).
 
+## [0.7.2] - 2026-12-12
+
+### Changed
+- **Permissions page, user groups:** the column is 320 px wide on wide screens; the group list is white instead of
+  grey, and the chosen group is light blue with a dark edge instead of black.
+
 ## [0.7.1] - 2026-12-12
 
 ### Changed
