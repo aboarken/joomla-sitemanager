@@ -18,9 +18,12 @@ use Joomla\CMS\Router\Route;
 $f = $this->filters;
 ?>
 <div class="sitemanager">
+	<?php echo AdminSupport::intro(Text::_('COM_SITEMANAGER_LOG_INTRO')); ?>
 	<form action="<?php echo Route::_('index.php?option=com_sitemanager&view=logs'); ?>" method="post" name="adminForm" id="adminForm">
 		<div class="card mb-3">
-			<div class="card-body row g-2 align-items-end">
+			<div class="card-body">
+			<?php echo AdminSupport::cardTitle('filter', Text::_('COM_SITEMANAGER_FILTERS')); ?>
+			<div class="row g-2 align-items-end">
 				<div class="col-md">
 					<label class="form-label" for="filter_search"><?php echo Text::_('JSEARCH_FILTER'); ?></label>
 					<input type="search" class="form-control" id="filter_search" name="filter[search]" value="<?php echo $this->escape($f['search']); ?>" placeholder="<?php echo $this->escape(Text::_('COM_SITEMANAGER_LOG_SEARCH_HINT')); ?>">
@@ -39,7 +42,7 @@ $f = $this->filters;
 					<label class="form-label" for="filter_action"><?php echo Text::_('COM_SITEMANAGER_LOG_ACTION'); ?></label>
 					<input type="text" class="form-control" id="filter_action" name="filter[action]" value="<?php echo $this->escape($f['action']); ?>">
 				</div>
-				<div class="col-md-1">
+				<div class="col-6 col-md">
 					<label class="form-label" for="filter_result"><?php echo Text::_('COM_SITEMANAGER_LOG_RESULT'); ?></label>
 					<select class="form-select" id="filter_result" name="filter[result]">
 						<option value=""><?php echo Text::_('JALL'); ?></option>
@@ -48,7 +51,7 @@ $f = $this->filters;
 						<?php endforeach; ?>
 					</select>
 				</div>
-				<div class="col-md-1">
+				<div class="col-6 col-md">
 					<label class="form-label" for="filter_user"><?php echo Text::_('COM_SITEMANAGER_LOG_USER'); ?></label>
 					<select class="form-select" id="filter_user" name="filter[user_id]">
 						<option value="0"><?php echo Text::_('JALL'); ?></option>
@@ -70,10 +73,15 @@ $f = $this->filters;
 					<a class="btn btn-secondary" href="<?php echo Route::_('index.php?option=com_sitemanager&view=logs&filter[search]=&filter[feature]=&filter[action]=&filter[result]=&filter[user_id]=0&filter[from]=&filter[to]='); ?>" title="<?php echo $this->escape(Text::_('JSEARCH_FILTER_CLEAR')); ?>"><span class="icon-times" aria-hidden="true"></span><span class="visually-hidden"><?php echo Text::_('JSEARCH_FILTER_CLEAR'); ?></span></a>
 				</div>
 			</div>
+			</div>
 		</div>
 
+		<div class="card mb-3">
+			<div class="card-body">
+			<?php echo AdminSupport::cardTitle('list', Text::_('COM_SITEMANAGER_TITLE_LOG'), $this->pagination && $this->pagination->total ? '<span class="badge bg-secondary">' . (int) $this->pagination->total . '</span>' : ''); ?>
+
 		<?php if (!$this->items) : ?>
-			<div class="alert alert-info"><?php echo Text::_('COM_SITEMANAGER_LOG_EMPTY'); ?></div>
+			<?php echo AdminSupport::emptyState('list', Text::_('COM_SITEMANAGER_LOG_EMPTY')); ?>
 		<?php else : ?>
 			<div class="table-responsive">
 				<table class="table table-striped table-sm align-middle">
@@ -101,7 +109,12 @@ $f = $this->filters;
 							<td><code><?php echo $this->escape($r->action); ?></code></td>
 							<td class="sm-target"><span class="sm-target-clip" title="<?php echo $this->escape($r->target); ?>"><?php echo $this->escape($r->target); ?></span></td>
 							<td><span class="badge sm-result-<?php echo $this->escape($r->result); ?>"><?php echo Text::_('COM_SITEMANAGER_RESULT_' . strtoupper($r->result)); ?></span> <small class="text-muted"><?php echo (int) $r->status; ?></small></td>
-							<td class="small"><?php echo $this->escape(preg_match('/^[A-Z][A-Z0-9_]+$/', (string) $r->error) ? Text::_($r->error) : $r->error); ?></td>
+							<?php
+							// Messages are stored as the language file gives them (with &quot; and the like): shown as text, escaped once
+							$error = preg_match('/^[A-Z][A-Z0-9_]+$/', (string) $r->error) ? Text::_($r->error) : (string) $r->error;
+							$error = html_entity_decode(strip_tags($error), ENT_QUOTES | ENT_HTML5, 'UTF-8');
+							?>
+							<td class="small sm-target"><span class="sm-target-clip" title="<?php echo $this->escape($error); ?>"><?php echo $this->escape($error); ?></span></td>
 							<td>
 								<?php if ($r->restored) : ?>
 									<span class="badge bg-success" title="<?php echo $this->escape(AdminSupport::date($r->restored)); ?>"><?php echo Text::_('COM_SITEMANAGER_RESTORED'); ?></span>
@@ -117,9 +130,11 @@ $f = $this->filters;
 			</div>
 			<?php echo $this->pagination->getListFooter(); ?>
 		<?php endif; ?>
+			</div>
+		</div>
 		<input type="hidden" name="task" value="">
 		<input type="hidden" name="id" value="">
 		<?php echo HTMLHelper::_('form.token'); ?>
 	</form>
-	<p class="small text-muted"><?php echo Text::_('COM_SITEMANAGER_LOG_NOTE'); ?></p>
+	<?php echo AdminSupport::help(Text::_('COM_SITEMANAGER_HELP_LOG'), '<p class="small mb-0">' . Text::_('COM_SITEMANAGER_LOG_NOTE') . '</p>', 'mb-3'); ?>
 </div>

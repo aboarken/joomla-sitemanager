@@ -422,4 +422,79 @@ final class AdminSupport
 
         return $html;
     }
+
+    // ------------------------------------------------------------------ shared page parts (one design on every screen)
+
+    private static function e(string $text): string
+    {
+        return htmlspecialchars($text, ENT_QUOTES, 'UTF-8');
+    }
+
+    private static function copyButton(string $id, bool $small = true): string
+    {
+        return '<button type="button" class="btn ' . ($small ? 'btn-sm ' : '') . 'btn-outline-secondary sm-copy" data-sm-copy="' . self::e($id) . '" data-sm-copied="'
+            . self::e('<span class="icon-check" aria-hidden="true"></span> ' . Text::_('COM_SITEMANAGER_CONNECT_COPIED')) . '">'
+            . '<span class="icon-copy" aria-hidden="true"></span> ' . Text::_('COM_SITEMANAGER_CONNECT_COPY') . '</button>';
+    }
+
+    /**
+     * A one-line value with a Copy button (an address, a header, a token).
+     */
+    public static function copyField(string $id, string $value, string $label = ''): string
+    {
+        return ($label !== '' ? '<label class="form-label small fw-bold" for="' . self::e($id) . '">' . $label . '</label>' : '')
+            . '<div class="input-group input-group-sm"><input type="text" class="form-control font-monospace" id="' . self::e($id) . '" value="' . self::e($value) . '" readonly>'
+            . self::copyButton($id, false) . '</div>';
+    }
+
+    /**
+     * A block of code or text with a Copy button in its corner (a command, a settings file).
+     */
+    public static function codeBlock(string $id, string $text): string
+    {
+        return '<div class="sm-code">' . self::copyButton($id) . '<pre class="sm-pre mb-0" id="' . self::e($id) . '">' . self::e($text) . '</pre></div>';
+    }
+
+    /**
+     * The heading of a card: an icon and a title, with optional extra HTML on the right (a button, a count).
+     */
+    public static function cardTitle(string $icon, string $title, string $right = '', string $tag = 'h2'): string
+    {
+        $heading = '<' . $tag . ' class="h5 mb-0"><span class="icon-' . self::e($icon) . ' sm-card-icon" aria-hidden="true"></span> ' . $title . '</' . $tag . '>';
+
+        return '<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3 sm-card-title">' . $heading
+            . ($right !== '' ? '<div class="d-flex flex-wrap gap-2 align-items-center">' . $right . '</div>' : '') . '</div>';
+    }
+
+    /**
+     * The sentence at the top of a screen that says what it is for.
+     */
+    public static function intro(string $text): string
+    {
+        return '<p class="lead sm-intro">' . $text . '</p>';
+    }
+
+    /**
+     * A friendly "nothing here yet" in place of an empty list.
+     */
+    public static function emptyState(string $icon, string $text): string
+    {
+        return '<div class="sm-empty text-center text-muted py-4"><span class="icon-' . self::e($icon) . ' sm-empty-icon" aria-hidden="true"></span><p class="mb-0 mt-2">' . $text . '</p></div>';
+    }
+
+    /**
+     * A line of a checklist: a green tick or a red cross before the text.
+     */
+    public static function checkItem(bool $fine, string $label): string
+    {
+        return '<li class="' . ($fine ? '' : 'text-muted') . '"><span class="icon-' . ($fine ? 'check text-success' : 'times text-danger') . '" aria-hidden="true"></span> ' . $label . '</li>';
+    }
+
+    /**
+     * Longer help that folds away: a summary line, opened on demand.
+     */
+    public static function help(string $summary, string $body, string $class = 'mt-3'): string
+    {
+        return '<details class="sm-help ' . self::e($class) . '"><summary>' . $summary . '</summary><div class="mt-2">' . $body . '</div></details>';
+    }
 }

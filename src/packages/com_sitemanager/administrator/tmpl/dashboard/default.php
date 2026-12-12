@@ -20,6 +20,31 @@ $action = Route::_('index.php?option=com_sitemanager');
 $token  = HTMLHelper::_('form.token');
 ?>
 <div class="sitemanager">
+	<?php echo AdminSupport::intro(Text::_('COM_SITEMANAGER_DASH_INTRO')); ?>
+
+	<?php
+	$stats = [
+		['power-off', $d['master'] ? Text::_('COM_SITEMANAGER_DASH_MASTER_IS_ON') : Text::_('COM_SITEMANAGER_DASH_MASTER_IS_OFF'), Text::_('COM_SITEMANAGER_DASH_MASTER'), '#sm-master', $d['master'] ? 'text-warning' : ''],
+		['users', (string) $d['people']['total'], Text::_('COM_SITEMANAGER_DASH_WHO'), '#sm-who', ''],
+		['clock', (string) \count($d['pending']), Text::_('COM_SITEMANAGER_DASH_PENDING'), Route::_('index.php?option=com_sitemanager&view=approvals'), $d['pending'] ? 'text-warning' : ''],
+		['list', $d['log'] ? AdminSupport::date($d['log'][0]->created) : '—', Text::_('COM_SITEMANAGER_DASH_LAST_ACTION'), Route::_('index.php?option=com_sitemanager&view=logs'), ''],
+	];
+	?>
+	<div class="row g-3 mb-3 sm-stats">
+		<?php foreach ($stats as [$icon, $value, $label, $link, $class]) : ?>
+			<div class="col-6 col-xl-3">
+				<a class="card h-100 text-decoration-none" href="<?php echo $link; ?>">
+					<div class="card-body d-flex align-items-center gap-3">
+						<span class="icon-<?php echo $icon; ?> sm-card-icon fs-3" aria-hidden="true"></span>
+						<span class="sm-stat">
+							<span class="sm-stat-value <?php echo $class; ?>"><?php echo $this->escape($value); ?></span>
+							<span class="sm-stat-label"><?php echo $label; ?></span>
+						</span>
+					</div>
+				</a>
+			</div>
+		<?php endforeach; ?>
+	</div>
 	<?php if ($d['stopped']) : ?>
 		<div class="alert alert-danger" role="alert">
 			<h2 class="alert-heading h4"><span class="icon-exclamation-triangle" aria-hidden="true"></span> <?php echo Text::_('COM_SITEMANAGER_DASH_STOPPED'); ?></h2>
@@ -56,9 +81,9 @@ $token  = HTMLHelper::_('form.token');
 
 	<div class="row g-3">
 		<div class="col-lg-7">
-			<div class="card sm-master <?php echo $d['master'] ? 'border-warning' : ''; ?>">
+			<div id="sm-master" class="card h-100 sm-master <?php echo $d['master'] ? 'border-warning' : ''; ?>">
 				<div class="card-body">
-					<h2 class="card-title h4"><?php echo Text::_('COM_SITEMANAGER_DASH_MASTER'); ?></h2>
+					<?php echo AdminSupport::cardTitle('power-off', Text::_('COM_SITEMANAGER_DASH_MASTER')); ?>
 					<?php if ($d['master']) : ?>
 						<p class="fs-5"><span class="badge bg-warning text-dark"><?php echo Text::_('COM_SITEMANAGER_DASH_MASTER_IS_ON'); ?></span>
 							<?php if ($d['until'] > 0) : ?>
@@ -100,8 +125,9 @@ $token  = HTMLHelper::_('form.token');
 		</div>
 		<div class="col-lg-5">
 			<div class="card border-danger h-100">
-				<div class="card-body text-center">
-					<h2 class="card-title h4"><?php echo Text::_('COM_SITEMANAGER_DASH_EMERGENCY'); ?></h2>
+				<div class="card-body">
+					<?php echo AdminSupport::cardTitle('exclamation-triangle', Text::_('COM_SITEMANAGER_DASH_EMERGENCY')); ?>
+					<div class="text-center">
 					<p><?php echo Text::_('COM_SITEMANAGER_DASH_EMERGENCY_DESC'); ?></p>
 					<form action="<?php echo $action; ?>" method="post" class="sm-stop-form">
 						<button type="submit" class="btn btn-danger btn-lg sm-stop-button">
@@ -109,7 +135,8 @@ $token  = HTMLHelper::_('form.token');
 						</button>
 						<input type="hidden" name="task" value="dashboard.stop"><?php echo $token; ?>
 					</form>
-					<p class="small text-muted mt-2"><?php echo Text::_('COM_SITEMANAGER_DASH_STOP_FILE_HINT'); ?></p>
+					<p class="small text-muted mt-2 mb-0"><?php echo Text::_('COM_SITEMANAGER_DASH_STOP_FILE_HINT'); ?></p>
+					</div>
 				</div>
 			</div>
 		</div>
@@ -119,10 +146,7 @@ $token  = HTMLHelper::_('form.token');
 		<div class="col-lg-7">
 			<div class="card">
 				<div class="card-body">
-					<div class="d-flex justify-content-between align-items-start gap-2 mb-2">
-						<h2 class="card-title h4 mb-0"><?php echo Text::_('COM_SITEMANAGER_DASH_FEATURES'); ?></h2>
-						<a class="btn btn-sm btn-outline-primary text-nowrap flex-shrink-0" href="<?php echo Route::_('index.php?option=com_sitemanager&view=features'); ?>"><?php echo Text::_('COM_SITEMANAGER_DASH_EDIT_FEATURES'); ?></a>
-					</div>
+					<?php echo AdminSupport::cardTitle('lock', Text::_('COM_SITEMANAGER_DASH_FEATURES'), '<a class="btn btn-sm btn-outline-primary text-nowrap" href="' . Route::_('index.php?option=com_sitemanager&view=features') . '">' . Text::_('COM_SITEMANAGER_DASH_EDIT_FEATURES') . '</a>'); ?>
 					<?php $people = $d['people']; ?>
 					<h3 class="h6" id="sm-who"><?php echo Text::_('COM_SITEMANAGER_DASH_WHO'); ?>
 						<span class="badge bg-secondary"><?php echo (int) $people['total']; ?></span>
@@ -196,7 +220,7 @@ $token  = HTMLHelper::_('form.token');
 			</div>
 			<div class="card mt-3">
 				<div class="card-body">
-					<h2 class="card-title h4"><?php echo Text::_('COM_SITEMANAGER_DASH_PENDING'); ?> <span class="badge bg-<?php echo $d['pending'] ? 'warning text-dark' : 'secondary'; ?>"><?php echo \count($d['pending']); ?></span></h2>
+					<?php echo AdminSupport::cardTitle('clock', Text::_('COM_SITEMANAGER_DASH_PENDING'), '<span class="badge bg-' . ($d['pending'] ? 'warning text-dark' : 'secondary') . '">' . \count($d['pending']) . '</span>'); ?>
 					<?php if ($d['confirmMode'] !== 'approval') : ?>
 						<p class="text-muted small"><?php echo Text::_('COM_SITEMANAGER_APPROVALS_MODE_CODE'); ?></p>
 					<?php endif; ?>
@@ -208,7 +232,7 @@ $token  = HTMLHelper::_('form.token');
 						</ul>
 						<a class="btn btn-sm btn-warning" href="<?php echo Route::_('index.php?option=com_sitemanager&view=approvals'); ?>"><?php echo Text::_('COM_SITEMANAGER_DASH_REVIEW_APPROVALS'); ?></a>
 					<?php else : ?>
-						<p class="text-muted"><?php echo Text::_('COM_SITEMANAGER_APPROVALS_NONE'); ?></p>
+						<?php echo AdminSupport::emptyState('check', Text::_('COM_SITEMANAGER_APPROVALS_NONE')); ?>
 					<?php endif; ?>
 				</div>
 			</div>
@@ -216,21 +240,16 @@ $token  = HTMLHelper::_('form.token');
 		<div class="col-lg-5">
 			<div class="card mb-3">
 				<div class="card-body">
-					<h2 class="card-title h4"><?php echo Text::_('COM_SITEMANAGER_DASH_CONNECTION'); ?></h2>
-					<dl class="mb-0">
-						<dt><?php echo Text::_('COM_SITEMANAGER_REST_URL'); ?></dt>
-						<dd><code class="user-select-all"><?php echo $this->escape($d['urls']['rest']); ?></code></dd>
-						<dt><?php echo Text::_('COM_SITEMANAGER_MCP_URL'); ?></dt>
-						<dd><code class="user-select-all"><?php echo $this->escape($d['urls']['mcp']); ?></code></dd>
-						<dt><?php echo Text::_('COM_SITEMANAGER_DASH_BACKUP_FOLDER'); ?></dt>
-						<dd><?php echo AdminSupport::backupLocationHtml(); ?></dd>
-					</dl>
-					<a href="<?php echo Route::_('index.php?option=com_sitemanager&view=connect'); ?>"><?php echo Text::_('COM_SITEMANAGER_DASH_HOW_TO_CONNECT'); ?></a>
+					<?php echo AdminSupport::cardTitle('link', Text::_('COM_SITEMANAGER_DASH_CONNECTION'), '<a class="btn btn-sm btn-outline-primary text-nowrap" href="' . Route::_('index.php?option=com_sitemanager&view=connect') . '">' . Text::_('COM_SITEMANAGER_DASH_HOW_TO_CONNECT') . '</a>'); ?>
+					<div class="mb-2"><?php echo AdminSupport::copyField('sm-dash-mcp', $d['urls']['mcp'], Text::_('COM_SITEMANAGER_MCP_URL')); ?></div>
+					<div class="mb-2"><?php echo AdminSupport::copyField('sm-dash-rest', $d['urls']['rest'], Text::_('COM_SITEMANAGER_REST_URL')); ?></div>
+					<div class="small fw-bold mt-3"><?php echo Text::_('COM_SITEMANAGER_DASH_BACKUP_FOLDER'); ?></div>
+					<div class="small"><?php echo AdminSupport::backupLocationHtml(); ?></div>
 				</div>
 			</div>
 			<div class="card">
 				<div class="card-body">
-					<h2 class="card-title h4"><?php echo Text::_('COM_SITEMANAGER_DASH_DETECTED'); ?></h2>
+					<?php echo AdminSupport::cardTitle('search', Text::_('COM_SITEMANAGER_DASH_DETECTED')); ?>
 					<h3 class="h6"><?php echo Text::_('COM_SITEMANAGER_DASH_TEMPLATES'); ?></h3>
 					<ul>
 						<?php foreach ($d['templates'] as $t) : ?>
@@ -251,12 +270,9 @@ $token  = HTMLHelper::_('form.token');
 			</div>
 			<div class="card mt-3">
 				<div class="card-body">
-					<div class="d-flex justify-content-between align-items-start gap-2 mb-2">
-						<h2 class="card-title h4 mb-0"><?php echo Text::_('COM_SITEMANAGER_DASH_LAST_ACTIONS'); ?></h2>
-						<a class="btn btn-sm btn-outline-primary text-nowrap flex-shrink-0" href="<?php echo Route::_('index.php?option=com_sitemanager&view=logs'); ?>"><?php echo Text::_('COM_SITEMANAGER_DASH_FULL_LOG'); ?></a>
-					</div>
+					<?php echo AdminSupport::cardTitle('list', Text::_('COM_SITEMANAGER_DASH_LAST_ACTIONS'), '<a class="btn btn-sm btn-outline-primary text-nowrap" href="' . Route::_('index.php?option=com_sitemanager&view=logs') . '">' . Text::_('COM_SITEMANAGER_DASH_FULL_LOG') . '</a>'); ?>
 					<?php if (!$d['log']) : ?>
-						<p class="text-muted"><?php echo Text::_('COM_SITEMANAGER_LOG_EMPTY'); ?></p>
+						<?php echo AdminSupport::emptyState('list', Text::_('COM_SITEMANAGER_LOG_EMPTY')); ?>
 					<?php else : ?>
 						<div class="table-responsive">
 							<?php // A narrow column: the user goes under the date, and long action names and targets wrap ?>

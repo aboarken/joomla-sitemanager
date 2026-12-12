@@ -18,13 +18,16 @@ use Joomla\CMS\Router\Route;
 $action = Route::_('index.php?option=com_sitemanager&view=approvals');
 ?>
 <div class="sitemanager">
+	<?php echo AdminSupport::intro(Text::_('COM_SITEMANAGER_APPROVALS_INTRO')); ?>
 	<?php if ($this->mode !== 'approval') : ?>
 		<div class="alert alert-info"><?php echo Text::_('COM_SITEMANAGER_APPROVALS_MODE_CODE'); ?></div>
 	<?php endif; ?>
 
-	<h2 class="h4"><?php echo Text::_('COM_SITEMANAGER_APPROVALS_PENDING'); ?></h2>
+	<div class="card mb-4">
+		<div class="card-body">
+	<?php echo AdminSupport::cardTitle('clock', Text::_('COM_SITEMANAGER_APPROVALS_PENDING'), '<span class="badge bg-' . ($this->pending ? 'warning text-dark' : 'secondary') . '">' . \count($this->pending) . '</span>'); ?>
 	<?php if (!$this->pending) : ?>
-		<p class="text-muted"><?php echo Text::_('COM_SITEMANAGER_APPROVALS_NONE'); ?></p>
+		<?php echo AdminSupport::emptyState('check', Text::_('COM_SITEMANAGER_APPROVALS_NONE')); ?>
 	<?php endif; ?>
 	<?php if ($this->canAdmin) : ?>
 		<?php // Submitted by the Approve all and Reject all buttons in the toolbar ?>
@@ -40,7 +43,7 @@ $action = Route::_('index.php?option=com_sitemanager&view=approvals');
 		<?php $req = json_decode((string) $p->request, true) ?: []; ?>
 		<div class="card mb-3 border-warning">
 			<div class="card-body">
-				<h3 class="card-title h5"><code><?php echo $this->escape($p->action); ?></code> <small class="text-muted">#<?php echo (int) $p->id; ?></small></h3>
+				<h3 class="h6"><code><?php echo $this->escape($p->action); ?></code> <small class="text-muted">#<?php echo (int) $p->id; ?></small></h3>
 				<p class="mb-1">
 					<?php echo Text::_('COM_SITEMANAGER_LOG_USER'); ?>: <strong><?php echo $this->escape($req['username'] ?? ''); ?></strong> ·
 					<?php echo Text::_('COM_SITEMANAGER_LOG_IP'); ?>: <?php echo $this->escape($req['ip'] ?? ''); ?> ·
@@ -62,10 +65,14 @@ $action = Route::_('index.php?option=com_sitemanager&view=approvals');
 			</div>
 		</div>
 	<?php endforeach; ?>
+		</div>
+	</div>
 
-	<h2 class="h4 mt-4"><?php echo Text::_('COM_SITEMANAGER_APPROVALS_RECENT'); ?></h2>
+	<div class="card mb-4">
+		<div class="card-body">
+	<?php echo AdminSupport::cardTitle('list', Text::_('COM_SITEMANAGER_APPROVALS_RECENT')); ?>
 	<?php if (!$this->recent) : ?>
-		<p class="text-muted"><?php echo Text::_('COM_SITEMANAGER_APPROVALS_NONE_RECENT'); ?></p>
+		<?php echo AdminSupport::emptyState('list', Text::_('COM_SITEMANAGER_APPROVALS_NONE_RECENT')); ?>
 	<?php else : ?>
 		<?php
 		$decisionBadge = ['pending' => 'bg-warning text-dark', 'approved' => 'bg-success', 'rejected' => 'bg-danger', 'expired' => 'bg-secondary'];
@@ -117,6 +124,8 @@ $action = Route::_('index.php?option=com_sitemanager&view=approvals');
 				</tbody>
 			</table>
 		</div>
-		<p class="small text-muted"><?php echo Text::_('COM_SITEMANAGER_APPROVALS_LEGEND'); ?></p>
+		<?php echo AdminSupport::help(Text::_('COM_SITEMANAGER_HELP_APPROVALS'), '<p class="small mb-0">' . Text::_('COM_SITEMANAGER_APPROVALS_LEGEND') . '</p>'); ?>
 	<?php endif; ?>
+		</div>
+	</div>
 </div>
