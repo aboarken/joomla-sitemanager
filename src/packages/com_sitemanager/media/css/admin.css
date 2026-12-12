@@ -71,12 +71,10 @@
 @container (max-width: 46rem) {
   .sitemanager .sm-perm { grid-template-columns: 1fr; }
 }
-.sitemanager .sm-savebar { position: sticky; bottom: 0; z-index: 5; background: var(--bs-body-bg, #fff) !important; opacity: 1; box-shadow: 0 -.25rem .75rem rgba(0,0,0,.08); }
 
-.sitemanager .sm-savebar .card-body { background: var(--bs-body-bg, #fff); }
-@media (max-width: 767.98px) { .sitemanager .sm-savebar { position: static; } }
 /* Permissions: a slightly narrower column for the user groups and "Check a user" */
 @media (min-width: 1200px) {
   .sitemanager .sm-groups-col { flex: 0 0 16.75rem; width: 16.75rem; max-width: 16.75rem; }
   .sitemanager .sm-perms-col { flex: 1 1 0; width: auto; max-width: none; min-width: 0; }
 }
+
