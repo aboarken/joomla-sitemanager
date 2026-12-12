@@ -23,7 +23,7 @@ $current  = array_values(array_filter($this->groups, fn ($g) => $g['id'] === $th
 	<?php echo AdminSupport::intro(Text::_('COM_SITEMANAGER_FEATURES_INTRO_SHORT')); ?>
 
 	<div class="row">
-		<div class="col-xl-3 mb-3">
+		<div class="col-xl-3 mb-3 sm-groups-col">
 			<div class="card">
 				<div class="card-body">
 					<?php echo AdminSupport::cardTitle('users', Text::_('COM_SITEMANAGER_USER_GROUPS')); ?>
@@ -124,7 +124,7 @@ $current  = array_values(array_filter($this->groups, fn ($g) => $g['id'] === $th
 			</div>
 		</div>
 
-		<div class="col-xl-9">
+		<div class="col-xl-9 sm-perms-col">
 			<form action="<?php echo Route::_('index.php?option=com_sitemanager&view=features&group=' . $this->group); ?>" method="post" name="adminForm" id="adminForm" class="sm-features-form">
 			<div class="card mb-3">
 				<div class="card-body">
