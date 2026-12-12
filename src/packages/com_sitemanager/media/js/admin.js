@@ -76,7 +76,7 @@
 
     // Permissions: the approval choice matters only for Read and write
     document.querySelectorAll('.sm-approval-box').forEach((box) => {
-      const row = box.closest('tr');
+      const row = box.closest('.sm-perm');
       const sync = () => {
         const checked = row.querySelector('input[type=radio]:checked');
         box.hidden = !checked || parseInt(checked.value, 10) < 2;
@@ -84,6 +84,44 @@
       row.querySelectorAll('input[type=radio]').forEach((r) => r.addEventListener('change', sync));
       sync();
     });
+
+    // Permissions: a permission that is Off shows "No access" instead of its settings;
+    // "Show only what is on" hides the others; the save bar says when something changed
+    const perms = document.querySelectorAll('.sm-perm');
+    if (perms.length) {
+      const form = document.getElementById('adminForm');
+      const onlyOn = document.getElementById('sm-only-on');
+      const state = document.querySelector('.sm-savebar-state');
+      const initial = form ? new URLSearchParams(new FormData(form)).toString() : '';
+      const modeOf = (row) => {
+        const checked = row.querySelector('input[type=radio]:checked');
+        return checked ? parseInt(checked.value, 10) : 0;
+      };
+      const refresh = () => {
+        perms.forEach((row) => {
+          row.classList.toggle('is-off', modeOf(row) === 0);
+          row.hidden = !!(onlyOn && onlyOn.checked) && modeOf(row) === 0 && parseInt(row.dataset.initial, 10) === 0;
+        });
+        document.querySelectorAll('.sm-perm-section').forEach((section) => {
+          section.hidden = !Array.from(section.querySelectorAll('.sm-perm')).some((r) => !r.hidden);
+        });
+        if (state && form) {
+          const dirty = new URLSearchParams(new FormData(form)).toString() !== initial;
+          state.textContent = dirty ? state.dataset.dirty : state.dataset.clean;
+          state.classList.toggle('text-warning-emphasis', dirty);
+          state.classList.toggle('fw-semibold', dirty);
+          state.classList.toggle('text-muted', !dirty);
+        }
+      };
+      if (form) {
+        form.addEventListener('change', refresh);
+        form.addEventListener('input', refresh);
+      }
+      if (onlyOn) {
+        onlyOn.addEventListener('change', refresh);
+      }
+      refresh();
+    }
 
     // A filter box above long lists
     document.querySelectorAll('.sm-scope-filter').forEach((input) => {
@@ -116,7 +154,7 @@
       };
       const update = () => {
         let raised = false;
-        board.querySelectorAll('tr[data-critical="1"]').forEach((row) => {
+        board.querySelectorAll('.sm-perm[data-critical="1"]').forEach((row) => {
           const checked = row.querySelector('input[type=radio]:checked');
           const mode = checked ? parseInt(checked.value, 10) : 0;
           if (mode > parseInt(row.dataset.initial, 10) || (mode > 0 && widened(row))) {
@@ -125,7 +163,7 @@
         });
         // Letting a permission's changes through without approval needs it too
         board.querySelectorAll('select.sm-approval').forEach((select) => {
-          const row = select.closest('tr');
+          const row = select.closest('.sm-perm');
           const checked = row.querySelector('input[type=radio]:checked');
           const mode = checked ? parseInt(checked.value, 10) : 0;
           const wasNone = Array.from(select.options).some((o) => o.defaultSelected && o.value === 'none');

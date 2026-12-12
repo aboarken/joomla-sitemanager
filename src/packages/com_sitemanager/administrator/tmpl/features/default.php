@@ -125,130 +125,159 @@ $current  = array_values(array_filter($this->groups, fn ($g) => $g['id'] === $th
 		</div>
 
 		<div class="col-xl-9">
-			<div class="card">
-			<div class="card-body">
-			<?php echo AdminSupport::cardTitle('lock', Text::sprintf('COM_SITEMANAGER_PERMISSIONS_OF', $this->escape($current['title']))); ?>
-			<?php echo AdminSupport::help(Text::_('COM_SITEMANAGER_HELP_HOW_PERMISSIONS'), '<p class="small">' . Text::_('COM_SITEMANAGER_FEATURES_INTRO') . '</p><p class="small mb-0">' . Text::_('COM_SITEMANAGER_APPROVAL_HELP') . '</p>', 'mb-3 small'); ?>
-
 			<form action="<?php echo Route::_('index.php?option=com_sitemanager&view=features&group=' . $this->group); ?>" method="post" name="adminForm" id="adminForm" class="sm-features-form">
-				<div class="table-responsive">
-					<table class="table align-middle sm-switchboard">
-						<caption class="visually-hidden"><?php echo Text::sprintf('COM_SITEMANAGER_PERMISSIONS_OF', $this->escape($current['title'])); ?></caption>
-						<thead>
-							<tr>
-								<th scope="col"><?php echo Text::_('COM_SITEMANAGER_FEATURE'); ?></th>
-								<th scope="col"><?php echo Text::_('COM_SITEMANAGER_RISK'); ?></th>
-								<th scope="col"><?php echo Text::_('COM_SITEMANAGER_POSITION'); ?></th>
-								<th scope="col" class="w-30"><?php echo Text::_('COM_SITEMANAGER_LIMITED_TO'); ?></th>
-							</tr>
-						</thead>
-						<tbody>
-						<?php foreach ($this->permissions as $key => $f) : ?>
-							<?php
-							$risk     = Features::risk($key);
-							$max      = Features::maxMode($key);
-							$critical = Features::isCritical($key);
-							$name     = 'permissions[' . $key . ']';
-							$scoped   = Permissions::isScoped($key);
-							$items    = $this->items[$key] ?? [];
-							$chosen   = $f['scope'] ?? [];
-							?>
-							<tr class="sm-risk-<?php echo $risk; ?>" data-critical="<?php echo $critical ? 1 : 0; ?>" data-initial="<?php echo (int) $f['mode']; ?>">
-								<th scope="row">
-									<span class="sm-feature-name"><?php echo Text::_('COM_SITEMANAGER_FEATURE_' . strtoupper($key)); ?></span>
-									<div class="small fw-normal text-muted"><?php echo Text::_('COM_SITEMANAGER_FEATURE_' . strtoupper($key) . '_DESC'); ?></div>
-									<?php if ($critical) : ?>
-										<div class="small fw-normal text-danger"><span class="icon-exclamation-triangle" aria-hidden="true"></span> <?php echo Text::_('COM_SITEMANAGER_CRITICAL_WARNING'); ?></div>
-									<?php endif; ?>
-									<?php if ($key === 'pages' && !$this->builders) : ?>
-										<div class="small fw-normal text-warning"><?php echo Text::_('COM_SITEMANAGER_NO_BUILDER'); ?></div>
-									<?php endif; ?>
-								</th>
-								<td><span class="badge bg-<?php echo AdminSupport::riskClass($risk); ?>"><?php echo Text::_('COM_SITEMANAGER_RISK_' . strtoupper($risk)); ?></span></td>
-								<td>
-									<fieldset class="btn-group btn-group-sm sm-mode text-nowrap" role="radiogroup">
-										<legend class="visually-hidden"><?php echo Text::_('COM_SITEMANAGER_POSITION'); ?></legend>
-										<?php foreach ([Features::OFF, Features::READ, Features::WRITE] as $mode) : ?>
-											<?php if ($mode > $max) {
-												continue;
-											} ?>
-											<?php $id = 'sm-' . $key . '-' . $mode; ?>
-											<input type="radio" class="btn-check" name="<?php echo $name; ?>[mode]" id="<?php echo $id; ?>" value="<?php echo $mode; ?>"
-												<?php echo $f['mode'] === $mode ? 'checked' : ''; ?><?php echo $disabled; ?>>
-											<label class="btn text-nowrap btn-outline-<?php echo $mode === Features::OFF ? 'secondary' : ($mode === Features::READ ? 'info' : ($critical ? 'danger' : 'warning')); ?>" for="<?php echo $id; ?>">
-												<?php echo Text::_('COM_SITEMANAGER_MODE_' . strtoupper(Features::modeName($mode))); ?>
-											</label>
-										<?php endforeach; ?>
-									</fieldset>
-									<?php if ($max >= Features::WRITE) : ?>
-									<div class="mt-2 sm-approval-box">
-									<?php if (Features::approvalLocked($key)) : ?>
-										<div class="small text-muted"><?php echo Text::_('COM_SITEMANAGER_APPROVAL'); ?>: <span class="badge bg-danger"><?php echo Text::_('COM_SITEMANAGER_APPROVAL_LOCKED'); ?></span></div>
-									<?php else : ?>
-										<?php $approval = $f['approval'] ?? Features::APPROVAL_DEFAULT; ?>
-										<label for="sm-approval-<?php echo $key; ?>" class="form-label small text-muted mb-0"><?php echo Text::_('COM_SITEMANAGER_APPROVAL'); ?></label>
-										<select class="form-select form-select-sm sm-approval w-auto" id="sm-approval-<?php echo $key; ?>" name="<?php echo $name; ?>[approval]"<?php echo $disabled; ?>>
-											<?php foreach ([Features::APPROVAL_DEFAULT, Features::APPROVAL_ALWAYS, Features::APPROVAL_NONE] as $opt) : ?>
-												<option value="<?php echo $opt; ?>"<?php echo $approval === $opt ? ' selected' : ''; ?>><?php echo Text::_('COM_SITEMANAGER_APPROVAL_' . strtoupper($opt)); ?></option>
-											<?php endforeach; ?>
-										</select>
-									<?php endif; ?>
-									</div>
-									<?php endif; ?>
-								</td>
-								<td class="sm-scope" data-permission="<?php echo $key; ?>">
-									<?php if (!$scoped) : ?>
-										<span class="text-muted small"><?php echo Text::_('COM_SITEMANAGER_SCOPE_EVERYTHING'); ?></span>
-									<?php else : ?>
-										<label for="sm-limit-<?php echo $key; ?>" class="visually-hidden"><?php echo Text::_('COM_SITEMANAGER_LIMITED_TO'); ?></label>
-										<select class="form-select form-select-sm sm-limit" id="sm-limit-<?php echo $key; ?>" name="<?php echo $name; ?>[limit]"<?php echo $disabled; ?>>
-											<option value="all"<?php echo $f['scope'] === null ? ' selected' : ''; ?>><?php echo Text::_('COM_SITEMANAGER_SCOPE_ALL_' . strtoupper(Permissions::SCOPED[$key])); ?></option>
-											<option value="some"<?php echo $f['scope'] !== null ? ' selected' : ''; ?>><?php echo Text::_('COM_SITEMANAGER_SCOPE_SOME_' . strtoupper(Permissions::SCOPED[$key])); ?></option>
-										</select>
-										<div class="sm-scope-items mt-2"<?php echo $f['scope'] === null ? ' hidden' : ''; ?>>
-											<?php if ($items) : ?>
-												<?php if (\count($items) > 8) : ?>
-													<input type="search" class="form-control form-control-sm mb-1 sm-scope-filter" placeholder="<?php echo $this->escape(Text::_('JSEARCH_FILTER')); ?>" aria-label="<?php echo $this->escape(Text::_('JSEARCH_FILTER')); ?>">
+			<div class="card mb-3">
+				<div class="card-body">
+					<div class="d-flex flex-wrap justify-content-between align-items-start gap-2">
+						<div>
+							<?php echo AdminSupport::cardTitle('lock', Text::sprintf('COM_SITEMANAGER_PERMISSIONS_OF', $this->escape($current['title']))); ?>
+							<div class="d-flex flex-wrap gap-2 small">
+								<?php if (($current['on'] ?? 0) > 0) : ?>
+									<span class="badge bg-success"><?php echo Text::plural('COM_SITEMANAGER_GROUP_PERMISSIONS_ON', (int) $current['on']); ?></span>
+								<?php else : ?>
+									<span class="badge bg-secondary"><?php echo Text::_('COM_SITEMANAGER_GROUP_NO_ACCESS'); ?></span>
+								<?php endif; ?>
+								<?php if (!empty($current['critical'])) : ?>
+									<span class="badge bg-danger"><span class="icon-exclamation-triangle" aria-hidden="true"></span> <?php echo Text::_('COM_SITEMANAGER_PERMS_CRITICAL_ON'); ?></span>
+								<?php endif; ?>
+							</div>
+						</div>
+						<div class="form-check form-switch mb-0">
+							<input class="form-check-input" type="checkbox" role="switch" id="sm-only-on">
+							<label class="form-check-label small" for="sm-only-on"><?php echo Text::_('COM_SITEMANAGER_PERMS_ONLY_ON'); ?></label>
+						</div>
+					</div>
+					<?php echo AdminSupport::help(Text::_('COM_SITEMANAGER_HELP_HOW_PERMISSIONS'), '<p class="small">' . Text::_('COM_SITEMANAGER_FEATURES_INTRO') . '</p><p class="small mb-0">' . Text::_('COM_SITEMANAGER_APPROVAL_HELP') . '</p>', 'mt-3 mb-0 small'); ?>
+				</div>
+			</div>
+
+			<div class="sm-switchboard">
+			<?php foreach ([Features::RISK_LOW, Features::RISK_MEDIUM, Features::RISK_HIGH, Features::RISK_CRITICAL] as $level) : ?>
+				<?php $keys = array_values(array_filter(array_keys($this->permissions), static fn ($k) => Features::risk($k) === $level)); ?>
+				<?php if (!$keys) {
+					continue;
+				} ?>
+				<section class="card mb-3 sm-perm-section" aria-labelledby="sm-level-<?php echo $level; ?>">
+					<div class="card-header d-flex flex-wrap align-items-center gap-2 sm-risk-<?php echo $level; ?>">
+						<h2 class="h6 mb-0" id="sm-level-<?php echo $level; ?>"><span class="badge bg-<?php echo AdminSupport::riskClass($level); ?>"><?php echo Text::_('COM_SITEMANAGER_RISK_' . strtoupper($level)); ?></span></h2>
+						<span class="small text-muted"><?php echo Text::_('COM_SITEMANAGER_PERMS_LEVEL_' . strtoupper($level)); ?></span>
+					</div>
+					<div class="sm-perm-list">
+					<?php foreach ($keys as $key) : ?>
+						<?php
+						$f        = $this->permissions[$key];
+						$risk     = $level;
+						$max      = Features::maxMode($key);
+						$critical = Features::isCritical($key);
+						$name     = 'permissions[' . $key . ']';
+						$scoped   = Permissions::isScoped($key);
+						$items    = $this->items[$key] ?? [];
+						$chosen   = $f['scope'] ?? [];
+						?>
+						<div class="sm-perm sm-risk-<?php echo $risk; ?>" data-critical="<?php echo $critical ? 1 : 0; ?>" data-initial="<?php echo (int) $f['mode']; ?>">
+							<div class="sm-perm-name">
+								<h3 class="h6 mb-1 sm-feature-name"><?php echo Text::_('COM_SITEMANAGER_FEATURE_' . strtoupper($key)); ?></h3>
+								<div class="small text-muted"><?php echo Text::_('COM_SITEMANAGER_FEATURE_' . strtoupper($key) . '_DESC'); ?></div>
+								<?php if ($critical) : ?>
+									<div class="small text-danger mt-1"><span class="icon-exclamation-triangle" aria-hidden="true"></span> <?php echo Text::_('COM_SITEMANAGER_CRITICAL_WARNING'); ?></div>
+								<?php endif; ?>
+								<?php if ($key === 'pages' && !$this->builders) : ?>
+									<div class="small text-warning mt-1"><?php echo Text::_('COM_SITEMANAGER_NO_BUILDER'); ?></div>
+								<?php endif; ?>
+							</div>
+							<div class="sm-perm-mode">
+								<fieldset class="btn-group btn-group-sm sm-mode text-nowrap" role="radiogroup">
+									<legend class="visually-hidden"><?php echo Text::_('COM_SITEMANAGER_POSITION'); ?>: <?php echo Text::_('COM_SITEMANAGER_FEATURE_' . strtoupper($key)); ?></legend>
+									<?php foreach ([Features::OFF, Features::READ, Features::WRITE] as $mode) : ?>
+										<?php if ($mode > $max) {
+											continue;
+										} ?>
+										<?php $id = 'sm-' . $key . '-' . $mode; ?>
+										<input type="radio" class="btn-check" name="<?php echo $name; ?>[mode]" id="<?php echo $id; ?>" value="<?php echo $mode; ?>"
+											<?php echo $f['mode'] === $mode ? 'checked' : ''; ?><?php echo $disabled; ?>>
+										<label class="btn text-nowrap btn-outline-<?php echo $mode === Features::OFF ? 'secondary' : ($mode === Features::READ ? 'info' : ($critical ? 'danger' : 'warning')); ?>" for="<?php echo $id; ?>">
+											<?php echo Text::_('COM_SITEMANAGER_MODE_' . strtoupper(Features::modeName($mode))); ?>
+										</label>
+									<?php endforeach; ?>
+								</fieldset>
+							</div>
+							<div class="sm-perm-settings">
+								<div class="small text-muted sm-perm-off"><?php echo Text::_('COM_SITEMANAGER_PERMS_NO_ACCESS'); ?></div>
+								<div class="sm-perm-on">
+									<div class="sm-scope" data-permission="<?php echo $key; ?>">
+										<?php if (!$scoped) : ?>
+											<div class="small text-muted"><?php echo Text::_('COM_SITEMANAGER_LIMITED_TO'); ?>: <?php echo Text::_('COM_SITEMANAGER_SCOPE_EVERYTHING'); ?></div>
+										<?php else : ?>
+											<label for="sm-limit-<?php echo $key; ?>" class="form-label small text-muted mb-0"><?php echo Text::_('COM_SITEMANAGER_LIMITED_TO'); ?></label>
+											<select class="form-select form-select-sm sm-limit" id="sm-limit-<?php echo $key; ?>" name="<?php echo $name; ?>[limit]"<?php echo $disabled; ?>>
+												<option value="all"<?php echo $f['scope'] === null ? ' selected' : ''; ?>><?php echo Text::_('COM_SITEMANAGER_SCOPE_ALL_' . strtoupper(Permissions::SCOPED[$key])); ?></option>
+												<option value="some"<?php echo $f['scope'] !== null ? ' selected' : ''; ?>><?php echo Text::_('COM_SITEMANAGER_SCOPE_SOME_' . strtoupper(Permissions::SCOPED[$key])); ?></option>
+											</select>
+											<div class="sm-scope-items mt-2"<?php echo $f['scope'] === null ? ' hidden' : ''; ?>>
+												<?php if ($items) : ?>
+													<?php if (\count($items) > 8) : ?>
+														<input type="search" class="form-control form-control-sm mb-1 sm-scope-filter" placeholder="<?php echo $this->escape(Text::_('JSEARCH_FILTER')); ?>" aria-label="<?php echo $this->escape(Text::_('JSEARCH_FILTER')); ?>">
+													<?php endif; ?>
+													<div class="border rounded p-2 sm-scope-list" style="max-height: 14rem; overflow: auto">
+														<?php foreach ($items as $itemKey => $label) : ?>
+															<?php $cid = 'sm-item-' . $key . '-' . md5((string) $itemKey); ?>
+															<div class="form-check">
+																<input class="form-check-input" type="checkbox" id="<?php echo $cid; ?>" name="<?php echo $name; ?>[items][]" value="<?php echo $this->escape((string) $itemKey); ?>"
+																	<?php echo \in_array((string) $itemKey, $chosen, true) ? 'checked' : ''; ?><?php echo $disabled; ?>>
+																<label class="form-check-label small" for="<?php echo $cid; ?>"><?php echo $this->escape($label); ?></label>
+															</div>
+														<?php endforeach; ?>
+													</div>
+													<div class="small text-muted mt-1"><?php echo Text::_('COM_SITEMANAGER_SCOPE_HINT_' . strtoupper($key)); ?></div>
+												<?php else : ?>
+													<div class="small text-warning"><?php echo Text::_('COM_SITEMANAGER_SCOPE_NOTHING_' . strtoupper(Permissions::SCOPED[$key])); ?></div>
 												<?php endif; ?>
-												<div class="border rounded p-2 sm-scope-list" style="max-height: 14rem; overflow: auto">
-													<?php foreach ($items as $itemKey => $label) : ?>
-														<?php $cid = 'sm-item-' . $key . '-' . md5((string) $itemKey); ?>
-														<div class="form-check">
-															<input class="form-check-input" type="checkbox" id="<?php echo $cid; ?>" name="<?php echo $name; ?>[items][]" value="<?php echo $this->escape((string) $itemKey); ?>"
-																<?php echo \in_array((string) $itemKey, $chosen, true) ? 'checked' : ''; ?><?php echo $disabled; ?>>
-															<label class="form-check-label small" for="<?php echo $cid; ?>"><?php echo $this->escape($label); ?></label>
-														</div>
-													<?php endforeach; ?>
-												</div>
-												<div class="small text-muted mt-1"><?php echo Text::_('COM_SITEMANAGER_SCOPE_HINT_' . strtoupper($key)); ?></div>
-											<?php else : ?>
-												<div class="small text-warning"><?php echo Text::_('COM_SITEMANAGER_SCOPE_NOTHING_' . strtoupper(Permissions::SCOPED[$key])); ?></div>
-											<?php endif; ?>
+											</div>
+										<?php endif; ?>
+									</div>
+									<?php if ($max >= Features::WRITE) : ?>
+										<div class="mt-2 sm-approval-box">
+										<?php if (Features::approvalLocked($key)) : ?>
+											<div class="small text-muted"><?php echo Text::_('COM_SITEMANAGER_APPROVAL'); ?>: <span class="badge bg-danger"><?php echo Text::_('COM_SITEMANAGER_APPROVAL_LOCKED'); ?></span></div>
+										<?php else : ?>
+											<?php $approval = $f['approval'] ?? Features::APPROVAL_DEFAULT; ?>
+											<label for="sm-approval-<?php echo $key; ?>" class="form-label small text-muted mb-0"><?php echo Text::_('COM_SITEMANAGER_APPROVAL'); ?></label>
+											<select class="form-select form-select-sm sm-approval" id="sm-approval-<?php echo $key; ?>" name="<?php echo $name; ?>[approval]"<?php echo $disabled; ?>>
+												<?php foreach ([Features::APPROVAL_DEFAULT, Features::APPROVAL_ALWAYS, Features::APPROVAL_NONE] as $opt) : ?>
+													<option value="<?php echo $opt; ?>"<?php echo $approval === $opt ? ' selected' : ''; ?>><?php echo Text::_('COM_SITEMANAGER_APPROVAL_' . strtoupper($opt)); ?></option>
+												<?php endforeach; ?>
+											</select>
+										<?php endif; ?>
 										</div>
 									<?php endif; ?>
-								</td>
-							</tr>
-						<?php endforeach; ?>
-						</tbody>
-					</table>
-				</div>
+								</div>
+							</div>
+						</div>
+					<?php endforeach; ?>
+					</div>
+				</section>
+			<?php endforeach; ?>
+			</div>
 
-				<div class="alert alert-danger sm-password-box" id="sm-password-box" hidden>
-					<h2 class="alert-heading h5"><span class="icon-exclamation-triangle" aria-hidden="true"></span> <?php echo Text::_('COM_SITEMANAGER_CRITICAL_TITLE'); ?></h2>
-					<p><?php echo Text::_('COM_SITEMANAGER_CRITICAL_PASSWORD_DESC'); ?></p>
-					<label for="sm-password" class="form-label"><?php echo Text::_('COM_SITEMANAGER_YOUR_PASSWORD'); ?></label>
-					<input type="password" class="form-control w-auto" name="password" id="sm-password" autocomplete="current-password">
-				</div>
+			<div class="alert alert-danger sm-password-box" id="sm-password-box" hidden>
+				<h2 class="alert-heading h5"><span class="icon-exclamation-triangle" aria-hidden="true"></span> <?php echo Text::_('COM_SITEMANAGER_CRITICAL_TITLE'); ?></h2>
+				<p><?php echo Text::_('COM_SITEMANAGER_CRITICAL_PASSWORD_DESC'); ?></p>
+				<label for="sm-password" class="form-label"><?php echo Text::_('COM_SITEMANAGER_YOUR_PASSWORD'); ?></label>
+				<input type="password" class="form-control w-auto" name="password" id="sm-password" autocomplete="current-password">
+			</div>
 
-				<?php if ($this->canAdmin) : ?>
-					<button type="submit" class="btn btn-success"><span class="icon-save" aria-hidden="true"></span> <?php echo Text::_('JAPPLY'); ?></button>
-				<?php endif; ?>
-				<input type="hidden" name="group" value="<?php echo (int) $this->group; ?>">
-				<input type="hidden" name="task" value="features.save">
-				<?php echo HTMLHelper::_('form.token'); ?>
+			<?php if ($this->canAdmin) : ?>
+				<div class="card sm-savebar">
+					<div class="card-body py-2 d-flex flex-wrap align-items-center justify-content-between gap-2">
+						<span class="small text-muted sm-savebar-state" data-clean="<?php echo $this->escape(Text::_('COM_SITEMANAGER_PERMS_SAVED_STATE')); ?>" data-dirty="<?php echo $this->escape(Text::_('COM_SITEMANAGER_PERMS_UNSAVED')); ?>"><?php echo Text::_('COM_SITEMANAGER_PERMS_SAVED_STATE'); ?></span>
+						<button type="submit" class="btn btn-success"><span class="icon-save" aria-hidden="true"></span> <?php echo Text::sprintf('COM_SITEMANAGER_PERMS_SAVE_FOR', $this->escape($current['title'])); ?></button>
+					</div>
+				</div>
+			<?php endif; ?>
+			<input type="hidden" name="group" value="<?php echo (int) $this->group; ?>">
+			<input type="hidden" name="task" value="features.save">
+			<?php echo HTMLHelper::_('form.token'); ?>
 			</form>
-			</div>
-			</div>
 		</div>
 	</div>
 </div>

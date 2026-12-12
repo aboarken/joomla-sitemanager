@@ -3,6 +3,17 @@
 All notable changes to Site Manager are listed here. The format follows [Keep a Changelog](https://keepachangelog.com/)
 and the project uses [Semantic Versioning](https://semver.org/).
 
+## [0.6.1] - 2026-12-12
+
+### Changed
+- **Redesigned Permissions page.**
+  - Permissions are grouped by risk (Low, Medium, High, Critical), each section with a short explanation.
+  - One row per permission: name and description, the Off / Read only / Read and write buttons, and *Limited to*
+    and *Approval* beside them. A permission that is Off shows *No access* instead of its settings.
+  - A summary at the top shows how many permissions the group has on and whether a Critical one is on.
+  - *Show only permissions that are on* hides the others.
+  - A save bar stays at the bottom of the window, says when there are unsaved changes and names the group it saves.
+
 ## [0.6.0] - 2026-12-12
 
 ### Added
