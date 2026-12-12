@@ -42,6 +42,10 @@ After installation **nothing is reachable**:
 | SQL checks | One statement, `SELECT` / `SHOW` (tables, columns, indexes) / `INSERT` / `UPDATE` / `DELETE` on this site's own tables only. Refused: comments that hide code, double-quoted strings on MySQL, unusual identifier quoting, user variables, server functions that read files or other schemas, tables with secrets (users' passwords and tokens, sessions, extension settings, Site Manager's own tables) and a `LIMIT` above the row limit. List sorting only accepts the columns Joomla's own list accepts. |
 | Outgoing addresses | Install from URL and update downloads only go to public `http(s)` addresses; private, loopback and link-local addresses are refused. |
 | Secrets in settings | Licence keys, API keys, passwords and tokens in the settings of template styles, extensions, modules, menu items and tasks are shown as `********`. Sending that value back in an update leaves the stored secret unchanged. |
+| Secrets by value | The site's own secrets are collected (the passwords and keys of `configuration.php`, and the secret settings of extensions, modules, menu items, template styles, scheduled tasks and mail templates) and replaced by `[secret]` in every response and error message, whatever tool produced it. This also catches the value in another letter case, written backwards or as hexadecimal. Values under 8 characters, plain words and plain numbers are covered by name only. |
+| Secrets in files | A configuration file is masked whatever its name (a copy such as `configuration.php.bak` or `old-config.txt` is recognised by its content), and every setting whose name says it is a secret is masked, not only Joomla's own. Passwords and keys written into PHP, JSON and YAML files (`$apiSecret = '…'`, `'password' => '…'`, `"api_key": "…"`) are shown as `[secret]`; saving the file puts the real values back, and a write that would destroy a hidden value is refused. Files that exist to hold credentials (`auth.json`, `.env`, `secrets.json`, service-account files, `wp-config.php`) are never read. The same applies to search results, to zips made by Site Manager (masked files are left out) and to reading a zip (refused when it holds a configuration, a credentials file or a database dump). |
+| Secrets in logs | Lines of the Joomla and PHP logs lose `password=…`, `token: …`, Bearer and Basic headers, passwords inside addresses and the arguments of stack traces, in *Health check* and when a log file is read as a file. |
+| Secrets in the database | Never read: users, sessions, remember-me keys, multi-factor secrets, API token seeds, extension settings, update sites, mail templates, scheduled tasks and Site Manager's own state. Settings stored as JSON are masked in every column of a result, so renaming a column does not show them. Functions that re-encode a value (`HEX`, `ENCODE`, `TO_BASE64`…) are refused. |
 | Error messages | Never contain secrets, password hashes or full server paths (paths are masked). |
 | E-mail alerts | To Super Users (setting, default off): master switch turned on, a Critical permission turned on or widened, emergency stop, 10 refused requests in a row. |
 | Core web services | The system plugin stops Joomla's own web services from changing Site Manager's settings or switching its plugins off. |
@@ -88,6 +92,18 @@ sends an e-mail alert when e-mail alerts are on.
   through a copy, a zip, a search or a restore. Settings that could run a program or move Joomla's folders (`sendmail`
   path, mailer other than PHP mail / SMTP, cache and session paths, proxy and load-balancer settings) cannot be changed.
 * Showing password hashes.
+
+### What masking cannot promise
+
+* **Secrets Site Manager does not know.** A password that an extension keeps in its own database table, or in a
+  file in a form the masks do not recognise (built from pieces, in a sentence, in a format other than PHP, JSON or
+  YAML), is read like any other content by a user group with *Database*, *PHP files* or *Whole-site file access*.
+  Those three permissions are Critical for this reason: keep them Off, or limit them to the tables and folders the
+  assistant needs.
+* **Piece by piece.** With *Database* on Read only, a query that asks for a few characters at a time, or that only
+  asks "does it start with a?", can still work a secret out of a table that may be read (modules, menu items,
+  template styles). The tables that hold the site's logins and keys cannot be read at all.
+* **What the assistant is given.** A password typed into the chat, or sent in a request, is known to the assistant.
 * Disabling or uninstalling the protected list, or locking the administrator out.
 * Changing or deleting the activity log through the API.
 * Contacting any outside service: no phoning home, no tracking, no encoded code. The only outgoing connections are the

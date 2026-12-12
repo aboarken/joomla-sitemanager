@@ -15,6 +15,7 @@ use Aboarken\Component\Sitemanager\Administrator\Service\Context;
 use Aboarken\Component\Sitemanager\Administrator\Service\Features;
 use Aboarken\Component\Sitemanager\Administrator\Service\Schema as S;
 use Aboarken\Component\Sitemanager\Administrator\Service\Security\PathGuard;
+use Aboarken\Component\Sitemanager\Administrator\Service\Security\SecretMask;
 use Joomla\CMS\Factory;
 use Joomla\CMS\Language\LanguageHelper;
 use Joomla\CMS\Version;
@@ -59,7 +60,7 @@ final class SiteInfoActions extends AbstractActions
             $out[$s] = match ($s) {
                 'summary'       => $this->summary($model),
                 'php_settings'  => $model->getSafeData('phpSettings'),
-                'configuration' => $model->getSafeData('config'),
+                'configuration' => self::hideSecrets((array) $model->getSafeData('config')),
                 'directories'   => $this->directories($model),
                 'extensions'    => $model->getSafeData('extensions'),
                 'languages'     => $this->languages(),
@@ -155,5 +156,23 @@ final class SiteInfoActions extends AbstractActions
             'post_max_size' => \ini_get('post_max_size'),
             'max_execution_time' => \ini_get('max_execution_time'),
         ];
+    }
+
+    /**
+     * Joomla hides the secrets it knows; settings added by others (a "..._key", a "...password") are hidden too.
+     *
+     * @param  array<string, mixed>  $config
+     *
+     * @return array<string, mixed>
+     */
+    private static function hideSecrets(array $config): array
+    {
+        foreach ($config as $key => $value) {
+            if (SecretMask::isSecretConfigKey((string) $key) && $value !== null && $value !== '' && !\is_bool($value)) {
+                $config[$key] = 'xxxxxx';
+            }
+        }
+
+        return $config;
     }
 }

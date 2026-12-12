@@ -16,6 +16,7 @@ use Aboarken\Component\Sitemanager\Administrator\Service\Context;
 use Aboarken\Component\Sitemanager\Administrator\Service\Features;
 use Aboarken\Component\Sitemanager\Administrator\Service\Lang;
 use Aboarken\Component\Sitemanager\Administrator\Service\Schema as S;
+use Aboarken\Component\Sitemanager\Administrator\Service\Security\SecretMask;
 use Aboarken\Component\Sitemanager\Administrator\Service\Security\SqlGuard;
 use Joomla\CMS\Factory;
 use Joomla\Database\DatabaseInterface;
@@ -39,7 +40,10 @@ final class DatabaseActions extends AbstractActions
     /** Tables never read: sessions, remember-me keys, multi-factor secrets, user accounts (password hashes; use the Users feature) */
     public const NO_READ = ['session', 'user_keys', 'user_mfa', 'webauthn_credentials', 'users',
         // API token seeds, settings of extensions (keys, passwords), download keys, and this component's own secrets
-        'user_profiles', 'extensions', 'update_sites', 'sitemanager_state', 'sitemanager_confirmations'];
+        'user_profiles', 'extensions', 'update_sites', 'sitemanager_state', 'sitemanager_confirmations',
+        // Mail templates can carry their own SMTP password, scheduled tasks the keys of the requests they send:
+        // tasks have their own permission, which masks them
+        'mail_templates', 'scheduler_tasks'];
 
     /** Tables never written here (lock-out protection): use the Users and Extension settings features instead */
     public const NO_WRITE = ['session', 'user_keys', 'user_mfa', 'webauthn_credentials', 'users', 'user_usergroup_map', 'usergroups',
@@ -599,6 +603,20 @@ final class DatabaseActions extends AbstractActions
         foreach ($row as $k => $v) {
             if (\is_resource($v)) {
                 $v = stream_get_contents($v);
+            }
+
+            // Settings stored as JSON, whatever the column is called in the result (an alias hides the name "params"):
+            // the values of secret-looking keys are masked before anything is shortened
+            if (\is_string($v) && $v !== '' && ($v[0] === '{' || $v[0] === '[') && \strlen($v) <= 1048576) {
+                $decoded = json_decode($v, true);
+
+                if (\is_array($decoded)) {
+                    $masked = SecretMask::mask($decoded, true);
+
+                    if ($masked !== $decoded) {
+                        $v = (string) json_encode($masked, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
+                    }
+                }
             }
 
             if (\is_string($v)) {

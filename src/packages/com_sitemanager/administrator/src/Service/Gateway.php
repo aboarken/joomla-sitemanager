@@ -234,6 +234,11 @@ class Gateway
                 $data = SecretMask::mask($data);
             }
 
+            // The last line: a secret this site holds never leaves in a response, whatever tool produced it
+            if (!$data instanceof BinaryResult) {
+                $data = $this->services->secretValues()->redact($data);
+            }
+
             $logId = $this->log($ctx, $def, $ctx->dryRun ? 'dry_run' : 'ok', 200, '', $start);
             $this->services->backups()->linkToLog($ctx->backupIds, $logId);
             $this->services->confirmations()->linkToLog($confirmId, $logId);
@@ -276,6 +281,13 @@ class Gateway
         };
 
         $message = PathGuard::maskPaths($e->getMessage(), JPATH_ROOT, \dirname(JPATH_ROOT));
+
+        // An error message can quote what failed (a query, a line of a file): the site's secrets are taken out here too
+        try {
+            $message = $this->services->secretValues()->redactText($message);
+        } catch (\Throwable) {
+            // The message goes out as it is rather than hiding the real error behind this one
+        }
         $logId   = $this->log($ctx, $def, $result, $e->status, $message, $start, $actionName);
 
         // Backups made before a failure stay available for Undo
@@ -453,6 +465,10 @@ class Gateway
 
             if ($def->feature !== 'config') {
                 $preview = SecretMask::mask($preview);
+            }
+
+            if (!$preview instanceof BinaryResult) {
+                $preview = $this->services->secretValues()->redact($preview);
             }
         } catch (ApiException $e) {
             throw $e;

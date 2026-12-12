@@ -16,6 +16,8 @@ use Aboarken\Component\Sitemanager\Administrator\Service\Security\LockoutGuard;
 use Aboarken\Component\Sitemanager\Administrator\Service\Security\PathGuard;
 use Aboarken\Component\Sitemanager\Administrator\Service\Security\PhpLinter;
 use Aboarken\Component\Sitemanager\Administrator\Service\Security\ProtectedList;
+use Aboarken\Component\Sitemanager\Administrator\Service\Security\SecretMask;
+use Aboarken\Component\Sitemanager\Administrator\Service\Security\SecretValues;
 use Aboarken\Component\Sitemanager\Administrator\Service\Security\SvgSanitizer;
 use Aboarken\Component\Sitemanager\Administrator\Service\Security\ZipInspector;
 
@@ -312,7 +314,7 @@ class FileService
      */
     private function readableInside(string $abs, string $name, bool $phpOk): bool
     {
-        if ($this->isConfigurationFile($abs)) {
+        if ($this->isConfigurationFile($abs) || FileTypes::isCredentialsFile($name)) {
             return false;
         }
 
@@ -418,6 +420,10 @@ class FileService
             throw ApiException::notFound('COM_SITEMANAGER_ERR_FILE_NOT_FOUND');
         }
 
+        if (FileTypes::isCredentialsFile($loc['rel'])) {
+            throw ApiException::forbidden('credentials_file', 'COM_SITEMANAGER_ERR_CREDENTIALS_FILE');
+        }
+
         $size = (int) filesize($loc['abs']);
         $max  = $this->types()->maxBytes($loc['rel']);
 
@@ -439,8 +445,17 @@ class FileService
 
         $data = (string) file_get_contents($loc['abs']);
 
-        if (strtolower($loc['rel']) === 'configuration.php' || $this->isConfigurationFile($loc['abs'])) {
-            $data = self::maskConfiguration($data);
+        // A zip is read as it is, so what is inside must be readable too
+        if (FileTypes::extension($loc['rel']) === 'zip') {
+            $this->assertArchiveReadable($loc['abs']);
+        }
+
+        // Secrets are taken out before the content is encoded: base64 would hide them from the later checks
+        $shown = $this->protectedContent($loc['abs'], $data);
+
+        if ($shown !== $data) {
+            $out['secrets_hidden'] = true;
+            $data                  = $shown;
         }
 
         $out['sha256'] = hash('sha256', $data);
@@ -458,15 +473,108 @@ class FileService
 
     public static function maskConfiguration(string $php): string
     {
-        foreach (LockoutGuard::SECRET_CONFIG as $key) {
-            $php = (string) preg_replace_callback(
-                '/(public\s+\$' . preg_quote($key, '/') . '\s*=\s*)([\'"])(.*?)(?<!\\\\)\2\s*;/s',
-                static fn ($m) => $m[1] . "'" . ($m[3] === '' ? 'not set' : 'set') . "';",
-                $php
-            );
+        // Every setting that is a secret by name (password, smtppass, any "..._key", "..._secret", "...token"...)
+        return (string) preg_replace_callback(
+            '/(public\s+\$(\w+)\s*=\s*)([\'"])(.*?)(?<!\\\\)\3\s*;/s',
+            static fn ($m) => SecretMask::isSecretConfigKey($m[2]) ? $m[1] . "'" . ($m[4] === '' ? 'not set' : 'set') . "';" : $m[0],
+            $php
+        ) ?: $php;
+    }
+
+    /**
+     * The content of a file as it may leave the site:
+     * - a Joomla configuration file (configuration.php or a copy of it, whatever its name) with its secrets masked;
+     * - a Joomla log file with passwords, tokens and keys taken out of its lines;
+     * - any file with the secrets this site holds replaced by "[secret]".
+     */
+    public function protectedContent(string $abs, string $data): string
+    {
+        if ($data === '') {
+            return $data;
         }
 
-        return $php;
+        if ($this->isConfigurationFile($abs) || preg_match('/class\s+JConfig\b/', $data) === 1) {
+            $data = self::maskConfiguration($data);
+        }
+
+        $config = $this->isConfigurationFile($abs) || preg_match('/class\s+JConfig\b/', $data) === 1;
+
+        if ($this->isLogFile($abs, $data)) {
+            $data = implode("\n", array_map([SecretMask::class, 'scrubLine'], explode("\n", $data)));
+        } elseif (!$config && self::isCodeFile($abs) && \strlen($data) <= 2097152) {
+            // Passwords and keys written into code and data files ($apiSecret = '...', "api_key": "...")
+            $data = SecretMask::maskCode($data);
+        }
+
+        return $this->services->secretValues()->redactText($data);
+    }
+
+    /**
+     * PHP, JSON and YAML files: where passwords and keys are written into code and settings.
+     */
+    private static function isCodeFile(string $name): bool
+    {
+        // Inside a zip the name is "archive.zip#path/in/zip"
+        $ext = FileTypes::extension((string) preg_replace('/^.*#/', '', $name));
+
+        return \in_array($ext, ['php', 'phtml', 'inc', 'json', 'yml', 'yaml'], true);
+    }
+
+    /**
+     * Refuse to hand out a zip that carries what may not be read file by file: a configuration file, a credentials
+     * file, a database dump, or a file that holds a secret of this site.
+     */
+    private function assertArchiveReadable(string $abs): void
+    {
+        $zip = new \ZipArchive();
+
+        if ($zip->open($abs, \ZipArchive::RDONLY) !== true) {
+            return;
+        }
+
+        try {
+            for ($i = 0; $i < $zip->numFiles && $i < 20000; $i++) {
+                $stat = $zip->statIndex($i);
+                $name = (string) ($stat['name'] ?? '');
+                $base = strtolower(basename($name));
+                $bad  = $base === 'configuration.php' || FileTypes::isCredentialsFile($name)
+                    || \in_array(FileTypes::extension($base), ['sql', 'jpa', 'jps', 'htpasswd', 'pem', 'key', 'p12', 'pfx', 'kdbx'], true);
+
+                if (!$bad && (int) ($stat['size'] ?? 0) > 0 && (int) $stat['size'] <= 1048576 && FileTypes::isText($base)) {
+                    $content = (string) $zip->getFromIndex($i);
+                    $bad     = $this->protectedContent($abs . '#' . $name, $content) !== $content;
+                }
+
+                if ($bad) {
+                    throw ApiException::forbidden('protected_archive', 'COM_SITEMANAGER_ERR_PROTECTED_ARCHIVE');
+                }
+            }
+        } finally {
+            $zip->close();
+        }
+    }
+
+    /** The Joomla log folder with a slash at the end ('' when there is none), found once */
+    private ?string $logPath = null;
+
+    /**
+     * A Joomla log file: inside the log folder, or with the header Joomla writes at the top of its logs.
+     */
+    private function isLogFile(string $abs, string $data): bool
+    {
+        if (str_starts_with(ltrim($data), '#') && stripos(substr($data, 0, 300), '<?php die(') !== false) {
+            return true;
+        }
+
+        if ($this->logPath === null) {
+            $logs          = SecretValues::properties((string) @file_get_contents($this->root . '/configuration.php'))['log_path'] ?? '';
+            $logs          = realpath($logs !== '' ? $logs : $this->root . '/administrator/logs');
+            $this->logPath = $logs === false ? '' : rtrim(str_replace('\\', '/', $logs), '/') . '/';
+        }
+
+        $real = realpath($abs);
+
+        return $this->logPath !== '' && $real !== false && str_starts_with(str_replace('\\', '/', $real) . '/', $this->logPath);
     }
 
     // ------------------------------------------------------------------ writing
@@ -550,6 +658,21 @@ class FileService
 
         if ($expectSha !== null && $expectSha !== '' && $exists && !hash_equals($expectSha, (string) hash_file('sha256', $loc['abs']))) {
             throw ApiException::conflict('changed', 'COM_SITEMANAGER_ERR_FILE_CHANGED');
+        }
+
+        // A file that was read with its secrets hidden must not be written back with the placeholders in it
+        if ($exists && str_contains($data, SecretValues::PLACEHOLDER) && filesize($loc['abs']) <= 5242880) {
+            $old = (string) file_get_contents($loc['abs']);
+
+            // Values that were hidden by name go back in from the stored file; a hidden value that cannot be placed
+            // (a secret in the middle of a text) stops the write
+            if (self::isCodeFile($loc['abs'])) {
+                $data = SecretMask::restoreCode($data, $old);
+            }
+
+            if (str_contains($data, SecretValues::PLACEHOLDER) && !str_contains($old, SecretValues::PLACEHOLDER) && $this->protectedContent($loc['abs'], $old) !== $old) {
+                throw ApiException::conflict('secrets_hidden', 'COM_SITEMANAGER_ERR_SECRETS_HIDDEN');
+            }
         }
 
         [$data, $notes] = $this->checkContent($loc['rel'], $data);
@@ -1031,6 +1154,16 @@ class FileService
                 continue;
             }
 
+            // A zip would carry the file as it is: files that are masked when read alone are left out
+            if ($item->getSize() <= 5242880) {
+                $content = (string) file_get_contents($abs);
+
+                if ($this->protectedContent($abs, $content) !== $content) {
+                    $skipped++;
+                    continue;
+                }
+            }
+
             $total += $item->getSize();
 
             if ($total > $max) {
@@ -1177,7 +1310,8 @@ class FileService
             $rel = ltrim(($loc['rel'] === '' ? '' : $loc['rel'] . '/') . substr($abs, \strlen($loc['abs']) + 1), '/');
 
             $scanned++;
-            $lines = file($abs, FILE_IGNORE_NEW_LINES) ?: [];
+            // The same masks as for reading the file: a search must not show what a read hides
+            $lines = preg_split('/\r\n|\n|\r/', $this->protectedContent($abs, (string) file_get_contents($abs))) ?: [];
 
             foreach ($lines as $n => $line) {
                 $hit = $pattern !== null ? preg_match($pattern, $line) === 1 : ($caseSensitive ? str_contains($line, $text) : stripos($line, $text) !== false);

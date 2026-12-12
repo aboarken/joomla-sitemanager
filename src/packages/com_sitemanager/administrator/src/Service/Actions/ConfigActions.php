@@ -17,6 +17,7 @@ use Aboarken\Component\Sitemanager\Administrator\Service\Features;
 use Aboarken\Component\Sitemanager\Administrator\Service\Lang;
 use Aboarken\Component\Sitemanager\Administrator\Service\Schema as S;
 use Aboarken\Component\Sitemanager\Administrator\Service\Security\LockoutGuard;
+use Aboarken\Component\Sitemanager\Administrator\Service\Security\SecretMask;
 use Joomla\CMS\Factory;
 use Joomla\CMS\Form\Form;
 use Joomla\CMS\Uri\Uri;
@@ -332,7 +333,7 @@ final class ConfigActions extends AbstractActions
 
     private static function isSecret(string $key, array $secret): bool
     {
-        return \in_array($key, $secret, true) || preg_match('/(pass|secret|token|_auth)$/i', $key) === 1;
+        return \in_array($key, $secret, true) || preg_match('/(pass|secret|token|_auth)$/i', $key) === 1 || SecretMask::isSecretConfigKey($key);
     }
 
     private static function show(string $key, mixed $value, array $secret): mixed
