@@ -3,6 +3,13 @@
 All notable changes to Site Manager are listed here. The format follows [Keep a Changelog](https://keepachangelog.com/)
 and the project uses [Semantic Versioning](https://semver.org/).
 
+## [0.3.13] - 2026-12-12
+
+### Changed
+- **Permissions screen:** *Check what a user can reach* is now in the left column, under *User groups*, instead of
+  below the permissions table. Its result is a list (permission, position, given by, can read, can change) that fits
+  the narrow column; critical permissions are marked in red.
+
 ## [0.3.12] - 2026-12-12
 
 Fixes from a second independent review, of 0.3.11. It confirmed the fixes of the first review, except two (the
