@@ -78,6 +78,23 @@ final class FakeActions implements ActionProviderInterface
             available: static fn () => false
         );
 
+        // Content writes with a built-in confirmation: one that "No approval" removes, one it keeps
+        foreach (['content_drop' => false, 'content_guarded' => true] as $name => $locked) {
+            $out[] = new ActionDefinition(
+                name: $name,
+                feature: 'content',
+                write: true,
+                method: 'POST',
+                path: $name,
+                description: $name,
+                params: [],
+                required: [],
+                handler: fn (array $p, Context $ctx) => ['done' => $name],
+                confirm: true,
+                confirmLocked: $locked
+            );
+        }
+
         // System action
         $out[] = new ActionDefinition('sys_ping', 'system', false, 'GET', 'ping', 'Ping', [], [], static fn () => ['pong' => true]);
 

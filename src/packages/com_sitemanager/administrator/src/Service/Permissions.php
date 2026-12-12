@@ -64,7 +64,7 @@ class Permissions
         return self::SCOPED[$permission] ?? '';
     }
 
-    /** @var array<int, array<string, array{mode: int, scope: ?list<string>}>>|null */
+    /** @var array<int, array<string, array{mode: int, scope: ?list<string>, approval: string}>>|null */
     private ?array $cache = null;
 
     /**
@@ -84,7 +84,7 @@ class Permissions
     /**
      * Every group's permissions (only groups that have something stored).
      *
-     * @return array<int, array<string, array{mode: int, scope: ?list<string>}>>
+     * @return array<int, array<string, array{mode: int, scope: ?list<string>, approval: string}>>
      */
     public function all(): array
     {
@@ -109,7 +109,7 @@ class Permissions
     /**
      * One group's permissions, with every permission present (Off when not stored).
      *
-     * @return array<string, array{mode: int, scope: ?list<string>}>
+     * @return array<string, array{mode: int, scope: ?list<string>, approval: string}>
      */
     public function forGroup(int $groupId): array
     {
@@ -117,10 +117,40 @@ class Permissions
         $out    = [];
 
         foreach (Features::keys() as $key) {
-            $out[$key] = $stored[$key] ?? ['mode' => Features::OFF, 'scope' => null];
+            $out[$key] = $stored[$key] ?? ['mode' => Features::OFF, 'scope' => null, 'approval' => Features::APPROVAL_DEFAULT];
         }
 
         return $out;
+    }
+
+    /**
+     * Which approval applies to a permission's changes for a user with these groups. Of the groups that give the
+     * permission, the strictest choice wins: every change, then the built-in rules, then none.
+     *
+     * @param  list<int>  $groups
+     */
+    public function approval(array $groups, string $permission): string
+    {
+        if (!Features::exists($permission)) {
+            return Features::APPROVAL_DEFAULT;
+        }
+
+        $all   = $this->all();
+        $rank  = [Features::APPROVAL_NONE => 0, Features::APPROVAL_DEFAULT => 1, Features::APPROVAL_ALWAYS => 2];
+        $found = null;
+
+        foreach (array_unique(array_map('intval', $groups)) as $g) {
+            $p = $all[$g][$permission] ?? null;
+
+            if ($p === null || $p['mode'] === Features::OFF) {
+                continue;
+            }
+
+            $a     = Features::clampApproval($permission, (string) ($p['approval'] ?? ''));
+            $found = $found === null || $rank[$a] > $rank[$found] ? $a : $found;
+        }
+
+        return $found ?? Features::APPROVAL_DEFAULT;
     }
 
     /**
@@ -300,8 +330,9 @@ class Permissions
             }
 
             $out[$permission] = [
-                'mode'   => $mode,
-                'groups' => $from,
+                'mode'     => $mode,
+                'approval' => $this->approval($groups, $permission),
+                'groups'   => $from,
                 'read'   => $this->items($groups, $permission, Features::READ),
                 'write'  => $mode >= Features::WRITE ? $this->items($groups, $permission, Features::WRITE) : [],
             ];
@@ -354,7 +385,7 @@ class Permissions
     /**
      * @param  array<mixed>  $stored
      *
-     * @return array<int, array<string, array{mode: int, scope: ?list<string>}>>
+     * @return array<int, array<string, array{mode: int, scope: ?list<string>, approval: string}>>
      */
     private static function normalise(array $stored): array
     {
@@ -389,7 +420,7 @@ class Permissions
                     )));
                 }
 
-                $out[$g][$key] = ['mode' => $mode, 'scope' => $scope];
+                $out[$g][$key] = ['mode' => $mode, 'scope' => $scope, 'approval' => Features::clampApproval($key, (string) ($p['approval'] ?? ''))];
             }
         }
 
@@ -403,7 +434,7 @@ class Permissions
      * groups allowed to use the API at all. Each group that was allowed both ways gets the feature's position.
      * A new installation gets the default positions for Super Users.
      *
-     * @return array<int, array<string, array{mode: int, scope: ?list<string>}>>
+     * @return array<int, array<string, array{mode: int, scope: ?list<string>, approval: string}>>
      */
     private function convertLegacy(): array
     {

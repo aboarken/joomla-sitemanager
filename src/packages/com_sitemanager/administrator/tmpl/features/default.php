@@ -113,6 +113,7 @@ $current  = array_values(array_filter($this->groups, fn ($g) => $g['id'] === $th
 									<div class="sm-wrap"><?php echo Text::_('COM_SITEMANAGER_CHECK_USER_READ'); ?>: <?php echo $show($a['read']); ?></div>
 									<?php if ($a['mode'] >= Features::WRITE) : ?>
 										<div class="sm-wrap"><?php echo Text::_('COM_SITEMANAGER_CHECK_USER_WRITE'); ?>: <?php echo $show($a['write']); ?></div>
+										<div><?php echo Text::_('COM_SITEMANAGER_APPROVAL'); ?>: <?php echo Text::_(Features::approvalLocked($key) ? 'COM_SITEMANAGER_APPROVAL_LOCKED' : 'COM_SITEMANAGER_APPROVAL_' . strtoupper($a['approval'] ?? 'default')); ?></div>
 									<?php endif; ?>
 								</li>
 							<?php endforeach; ?>
@@ -127,7 +128,7 @@ $current  = array_values(array_filter($this->groups, fn ($g) => $g['id'] === $th
 			<div class="card">
 			<div class="card-body">
 			<?php echo AdminSupport::cardTitle('lock', Text::sprintf('COM_SITEMANAGER_PERMISSIONS_OF', $this->escape($current['title']))); ?>
-			<?php echo AdminSupport::help(Text::_('COM_SITEMANAGER_HELP_HOW_PERMISSIONS'), '<p class="small mb-0">' . Text::_('COM_SITEMANAGER_FEATURES_INTRO') . '</p>', 'mb-3 small'); ?>
+			<?php echo AdminSupport::help(Text::_('COM_SITEMANAGER_HELP_HOW_PERMISSIONS'), '<p class="small">' . Text::_('COM_SITEMANAGER_FEATURES_INTRO') . '</p><p class="small mb-0">' . Text::_('COM_SITEMANAGER_APPROVAL_HELP') . '</p>', 'mb-3 small'); ?>
 
 			<form action="<?php echo Route::_('index.php?option=com_sitemanager&view=features&group=' . $this->group); ?>" method="post" name="adminForm" id="adminForm" class="sm-features-form">
 				<div class="table-responsive">
@@ -179,6 +180,21 @@ $current  = array_values(array_filter($this->groups, fn ($g) => $g['id'] === $th
 											</label>
 										<?php endforeach; ?>
 									</fieldset>
+									<?php if ($max >= Features::WRITE) : ?>
+									<div class="mt-2 sm-approval-box">
+									<?php if (Features::approvalLocked($key)) : ?>
+										<div class="small text-muted"><?php echo Text::_('COM_SITEMANAGER_APPROVAL'); ?>: <span class="badge bg-danger"><?php echo Text::_('COM_SITEMANAGER_APPROVAL_LOCKED'); ?></span></div>
+									<?php else : ?>
+										<?php $approval = $f['approval'] ?? Features::APPROVAL_DEFAULT; ?>
+										<label for="sm-approval-<?php echo $key; ?>" class="form-label small text-muted mb-0"><?php echo Text::_('COM_SITEMANAGER_APPROVAL'); ?></label>
+										<select class="form-select form-select-sm sm-approval w-auto" id="sm-approval-<?php echo $key; ?>" name="<?php echo $name; ?>[approval]"<?php echo $disabled; ?>>
+											<?php foreach ([Features::APPROVAL_DEFAULT, Features::APPROVAL_ALWAYS, Features::APPROVAL_NONE] as $opt) : ?>
+												<option value="<?php echo $opt; ?>"<?php echo $approval === $opt ? ' selected' : ''; ?>><?php echo Text::_('COM_SITEMANAGER_APPROVAL_' . strtoupper($opt)); ?></option>
+											<?php endforeach; ?>
+										</select>
+									<?php endif; ?>
+									</div>
+									<?php endif; ?>
 								</td>
 								<td class="sm-scope" data-permission="<?php echo $key; ?>">
 									<?php if (!$scoped) : ?>

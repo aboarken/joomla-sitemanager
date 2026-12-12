@@ -190,6 +190,19 @@ Always on, cannot be turned off (details in [SECURITY.md](SECURITY.md)):
 
 ### Two-step confirmation
 
+**Which changes need it is chosen per user group and permission** on the Permissions screen. Under *Read and write*,
+the *Approval* choice offers:
+
+| Choice | What needs approval |
+|---|---|
+| **Risky changes only** (default) | Site Manager's built-in rules, for example deleting a user or a folder |
+| **Every change** | every change of that permission |
+| **No approval** | nothing: changes go through straight away (choosing it needs your password) |
+
+PHP files, Whole-site file access, Database, Console commands, Install and uninstall, and the Joomla core update always
+need approval, and so do file changes that touch PHP files, `.htaccess` or `web.config`. A user in several groups gets the
+strictest choice of the groups that give the permission. Reading never needs approval.
+
 By default (*Approval in the Joomla admin*), the first request answers `202`: an administrator approves or rejects it
 in *Components › Site Manager › Approvals*, and the code only works after approval. With *Confirmation code
 (5 minutes)* in the settings, the assistant shows you the summary and repeats the request with the code itself:

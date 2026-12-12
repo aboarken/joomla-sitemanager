@@ -84,6 +84,7 @@ abstract class AbstractActions implements ActionProviderInterface
             available: isset($opts['available']) ? \Closure::fromCallable($opts['available']) : null,
             idempotent: $opts['idempotent'] ?? ($method === 'PUT' || $method === 'DELETE'),
             item: $opts['item'] ?? null,
+            confirmLocked: $opts['confirmLocked'] ?? false,
         );
     }
 

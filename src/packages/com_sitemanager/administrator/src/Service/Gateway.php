@@ -216,7 +216,7 @@ class Gateway
                 $ctx->dryRun  = (bool) ($params['dry_run'] ?? false);
                 $ctx->confirm = isset($params['confirm']) && $params['confirm'] !== '' ? (string) $params['confirm'] : null;
 
-                if (!$ctx->dryRun && !$ctx->internal && $def->needsConfirmation($params, $ctx)) {
+                if (!$ctx->dryRun && !$ctx->internal && $def->needsConfirmation($params, $ctx, $this->services->permissions()->approval($ctx->groups, $def->feature))) {
                     if ($ctx->confirm === null) {
                         $summary = $this->summary($def, $params, $ctx);
 

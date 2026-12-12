@@ -74,6 +74,17 @@
       sync();
     });
 
+    // Permissions: the approval choice matters only for Read and write
+    document.querySelectorAll('.sm-approval-box').forEach((box) => {
+      const row = box.closest('tr');
+      const sync = () => {
+        const checked = row.querySelector('input[type=radio]:checked');
+        box.hidden = !checked || parseInt(checked.value, 10) < 2;
+      };
+      row.querySelectorAll('input[type=radio]').forEach((r) => r.addEventListener('change', sync));
+      sync();
+    });
+
     // A filter box above long lists
     document.querySelectorAll('.sm-scope-filter').forEach((input) => {
       const list = input.parentElement.querySelector('.sm-scope-list');
@@ -109,6 +120,16 @@
           const checked = row.querySelector('input[type=radio]:checked');
           const mode = checked ? parseInt(checked.value, 10) : 0;
           if (mode > parseInt(row.dataset.initial, 10) || (mode > 0 && widened(row))) {
+            raised = true;
+          }
+        });
+        // Letting a permission's changes through without approval needs it too
+        board.querySelectorAll('select.sm-approval').forEach((select) => {
+          const row = select.closest('tr');
+          const checked = row.querySelector('input[type=radio]:checked');
+          const mode = checked ? parseInt(checked.value, 10) : 0;
+          const wasNone = Array.from(select.options).some((o) => o.defaultSelected && o.value === 'none');
+          if (mode >= 2 && select.value === 'none' && (!wasNone || parseInt(row.dataset.initial, 10) < 2)) {
             raised = true;
           }
         });

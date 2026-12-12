@@ -51,7 +51,9 @@ final class ActionDefinition
         public readonly ?\Closure $summary = null,
         public readonly ?\Closure $available = null,
         public readonly bool $idempotent = false,
-        public readonly ?string $item = null
+        public readonly ?string $item = null,
+        /** The built-in confirmation guards something Critical (PHP-type files, server files, whole-site paths): "no approval" does not remove it */
+        public readonly bool $confirmLocked = false
     ) {
     }
 
@@ -80,7 +82,10 @@ final class ActionDefinition
         return $schema;
     }
 
-    public function needsConfirmation(array $params, Context $ctx): bool
+    /**
+     * @param  string  $approval  What the user's groups chose for the permission (Features::APPROVAL_*)
+     */
+    public function needsConfirmation(array $params, Context $ctx, string $approval = Features::APPROVAL_DEFAULT): bool
     {
         if (!$this->write) {
             return false;
@@ -90,6 +95,16 @@ final class ActionDefinition
             return true;
         }
 
-        return \is_bool($this->confirm) ? $this->confirm : (bool) ($this->confirm)($params, $ctx);
+        if ($approval === Features::APPROVAL_ALWAYS) {
+            return true;
+        }
+
+        $builtIn = \is_bool($this->confirm) ? $this->confirm : (bool) ($this->confirm)($params, $ctx);
+
+        if ($approval === Features::APPROVAL_NONE && !$this->confirmLocked && !Features::approvalLocked($this->feature)) {
+            return false;
+        }
+
+        return $builtIn;
     }
 }
