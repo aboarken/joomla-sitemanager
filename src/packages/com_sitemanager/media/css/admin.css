@@ -66,4 +66,5 @@
 .sitemanager { contain: inline-size; }
 .sitemanager .pagination { flex-wrap: wrap; }
 .sitemanager .badge { white-space: normal; text-align: start; }
-.sitemanager a.card.sm-stat-on { background-color: var(--bs-success-bg-subtle, #d1e7dd) !important; border: 1px solid var(--bs-success, #198754) !important; }
+.sitemanager a.card.sm-stat-on { background-color: var(--bs-success, #198754) !important; border: 1px solid var(--bs-success, #198754) !important; }
+.sitemanager a.card.sm-stat-on .sm-stat-value, .sitemanager a.card.sm-stat-on .sm-stat-label, .sitemanager a.card.sm-stat-on .sm-card-icon { color: #fff !important; }
