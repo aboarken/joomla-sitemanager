@@ -74,7 +74,14 @@
 
 /* Permissions: a slightly narrower column for the user groups and "Check a user" */
 @media (min-width: 1200px) {
-  .sitemanager .sm-groups-col { flex: 0 0 18.75rem; width: 18.75rem; max-width: 18.75rem; }
+  .sitemanager .sm-groups-col { flex: 0 0 20rem; width: 20rem; max-width: 20rem; }
   .sitemanager .sm-perms-col { flex: 1 1 0; width: auto; max-width: none; min-width: 0; }
 }
 
+/* Permissions: user groups list without the grey background; the chosen group stays highlighted */
+.sitemanager .sm-group-list { background: transparent; }
+.sitemanager .sm-group-list .list-group-item:not(.active) { background-color: transparent; color: var(--bs-body-color, #22262a); }
+.sitemanager .sm-group-list .list-group-item:not(.active):hover,
+.sitemanager .sm-group-list .list-group-item:not(.active):focus { background-color: var(--bs-tertiary-bg, #f5f6f8); }
+.sitemanager .sm-group-list .list-group-item.active { background-color: var(--bs-primary-bg-subtle, #e7eef7); color: var(--bs-body-color, #22262a); border-color: var(--bs-border-color, #dfe3e7); font-weight: 600; box-shadow: inset 4px 0 0 var(--template-bg-dark, var(--bs-primary, #2a69b8)); }
+[dir=rtl] .sitemanager .sm-group-list .list-group-item.active { box-shadow: inset -4px 0 0 var(--template-bg-dark, var(--bs-primary, #2a69b8)); }
