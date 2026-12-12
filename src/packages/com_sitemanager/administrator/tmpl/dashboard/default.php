@@ -33,7 +33,7 @@ $token  = HTMLHelper::_('form.token');
 	<div class="row g-3 mb-3 sm-stats">
 		<?php foreach ($stats as [$icon, $value, $label, $link, $class]) : ?>
 			<div class="col-6 col-xl-3">
-				<a class="card h-100 text-decoration-none<?php echo $class === 'text-success' ? ' sm-stat-on' : ''; ?>" href="<?php echo $link; ?>">
+				<a class="card h-100 text-decoration-none" href="<?php echo $link; ?>">
 					<div class="card-body d-flex align-items-center gap-3">
 						<span class="icon-<?php echo $icon; ?> sm-card-icon fs-3" aria-hidden="true"></span>
 						<span class="sm-stat">

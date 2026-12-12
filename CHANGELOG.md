@@ -6,8 +6,7 @@ and the project uses [Semantic Versioning](https://semver.org/).
 ## [0.4.1] - 2026-12-12
 
 ### Changed
-- **Master switch ON is green**, not orange: the ON badge, the figure at the top of the Dashboard (a solid green
-  tile with white text) and the border of the master switch card. The reminder to turn it off when the assistant
+- **Master switch ON is green**, not orange: the ON badge, the word ON in the figure at the top of the Dashboard and the border of the master switch card. The reminder to turn it off when the assistant
   has finished stays yellow.
 - **The sentence at the top of each screen fits on one line** on screens 1280 px wide and wider: the sentences are
   shorter and use the full width.
