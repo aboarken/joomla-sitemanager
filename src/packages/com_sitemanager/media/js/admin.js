@@ -86,13 +86,11 @@
     });
 
     // Permissions: a permission that is Off shows "No access" instead of its settings;
-    // "Show only what is on" hides the others; the save bar says when something changed
+    // "Show only what is on" hides the others
     const perms = document.querySelectorAll('.sm-perm');
     if (perms.length) {
       const form = document.getElementById('adminForm');
       const onlyOn = document.getElementById('sm-only-on');
-      const state = document.querySelector('.sm-savebar-state');
-      const initial = form ? new URLSearchParams(new FormData(form)).toString() : '';
       const modeOf = (row) => {
         const checked = row.querySelector('input[type=radio]:checked');
         return checked ? parseInt(checked.value, 10) : 0;
@@ -105,13 +103,6 @@
         document.querySelectorAll('.sm-perm-section').forEach((section) => {
           section.hidden = !Array.from(section.querySelectorAll('.sm-perm')).some((r) => !r.hidden);
         });
-        if (state && form) {
-          const dirty = new URLSearchParams(new FormData(form)).toString() !== initial;
-          state.textContent = dirty ? state.dataset.dirty : state.dataset.clean;
-          state.classList.toggle('text-warning-emphasis', dirty);
-          state.classList.toggle('fw-semibold', dirty);
-          state.classList.toggle('text-muted', !dirty);
-        }
       };
       if (form) {
         form.addEventListener('change', refresh);

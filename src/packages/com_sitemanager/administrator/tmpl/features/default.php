@@ -266,14 +266,6 @@ $current  = array_values(array_filter($this->groups, fn ($g) => $g['id'] === $th
 				<input type="password" class="form-control w-auto" name="password" id="sm-password" autocomplete="current-password">
 			</div>
 
-			<?php if ($this->canAdmin) : ?>
-				<div class="card sm-savebar">
-					<div class="card-body py-2 d-flex flex-wrap align-items-center justify-content-between gap-2">
-						<span class="small text-muted sm-savebar-state" data-clean="<?php echo $this->escape(Text::_('COM_SITEMANAGER_PERMS_SAVED_STATE')); ?>" data-dirty="<?php echo $this->escape(Text::_('COM_SITEMANAGER_PERMS_UNSAVED')); ?>"><?php echo Text::_('COM_SITEMANAGER_PERMS_SAVED_STATE'); ?></span>
-						<button type="submit" class="btn btn-success"><span class="icon-save" aria-hidden="true"></span> <?php echo Text::sprintf('COM_SITEMANAGER_PERMS_SAVE_FOR', $this->escape($current['title'])); ?></button>
-					</div>
-				</div>
-			<?php endif; ?>
 			<input type="hidden" name="group" value="<?php echo (int) $this->group; ?>">
 			<input type="hidden" name="task" value="features.save">
 			<?php echo HTMLHelper::_('form.token'); ?>
