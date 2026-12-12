@@ -307,7 +307,11 @@ class Gateway
         $error = ['status' => $e->status, 'code' => $e->errorCode, 'message' => $message];
 
         if ($e->details) {
-            $error['details'] = $e->details;
+            try {
+                $error['details'] = $this->services->secretValues()->redact($e->details);
+            } catch (\Throwable) {
+                $error['details'] = [];
+            }
         }
 
         $body = ['ok' => false, 'action' => $def?->name ?? $actionName, 'error' => $error, 'log_id' => $logId];

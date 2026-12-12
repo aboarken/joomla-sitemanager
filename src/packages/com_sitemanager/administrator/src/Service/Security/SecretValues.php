@@ -30,6 +30,9 @@ final class SecretValues
     /** Shorter values are left alone: a three-letter password would blank out half of every page */
     public const MIN_LENGTH = 8;
 
+    /** The most values that are tracked */
+    public const MAX_VALUES = 3000;
+
     /** Tables with settings stored as JSON: table => column */
     private const SETTINGS = [
         '#__extensions'      => 'params',
@@ -47,8 +50,8 @@ final class SecretValues
     /** @var list<string>|null  Longest first, so a secret that contains another is replaced whole */
     private ?array $values = null;
 
-    /** @var string|null  One pattern for all values and their other spellings */
-    private ?string $pattern = null;
+    /** @var list<string>|null  The values and their other spellings */
+    private ?array $needles = null;
 
     public function __construct(private readonly string $root, private readonly ?DatabaseInterface $db = null)
     {
@@ -99,16 +102,17 @@ final class SecretValues
 
     public function redactText(string $text): string
     {
-        $pattern = $this->pattern();
-
-        if ($pattern === '' || $text === '') {
+        if ($text === '') {
             return $text;
         }
 
-        $out = preg_replace($pattern, self::PLACEHOLDER, $text);
+        // Plain search and replace, not one large pattern: it has no size limit, works on any bytes, and cannot
+        // fail and hand the text back as it was
+        foreach (array_chunk($this->needles(), 500) as $chunk) {
+            $text = str_ireplace($chunk, self::PLACEHOLDER, $text);
+        }
 
-        // Not valid UTF-8 (a binary file): match bytes instead
-        return $out ?? (string) (preg_replace(substr($pattern, 0, -1), self::PLACEHOLDER, $text) ?? $text);
+        return $text;
     }
 
     /**
@@ -119,32 +123,40 @@ final class SecretValues
         return $text !== '' && $this->redactText($text) !== $text;
     }
 
-    private function pattern(): string
+    /**
+     * Every secret with its other spellings: backwards, as hexadecimal, and as it stands inside JSON and PHP text.
+     * Longest first, so a secret that contains another is replaced whole.
+     *
+     * @return list<string>
+     */
+    private function needles(): array
     {
-        if ($this->pattern === null) {
-            $alts = [];
+        if ($this->needles === null) {
+            $out = [];
 
             foreach ($this->values() as $v) {
-                $alts[] = preg_quote($v, '~');
-                $alts[] = preg_quote(strrev($v), '~');
-                $alts[] = bin2hex($v);
+                $out[$v] = true;
+                $out[bin2hex($v)] = true;
 
-                // As it stands inside JSON text and inside a PHP string
-                $json = substr((string) json_encode($v, JSON_UNESCAPED_UNICODE), 1, -1);
+                // Backwards, character by character (a byte-wise reverse would break letters outside ASCII)
+                $chars = preg_split('//u', $v, -1, PREG_SPLIT_NO_EMPTY);
+                $out[$chars === false ? strrev($v) : implode('', array_reverse($chars))] = true;
 
-                if ($json !== $v) {
-                    $alts[] = preg_quote($json, '~');
+                foreach ([json_encode($v, JSON_UNESCAPED_UNICODE), json_encode($v)] as $json) {
+                    if (\is_string($json) && \strlen($json) > 2) {
+                        $out[substr($json, 1, -1)] = true;
+                    }
                 }
 
-                if (str_contains($v, "'") || str_contains($v, '\\')) {
-                    $alts[] = preg_quote(addcslashes($v, "'\\"), '~');
-                }
+                $out[addcslashes($v, "'\\")] = true;
             }
 
-            $this->pattern = $alts ? '~(?:' . implode('|', array_unique($alts)) . ')~iu' : '';
+            $out = array_values(array_filter(array_map('strval', array_keys($out)), static fn ($n) => \strlen($n) >= self::MIN_LENGTH));
+            usort($out, static fn ($a, $b) => \strlen($b) <=> \strlen($a));
+            $this->needles = $out;
         }
 
-        return $this->pattern;
+        return $this->needles;
     }
 
     /**
@@ -164,7 +176,12 @@ final class SecretValues
         }
 
         foreach ($likely as $v) {
-            if (\is_string($v) && \strlen($v) >= self::MIN_LENGTH && self::looksRandom($v)) {
+            // A ceiling keeps a table filled with thousands of made-up "secrets" from slowing every response down
+            if (\count($out) >= self::MAX_VALUES) {
+                break;
+            }
+
+            if (\is_string($v) && \strlen($v) >= self::MIN_LENGTH && \strlen($v) <= 4096 && self::looksRandom($v)) {
                 $out[$v] = $v;
             }
         }
@@ -186,7 +203,12 @@ final class SecretValues
             return false;
         }
 
-        return preg_match('/\d/', $v) === 1 || preg_match('/[^A-Za-z0-9_. -]/', $v) === 1;
+        // Dates, colours, version numbers and dotted names ("com_content.article.5") are settings too
+        if (preg_match('/^(\d{4}-\d{2}-\d{2}.*|#[0-9a-f]{3,8}|v?\d+(\.\d+)+|[a-z_]+(\.[a-z0-9_]+)+)$/i', $v) === 1) {
+            return false;
+        }
+
+        return (preg_match('/\d/', $v) === 1 && preg_match('/[A-Za-z]/', $v) === 1) || preg_match('/[^A-Za-z0-9_. -]/', $v) === 1;
     }
 
     /**
@@ -226,7 +248,8 @@ final class SecretValues
     {
         $out = [];
 
-        if (preg_match_all('/public\s+\$(\w+)\s*=\s*([\'"])(.*?)(?<!\\\\)\2\s*;/s', $php, $m, PREG_SET_ORDER)) {
+        // "public $name", the older "var $name" and typed properties ("public string $name")
+        if (preg_match_all('/(?:public|var|protected|private)\s+(?:\??[\w\\\\]+\s+)?\$(\w+)\s*=\s*([\'"])(.*?)(?<!\\\\)\2\s*;/s', $php, $m, PREG_SET_ORDER)) {
             foreach ($m as $row) {
                 $out[$row[1]] = stripcslashes($row[3]);
             }

@@ -3,6 +3,53 @@
 All notable changes to Site Manager are listed here. The format follows [Keep a Changelog](https://keepachangelog.com/)
 and the project uses [Semantic Versioning](https://semver.org/).
 
+## [0.3.11] - 2026-12-12
+
+Fixes from an independent review of 0.3.10. Each was reproduced, fixed, and tested.
+
+### Security
+- **The filter for known secret values could be switched off.** It was one large pattern, and with a few hundred
+  secrets the pattern was too large to run: the text then went out as it was. A group with *Database* on Read and
+  write could cause that on purpose. It is now a plain search and replace with no size limit that cannot fail open.
+  A secret that is not valid UTF-8 no longer breaks every response.
+- **Database, whole settings in one query:** `CONCAT(' ', params)`, two `SUBSTRING` halves, `REPLACE` and similar
+  returned the settings of modules, menu items and template styles past the masks. The `params` column of those
+  three tables is no longer reached through the database permission: a query must name plain columns, and
+  `params`, `*` and the row as a whole are refused. The Modules, Menus and Templates tools show the settings.
+- **Database, reading through a write:** `UPDATE … SET x = (SELECT … FROM #__scheduler_tasks)` copied a never-read
+  table into a readable column. Writes are now checked against the never-read tables too.
+- **Copy and move:** a credentials file could be copied to another name and read, a JSON file with keys saved as
+  `.txt`, a log file taken out of the log folder. A copy or move is refused when the file would show more in its
+  new place.
+- **The code mask could be switched off from inside the file:** by the text `class JConfig` in a JSON file, or by
+  padding the file past two megabytes. It now always runs. Old-style configuration files (`var $password`, typed
+  properties) are masked.
+- **Zips:** text files over 5 MB were added to a zip unchecked. A zip with another archive inside, a renamed
+  configuration (`conf.bak`) or a large entry was handed out. Entries are now checked by content, and what cannot be
+  checked is refused.
+- **Private keys** in PEM form are hidden in any text. Unquoted YAML (`api_key: abc`) is masked.
+- **Credential files:** more names (`.git-credentials`, `prod.env`, `.pypirc`, `firebase-adminsdk-*.json`,
+  `config.inc.php`) and their backups (`auth.json.bak`, `wp-config.php.old`).
+- **Saving a masked file** no longer answers with the hash or "unchanged" of the real content, which could
+  confirm a guess of a hidden value. Error details are filtered like error messages.
+
+### Fixed
+- **`expected_sha256`** never matched for a file read with hidden values, so every such save answered "changed".
+  The hash of what was shown is accepted now.
+- **False positives:** `"license": "GPL-2.0-or-later"` (in every `composer.json`) and a bare `key` were treated as
+  secrets in code files, which hid those files in search and left them out of zips.
+- Dates, colours, version numbers and dotted names under a secret-looking setting are no longer replaced in every
+  response.
+- A hidden value is not put back when lines with the same name were added or removed: it could have landed in the
+  wrong place. The save is refused instead.
+
+### Changed
+- `SELECT *` on modules, menu items and template styles now answers `column_protected`: name the columns.
+
+### Not covered (SECURITY.md, "What masking cannot promise")
+- *PHP files* on Read and write is the power to run code on the server, and code can read anything.
+- Secrets in forms the masks do not recognise, and secrets in an extension's own tables.
+
 ## [0.3.10] - 2026-12-12
 
 Passwords, keys and tokens are kept out of every response. Found and checked with marked secrets planted in every
