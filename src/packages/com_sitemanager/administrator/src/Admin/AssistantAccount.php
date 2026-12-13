@@ -530,7 +530,7 @@ final class AssistantAccount
         $db = $this->db;
 
         for ($i = 0; $i < 100; $i++) {
-            $email = 'ai-assistant' . ($i ? '-' . $i : '') . '@' . $host;
+            $email = 'ai' . ($i ? '-' . $i : '') . '@' . $host;
             $taken = (int) $db->setQuery(
                 $db->createQuery()->select('COUNT(*)')->from($db->quoteName('#__users'))
                     ->where('LOWER(' . $db->quoteName('email') . ') = :email')->bind(':email', $email)

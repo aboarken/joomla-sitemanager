@@ -165,6 +165,23 @@ $check = [AdminSupport::class, 'checkItem'];
 				</div>
 			<?php endif; ?>
 
+			<?php // The two Joomla plugins an API token needs, with their state and a link to each ?>
+			<div class="border rounded p-3 mt-3 sm-token-plugins" id="sm-token-plugins">
+				<h3 class="h6 mb-1"><?php echo Text::_('COM_SITEMANAGER_CONNECT_STEP_PLUGINS'); ?></h3>
+				<p class="small text-muted mb-2"><?php echo Text::_('COM_SITEMANAGER_CONNECT_STEP_PLUGINS_DESC'); ?></p>
+				<ul class="list-unstyled small mb-0">
+					<?php foreach ($this->plugins as $p) : ?>
+						<li class="d-flex flex-wrap align-items-center gap-2 mb-1">
+							<span class="badge bg-<?php echo $p['enabled'] ? 'success' : 'danger'; ?>"><?php echo Text::_($p['enabled'] ? 'JENABLED' : 'JDISABLED'); ?></span>
+							<span class="fw-bold"><?php echo Text::_($p['name']); ?></span>
+							<?php if ($p['id']) : ?>
+								<a href="<?php echo Route::_('index.php?option=com_plugins&task=plugin.edit&extension_id=' . $p['id']); ?>"><?php echo Text::_('COM_SITEMANAGER_OPEN_PLUGIN'); ?></a>
+							<?php endif; ?>
+						</li>
+					<?php endforeach; ?>
+				</ul>
+			</div>
+
 			<details class="mt-3">
 				<summary><?php echo Text::_('COM_SITEMANAGER_CONNECT_WHY_TOGGLE'); ?></summary>
 				<p class="mt-2 mb-0"><?php echo Text::_('COM_SITEMANAGER_CONNECT_ACCOUNT_WHY'); ?></p>
@@ -176,18 +193,6 @@ $check = [AdminSupport::class, 'checkItem'];
 						<li class="mb-1"><?php echo Text::_('COM_SITEMANAGER_CONNECT_ACCOUNT_' . $i); ?></li>
 					<?php endfor; ?>
 				</ol>
-				<p class="small mb-1"><?php echo Text::_('COM_SITEMANAGER_CONNECT_STEP_PLUGINS_DESC'); ?></p>
-				<ul class="small">
-					<?php foreach ($this->plugins as $p) : ?>
-						<li>
-							<?php echo Text::_($p['name']); ?>:
-							<span class="badge bg-<?php echo $p['enabled'] ? 'success' : 'danger'; ?>"><?php echo Text::_($p['enabled'] ? 'JENABLED' : 'JDISABLED'); ?></span>
-							<?php if ($p['id']) : ?>
-								— <a href="<?php echo Route::_('index.php?option=com_plugins&task=plugin.edit&extension_id=' . $p['id']); ?>"><?php echo Text::_('COM_SITEMANAGER_OPEN_PLUGIN'); ?></a>
-							<?php endif; ?>
-						</li>
-					<?php endforeach; ?>
-				</ul>
 				<p class="small text-muted mb-0"><?php echo Text::_('COM_SITEMANAGER_CONNECT_ACCOUNT_SUPER'); ?></p>
 			</details>
 		</div>

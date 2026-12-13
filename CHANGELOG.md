@@ -3,6 +3,15 @@
 All notable changes to Site Manager are listed here. The format follows [Keep a Changelog](https://keepachangelog.com/)
 and the project uses [Semantic Versioning](https://semver.org/).
 
+## [0.7.3] - 2026-12-13
+
+### Changed
+- **Connect › AI assistant account:** the account gets the email address `ai@` + the site's domain (`ai-1@`… if that
+  is taken) instead of `ai-assistant@`. Accounts set up earlier keep their address.
+- **Connect, step 1:** the two Joomla plugins an API token needs, *API Authentication - Web Services Joomla Token* and
+  *User - Joomla API Token*, are shown again on the page with their state (enabled or disabled) and a link to open
+  each, instead of only inside *Set it up by hand*.
+
 ## [0.7.2] - 2026-12-12
 
 ### Changed
