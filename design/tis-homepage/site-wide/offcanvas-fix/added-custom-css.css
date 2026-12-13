@@ -1,0 +1,5 @@
+/* Offcanvas menu and header modules: same as on admin.tis.edu.sa */
+/* the "no side padding" rule of the Publications pages is meant for article content, not for Page Builder modules */
+body div.mod-sppagebuilder .sppb-col-md-12{padding-left:15px;padding-right:15px}
+/* copyright text in the offcanvas menu: medium weight and normal line spacing */
+body .offcanvas-menu #sppb-addon-1532089312629 .sppb-addon-text-block .sppb-addon-content{font-weight:500;line-height:1.62}
