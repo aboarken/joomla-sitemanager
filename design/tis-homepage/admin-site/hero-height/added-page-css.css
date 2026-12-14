@@ -1,0 +1,5 @@
+/* video section fills the screen at every size, as on www.tis.edu.sa */
+.sp-page-builder .tis-r-hero .tis-hero-col .sppb-column-addons{min-height:max(640px,100vh);min-height:max(640px,100svh)}
+@media (max-width:820px){
+ .sp-page-builder .tis-r-hero .tis-hero-col .sppb-column-addons{min-height:max(640px,100vh);min-height:max(640px,100svh);grid-template-rows:minmax(min(62vw,360px),1fr) auto auto auto auto}
+}
