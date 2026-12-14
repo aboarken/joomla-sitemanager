@@ -137,3 +137,6 @@
 
 /* Contact Us block: third line is now "Help us Improve" (survey), so a lightbulb icon in place of the envelope (page 166 only) */
 .sp-page-builder .tis-r-admit .tis-contact li:nth-child(3)::before{content:"\f0eb"}
+
+/* News cards: space between the cards when they stack or wrap (phones and small tablets) */
+.sp-page-builder .tis-news .sppb-addon-content>.sppb-row{row-gap:24px}

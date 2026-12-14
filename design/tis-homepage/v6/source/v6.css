@@ -11,7 +11,7 @@ body #sp-header.header-sticky~section#sp-main-body,body #sp-header.header-sticky
 body #sp-main-body{padding-top:0}
 
 /* ===== base ===== */
-.sp-page-builder .page-content{overflow-x:clip}
+.sp-page-builder:not(.mod-sppagebuilder) .page-content{overflow-x:clip}
 .sp-page-builder .sppb-section[class*="tis-r-"]{position:relative;font-family:Roboto,"Segoe UI",Arial,sans-serif;font-size:16px;line-height:1.65;color:var(--tis-text)}
 .sp-page-builder [class*="tis-r-"] .sppb-addon-content :is(p,ul,ol){margin:0}
 .sp-page-builder [class*="tis-r-"] .sppb-addon-text-block ul{list-style:none;padding:0}
