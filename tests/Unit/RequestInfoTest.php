@@ -58,7 +58,9 @@ final class RequestInfoTest extends TestCase
     public static function privateAddresses(): array
     {
         return [['127.0.0.1'], ['10.1.2.3'], ['192.168.1.1'], ['172.16.0.1'], ['169.254.169.254'], ['0.0.0.0'], ['100.64.0.1'],
-            ['::1'], ['fe80::1'], ['fd00::1'], ['::ffff:10.0.0.1']];
+            ['::1'], ['fe80::1'], ['fd00::1'], ['::ffff:10.0.0.1'],
+            // The same addresses in other spellings
+            ['::ffff:7f00:1'], ['::ffff:a9fe:a9fe'], ['64:ff9b::7f00:1'], ['::127.0.0.1'], ['0:0:0:0:0:0:0:1']];
     }
 
     #[DataProvider('privateAddresses')]

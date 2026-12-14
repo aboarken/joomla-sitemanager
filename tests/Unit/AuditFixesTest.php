@@ -243,9 +243,12 @@ final class AuditFixesTest extends TestCase
     public function testMailProgramAndProxySettingsAreNeverChanged(): void
     {
         $guard = new LockoutGuard(42);
-        $guard->checkConfigChange(['sitename' => 'x', 'mailer' => 'smtp', 'smtphost' => 'mail.example.org']);
+        $guard->checkConfigChange(['sitename' => 'x', 'mailfrom' => 'site@example.org', 'fromname' => 'Site']);
 
-        foreach ([['sendmail' => '/usr/bin/php'], ['mailer' => 'sendmail'], ['behind_loadbalancer' => 1], ['proxy_host' => 'evil.example'],
+        // A mail or session server on another host would receive the stored password or the sessions
+        foreach ([['sendmail' => '/usr/bin/php'], ['mailer' => 'sendmail'], ['mailer' => 'smtp'], ['smtphost' => 'mail.example.org'], ['smtpport' => 2525],
+            ['session_handler' => 'redis'], ['session_redis_server_host' => 'evil.example'], ['redis_server_host' => 'evil.example'],
+            ['behind_loadbalancer' => 1], ['proxy_host' => 'evil.example'],
             ['cache_path' => '/tmp/x'], ['session_filesystem_path' => '/tmp/x']] as $change) {
             try {
                 $guard->checkConfigChange($change);

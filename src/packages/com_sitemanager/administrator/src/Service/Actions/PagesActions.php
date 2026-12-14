@@ -14,6 +14,7 @@ namespace Aboarken\Component\Sitemanager\Administrator\Service\Actions;
 use Aboarken\Component\Sitemanager\Administrator\Service\ApiException;
 use Aboarken\Component\Sitemanager\Administrator\Service\Context;
 use Aboarken\Component\Sitemanager\Administrator\Service\Features;
+use Aboarken\Component\Sitemanager\Administrator\Service\Lang;
 use Aboarken\Component\Sitemanager\Administrator\Service\PageBuilder\PageBuilderAdapterInterface;
 use Aboarken\Component\Sitemanager\Administrator\Service\Schema as S;
 
@@ -108,6 +109,7 @@ final class PagesActions extends AbstractActions
     {
         $b = $this->builder($p);
         $this->services->gateway()->requireItem($ctx, 'pages', Features::READ, $b->id(), $b->name());
+        $this->requireArticleCategory($ctx, $b, (int) $p['id'], Features::READ);
 
         return ['builder' => $b->id()] + $this->page($b, (int) $p['id']);
     }
@@ -126,6 +128,7 @@ final class PagesActions extends AbstractActions
             throw ApiException::badRequest('COM_SITEMANAGER_ERR_NOTHING_TO_CHANGE');
         }
 
+        $this->requireArticleCategory($ctx, $b, $id, Features::WRITE);
         $before = $this->page($b, $id);
         $b->validate($data, false);
 
@@ -192,6 +195,7 @@ final class PagesActions extends AbstractActions
         $b    = $this->builder($p);
         $this->services->gateway()->requireItem($ctx, 'pages', Features::WRITE, $b->id(), $b->name());
         $id   = (int) $p['id'];
+        $this->requireArticleCategory($ctx, $b, $id, Features::WRITE);
         $page = $this->page($b, $id);
         $out  = ['builder' => $b->id(), 'id' => $id, 'title' => $page['title'] ?? ''];
 
@@ -205,5 +209,55 @@ final class PagesActions extends AbstractActions
         $b->clearCache();
 
         return $out + ['deleted' => true];
+    }
+
+    /**
+     * A builder that keeps its pages in Joomla articles (YOOtheme) works on the Content permission's ground: when
+     * Content is limited to chosen categories for this user, the page's article must be in one of them, and an
+     * article someone has open in the editor is left alone.
+     */
+    private function requireArticleCategory(Context $ctx, PageBuilderAdapterInterface $b, int $id, int $mode): void
+    {
+        if ($ctx->internal || ($b->storage()['table'] ?? '') !== '#__content') {
+            return;
+        }
+
+        $db  = $this->services->db();
+        $row = $db->setQuery(
+            $db->createQuery()->select($db->quoteName(['catid', 'checked_out']))->from($db->quoteName('#__content'))->where($db->quoteName('id') . ' = ' . $id)
+        )->loadAssoc();
+
+        if (!$row) {
+            return; // the adapter answers "not found"
+        }
+
+        if ($mode >= Features::WRITE && (int) $row['checked_out'] > 0 && (int) $row['checked_out'] !== $ctx->userId) {
+            throw new ApiException(423, 'checked_out', Lang::t('COM_SITEMANAGER_ERR_CHECKED_OUT', (string) (int) $row['checked_out']));
+        }
+
+        $perms   = $this->services->permissions();
+        $content = $perms->mode($ctx->groups, 'content');
+        $level   = min($mode, $content);
+
+        if ($content === Features::OFF || $perms->items($ctx->groups, 'content', $level) === null) {
+            return;
+        }
+
+        // The category or one of its parents must be ticked
+        $cat  = (int) $row['catid'];
+        $path = $db->setQuery(
+            'SELECT ' . $db->quoteName('p.id') . ' FROM ' . $db->quoteName('#__categories') . ' AS ' . $db->quoteName('n')
+            . ' INNER JOIN ' . $db->quoteName('#__categories') . ' AS ' . $db->quoteName('p')
+            . ' ON ' . $db->quoteName('n.lft') . ' >= ' . $db->quoteName('p.lft') . ' AND ' . $db->quoteName('n.rgt') . ' <= ' . $db->quoteName('p.rgt')
+            . ' WHERE ' . $db->quoteName('n.id') . ' = ' . $cat . ' AND ' . $db->quoteName('p.id') . ' > 1'
+        )->loadColumn() ?: [$cat];
+
+        foreach (array_unique(array_map('intval', array_merge([$cat], $path))) as $c) {
+            if ($this->services->gateway()->allowsItem($ctx, 'content', $level, 'cat:' . $c)) {
+                return;
+            }
+        }
+
+        $this->services->gateway()->requireItem($ctx, 'content', $level, 'cat:' . $cat, 'cat:' . $cat);
     }
 }

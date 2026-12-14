@@ -214,7 +214,14 @@ class FileService
 
         // PHP files and server configuration files exist only where the PHP files feature reaches:
         // the template folders, or the whole site when "Whole Joomla folder" is on as well.
-        $phpHere = isset($areas['root']) || \in_array('php', $areas[$loc['area']]['features'] ?? [], true);
+        // A Whole-site access that is limited to chosen folders counts only inside those folders.
+        $wholeHere = isset($areas['root']);
+
+        foreach ($folders as $f) {
+            $wholeHere = $wholeHere && $this->services->gateway()->allowsItem($ctx, 'wholesite', $write ? Features::WRITE : Features::READ, $f);
+        }
+
+        $phpHere = $wholeHere || \in_array('php', $areas[$loc['area']]['features'] ?? [], true);
 
         // Backups are never reachable through the file tools
         $backupDir = $this->services->backups()->dir();

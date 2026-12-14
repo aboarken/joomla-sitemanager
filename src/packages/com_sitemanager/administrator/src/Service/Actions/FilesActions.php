@@ -90,13 +90,13 @@ class FilesActions extends AbstractActions
             $this->action($dp . '_move', $f, true, 'PATCH', $b . 'folder', 'Rename or move a folder.', $path + [
                 'to' => S::str('New path relative to the Joomla root.'),
             ], ['path', 'to'], fn ($p, $c) => $this->files()->move($c, (string) $p['path'], (string) $p['to'], $this->via, true), [
-                'confirm' => fn ($p, $c) => $this->needsConfirm($c, (string) ($p['path'] ?? '')) || $this->needsConfirm($c, (string) ($p['to'] ?? '')),
+                'confirm' => fn ($p, $c) => $this->needsConfirm($c, (string) ($p['path'] ?? '')) || $this->needsConfirm($c, (string) ($p['to'] ?? '')) || $this->mayCarryPhp($c),
             'confirmLocked' => true,
             ]),
             $this->action($dp . '_copy', $f, true, 'POST', $b . 'folder/copy', 'Copy a folder with everything inside.', $path + [
                 'to' => S::str('Path of the copy, relative to the Joomla root.'),
             ], ['path', 'to'], fn ($p, $c) => $this->files()->copy($c, (string) $p['path'], (string) $p['to'], $this->via, true), [
-                'confirm' => fn ($p, $c) => $this->needsConfirm($c, (string) ($p['to'] ?? '')),
+                'confirm' => fn ($p, $c) => $this->needsConfirm($c, (string) ($p['to'] ?? '')) || $this->mayCarryPhp($c),
             'confirmLocked' => true,
             ]),
             $this->action($dp . '_delete', $f, true, 'DELETE', $b . 'folder', 'Delete a folder. Always needs two-step confirmation. Non-empty folders only when "recursive" is true and the settings allow deleting whole folders.', $path + [
@@ -112,7 +112,7 @@ class FilesActions extends AbstractActions
                 'zip_base64' => S::str('Or the zip file itself, base64 encoded.'),
                 'overwrite'  => S::bool('Replace existing files (default false).'),
             ], ['path'], fn ($p, $c) => $this->files()->unzip($c, $p['zip_path'] ?? null, $p['zip_base64'] ?? null, (string) $p['path'], $this->via, (bool) ($p['overwrite'] ?? false)), [
-                'confirm' => fn ($p, $c) => $this->needsConfirm($c, (string) ($p['path'] ?? '')),
+                'confirm' => fn ($p, $c) => $this->needsConfirm($c, (string) ($p['path'] ?? '')) || $this->mayCarryPhp($c),
                 'confirmLocked' => true,
                 'destructive' => true,
             ]),
@@ -157,6 +157,15 @@ class FilesActions extends AbstractActions
 
         // Only reachable through Whole-site file access (Critical)
         return $this->services->gateway()->allows($ctx, 'wholesite', Features::WRITE);
+    }
+
+    /**
+     * A whole folder or a zip can carry PHP files, which are only ever written for a user with PHP files on Read and
+     * write: for that user, copying, moving or unzipping a folder is confirmed like writing a PHP file.
+     */
+    protected function mayCarryPhp(Context $ctx): bool
+    {
+        return $this->services->gateway()->allows($ctx, 'php', Features::WRITE);
     }
 
     /**

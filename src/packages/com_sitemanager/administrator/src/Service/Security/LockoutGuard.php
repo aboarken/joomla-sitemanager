@@ -31,6 +31,11 @@ final class LockoutGuard
         'sendmail',
         // Where files are written, which proxy is trusted for addresses, and where outgoing requests go
         'cache_path', 'session_filesystem_path', 'behind_loadbalancer', 'proxy_enable', 'proxy_host', 'proxy_port', 'proxy_user', 'proxy_pass',
+        // Servers that Joomla sends a stored password to, or keeps sessions on: another host would receive the SMTP
+        // password with the next e-mail (and every "forgot password" mail), or the administrators' sessions
+        'mailer', 'smtphost', 'smtpport', 'smtpsecure', 'smtpauth', 'smtpuser',
+        'session_handler', 'session_redis_server_host', 'session_redis_server_port', 'session_memcached_server_host', 'session_memcached_server_port',
+        'redis_server_host', 'redis_server_port', 'memcached_server_host', 'memcached_server_port',
     ];
 
     /** Secrets: never returned, only "set" or "not set". */

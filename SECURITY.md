@@ -13,7 +13,8 @@ After installation **nothing is reachable**:
   with the Joomla rights of that token's user. Give the AI assistant its own account in its own user group, not a
   Super User's token (README, "Give the AI assistant its own account"). The setup on the Connect screen denies that group the administrator and site login, and the assistant
   cannot put anyone into a group that can sign in to the administrator, nor change the email address, username or
-  password of such an account or of its own. The Dashboard warns when a Super User has an
+  password of such an account or of its own. Settings that decide who can register and in which group, where Joomla
+  updates come from, and the mail and session servers are not changed through the API either. The Dashboard warns when a Super User has an
   active API token.
 * Only **Super Users** have permissions: *Site information* and *Health check* on *Read only*; everything else is
   *Off*, and every other user group has no access.

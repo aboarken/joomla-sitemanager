@@ -48,9 +48,20 @@ final class UrlGuard
 
     public static function isPublicIp(string $ip): bool
     {
-        // IPv4 inside IPv6 (::ffff:10.0.0.1)
-        if (preg_match('/^::ffff:(\d+\.\d+\.\d+\.\d+)$/i', $ip, $m)) {
-            $ip = $m[1];
+        // IPv4 carried inside IPv6, in any spelling: mapped (::ffff:10.0.0.1, ::ffff:a00:1), compatible (::10.0.0.1)
+        // and NAT64 (64:ff9b::a00:1). The IPv4 address inside is the one that counts.
+        $bin = @inet_pton($ip);
+
+        if ($bin !== false && \strlen($bin) === 16) {
+            $head = substr($bin, 0, 12);
+
+            if ($head === str_repeat("\0", 10) . "\xff\xff" || $head === "\x00\x64\xff\x9b" . str_repeat("\0", 8)
+                || ($head === str_repeat("\0", 12) && substr($bin, 12) !== "\0\0\0\0" && substr($bin, 12) !== "\0\0\0\1")) {
+                $ip = (string) inet_ntop(substr($bin, 12));
+            } else {
+                // One spelling for the checks below
+                $ip = (string) inet_ntop($bin);
+            }
         }
 
         if (filter_var($ip, FILTER_VALIDATE_IP, FILTER_FLAG_NO_PRIV_RANGE | FILTER_FLAG_NO_RES_RANGE) === false) {

@@ -31,6 +31,20 @@ final class ExtensionsActions extends AbstractActions
     /** Changing these plugins' settings could lock the API user out */
     private const LOCKOUT_PLUGINS = ['api-authentication/token', 'user/token', 'authentication/joomla'];
 
+    /**
+     * Settings that decide who gets an account and in which group, or where Joomla fetches code and stores uploads.
+     * They are changed in the Joomla administrator only: "new users join Administrator, no activation" would let
+     * any visitor register an account that opens the administrator.
+     */
+    private const SENSITIVE_SETTINGS = [
+        'com_users'        => ['allowUserRegistration', 'new_usertype', 'guest_usergroup', 'useractivation'],
+        'com_joomlaupdate' => ['updatesource', 'customurl', 'minimum_stability'],
+        'com_media'        => ['file_path', 'image_path', 'restrict_uploads', 'upload_extensions', 'ignore_extensions', 'check_mime', 'upload_mime'],
+    ];
+
+    /** Plugin folders whose settings decide how people sign in: an LDAP host, for example, is a login server */
+    private const SENSITIVE_PLUGIN_FOLDERS = ['authentication', 'api-authentication', 'multifactorauth'];
+
     public function actions(): array
     {
         $id = ['pathVars' => ['id' => '(\d+)']];
@@ -223,6 +237,12 @@ final class ExtensionsActions extends AbstractActions
         return array_values(array_unique($names));
     }
 
+    /** A setting's value as text, so that 1 and "1" (a form posts text) count as the same value */
+    private static function settingText(mixed $value): string
+    {
+        return \is_scalar($value) || $value === null ? (string) $value : (string) json_encode($value);
+    }
+
     /**
      * @return array<string, mixed>
      */
@@ -248,6 +268,18 @@ final class ExtensionsActions extends AbstractActions
 
         $old    = json_decode((string) $row['params'], true) ?: [];
         $params = SecretMask::restore($params, $old);
+
+        if (!$ctx->internal) {
+            if ($row['type'] === 'plugin' && \in_array((string) $row['folder'], self::SENSITIVE_PLUGIN_FOLDERS, true)) {
+                throw ApiException::forbidden('protected', 'COM_SITEMANAGER_ERR_SENSITIVE_PLUGIN');
+            }
+
+            foreach (self::SENSITIVE_SETTINGS[$row['type'] === 'component' ? (string) $row['element'] : ''] ?? [] as $key) {
+                if (\array_key_exists($key, $params) && self::settingText($params[$key]) !== self::settingText($old[$key] ?? null)) {
+                    throw ApiException::forbidden('protected', 'COM_SITEMANAGER_ERR_SENSITIVE_SETTING', $key);
+                }
+            }
+        }
 
         if ($row['type'] === 'component') {
             /** @var \Joomla\Component\Config\Administrator\Model\ComponentModel $model */

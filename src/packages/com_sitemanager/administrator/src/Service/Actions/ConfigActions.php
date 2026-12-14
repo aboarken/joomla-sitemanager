@@ -154,6 +154,11 @@ final class ConfigActions extends AbstractActions
             }
         }
 
+        // "Force HTTPS" is only ever raised through the API: lowering it would send logins and tokens in the clear
+        if (isset($changes['force_ssl']) && (int) $changes['force_ssl'] < (int) ($current['force_ssl'] ?? 0)) {
+            throw ApiException::forbidden('config_protected', 'COM_SITEMANAGER_ERR_CONFIG_FORCE_SSL');
+        }
+
         foreach (array_keys($changes) as $key) {
             $this->services->gateway()->requireItem($ctx, 'config', Features::WRITE, self::groupOf((string) $key), (string) $key);
         }
