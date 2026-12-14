@@ -17,15 +17,14 @@
 .sp-page-builder .tis-r-ts:not(.tis-dark) .ts-bn-t .ts-tag{background:#fff;border-color:rgba(43,104,67,.25);color:var(--tis-green);box-shadow:0 6px 18px rgba(23,66,111,.08)}
 
 /* ---- Chapter links: sticky pill bar ---- */
-.sp-page-builder .sppb-section.ts-chap{position:sticky;top:0;z-index:30;margin-top:-34px;background:transparent!important}
+.sp-page-builder .sppb-section.ts-chap{position:relative;z-index:6!important;margin-top:-34px;background:transparent!important}
 .sp-page-builder .ts-chap-w nav{display:flex;justify-content:center}
 .sp-page-builder .ts-chapters{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin:0;padding:8px;list-style:none;border-radius:999px;background:rgba(255,255,255,.96);box-shadow:var(--tis-shadow);backdrop-filter:blur(8px)}
 .sp-page-builder .ts-chapters a{display:block;padding:10px 18px;border-radius:999px;font-size:14.5px;font-weight:700;color:var(--tis-navy);text-decoration:none;transition:background .3s,color .3s}
 .sp-page-builder .ts-chapters a:hover,.sp-page-builder .ts-chapters a:focus-visible{background:var(--tis-green);color:#fff}
-.sp-page-builder .ts-chap-b{margin-top:-28px}
+.sp-page-builder .sppb-section.ts-chap-b{margin-top:100px;margin-bottom:-20px}
 .sp-page-builder .ts-chap-c{margin-top:-30px}
 @media (max-width:767.98px){
- .sp-page-builder .sppb-section.ts-chap{position:relative}
  .sp-page-builder .ts-chapters{flex-wrap:nowrap;justify-content:flex-start;overflow-x:auto;border-radius:18px;scrollbar-width:none;max-width:100%}
  .sp-page-builder .ts-chapters::-webkit-scrollbar{display:none}
  .sp-page-builder .ts-chapters a{white-space:nowrap;padding:9px 14px;font-size:14px}
@@ -278,3 +277,4 @@ html:has(.tis-r-ts){scroll-padding-top:110px}
 /* B: logos sit in a 4-column grid under the tabs */
 .sp-page-builder .sppb-column.ts-acc-b>.sppb-column-addons>.sppb-addon-wrapper:first-child{grid-column:1 / -1;min-height:0;padding:0;margin-bottom:30px}
 .sp-page-builder .sppb-column.ts-acc-b>.sppb-column-addons>.sppb-addon-wrapper:first-child::before,.sp-page-builder .sppb-column.ts-acc-b>.sppb-column-addons>.sppb-addon-wrapper:first-child::after{display:none!important}
+@media (max-width:991.98px){.sp-page-builder .sppb-section.ts-chap-b{margin-top:150px}}
