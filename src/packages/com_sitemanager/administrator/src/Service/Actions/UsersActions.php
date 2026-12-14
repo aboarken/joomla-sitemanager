@@ -397,17 +397,44 @@ final class UsersActions extends AbstractActions
         return array_values(array_filter($groups, static fn (int $g) => $g > 0 && (bool) Access::checkGroup($g, 'core.login.admin')));
     }
 
+    /** An action an administrator started on a Site Manager screen (an Undo from the Logs screen), not the API */
+    private static function fromAdmin(Context $ctx): bool
+    {
+        return $ctx->internal && $ctx->transport === 'admin';
+    }
+
+    /**
+     * A group may not be put under a group that can sign in to the administrator (it would inherit that, with
+     * everyone already in it), and the groups the token user is in, or under, may not be moved: their place decides
+     * what the assistant itself may do.
+     */
+    private function requireSafeParent(Context $ctx, int $parent, ?int $group = null): void
+    {
+        if (self::fromAdmin($ctx)) {
+            return;
+        }
+
+        if ($parent > 0 && (Access::checkGroup($parent, 'core.login.admin') || Access::checkGroup($parent, 'core.admin'))) {
+            throw ApiException::forbidden('admin_login_group', 'COM_SITEMANAGER_ERR_ADMIN_LOGIN_PARENT');
+        }
+
+        if ($group !== null && \in_array($group, array_map('intval', Access::getGroupsByUser($ctx->userId, true)), true)) {
+            throw new ApiException(423, 'lockout', Lang::t('COM_SITEMANAGER_ERR_LOCKOUT_SELF_GROUPS'));
+        }
+    }
+
     /**
      * The assistant may not put anyone into a group that can sign in to the administrator: that would be an account
      * outside Site Manager, with a password the assistant chose. Joomla's own Super User checks stay as they are.
-     * An Undo puts back what was there before, so it is not checked.
+     * Only an Undo that an administrator starts in the Joomla administrator is not checked: an Undo through the API
+     * could otherwise put back an administrator group that was taken away to get at the account.
      *
      * @param  list<int>  $groups   The groups the account will have
      * @param  list<int>  $current  The groups it has now
      */
     private function requireNoAdminLogin(Context $ctx, array $groups, array $current = []): void
     {
-        if ($ctx->internal) {
+        if (self::fromAdmin($ctx)) {
             return;
         }
 
@@ -424,7 +451,7 @@ final class UsersActions extends AbstractActions
      */
     private function requireSignInUntouched(Context $ctx, int $userId, array $data): void
     {
-        if ($ctx->internal || !array_intersect(array_keys($data), self::SIGN_IN_FIELDS)) {
+        if (self::fromAdmin($ctx) || !array_intersect(array_keys($data), self::SIGN_IN_FIELDS)) {
             return;
         }
 
@@ -459,7 +486,8 @@ final class UsersActions extends AbstractActions
      */
     private function prepareUserData(array $data): array
     {
-        unset($data['otpKey'], $data['otep'], $data['activation'], $data['lastvisitDate'], $data['registerDate'], $data['lastResetTime'], $data['resetCount']);
+        // "joomlatoken" is the API token of the account (User - Joomla API Token plugin): never set through the API
+        unset($data['otpKey'], $data['otep'], $data['activation'], $data['lastvisitDate'], $data['registerDate'], $data['lastResetTime'], $data['resetCount'], $data['joomlatoken']);
 
         if (isset($data['groups'])) {
             $data['groups'] = array_values(array_unique(array_map('intval', (array) $data['groups'])));
@@ -758,6 +786,7 @@ final class UsersActions extends AbstractActions
     {
         $data = self::data($p);
         $this->requireGroups($ctx, [(int) ($data['parent_id'] ?? 1)], Features::WRITE);
+        $this->requireSafeParent($ctx, (int) ($data['parent_id'] ?? 1));
 
         return $this->simpleSave($ctx, $this->groupModel(), '#__usergroups', null, $data, 'groups_delete');
     }
@@ -775,6 +804,10 @@ final class UsersActions extends AbstractActions
         // user's Super User group is refused here.
         if (isset($data['parent_id']) && \in_array($id, $this->superGroups(), true) && \in_array($id, $this->userGroups($ctx->userId), true)) {
             throw new ApiException(423, 'lockout', Lang::t('COM_SITEMANAGER_ERR_LOCKOUT_SELF_GROUPS'));
+        }
+
+        if (isset($data['parent_id']) && (int) $data['parent_id'] !== (int) ($this->getItem($this->groupModel(), $id)['parent_id'] ?? 0)) {
+            $this->requireSafeParent($ctx, (int) $data['parent_id'], $id);
         }
 
         return $this->simpleSave($ctx, $this->groupModel(), '#__usergroups', $id, $data);

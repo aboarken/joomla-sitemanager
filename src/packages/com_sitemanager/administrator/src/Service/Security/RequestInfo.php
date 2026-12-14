@@ -28,7 +28,8 @@ final class RequestInfo
     {
         $https = strtolower((string) ($server['HTTPS'] ?? ''));
 
-        if (($https !== '' && $https !== 'off' && $https !== '0') || (string) ($server['SERVER_PORT'] ?? '') === '443') {
+        // SERVER_PORT is not used: on common Apache setups it follows the Host header the client sent
+        if ($https !== '' && $https !== 'off' && $https !== '0') {
             return true;
         }
 

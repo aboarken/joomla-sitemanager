@@ -174,7 +174,7 @@ $current  = array_values(array_filter($this->groups, fn ($g) => $g['id'] === $th
 						$items    = $this->items[$key] ?? [];
 						$chosen   = $f['scope'] ?? [];
 						?>
-						<div class="sm-perm sm-risk-<?php echo $risk; ?>" data-critical="<?php echo $critical ? 1 : 0; ?>" data-initial="<?php echo (int) $f['mode']; ?>">
+						<div class="sm-perm sm-risk-<?php echo $risk; ?>" data-critical="<?php echo Features::needsPassword($key) ? 1 : 0; ?>" data-initial="<?php echo (int) $f['mode']; ?>">
 							<div class="sm-perm-name">
 								<h3 class="h6 mb-1 sm-feature-name"><?php echo Text::_('COM_SITEMANAGER_FEATURE_' . strtoupper($key)); ?></h3>
 								<div class="small text-muted"><?php echo Text::_('COM_SITEMANAGER_FEATURE_' . strtoupper($key) . '_DESC'); ?></div>
