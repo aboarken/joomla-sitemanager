@@ -140,3 +140,15 @@
 
 /* News cards: space between the cards when they stack or wrap (phones and small tablets) */
 .sp-page-builder .tis-news .sppb-addon-content>.sppb-row{row-gap:24px}
+
+/* Video section: quick-link icons and the pause button at the same sizes as on admin.tis.edu.sa, at every screen size */
+.sp-page-builder .tis-r-hero .tis-quick .sppb-icon-container{flex:0 0 34px;width:34px;justify-content:center}
+.sp-page-builder .tis-r-hero .tis-quick .sppb-icon-container i{font-size:28px;line-height:1}
+.sp-page-builder .tis-r-hero .tis-quick .sppb-media{gap:12px}
+@media (max-width:1199.98px){.sp-page-builder .tis-r-hero .tis-quick .sppb-icon-container i{font-size:28px}}
+@media (max-width:560px){.sp-page-builder .tis-r-hero .tis-quick .sppb-icon-container i{font-size:24px}}
+.sp-page-builder .tis-vbtn{min-height:0;margin-top:26px}
+.sp-page-builder .tis-vbtn i{width:34px;height:34px;font-size:12px}
+.sp-page-builder .tis-vbtn i::before{display:block;line-height:1;transform:translate(.1px,1.1px)}
+.sp-page-builder .tis-vbtn.tis-off i::before{transform:translate(1px,.9px)}
+.sp-page-builder .tis-vbtn:hover i{background:#235638}
