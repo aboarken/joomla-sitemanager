@@ -58,6 +58,11 @@ final class SystemActions extends AbstractActions
                         if (!Features::exists($feature) || \in_array(Features::risk($feature), [Features::RISK_HIGH, Features::RISK_CRITICAL], true)) {
                             return true;
                         }
+
+                        // "Every change" of a permission covers undoing its changes too
+                        if ($this->services->permissions()->approval($ctx->groups, $feature) === Features::APPROVAL_ALWAYS) {
+                            return true;
+                        }
                     }
 
                     return false;
@@ -216,6 +221,12 @@ final class SystemActions extends AbstractActions
         $entry = $log->get((int) $p['id']);
 
         if (!$entry) {
+            throw ApiException::notFound('COM_SITEMANAGER_ERR_LOG_NOT_FOUND');
+        }
+
+        // Through the API a user undoes their own changes; anyone else's are undone on the Logs screen or by a
+        // Super User (the log and backup lists show others' entries to Super Users only)
+        if (!$ctx->internal && !$ctx->isSuperUser() && (int) $entry->user_id !== $ctx->userId) {
             throw ApiException::notFound('COM_SITEMANAGER_ERR_LOG_NOT_FOUND');
         }
 

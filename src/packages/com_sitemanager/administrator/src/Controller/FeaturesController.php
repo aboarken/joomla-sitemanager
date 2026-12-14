@@ -104,7 +104,7 @@ class FeaturesController extends BaseController
             $wider = $old['mode'] > Features::OFF && $old['scope'] !== null
                 && ($n['scope'] === null || array_diff($n['scope'], $old['scope']));
 
-            if (Features::isCritical($key) && ($n['mode'] > $old['mode'] || ($n['mode'] > Features::OFF && $wider))) {
+            if (Features::needsPassword($key) && ($n['mode'] > $old['mode'] || ($n['mode'] > Features::OFF && $wider))) {
                 $raised[] = $key;
             }
 

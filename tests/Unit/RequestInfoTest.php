@@ -23,7 +23,8 @@ final class RequestInfoTest extends TestCase
         self::assertFalse(RequestInfo::isHttps($server, false));
         self::assertTrue(RequestInfo::isHttps($server, true));
         self::assertTrue(RequestInfo::isHttps(['HTTPS' => 'on'], false));
-        self::assertTrue(RequestInfo::isHttps(['SERVER_PORT' => '443'], false));
+        // The port alone proves nothing: it can follow the Host header the client sent
+        self::assertFalse(RequestInfo::isHttps(['SERVER_PORT' => '443'], false));
         self::assertFalse(RequestInfo::isHttps(['HTTPS' => 'off', 'SERVER_PORT' => '80'], false));
         self::assertFalse(RequestInfo::isHttps(['HTTP_X_FORWARDED_PROTO' => 'http'], true));
     }

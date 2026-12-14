@@ -3,6 +3,29 @@
 All notable changes to Site Manager are listed here. The format follows [Keep a Changelog](https://keepachangelog.com/)
 and the project uses [Semantic Versioning](https://semver.org/).
 
+## [0.8.0] - 2026-12-14
+
+### Security
+Fixes from an independent review of the request path, approvals and account handling.
+- **User groups cannot be moved to where they gain the administrator login.** With Users on Read and write, a group
+  can no longer be created under, or moved under, a group that can sign in to the Joomla administrator (everyone
+  already in it would have inherited that). The groups the assistant's own account is in, or under, cannot be moved.
+- **Undo through the API no longer skips the account guards.** Taking the administrator group away from an account,
+  changing its email address or password, and then undoing the first step is refused. An Undo an administrator
+  starts on the Logs screen works as before.
+- **Undo through the API is for your own changes.** Other users' changes are undone on the Logs screen or by a
+  Super User.
+- **"Every change" approval covers Undo:** undoing a change of a permission set to *Every change* needs approval too.
+- **Password for more permissions:** turning on, raising or widening *Users and groups*, *Global configuration*,
+  *Install and uninstall* and the *Joomla core update* needs a Super User's password, like the Critical permissions.
+- **An account's API token cannot be set through the users tools.**
+- **HTTPS check:** port 443 alone no longer counts as HTTPS (on some Apache setups it follows the Host header).
+  Sites behind a proxy that ends HTTPS need Joomla's *Behind Load Balancer* option on, as before.
+
+### Added
+- **Database permission: "Tick tables starting with…"** ticks every table whose name starts with the chosen word,
+  for example all tables of one extension. Nothing changes until you save.
+
 ## [0.7.3] - 2026-12-13
 
 ### Changed

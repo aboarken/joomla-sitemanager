@@ -149,6 +149,17 @@ final class Features
         };
     }
 
+    /**
+     * Permissions that need a Super User's password to turn on, raise or widen: the Critical ones, and those that
+     * can install code or replace Joomla, change accounts or change the site's configuration.
+     */
+    public const PASSWORD = ['installer', 'coreupdate', 'users', 'config'];
+
+    public static function needsPassword(string $key): bool
+    {
+        return !self::exists($key) || self::isCritical($key) || \in_array($key, self::PASSWORD, true);
+    }
+
     /** Whether "no approval" may be chosen for a permission */
     public static function approvalLocked(string $key): bool
     {
