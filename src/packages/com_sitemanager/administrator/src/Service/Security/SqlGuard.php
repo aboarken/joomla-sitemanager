@@ -46,7 +46,7 @@ final class SqlGuard
     private const WRITE_START = ['INSERT', 'UPDATE', 'DELETE'];
 
     /** Words after which a table name follows */
-    private const TABLE_INTRO = ['FROM', 'JOIN', 'INTO', 'UPDATE', 'TABLE', 'TABLES'];
+    private const TABLE_INTRO = ['FROM', 'JOIN', 'STRAIGHT_JOIN', 'INTO', 'UPDATE', 'TABLE', 'TABLES'];
 
     /**
      * Forbidden words that are also common column names. They are accepted where they can only be an identifier:
@@ -114,6 +114,10 @@ final class SqlGuard
 
         if ($first === 'SHOW') {
             $this->checkShow($tokens);
+        }
+
+        if (\in_array($first, ['DESCRIBE', 'DESC', 'EXPLAIN'], true)) {
+            $this->checkDescribe($tokens);
         }
 
         foreach ($tokens as $i => $t) {
@@ -265,8 +269,14 @@ final class SqlGuard
                         $j++;
                     }
 
-                    if (!isset($tokens[$j]) || $tokens[$j]['v'] === '(') {
-                        continue; // sub-query
+                    if (!isset($tokens[$j])) {
+                        continue;
+                    }
+
+                    if ($tokens[$j]['v'] === '(') {
+                        $this->requireSubQuery($tokens, $j);
+
+                        continue;
                     }
 
                     if ($tokens[$j]['t'] !== 'word' && $tokens[$j]['t'] !== 'ident') {
@@ -294,7 +304,11 @@ final class SqlGuard
                 $next = $tokens[$i + 1];
 
                 if ($next['t'] === 'sym') {
-                    continue; // sub-query
+                    // Only a sub-query may follow in brackets: "FROM (table)" and "{ OJ table ... }" name tables
+                    // that would not be checked
+                    $this->requireSubQuery($tokens, $i + 1);
+
+                    continue;
                 }
 
                 if ($t['u'] === 'FROM' && $next['t'] === 'word' && \in_array($next['u'], ['DUAL'], true)) {
@@ -318,6 +332,55 @@ final class SqlGuard
                     throw $this->reject('COM_SITEMANAGER_ERR_SQL_UNKNOWN_TABLE', $tokens[$j]['v']);
                 }
             }
+        }
+    }
+
+    /**
+     * What follows a table keyword in brackets must be a sub-query: ( SELECT ..., ( WITH ..., ( VALUES ...
+     *
+     * @param  list<array{t: string, v: string, u: string, o: int, d: int}>  $tokens
+     */
+    private function requireSubQuery(array $tokens, int $i): void
+    {
+        if ($tokens[$i]['v'] !== '(') {
+            throw $this->reject('COM_SITEMANAGER_ERR_SQL_INVALID');
+        }
+
+        while (isset($tokens[$i]) && $tokens[$i]['v'] === '(') {
+            $i++;
+        }
+
+        if (!isset($tokens[$i]) || $tokens[$i]['t'] !== 'word' || !\in_array($tokens[$i]['u'], ['SELECT', 'WITH', 'VALUES', 'TABLE'], true)) {
+            throw $this->reject('COM_SITEMANAGER_ERR_SQL_INVALID');
+        }
+    }
+
+    /**
+     * DESCRIBE, DESC and EXPLAIN either explain a query (its tables are checked like any other) or describe a
+     * table, which must be one of ours.
+     *
+     * @param  list<array{t: string, v: string, u: string, o: int, d: int}>  $tokens
+     */
+    private function checkDescribe(array $tokens): void
+    {
+        foreach ($tokens as $t) {
+            if ($t['t'] === 'word' && \in_array($t['u'], ['SELECT', 'WITH', 'TABLE'], true)) {
+                return;
+            }
+        }
+
+        $j = 1;
+
+        if (!isset($tokens[$j]) || ($tokens[$j]['t'] !== 'word' && $tokens[$j]['t'] !== 'ident')) {
+            throw $this->reject('COM_SITEMANAGER_ERR_SQL_INVALID');
+        }
+
+        while (isset($tokens[$j + 1], $tokens[$j + 2]) && $tokens[$j + 1]['v'] === '.') {
+            $j += 2;
+        }
+
+        if (!\in_array(strtolower($tokens[$j]['v']), array_map('strtolower', $this->tables), true)) {
+            throw $this->reject('COM_SITEMANAGER_ERR_SQL_UNKNOWN_TABLE', $tokens[$j]['v']);
         }
     }
 
@@ -671,6 +734,13 @@ final class SqlGuard
 
         if (!$ok) {
             throw $this->reject('COM_SITEMANAGER_ERR_SQL_FORBIDDEN', trim('SHOW ' . $a));
+        }
+
+        // "SHOW COLUMNS IN table IN database": IN names a table or database like FROM does, unchecked
+        foreach ($tokens as $i => $t) {
+            if ($t['t'] === 'word' && $t['u'] === 'IN' && ($tokens[$i + 1]['v'] ?? '') !== '(') {
+                throw $this->reject('COM_SITEMANAGER_ERR_SQL_FORBIDDEN', 'SHOW … IN');
+            }
         }
     }
 

@@ -129,6 +129,19 @@ final class FileServiceTest extends TestCase
         self::assertFileExists($this->root . '/cli/sub/tool.php');
     }
 
+    public function testWholeSiteLimitedToFoldersAllowsPhpOnlyThere(): void
+    {
+        mkdir($this->root . '/cli');
+        // Whole-site access only in cli/; PHP files on. Without Whole-site, PHP files exist only in template folders.
+        $this->s->enable(['files' => Features::WRITE, 'php' => Features::WRITE, 'wholesite' => Features::WRITE, 'templates' => Features::OFF], [8], ['wholesite' => ['cli']]);
+
+        $this->refused(fn () => $this->fs->writeFile($this->ctx, 'images/x.php', 'files', '<?php echo 1;'));
+        self::assertFileDoesNotExist($this->root . '/images/x.php');
+
+        $this->fs->writeFile($this->ctx, 'cli/x.php', 'files', '<?php echo 1;');
+        self::assertFileExists($this->root . '/cli/x.php');
+    }
+
     public function testALinkCannotLeadOutOfTheChosenFolders(): void
     {
         mkdir($this->root . '/cli');

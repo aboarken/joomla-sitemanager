@@ -297,4 +297,45 @@ final class SqlGuardTest extends TestCase
         $this->expectException(ApiException::class);
         $limit('SELECT * FROM jos_content LIMIT ALL');
     }
+
+    public function testTablesCannotBeNamedWhereTheyAreNotChecked(): void
+    {
+        // Only jos_content is reachable; wp_users is another application's table in the same database
+        $guard = new SqlGuard('joomla', 'jos_', ['jos_content'], ['public']);
+
+        foreach ([
+            'SELECT * FROM (jos_menu)',
+            'SELECT * FROM (wp_users)',
+            'SELECT * FROM ((wp_users))',
+            'SELECT * FROM jos_content STRAIGHT_JOIN wp_users',
+            'SELECT * FROM jos_content JOIN (wp_users, jos_menu) ON 1=1',
+            'SELECT * FROM jos_content, (wp_users)',
+            'SELECT * FROM { OJ wp_users LEFT OUTER JOIN jos_content ON 1=1 }',
+            'DESCRIBE wp_users',
+            'DESC jos_menu',
+            'EXPLAIN wp_users',
+            'SHOW COLUMNS IN wp_users',
+            'SHOW COLUMNS IN jos_content IN otherdb',
+            'SHOW COLUMNS FROM jos_content FROM otherdb',
+            'SELECT * FROM jos_content WHERE id IN (SELECT id FROM (wp_users))',
+        ] as $sql) {
+            try {
+                $guard->analyse($sql, false);
+                self::fail('Accepted: ' . $sql);
+            } catch (\Aboarken\Component\Sitemanager\Administrator\Service\ApiException $e) {
+                self::assertContains($e->errorCode, ['sql_rejected', 'invalid_params', 'forbidden'], $sql . ' => ' . $e->errorCode);
+            }
+        }
+
+        foreach ([
+            'SELECT * FROM (SELECT id FROM jos_content) x',
+            'SELECT * FROM jos_content c JOIN (SELECT id FROM jos_content) x ON x.id = c.id',
+            'DESCRIBE jos_content',
+            'EXPLAIN SELECT * FROM jos_content',
+            'SHOW COLUMNS FROM jos_content',
+            'SELECT * FROM jos_content WHERE id IN (1, 2)',
+        ] as $sql) {
+            self::assertFalse($guard->analyse($sql, false)['write'], $sql);
+        }
+    }
 }
