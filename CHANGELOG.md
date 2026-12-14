@@ -3,6 +3,30 @@
 All notable changes to Site Manager are listed here. The format follows [Keep a Changelog](https://keepachangelog.com/)
 and the project uses [Semantic Versioning](https://semver.org/).
 
+## [0.8.1] - 2026-12-14
+
+### Security
+Fixes from the second independent review (settings, database, files, page builders).
+- **Extension settings cannot open the site to new accounts.** With *Extension settings* on Read and write, these
+  are no longer changed through the API: who may register and which group new users join (Users component), where
+  Joomla updates come from (Joomla Update), upload paths and file-type rules (Media), and the settings of sign-in
+  plugins. Before, "new users join Administrator, no activation" could be set, letting any visitor register an
+  account that opens the administrator.
+- **Global configuration cannot send stored passwords elsewhere.** The mail server (mailer, SMTP host, port, security,
+  user), the session handler and the session, Redis and Memcached hosts are read-only through the API: another host
+  would have received the stored SMTP password with the next e-mail. *Force HTTPS* is not lowered.
+- **Database: every table a query names is checked.** `FROM (table)`, `STRAIGHT_JOIN`, `DESCRIBE table`,
+  `EXPLAIN table` and `SHOW … IN` could name a table that is not ticked, or another application's table in the same
+  database. They are refused now.
+- **PHP files through folders need confirmation.** For a user with *PHP files* on Read and write, unzipping and
+  copying or moving a folder is confirmed like writing a PHP file, since a zip or a folder can carry one.
+- **Whole-site file access limited to folders:** PHP files can be written only inside the chosen folders (and the
+  template folders), not in other areas.
+- **YOOtheme pages follow the Content limits.** When Content is limited to chosen categories, a YOOtheme page can be
+  read, changed or deleted only if its article is in one of them, and not while someone has it open in the editor.
+- **Addresses:** an internal address written as IPv4 inside IPv6 (`::ffff:7f00:1`, `64:ff9b::…`) is no longer taken
+  for a public one when installing from a URL.
+
 ## [0.8.0] - 2026-12-14
 
 ### Security
