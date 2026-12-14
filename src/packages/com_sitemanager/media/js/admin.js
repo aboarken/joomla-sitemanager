@@ -114,6 +114,31 @@
       refresh();
     }
 
+    // Database: tick every table whose name starts with the chosen word (one extension's tables)
+    document.querySelectorAll('.sm-tick-family').forEach((select) => {
+      const list = select.parentElement.querySelector('.sm-scope-list');
+      select.addEventListener('change', (event) => {
+        const start = select.value;
+        select.value = '';
+        // The reset above must not look like a change of the form
+        event.stopPropagation();
+        if (!start || !list) {
+          return;
+        }
+        let last = null;
+        list.querySelectorAll('input[type=checkbox]').forEach((box) => {
+          if (box.value === start || box.value.startsWith(start + '_')) {
+            box.checked = true;
+            last = box;
+          }
+        });
+        if (last) {
+          last.dispatchEvent(new Event('change', { bubbles: true }));
+          last.scrollIntoView({ block: 'nearest' });
+        }
+      });
+    });
+
     // A filter box above long lists
     document.querySelectorAll('.sm-scope-filter').forEach((input) => {
       const list = input.parentElement.querySelector('.sm-scope-list');

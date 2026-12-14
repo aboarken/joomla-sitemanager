@@ -218,6 +218,26 @@ $current  = array_values(array_filter($this->groups, fn ($g) => $g['id'] === $th
 													<?php if (\count($items) > 8) : ?>
 														<input type="search" class="form-control form-control-sm mb-1 sm-scope-filter" placeholder="<?php echo $this->escape(Text::_('JSEARCH_FILTER')); ?>" aria-label="<?php echo $this->escape(Text::_('JSEARCH_FILTER')); ?>">
 													<?php endif; ?>
+													<?php if (Permissions::SCOPED[$key] === 'tables') : ?>
+														<?php
+														// Tables that share the first word of their name, usually one extension's tables
+														$families = [];
+
+														foreach (array_keys($items) as $table) {
+															$family            = explode('_', substr((string) $table, 3), 2)[0];
+															$families[$family] = ($families[$family] ?? 0) + 1;
+														}
+
+														ksort($families);
+														?>
+														<label for="sm-tick-family-<?php echo $key; ?>" class="visually-hidden"><?php echo Text::_('COM_SITEMANAGER_SCOPE_TICK_FAMILY'); ?></label>
+														<select class="form-select form-select-sm mb-1 sm-tick-family" id="sm-tick-family-<?php echo $key; ?>"<?php echo $disabled; ?>>
+															<option value=""><?php echo Text::_('COM_SITEMANAGER_SCOPE_TICK_FAMILY'); ?></option>
+															<?php foreach ($families as $family => $count) : ?>
+																<option value="<?php echo $this->escape('#__' . $family); ?>"><?php echo $this->escape('#__' . $family . ($count > 1 ? '… (' . $count . ')' : '')); ?></option>
+															<?php endforeach; ?>
+														</select>
+													<?php endif; ?>
 													<div class="border rounded p-2 sm-scope-list" style="max-height: 14rem; overflow: auto">
 														<?php foreach ($items as $itemKey => $label) : ?>
 															<?php $cid = 'sm-item-' . $key . '-' . md5((string) $itemKey); ?>
