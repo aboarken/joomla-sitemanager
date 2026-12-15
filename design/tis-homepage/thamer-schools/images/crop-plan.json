@@ -1,0 +1,128 @@
+{
+ "images/about/about-46.jpg": {
+  "new": "images/about/thamer-schools-who-we-are-robotics.jpg",
+  "orig": [
+   1500,
+   1000
+  ],
+  "crop": [
+   380,
+   0,
+   1120,
+   1000
+  ],
+  "out": [
+   740,
+   1000
+  ],
+  "pos": "50% 50%"
+ },
+ "images/home/home-2.jpg": {
+  "new": "images/about/thamer-schools-who-we-are-reading.jpg",
+  "orig": [
+   990,
+   655
+  ],
+  "crop": [
+   232,
+   0,
+   758,
+   655
+  ],
+  "out": [
+   526,
+   655
+  ],
+  "pos": "50% 50%"
+ },
+ "images/home/slide-8.jpg": {
+  "new": "images/about/thamer-schools-our-inspiration.jpg",
+  "orig": [
+   1920,
+   900
+  ],
+  "crop": [
+   397,
+   0,
+   1523,
+   900
+  ],
+  "out": [
+   1126,
+   900
+  ],
+  "pos": "50% 50%"
+ },
+ "images/home/slide-9.jpg": {
+  "new": "images/about/thamer-schools-core-values.jpg",
+  "orig": [
+   1920,
+   900
+  ],
+  "crop": [
+   167,
+   0,
+   888,
+   900
+  ],
+  "out": [
+   721,
+   900
+  ],
+  "pos": "14% 40%"
+ },
+ "images/home/slide-16.jpg": {
+  "new": "images/about/thamer-schools-principal-message.jpg",
+  "orig": [
+   1920,
+   900
+  ],
+  "crop": [
+   296,
+   0,
+   1738,
+   900
+  ],
+  "out": [
+   1442,
+   900
+  ],
+  "pos": "62% 30%"
+ },
+ "images/home/slide-3.jpg": {
+  "new": "images/about/thamer-schools-join-our-community.jpg",
+  "orig": [
+   1920,
+   900
+  ],
+  "crop": [
+   489,
+   0,
+   1390,
+   900
+  ],
+  "out": [
+   901,
+   900
+  ],
+  "pos": "48% 45%"
+ },
+ "images/home/home-4.jpg": {
+  "new": "images/about/thamer-schools-banner.jpg",
+  "orig": [
+   1668,
+   659
+  ],
+  "crop": [
+   0,
+   0,
+   1668,
+   659
+  ],
+  "out": [
+   1668,
+   659
+  ],
+  "pos": "50% 50%"
+ }
+}
