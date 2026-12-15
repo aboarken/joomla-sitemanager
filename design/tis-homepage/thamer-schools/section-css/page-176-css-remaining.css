@@ -68,3 +68,6 @@ html:has(.tis-r-ts){scroll-padding-top:110px}
   .sp-page-builder .tr-timeline .timeline-date { animation-duration: auto; animation-timing-function: linear; animation-delay: 0s; animation-iteration-count: 1; animation-direction: normal; animation-fill-mode: both; animation-play-state: running; animation-name: tr-fade; animation-timeline: view(); animation-range: entry 10% entry 90%; }
 }
 }
+/* entrance animation of every addon, as on the homepage: SP Page Builder's Fade In Up replaced by the softer, shorter rise */
+#sp-main-body .sppb-section[class*="tis-r-"] .sppb-wow.fadeInUp.sppb-animated{animation-name:tis-rise!important;animation-duration:.8s!important;animation-timing-function:cubic-bezier(.22,.7,.2,1)!important}
+@media (prefers-reduced-motion:reduce){#sp-main-body .sppb-section[class*="tis-r-"] *,#sp-main-body .sppb-section[class*="tis-r-"] *::before,#sp-main-body .sppb-section[class*="tis-r-"] *::after{animation:none!important;transition:none!important}#sp-main-body .sppb-section[class*="tis-r-"] .sppb-wow{visibility:visible!important}}
