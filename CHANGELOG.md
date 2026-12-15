@@ -3,6 +3,14 @@
 All notable changes to Site Manager are listed here. The format follows [Keep a Changelog](https://keepachangelog.com/)
 and the project uses [Semantic Versioning](https://semver.org/).
 
+## [0.9.2] - 2026-12-15
+
+### Changed
+- **The change of 0.9.1 is reversed.** The Connect screen and the Dashboard again show the API addresses without
+  `index.php` (`…/api/v1/sitemanager/mcp`) when **Use URL Rewriting** is on and the site's `.htaccess` rewrites
+  `/api/`, and with `index.php` otherwise. The Connect screen again names the form with `index.php` as the one that
+  works on every server.
+
 ## [0.9.1] - 2026-12-15
 
 ### Changed

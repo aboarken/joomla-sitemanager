@@ -315,10 +315,10 @@ If your own Super User account has an active API token that you do not need, tur
 
 * REST base URL: `https://example.com/api/index.php/v1/sitemanager/`
 * MCP endpoint: `https://example.com/api/index.php/v1/sitemanager/mcp` (Streamable HTTP transport)
-* The *Connect* screen and the Dashboard always show the addresses with `index.php`: that form works on every server,
-  and a firewall in front of the site is less likely to redirect it. The shorter form without `index.php`
-  (`https://example.com/api/v1/sitemanager/`) also works when the web server rewrites `/api/` (**Use URL Rewriting** on
-  and Joomla's `.htaccess` rule active), but it is no longer shown.
+* Without `index.php` (`https://example.com/api/v1/sitemanager/`) when the web server rewrites `/api/`. The *Connect*
+  screen and the Dashboard show this shorter form only when **Use URL Rewriting** is on in the Global Configuration, the
+  site has a `.htaccess` file, and that file has Joomla's active rule sending this site's `/api/` requests to
+  `api/index.php`. Otherwise they show the form with `index.php`, which works on every server.
 * Header: `Authorization: Bearer YOUR_TOKEN` (or `X-Joomla-Token: YOUR_TOKEN`)
 
 ### Claude Code

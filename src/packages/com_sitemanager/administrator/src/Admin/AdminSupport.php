@@ -200,19 +200,23 @@ final class AdminSupport
     }
 
     /**
-     * REST and MCP URLs of this site, always with index.php: that form works on every server, and firewalls in front
-     * of a site are less likely to redirect it than the short /api/v1/... form, which depends on URL rewriting.
+     * REST and MCP URLs of this site: without index.php when "Use URL Rewriting" is on and the site's .htaccess
+     * rewrites /api/ (see ApiAddress), otherwise with it. "long" is always the form with index.php, which works
+     * on every server.
      *
-     * @return array{rest: string, mcp: string, https: bool}
+     * @return array{rest: string, mcp: string, long: string, https: bool}
      */
     public static function urls(): array
     {
-        $root = rtrim(Uri::root(), '/');
-        $rest = ApiAddress::rest($root);
+        $root     = rtrim(Uri::root(), '/');
+        $file     = JPATH_ROOT . '/.htaccess';
+        $htaccess = is_file($file) && is_readable($file) ? (string) file_get_contents($file) : null;
+        $rest     = ApiAddress::rest($root, (bool) Factory::getApplication()->get('sef_rewrite', 0), $htaccess);
 
         return [
             'rest'  => $rest,
             'mcp'   => $rest . 'mcp',
+            'long'  => ApiAddress::rest($root, false, null),
             'https' => str_starts_with($root, 'https://'),
         ];
     }
