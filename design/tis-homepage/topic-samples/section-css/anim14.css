@@ -1,0 +1,21 @@
+
+/* Animations matching the homepage (page level: section CSS cannot hold @keyframes or @supports) */
+@keyframes tis-up{from{opacity:0;translate:0 28px}to{opacity:1;translate:0 0}}
+@keyframes tis-float{50%{transform:translateY(-8px)}}
+@keyframes tis-rise{from{opacity:0;transform:translateY(34px)}to{opacity:1;transform:none}}
+#sp-main-body .sppb-section[class*="tis-r-"] .sppb-wow.fadeInUp.sppb-animated{animation-name:tis-rise!important;animation-duration:.8s!important;animation-timing-function:cubic-bezier(.22,.7,.2,1)!important}
+@media (prefers-reduced-motion:no-preference){
+ #sp-main-body #banner :is(.ts-bn-c,.ts-bn-text)>.sppb-column-addons>.sppb-addon-wrapper{animation:tis-up .9s cubic-bezier(.22,.7,.2,1) both}
+ #sp-main-body #banner :is(.ts-bn-c,.ts-bn-text)>.sppb-column-addons>.sppb-addon-wrapper:nth-child(2){animation-delay:.12s}
+ #sp-main-body #banner :is(.ts-bn-c,.ts-bn-text)>.sppb-column-addons>.sppb-addon-wrapper:nth-child(3){animation-delay:.24s}
+ #sp-main-body #banner :is(.ts-bn-c,.ts-bn-text)>.sppb-column-addons>.sppb-addon-wrapper:nth-child(4){animation-delay:.36s}
+ #sp-main-body #banner :is(.ts-bn-c,.ts-bn-text) .sppb-wow{animation:none!important;visibility:visible!important;opacity:1!important}
+ #sp-main-body .ts-g-numw{animation:tis-float 6s ease-in-out infinite}
+}
+@supports (animation-timeline:view()){
+ @media (prefers-reduced-motion:no-preference){
+  #sp-main-body .sppb-section[class*="tis-r-"] .tis-img img{animation:tis-drift 18s ease-in-out infinite alternate,tis-glide linear both;animation-timeline:auto,view();animation-range:normal,cover}
+  #sp-main-body .ts-g-img .sppb-addon-single-image-container,#sp-main-body .ts-va-img .sppb-addon-single-image-container,#sp-main-body .ts-bn-photo .sppb-addon-single-image-container{animation:tis-unveil linear both;animation-timeline:view();animation-range:entry 0% entry 90%}
+ }
+}
+@media (prefers-reduced-motion:reduce){#sp-main-body .sppb-section[class*="tis-r-"] *,#sp-main-body .sppb-section[class*="tis-r-"] *::before,#sp-main-body .sppb-section[class*="tis-r-"] *::after{animation:none!important;transition:none!important}#sp-main-body .sppb-section[class*="tis-r-"] .sppb-wow{visibility:visible!important}}

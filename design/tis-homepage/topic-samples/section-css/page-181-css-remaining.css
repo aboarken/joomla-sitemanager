@@ -1,0 +1,86 @@
+/* Page-level rules only: the page header over the banner, page wrapper, and the animation definitions
+   (SP Page Builder section CSS cannot hold @keyframes or @supports). Every other style is in each section's own CSS. */
+body #sp-header:not(.header-sticky){position:absolute;top:0px;left:0px;right:0px;width:100%;background-image:linear-gradient(rgba(16, 48, 79, 0.55) 0%, rgba(16, 48, 79, 0.18) 100%);background-position-x:initial;background-position-y:initial;background-size:initial;background-repeat:initial;background-attachment:initial;background-origin:initial;background-clip:initial;background-color:initial;box-shadow:rgba(255, 255, 255, 0.18) 0px -1px 0px inset}
+body #sp-main-body{padding-top:0px}
+.sp-page-builder:not(.mod-sppagebuilder) .page-content{overflow-x:clip}
+@media (min-width: 992px){body .body-innerwrapper{overflow-x:clip !important;overflow-y:visible !important}}
+body .body-innerwrapper{overflow: clip visible !important;}
+html:has(.tis-r-ts){scroll-padding-top:110px}
+@keyframes tis-rise { 
+  0% { opacity: 0; transform: translateY(34px); }
+  100% { opacity: 1; transform: none; }
+}
+@keyframes tis-drift { 
+  0% { scale: 1.05; }
+  100% { scale: 1.12; }
+}
+@keyframes tis-drift-b { 
+  0% { scale: 1.12; }
+  100% { scale: 1.05; }
+}
+@keyframes tis-glide { 
+  0% { translate: 0px -2.2%; }
+  100% { translate: 0px 2.2%; }
+}
+@keyframes tis-unveil { 
+  0% { clip-path: inset(-80px -80px 100%); }
+  100% { clip-path: inset(-80px); }
+}
+@keyframes tr-fill { 
+  0% { transform: scaleY(0); }
+  100% { transform: scaleY(1); }
+}
+@keyframes tr-in-r { 
+  0% { opacity: 0; translate: 70px; }
+  100% { opacity: 1; translate: 0px; }
+}
+@keyframes tr-in-l { 
+  0% { opacity: 0; translate: -70px; }
+  100% { opacity: 1; translate: 0px; }
+}
+@keyframes tr-fade { 
+  0% { opacity: 0; }
+  100% { opacity: 1; }
+}
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))) {
+  body #sp-header.header-sticky { background: rgba(23, 66, 111, 0.96); }
+}
+@supports (animation-timeline:view()) {
+  .sp-page-builder [class*="tis-r-"] .tis-img img { animation-duration: 18s, auto; animation-timing-function: ease-in-out, linear; animation-delay: 0s, 0s; animation-iteration-count: infinite, 1; animation-direction: alternate, normal; animation-fill-mode: none, both; animation-play-state: running, running; animation-name: tis-drift, tis-glide; animation-timeline: auto, view(); animation-range: normal, cover; }
+  .sp-page-builder .tis-grid .tis-g2 img { animation-name: tis-drift-b, tis-glide; animation-duration: 15s, auto; }
+  .sp-page-builder .tis-grid .tis-g3 img { animation-duration: 21s, auto; }
+  .sp-page-builder .tis-shot img { animation-duration: 24s, auto; }
+  .sp-page-builder .tis-apic img { animation-name: tis-drift-b, tis-glide; animation-duration: 20s, auto; }
+  .sp-page-builder .tis-pic img { animation-duration: 22s, auto; }
+  .sp-page-builder .tis-grid .tis-img .sppb-addon-single-image-container { animation-duration: auto; animation-timing-function: linear; animation-delay: 0s; animation-iteration-count: 1; animation-direction: normal; animation-fill-mode: both; animation-play-state: running; animation-name: tis-unveil; animation-timeline: view(); animation-range: entry entry 90%; }
+  .sp-page-builder .tis-grid .tis-g2 .sppb-addon-single-image-container { animation-range: entry 20% cover 30%; }
+  .sp-page-builder .tis-grid .tis-g3 .sppb-addon-single-image-container { animation-range: entry 10% cover 28%; }
+}
+@supports (animation-timeline:view()) {
+  @media (prefers-reduced-motion: no-preference) {
+  .sp-page-builder .tr-timeline .sppb-addon-timeline-wrapper::after { animation-duration: auto; animation-timing-function: linear; animation-delay: 0s; animation-iteration-count: 1; animation-direction: normal; animation-fill-mode: both; animation-play-state: running; animation-name: tr-fill; animation-timeline: view(); animation-range: cover 12% cover 78%; }
+  .sp-page-builder .tr-timeline .timeline-movement .timeline-panel { animation-duration: auto; animation-timing-function: linear; animation-delay: 0s; animation-iteration-count: 1; animation-direction: normal; animation-fill-mode: both; animation-play-state: running; animation-name: tr-in-r; animation-timeline: view(); animation-range: entry entry 70%; }
+  .sp-page-builder .tr-timeline .timeline-movement.even .timeline-panel { animation-name: tr-in-l; }
+  .sp-page-builder .tr-timeline .timeline-date { animation-duration: auto; animation-timing-function: linear; animation-delay: 0s; animation-iteration-count: 1; animation-direction: normal; animation-fill-mode: both; animation-play-state: running; animation-name: tr-fade; animation-timeline: view(); animation-range: entry 10% entry 90%; }
+}
+}
+/* Animations matching the homepage (page level: section CSS cannot hold @keyframes or @supports) */
+@keyframes tis-up{from{opacity:0;translate:0 28px}to{opacity:1;translate:0 0}}
+@keyframes tis-float{50%{transform:translateY(-8px)}}
+@keyframes tis-rise{from{opacity:0;transform:translateY(34px)}to{opacity:1;transform:none}}
+#sp-main-body .sppb-section[class*="tis-r-"] .sppb-wow.fadeInUp.sppb-animated{animation-name:tis-rise!important;animation-duration:.8s!important;animation-timing-function:cubic-bezier(.22,.7,.2,1)!important}
+@media (prefers-reduced-motion:no-preference){
+ #sp-main-body #banner :is(.ts-bn-c,.ts-bn-text)>.sppb-column-addons>.sppb-addon-wrapper{animation:tis-up .9s cubic-bezier(.22,.7,.2,1) both}
+ #sp-main-body #banner :is(.ts-bn-c,.ts-bn-text)>.sppb-column-addons>.sppb-addon-wrapper:nth-child(2){animation-delay:.12s}
+ #sp-main-body #banner :is(.ts-bn-c,.ts-bn-text)>.sppb-column-addons>.sppb-addon-wrapper:nth-child(3){animation-delay:.24s}
+ #sp-main-body #banner :is(.ts-bn-c,.ts-bn-text)>.sppb-column-addons>.sppb-addon-wrapper:nth-child(4){animation-delay:.36s}
+ #sp-main-body #banner :is(.ts-bn-c,.ts-bn-text) .sppb-wow{animation:none!important;visibility:visible!important;opacity:1!important}
+ #sp-main-body .ts-g-numw{animation:tis-float 6s ease-in-out infinite}
+}
+@supports (animation-timeline:view()){
+ @media (prefers-reduced-motion:no-preference){
+  #sp-main-body .sppb-section[class*="tis-r-"] .tis-img img{animation:tis-drift 18s ease-in-out infinite alternate,tis-glide linear both;animation-timeline:auto,view();animation-range:normal,cover}
+  #sp-main-body .ts-g-img .sppb-addon-single-image-container,#sp-main-body .ts-va-img .sppb-addon-single-image-container,#sp-main-body .ts-bn-photo .sppb-addon-single-image-container{animation:tis-unveil linear both;animation-timeline:view();animation-range:entry 0% entry 90%}
+ }
+}
+@media (prefers-reduced-motion:reduce){#sp-main-body .sppb-section[class*="tis-r-"] *,#sp-main-body .sppb-section[class*="tis-r-"] *::before,#sp-main-body .sppb-section[class*="tis-r-"] *::after{animation:none!important;transition:none!important}#sp-main-body .sppb-section[class*="tis-r-"] .sppb-wow{visibility:visible!important}}
