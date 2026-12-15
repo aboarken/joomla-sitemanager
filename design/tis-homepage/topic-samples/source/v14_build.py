@@ -191,7 +191,7 @@ def design_a():
         pic = col(K(f'g{i}-p'), W5, [img(f'g{i}-i', it['pic'], 'ts-g-img'), text(K(f'g{i}-n'), f'<p class="ts-g-num">{i + 1:02d}</p>', 'ts-g-numw', a=False)], 'col-md-5', 'ts-g-pic')
         chips = ('<ul class="ts-chips">' + ''.join(f'<li>{c}</li>' for c in it['chips']) + '</ul>') if it['chips'] else ''
         txt = col(K(f'g{i}-t'), W7, [text(K(f'g{i}-k'), f'<p>{D["title"]}</p>', 'tis-k'), heading(K(f'g{i}-h'), it['t']),
-                  *([] if TOPIC == 'policies' else [text(K(f'g{i}-st'), f'<p class="ts-stat"><i class="{it["ic"]}" aria-hidden="true"></i>{it["stat"]}</p>', 'ts-stat-w', a=False)]),
+                  *([] if True else [text(K(f'g{i}-st'), f'<p class="ts-stat"><i class="{it["ic"]}" aria-hidden="true"></i>{it["stat"]}</p>', 'ts-stat-w', a=False)]),
                   text(K(f'g{i}-l'), f'<p class="tis-lead">{it["lead"]}</p>' + tick(it['facts']) + chips),
                   text(K(f'g{i}-tip'), f'<p class="ts-tip"><span>Good to know</span>{it["tip"]}</p>', 'ts-tip-w'),
                   anim(accordion(K(f'g{i}-acc'), [('More details', it['more'])], 'tr-acc ts-acc ts-g-more'))], 'col-md-7', 'ts-g-txt')
