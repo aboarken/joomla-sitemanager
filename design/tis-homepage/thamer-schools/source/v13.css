@@ -509,3 +509,12 @@ html:has(.tis-r-ts){scroll-padding-top:110px}
 .sp-page-builder .ts-ctaf-img img{aspect-ratio:1/1!important;object-position:100% 50%!important}
 @media (max-width:991.98px){.sp-page-builder .ts-ctaf-pic>.sppb-column-addons{max-width:420px}.sp-page-builder .ts-ctaf-img img{aspect-ratio:1/1!important}}
 .sp-page-builder .ts-ctaf-img img{object-position:48% 45%!important}
+/* Core values cards without the coloured left line; principal letter without the top line */
+.sp-page-builder .ts-cv-card::before{content:none!important;display:none!important}
+.sp-page-builder .ts-letter-w .sppb-addon-content{border-top:0!important}
+/* key accreditation cards: the same growing bottom bar as the belief cards */
+.sp-page-builder .ts-acc-k .ts-card .sppb-addon-content{position:relative;overflow:hidden}
+.sp-page-builder .ts-acc-k .ts-card:hover .sppb-addon-content{border-bottom-color:transparent}
+.sp-page-builder .ts-acc-k .ts-card .sppb-addon-content::after{content:"";position:absolute;left:26px;right:26px;bottom:0;height:4px;border-radius:4px 4px 0 0;background:var(--tis-green);transform:scaleX(0);transform-origin:left;transition:transform .5s var(--tis-ease)}
+.sp-page-builder .ts-acc-k .ts-card:hover .sppb-addon-content::after{transform:scaleX(1)}
+.sp-page-builder .ts-acc-k .ts-card .sppb-addon-content{border-bottom:0!important}
