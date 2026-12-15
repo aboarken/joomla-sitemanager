@@ -3,6 +3,12 @@
 All notable changes to Site Manager are listed here. The format follows [Keep a Changelog](https://keepachangelog.com/)
 and the project uses [Semantic Versioning](https://semver.org/).
 
+## [1.0.0] - 2026-12-15
+
+### Added
+- **Permissions screen: counts per position.** Above a group's permissions, four badges show how many are *Off*,
+  *Read*, *Write* and *Modify*. They follow your changes before you save.
+
 ## [0.9.2] - 2026-12-15
 
 ### Changed

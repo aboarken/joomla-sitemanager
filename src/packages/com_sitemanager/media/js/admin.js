@@ -103,6 +103,12 @@
         document.querySelectorAll('.sm-perm-section').forEach((section) => {
           section.hidden = !Array.from(section.querySelectorAll('.sm-perm')).some((r) => !r.hidden);
         });
+        // The counts at the top: how many permissions are Off, Read, Write and Modify
+        const counts = {};
+        perms.forEach((row) => { counts[modeOf(row)] = (counts[modeOf(row)] || 0) + 1; });
+        document.querySelectorAll('[data-count-mode]').forEach((el) => {
+          el.textContent = String(counts[el.dataset.countMode] || 0);
+        });
       };
       if (form) {
         form.addEventListener('change', refresh);
