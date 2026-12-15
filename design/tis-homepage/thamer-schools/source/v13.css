@@ -278,3 +278,34 @@ html:has(.tis-r-ts){scroll-padding-top:110px}
 .sp-page-builder .sppb-column.ts-acc-b>.sppb-column-addons>.sppb-addon-wrapper:first-child{grid-column:1 / -1;min-height:0;padding:0;margin-bottom:30px}
 .sp-page-builder .sppb-column.ts-acc-b>.sppb-column-addons>.sppb-addon-wrapper:first-child::before,.sp-page-builder .sppb-column.ts-acc-b>.sppb-column-addons>.sppb-addon-wrapper:first-child::after{display:none!important}
 @media (max-width:991.98px){.sp-page-builder .sppb-section.ts-chap-b{margin-top:150px}}
+/* A · Who we are: curved photo frames as on the homepage, year block full width over a taller photo */
+.sp-page-builder .ts-collage .ts-p1 .sppb-addon-single-image-container,.sp-page-builder .ts-collage .ts-p2 .sppb-addon-single-image-container{overflow:hidden;box-shadow:var(--tis-shadow);height:100%}
+.sp-page-builder .ts-collage .ts-p1 .sppb-addon-single-image-container{border-radius:22px 22px 22px 90px}
+.sp-page-builder .ts-collage .ts-p2 .sppb-addon-single-image-container{border-radius:22px 90px 22px 22px}
+.sp-page-builder .ts-collage .ts-p1 img,.sp-page-builder .ts-collage .ts-p2 img{border-radius:0!important;box-shadow:none!important}
+.sp-page-builder .ts-collage>.sppb-column-addons{align-items:stretch}
+.sp-page-builder .ts-collage>.sppb-column-addons>.sppb-addon-wrapper:has(.ts-p1){align-self:stretch}
+.sp-page-builder .ts-collage>.sppb-column-addons>.sppb-addon-wrapper:has(.ts-p1) *{height:100%}
+.sp-page-builder .ts-collage .ts-p1 img{aspect-ratio:auto;height:100%!important;min-height:460px;object-fit:cover}
+.sp-page-builder .ts-collage .ts-p2 img{aspect-ratio:4/5;height:auto!important}
+.sp-page-builder .ts-collage>.sppb-column-addons>.sppb-addon-wrapper:has(.ts-since){justify-self:stretch;align-self:stretch}
+.sp-page-builder .ts-collage .ts-since{display:block;width:100%;box-sizing:border-box;padding:24px 30px;border-radius:22px}
+.sp-page-builder .ts-collage .ts-since::after{right:-14px;top:-14px;bottom:auto}
+@media (max-width:575.98px){
+ .sp-page-builder .sppb-column.ts-collage>.sppb-column-addons{grid-template-columns:1fr 1fr;gap:14px}
+ .sp-page-builder .ts-collage .ts-p1 img{min-height:320px}
+ .sp-page-builder .ts-collage .ts-since{padding:18px 18px}
+}
+/* cards: icon centred in its tile, and the icon sits beside the title */
+.sp-page-builder .ts-card .sppb-addon-content{display:grid;grid-template-columns:56px minmax(0,1fr);grid-template-areas:"i t" "x x";column-gap:16px;row-gap:16px;align-items:center}
+.sp-page-builder .ts-card .sppb-icon{grid-area:i;display:flex!important;align-items:center;justify-content:center;width:56px!important;height:56px!important;margin:0!important;padding:0!important;border-radius:16px;background:var(--tis-tint);transition:background .4s}
+.sp-page-builder .ts-card .sppb-icon .sppb-icon-container{display:flex!important;align-items:center;justify-content:center;width:100%!important;height:100%!important;margin:0!important;padding:0!important;border:0!important;border-radius:0!important;background:none!important;box-shadow:none!important;line-height:1}
+.sp-page-builder .ts-card .sppb-icon i{font-size:24px!important;line-height:1!important;width:auto;height:auto;margin:0!important;color:var(--tis-green)}
+.sp-page-builder .ts-card .sppb-feature-box-title{grid-area:t;margin:0!important;font-size:19px;line-height:1.25}
+.sp-page-builder .ts-card .sppb-media-content{grid-area:x}
+.sp-page-builder .ts-card:hover .sppb-icon{background:var(--tis-green)}
+.sp-page-builder .ts-card:hover .sppb-icon .sppb-icon-container{background:none!important}
+.sp-page-builder .ts-card:hover .sppb-icon i{color:#fff}
+.sp-page-builder .ts-card-acc .sppb-icon{background:#e9eef5}
+.sp-page-builder .ts-card-acc .sppb-icon i{color:var(--tis-navy)}
+.sp-page-builder .ts-card-acc:hover .sppb-icon{background:var(--tis-navy)}
