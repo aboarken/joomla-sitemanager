@@ -74,7 +74,7 @@
       sync();
     });
 
-    // Permissions: the approval choice matters only for Read and write
+    // Permissions: the approval choice matters only for Write and Modify
     document.querySelectorAll('.sm-approval-box').forEach((box) => {
       const row = box.closest('.sm-perm');
       const sync = () => {

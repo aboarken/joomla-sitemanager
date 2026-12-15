@@ -24,7 +24,7 @@ use Joomla\CMS\Toolbar\ToolbarHelper;
 
 /**
  * Permissions per user group: every Joomla user group is listed; the selected group's permissions are shown with
- * their position (Off / Read only / Read and write) and, where possible, the items they are limited to.
+ * their position (Off / Read / Write / Modify) and, where possible, the items they are limited to.
  */
 class HtmlView extends SitemanagerView
 {

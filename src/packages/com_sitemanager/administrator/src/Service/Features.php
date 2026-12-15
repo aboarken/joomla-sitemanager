@@ -19,9 +19,12 @@ namespace Aboarken\Component\Sitemanager\Administrator\Service;
  */
 final class Features
 {
-    public const OFF   = 0;
-    public const READ  = 1;
-    public const WRITE = 2;
+    public const OFF    = 0;
+    public const READ   = 1;
+    /** Read, add and change */
+    public const WRITE  = 2;
+    /** Write, plus delete (also trash, and SQL DELETE) */
+    public const MODIFY = 3;
 
     /** Approval per user group and permission: the built-in rules, every change, or none */
     public const APPROVAL_DEFAULT = 'default';
@@ -49,27 +52,27 @@ final class Features
         'health'      => [self::RISK_LOW, self::READ, self::READ],
         'cache'       => [self::RISK_LOW, self::OFF, self::WRITE],
         // Medium risk
-        'files'       => [self::RISK_MEDIUM, self::OFF, self::WRITE],
-        'templates'   => [self::RISK_MEDIUM, self::OFF, self::WRITE],
-        'content'     => [self::RISK_MEDIUM, self::OFF, self::WRITE],
-        'menus'       => [self::RISK_MEDIUM, self::OFF, self::WRITE],
-        'modules'     => [self::RISK_MEDIUM, self::OFF, self::WRITE],
-        'pages'       => [self::RISK_MEDIUM, self::OFF, self::WRITE],
+        'files'       => [self::RISK_MEDIUM, self::OFF, self::MODIFY],
+        'templates'   => [self::RISK_MEDIUM, self::OFF, self::MODIFY],
+        'content'     => [self::RISK_MEDIUM, self::OFF, self::MODIFY],
+        'menus'       => [self::RISK_MEDIUM, self::OFF, self::MODIFY],
+        'modules'     => [self::RISK_MEDIUM, self::OFF, self::MODIFY],
+        'pages'       => [self::RISK_MEDIUM, self::OFF, self::MODIFY],
         'extensions'  => [self::RISK_MEDIUM, self::OFF, self::WRITE],
-        'overrides'   => [self::RISK_MEDIUM, self::OFF, self::WRITE],
-        'redirects'   => [self::RISK_MEDIUM, self::OFF, self::WRITE],
+        'overrides'   => [self::RISK_MEDIUM, self::OFF, self::MODIFY],
+        'redirects'   => [self::RISK_MEDIUM, self::OFF, self::MODIFY],
         'tasks'       => [self::RISK_MEDIUM, self::OFF, self::WRITE],
         // High risk
-        'users'       => [self::RISK_HIGH, self::OFF, self::WRITE],
+        'users'       => [self::RISK_HIGH, self::OFF, self::MODIFY],
         'config'      => [self::RISK_HIGH, self::OFF, self::WRITE],
         'maintenance' => [self::RISK_HIGH, self::OFF, self::WRITE],
         'updates'     => [self::RISK_HIGH, self::OFF, self::WRITE],
-        'installer'   => [self::RISK_HIGH, self::OFF, self::WRITE],
+        'installer'   => [self::RISK_HIGH, self::OFF, self::MODIFY],
         'coreupdate'  => [self::RISK_HIGH, self::OFF, self::WRITE],
         // Critical risk
-        'php'         => [self::RISK_CRITICAL, self::OFF, self::WRITE],
-        'wholesite'   => [self::RISK_CRITICAL, self::OFF, self::WRITE],
-        'database'    => [self::RISK_CRITICAL, self::OFF, self::WRITE],
+        'php'         => [self::RISK_CRITICAL, self::OFF, self::MODIFY],
+        'wholesite'   => [self::RISK_CRITICAL, self::OFF, self::MODIFY],
+        'database'    => [self::RISK_CRITICAL, self::OFF, self::MODIFY],
         'console'     => [self::RISK_CRITICAL, self::OFF, self::WRITE],
     ];
 
@@ -130,22 +133,25 @@ final class Features
     public static function modeName(int $mode): string
     {
         return match ($mode) {
-            self::WRITE => 'read_write',
-            self::READ  => 'read_only',
-            default     => 'off',
+            self::MODIFY => 'modify',
+            self::WRITE  => 'write',
+            self::READ   => 'read_only',
+            default      => 'off',
         };
     }
 
     public static function modeFromName(string|int $name): int
     {
         if (\is_int($name) || ctype_digit($name)) {
-            return max(self::OFF, min((int) $name, self::WRITE));
+            return max(self::OFF, min((int) $name, self::MODIFY));
         }
 
+        // "read_write" is the name of the highest position before 0.9.0, which allowed deleting too
         return match ($name) {
-            'read_write', 'write', 'rw' => self::WRITE,
-            'read_only', 'read', 'ro'   => self::READ,
-            default                     => self::OFF,
+            'modify', 'read_write', 'rw' => self::MODIFY,
+            'write'                      => self::WRITE,
+            'read_only', 'read', 'ro'    => self::READ,
+            default                      => self::OFF,
         };
     }
 

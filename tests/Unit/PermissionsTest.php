@@ -58,8 +58,9 @@ final class PermissionsTest extends TestCase
 
         $p = $this->permissions([6, 8]);
 
-        self::assertSame(Features::WRITE, $p->mode([6], 'content'));
-        self::assertSame(Features::WRITE, $p->mode([8], 'content'));
+        // "Read and write" of those versions also allowed deleting: it is Modify now
+        self::assertSame(Features::MODIFY, $p->mode([6], 'content'));
+        self::assertSame(Features::MODIFY, $p->mode([8], 'content'));
         self::assertSame(Features::READ, $p->mode([8], 'database'));
         self::assertSame(Features::OFF, $p->mode([6], 'database'));
         self::assertSame(Features::OFF, $p->mode([3], 'cache'), 'Group 3 could not use the API before');
@@ -68,7 +69,7 @@ final class PermissionsTest extends TestCase
 
         // Converted once and stored: later changes to the old setting no longer matter
         $this->state->set(StateStore::FEATURES, '{}');
-        self::assertSame(Features::WRITE, $this->permissions([6, 8])->mode([6], 'content'));
+        self::assertSame(Features::MODIFY, $this->permissions([6, 8])->mode([6], 'content'));
     }
 
     public function testEffectiveAccessOfAUserWithSeveralGroups(): void
@@ -111,12 +112,51 @@ final class PermissionsTest extends TestCase
         self::assertSame('/', Permissions::itemKey('wholesite', ''));
     }
 
+    public function testReadAndWriteStoredBefore090BecomesModifyOnce(): void
+    {
+        // Permissions saved by 0.8: 2 was "Read and write", which also deleted
+        $this->state->set(Permissions::STATE_KEY, (string) json_encode([
+            '8'  => ['content' => ['mode' => 2, 'scope' => null], 'siteinfo' => ['mode' => 1, 'scope' => null]],
+            '10' => ['menus' => ['mode' => 2, 'scope' => ['mainmenu']], 'siteinfo' => ['mode' => 2, 'scope' => null]],
+        ]));
+
+        $p = $this->permissions();
+        self::assertSame(Features::MODIFY, $p->mode([8], 'content'));
+        self::assertSame(Features::READ, $p->mode([8], 'siteinfo'));
+        self::assertSame(Features::MODIFY, $p->mode([10], 'menus'));
+        self::assertSame(['mainmenu'], $p->all()[10]['menus']['scope'], 'The limit is kept');
+        self::assertSame(Features::READ, $p->mode([10], 'siteinfo'), 'A read-only permission stays Read');
+        self::assertSame(Permissions::LEVELS_VERSION, $this->state->get(Permissions::STATE_LEVELS));
+
+        // Done once: a Write chosen afterwards stays Write
+        $p->saveGroup(10, ['menus' => ['mode' => Features::WRITE]]);
+        self::assertSame(Features::WRITE, $this->permissions()->mode([10], 'menus'));
+    }
+
+    public function testANewInstallationNeverRaisesWrite(): void
+    {
+        $p = $this->permissions();
+        $p->all();
+        $p->saveGroup(10, ['content' => ['mode' => Features::WRITE]]);
+
+        self::assertSame(Features::WRITE, $this->permissions()->mode([10], 'content'));
+    }
+
+    public function testModeNames(): void
+    {
+        self::assertSame('modify', Features::modeName(Features::MODIFY));
+        self::assertSame('write', Features::modeName(Features::WRITE));
+        self::assertSame(Features::MODIFY, Features::modeFromName('read_write'), 'The old name keeps its meaning');
+        self::assertSame(Features::WRITE, Features::modeFromName('write'));
+        self::assertSame(Features::MODIFY, Features::modeFromName('7'));
+    }
+
     public function testSavingClampsPositionsAndDropsWhatIsOff(): void
     {
         $p = $this->permissions();
         $p->saveGroup(7, [
             'siteinfo' => ['mode' => Features::WRITE],                  // read-only permission: clamped to Read only
-            'database' => ['mode' => 99],                               // clamped to Read and write
+            'database' => ['mode' => 99],                               // clamped to Modify
             'content'  => ['mode' => Features::OFF],                    // off: not stored
             'unknown'  => ['mode' => Features::WRITE],                  // not a permission: dropped
             'cache'    => ['mode' => Features::WRITE, 'scope' => ['site']], // limited to the site cache
@@ -125,7 +165,7 @@ final class PermissionsTest extends TestCase
         $p  = $this->permissions();
         $g7 = $p->forGroup(7);
         self::assertSame(Features::READ, $g7['siteinfo']['mode']);
-        self::assertSame(Features::WRITE, $g7['database']['mode']);
+        self::assertSame(Features::MODIFY, $g7['database']['mode']);
         self::assertSame(Features::OFF, $g7['content']['mode']);
         self::assertSame(['site'], $g7['cache']['scope']);
         self::assertArrayNotHasKey('unknown', $g7);

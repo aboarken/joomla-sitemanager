@@ -19,7 +19,7 @@ final class ActionDefinition
     /**
      * @param  string  $name         Tool name, e.g. files_list
      * @param  string  $feature      Feature key from Features::DEFINITIONS (or "system")
-     * @param  bool    $write        Changes something (needs Read and write)
+     * @param  bool    $write        Changes something (needs Write; deleting needs Modify)
      * @param  string  $method       HTTP method of the REST endpoint
      * @param  string  $path         REST path below v1/sitemanager/, e.g. "page/:builder/:id"
      * @param  string  $description  English description (translatable through COM_SITEMANAGER_TOOL_{NAME})
@@ -53,8 +53,61 @@ final class ActionDefinition
         public readonly bool $idempotent = false,
         public readonly ?string $item = null,
         /** The built-in confirmation guards something Critical (PHP-type files, server files, whole-site paths): "no approval" does not remove it */
-        public readonly bool $confirmLocked = false
+        public readonly bool $confirmLocked = false,
+        /** Deletes something, so it needs Modify: true, or a check of the parameters (DELETE requests always do) */
+        public readonly bool|\Closure $deletes = false
     ) {
+    }
+
+    /**
+     * The lowest position an action can need: Read, Write, or Modify for one that always deletes. Used to list it.
+     */
+    public function baseLevel(): int
+    {
+        if (!$this->write) {
+            return Features::READ;
+        }
+
+        return $this->method === 'DELETE' || $this->deletes === true ? Features::MODIFY : Features::WRITE;
+    }
+
+    /**
+     * The position this call needs. Deleting needs Modify; so does moving something to the trash, whichever tool
+     * does it (a state change, or an update that sets the state to trashed).
+     *
+     * @param  array<string, mixed>  $params
+     */
+    public function level(array $params): int
+    {
+        $level = $this->baseLevel();
+
+        if ($level !== Features::WRITE) {
+            return $level;
+        }
+
+        if ($this->deletes instanceof \Closure && ($this->deletes)($params)) {
+            return Features::MODIFY;
+        }
+
+        return self::trashes($params) ? Features::MODIFY : $level;
+    }
+
+    /**
+     * Whether the parameters move something to the trash (state or published -2 or "trashed", also inside "data").
+     *
+     * @param  array<string, mixed>  $params
+     */
+    public static function trashes(array $params): bool
+    {
+        foreach ([$params, \is_array($params['data'] ?? null) ? $params['data'] : []] as $set) {
+            foreach (['state', 'published'] as $key) {
+                if (isset($set[$key]) && \is_scalar($set[$key]) && \in_array(strtolower(trim((string) $set[$key])), ['-2', 'trashed', 'trash'], true)) {
+                    return true;
+                }
+            }
+        }
+
+        return false;
     }
 
     /**

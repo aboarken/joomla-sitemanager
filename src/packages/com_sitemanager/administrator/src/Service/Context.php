@@ -27,6 +27,9 @@ final class Context
 
     public string $feature = '';
 
+    /** The position the running action needs (Read, Write, or Modify when it deletes); Write checks made while it runs ask for this */
+    public int $level = Features::READ;
+
     /** Set while a restore runs, so nested actions skip confirmation */
     public bool $internal = false;
 

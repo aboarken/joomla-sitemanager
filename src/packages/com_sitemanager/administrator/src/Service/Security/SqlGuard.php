@@ -17,7 +17,7 @@ use Aboarken\Component\Sitemanager\Administrator\Service\Lang;
 /**
  * Checks SQL statements for the Database feature.
  *
- * Allowed: one SELECT (also WITH ... SELECT, SHOW, DESCRIBE, EXPLAIN) and, with Read and write, one INSERT, UPDATE or
+ * Allowed: one SELECT (also WITH ... SELECT, SHOW, DESCRIBE, EXPLAIN) and, with Write, one INSERT or UPDATE (DELETE needs Modify) or
  * DELETE on a single table of the Joomla database. Never allowed: DROP, TRUNCATE, ALTER, GRANT, CREATE (USER), other
  * databases or schemas, file access, multiple statements, executable comments.
  */
