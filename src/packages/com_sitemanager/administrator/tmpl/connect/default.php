@@ -80,6 +80,9 @@ $check = [AdminSupport::class, 'checkItem'];
 						<label class="form-label small fw-bold" for="sm-header"><?php echo Text::_('COM_SITEMANAGER_CONNECT_HEADER'); ?></label>
 						<?php echo $code('sm-header', 'Authorization: Bearer ' . $token, false); ?>
 					</div>
+					<?php if ($this->urls['long'] !== $rest) : ?>
+						<p class="small text-muted mb-0"><?php echo Text::sprintf('COM_SITEMANAGER_CONNECT_SHORT_URLS', '<code class="user-select-all">' . $this->escape($this->urls['long']) . '</code>'); ?></p>
+					<?php endif; ?>
 				</div>
 			</div>
 		</div>
