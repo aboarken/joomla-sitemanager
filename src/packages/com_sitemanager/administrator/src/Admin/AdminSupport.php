@@ -340,6 +340,38 @@ final class AdminSupport
         };
     }
 
+    /**
+     * Four badges: how many permissions are Off, Read, Write and Modify. The numbers carry data-count-mode, so the
+     * Permissions screen can update them while positions are changed.
+     *
+     * @param  iterable<int>  $modes  One position per permission
+     */
+    public static function modeCounts(iterable $modes): string
+    {
+        $counts = [Features::OFF => 0, Features::READ => 0, Features::WRITE => 0, Features::MODIFY => 0];
+
+        foreach ($modes as $mode) {
+            $counts[(int) $mode] = ($counts[(int) $mode] ?? 0) + 1;
+        }
+
+        $html = '';
+
+        foreach ($counts as $mode => $count) {
+            $class = match ($mode) {
+                Features::OFF   => 'bg-secondary',
+                Features::READ  => 'bg-info text-dark',
+                Features::WRITE => 'bg-warning text-dark',
+                default         => 'bg-danger',
+            };
+            // No white space inside the badge: it would push the text off-centre
+            $html .= '<span class="badge sm-count-badge ' . $class . '">' . Text::_('COM_SITEMANAGER_MODE_' . strtoupper(Features::modeName($mode)))
+                . ': <span data-count-mode="' . $mode . '">' . (int) $count . '</span></span>';
+        }
+
+        return '<span class="d-inline-flex flex-wrap align-items-center gap-2 sm-mode-counts" role="status" aria-label="'
+            . htmlspecialchars(Text::_('COM_SITEMANAGER_PERMS_COUNTS'), ENT_QUOTES, 'UTF-8') . '">' . $html . '</span>';
+    }
+
     public static function modeClass(int $mode): string
     {
         return match ($mode) {

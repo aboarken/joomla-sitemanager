@@ -3,6 +3,13 @@
 All notable changes to Site Manager are listed here. The format follows [Keep a Changelog](https://keepachangelog.com/)
 and the project uses [Semantic Versioning](https://semver.org/).
 
+## [1.0.1] - 2026-12-15
+
+### Changed
+- **Counts of Off, Read, Write and Modify:** the text is centred in each badge, and the badges have the same width.
+- **Dashboard:** the Permissions block shows the same four counts above *Per permission*. There they count each
+  permission's highest position across all user groups.
+
 ## [1.0.0] - 2026-12-15
 
 ### Added
