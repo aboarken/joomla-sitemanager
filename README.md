@@ -40,7 +40,7 @@ What each combination was tested with (version 1.1.0):
 |---|---|
 | Joomla 4.4 (4.4.14), 5 (5.4.12), 6 (6.2.2) | A real site of each on PHP 8.3 and MariaDB: every permission's tools through the API, the admin screens, the one-click account setup and Joomla's update check. Joomla 6 also on PostgreSQL. |
 | Joomla 5.0 to 5.3 | Not run; the code paths are the same as on 5.4 and 4.4. |
-| PHP 8.1 and 8.2 | The syntax check and the unit tests run on them for every change (also on 8.3 and 8.4). No Joomla site was run on them: try the first one on a test copy. |
+| PHP 8.1, 8.2, 8.4 and 8.5 | The syntax check and the unit tests run on them for every change (as on 8.3). No Joomla site was run on them: try the first one on a test copy. |
 
 Notes for some servers:
 
@@ -607,7 +607,7 @@ build/build.sh              # dist/pkg_sitemanager.zip
 php build/catalog.php /path/to/joomla > /tmp/catalog.json && php build/reference.php /tmp/catalog.json > docs/REFERENCE.md
 ```
 
-CI runs the syntax check and the unit tests on PHP 8.1, 8.2, 8.3 and 8.4. Code must stay within what PHP 8.1 and
+CI runs the syntax check and the unit tests on PHP 8.1, 8.2, 8.3, 8.4 and 8.5. Code must stay within what PHP 8.1 and
 Joomla 4.4 offer: no typed class constants, readonly classes or functions added in PHP 8.2 and later, and no Joomla
 classes that exist only in Joomla 5 or 6 without a fallback (see how `CacheActions` and the two plugins do it).
 
