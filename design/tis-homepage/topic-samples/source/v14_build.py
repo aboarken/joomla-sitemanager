@@ -68,7 +68,7 @@ T['facilities'] = dict(
 T['services'] = dict(
     title='Services', tag='Care, guidance and everyday support',
     intro='From health and wellbeing to healthy snacks, university advice and the school store: the services that support every student and family.',
-    banner=(HM('slide-10.jpg'), 'Boys in traditional dress smiling together at a school celebration', 1920, 900),
+    banner=(A_(57), 'The school nurse caring for a young pupil in the school clinic', 1500, 1000),
     figs=[(2, '', 'Clinic staff: a full-time doctor and a nurse'), (3, '', 'Uniforms across the sub-schools'), (3, ' days', 'To exchange uniform items'), (5, ' min', 'Canteens stop selling before dismissal')],
     items=[
      dict(k='counseling', t='Counselling', ic='fas fa-hand-holding-heart', pic=(A_(53), 'Girls in school uniform chatting on a bench in the school garden', 1500, 999),
