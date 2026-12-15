@@ -519,3 +519,8 @@ html:has(.tis-r-ts){scroll-padding-top:110px}
 .sp-page-builder .ts-acc-k .ts-card:hover .sppb-addon-content::after{transform:scaleX(1)}
 .sp-page-builder .ts-acc-k .ts-card .sppb-addon-content{border-bottom:0!important}
 .sp-page-builder .ts-step-n{font-family:Arial,"Helvetica Neue",Helvetica,sans-serif!important;font-weight:700!important}
+
+/* pillars: the same growing bottom bar on hover */
+.sp-page-builder .ts-pillars .ts-card .sppb-addon-content{position:relative;overflow:hidden;border-bottom:0!important}
+.sp-page-builder .ts-pillars .ts-card .sppb-addon-content::after{content:"";position:absolute;left:26px;right:26px;bottom:0;height:4px;border-radius:4px 4px 0 0;background:var(--tis-green);transform:scaleX(0);transform-origin:left;transition:transform .5s var(--tis-ease)}
+.sp-page-builder .ts-pillars .ts-card:hover .sppb-addon-content::after{transform:scaleX(1)}

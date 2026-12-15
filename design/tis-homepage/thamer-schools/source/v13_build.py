@@ -16,8 +16,8 @@ WHO_LEAD = ('Established in 2000, Thamer International Schools (T.I.S.) is a pri
 WHO_2 = 'T.I.S. is co-educational from Pre-K till Grade 4 and segregated from Grade 5 till the year of graduation, ensuring age-appropriate settings that support academic excellence and personal development.'
 PILLARS = [('fas fa-medal', 'Excellence Beyond the Classroom', 'At Thamer International Schools, academic achievement goes hand in hand with character building, leadership, and ethical development. We are committed to nurturing confident, independent learners who are prepared to succeed in a rapidly changing world.'),
            ('fas fa-hand-holding-heart', 'A Balanced & Caring Environment', 'We provide a safe, supportive, and inspiring environment that promotes academic, creative, sporting, and personal growth. Our approach encourages lifelong learning and empowers students to contribute positively to their communities as responsible global citizens.'),
-           ('fas fa-earth-americas', 'A Diverse & Inclusive Community', 'Our multicultural community, welcoming both local and expatriate families, reflects our belief in equality, respect, and opportunity for all. Every student is valued, encouraged, and supported to reach their full potential, guided by our enduring belief that the sky is the limit.'),
-           ('fas fa-chalkboard-user', 'Dedicated Educators, Outstanding Results', 'Renowned for our academic excellence, T.I.S. consistently achieves strong results in both internal and external examinations. Our success is driven by a team of highly qualified, passionate educators, supported by dedicated staff and strong leadership who place students at the heart of everything we do.')]
+           ('fas fa-earth-americas', 'A Diverse & Inclusive Community', 'Our multicultural community, welcoming local and expatriate families, reflects our belief in equality, respect and opportunity for all. Every student is valued and supported to reach their full potential, guided by our belief that the sky is the limit.'),
+           ('fas fa-chalkboard-user', 'Dedicated Educators, Outstanding Results', 'Renowned for academic excellence, T.I.S. achieves strong results in internal and external examinations, driven by highly qualified, passionate educators, dedicated staff and strong leadership who place students at the heart of everything we do.')]
 QUOTE = '<blockquote class="ts-quote"><p>“Intelligence plus Character, that is the goal of true education.”</p><footer>Martin Luther King Jr.</footer></blockquote>'
 VISION = 'To passionately deliver a unique academic experience that prepares our students to be socially responsible leaders in global communities and highly self-motivated learners in prestigious universities worldwide.'
 MISSION = ('To create viable educational opportunities to our learners, respect the idiosyncratic needs of our students, secure a safe and innovative learning environment by continually incorporating rapidly evolving '
@@ -136,10 +136,10 @@ def name_sections(names):
         if s_.get('id') in by_uid: s_['settings']['id'] = by_uid[s_['id']]
 def design_a():
     ids = {k: NAMES_A['a-' + k] for k, _ in CHAPTERS}
-    S.append(banner('a-', 'ts-a', 'home-4.jpg', f'<p>{WHO_LEAD}</p>'))
+    S.append(banner('a-', 'ts-a', 'home-4.jpg', '<p>A private, independent day school in Jeddah, Saudi Arabia, welcoming students from Pre-K to graduation.</p>'))
     S.append(chapters('a-', 'ts-chap-a', ids))
     S.append(section('a-who', '5,7', [
-        col('a-wh-a', W5, [text('a-wh-k', '<p>Who We Are</p>', 'tis-k'), heading('a-wh-h', 'A community of leaders and learners'),
+        col('a-wh-a', W5, [text('a-wh-k', '<p>Who We Are</p>', 'tis-k'), heading('a-wh-h', 'A school for every stage, from Pre-K to graduation'),
                            text('a-wh-t', f'<p class="tis-lead">{WHO_LEAD}</p><p class="tis-lead">{WHO_2}</p>')], 'col-md-5'),
         col('a-wh-b', W7, [pic('a-wh-p1', 'images/about/about-46.jpg', 'ts-p1'), pic('a-wh-p2', 'images/home/home-2.jpg', 'ts-p2'),
                            counter('a-wh-n', 2000, '', 'Established', cls='tis-num ts-since')], 'col-md-7', 'ts-collage')],
