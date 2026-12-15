@@ -203,6 +203,7 @@ $token  = HTMLHelper::_('form.token');
 						<p class="small text-muted"><?php echo Text::plural('COM_SITEMANAGER_DASH_WHO_N_BLOCKED', $people['blocked']); ?></p>
 					<?php endif; ?>
 					<h3 class="h6 mt-3"><?php echo Text::_('COM_SITEMANAGER_DASH_WHO_PER_PERMISSION'); ?></h3>
+					<p class="mb-2"><?php echo AdminSupport::modeCounts(array_column($d['features'], 'mode')); ?></p>
 					<ul class="list-unstyled sm-feature-grid">
 						<?php foreach ($d['features'] as $key => $f) : ?>
 							<?php $risk = Features::risk($key); ?>

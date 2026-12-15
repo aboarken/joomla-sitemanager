@@ -85,3 +85,6 @@
 .sitemanager .sm-group-list .list-group-item:not(.active):focus { background-color: var(--bs-tertiary-bg, #f5f6f8); }
 .sitemanager .sm-group-list .list-group-item.active { background-color: var(--bs-primary-bg-subtle, #e7eef7); color: var(--bs-body-color, #22262a); border-color: var(--bs-border-color, #dfe3e7); font-weight: 600; box-shadow: inset 4px 0 0 var(--template-bg-dark, var(--bs-primary, #2a69b8)); }
 [dir=rtl] .sitemanager .sm-group-list .list-group-item.active { box-shadow: inset -4px 0 0 var(--template-bg-dark, var(--bs-primary, #2a69b8)); }
+/* Counts of Off, Read, Write and Modify: the text sits in the middle of each badge */
+.sitemanager .sm-count-badge { display: inline-block; min-width: 5.25rem; padding: .45em .7em; line-height: 1; text-align: center; text-indent: 0; letter-spacing: normal; }
+.sitemanager .sm-count-badge > span { margin: 0; padding: 0; }

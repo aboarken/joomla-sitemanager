@@ -134,22 +134,8 @@ $current  = array_values(array_filter($this->groups, fn ($g) => $g['id'] === $th
 					<div class="d-flex flex-wrap justify-content-between align-items-start gap-2">
 						<div>
 							<?php echo AdminSupport::cardTitle('lock', Text::sprintf('COM_SITEMANAGER_PERMISSIONS_OF', $this->escape($current['title']))); ?>
-							<div class="d-flex flex-wrap gap-2 small">
-								<?php
-								// How many permissions are on each position (updated in the browser while they are changed)
-								$counts = [Features::OFF => 0, Features::READ => 0, Features::WRITE => 0, Features::MODIFY => 0];
-
-								foreach ($this->permissions as $perm) {
-									$counts[(int) $perm['mode']] = ($counts[(int) $perm['mode']] ?? 0) + 1;
-								}
-								?>
-								<span class="d-flex flex-wrap gap-2 sm-mode-counts" role="status" aria-label="<?php echo $this->escape(Text::_('COM_SITEMANAGER_PERMS_COUNTS')); ?>">
-									<?php foreach ($counts as $mode => $count) : ?>
-										<span class="badge bg-<?php echo $mode === Features::OFF ? 'secondary' : ($mode === Features::READ ? 'info text-dark' : ($mode === Features::WRITE ? 'warning text-dark' : 'danger')); ?>">
-											<?php echo Text::_('COM_SITEMANAGER_MODE_' . strtoupper(Features::modeName($mode))); ?>: <span data-count-mode="<?php echo $mode; ?>"><?php echo $count; ?></span>
-										</span>
-									<?php endforeach; ?>
-								</span>
+							<div class="d-flex flex-wrap align-items-center gap-2 small">
+								<?php echo AdminSupport::modeCounts(array_column($this->permissions, 'mode')); ?>
 								<?php if (!empty($current['critical'])) : ?>
 									<span class="badge bg-danger"><span class="icon-exclamation-triangle" aria-hidden="true"></span> <?php echo Text::_('COM_SITEMANAGER_PERMS_CRITICAL_ON'); ?></span>
 								<?php endif; ?>
