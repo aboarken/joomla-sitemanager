@@ -21,7 +21,17 @@ return new class () implements ServiceProviderInterface {
         $container->set(
             PluginInterface::class,
             static function (Container $container) {
-                $plugin = new Sitemanager((array) PluginHelper::getPlugin('webservices', 'sitemanager'));
+                $config = (array) PluginHelper::getPlugin('webservices', 'sitemanager');
+
+                // Joomla 4 and early Joomla 5: the plugin is given the dispatcher first. Later versions take the
+                // settings only (and warn about the old form).
+                if ((new \ReflectionMethod(\Joomla\CMS\Plugin\CMSPlugin::class, '__construct'))->getNumberOfParameters() > 1) {
+                    $dispatcher = $container->get(\Joomla\Event\DispatcherInterface::class);
+                    $plugin     = new Sitemanager($dispatcher, $config);
+                } else {
+                    $plugin = new Sitemanager($config);
+                }
+
                 $plugin->setApplication(Factory::getApplication());
 
                 return $plugin;

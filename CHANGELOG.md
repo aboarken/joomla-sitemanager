@@ -3,6 +3,31 @@
 All notable changes to Site Manager are listed here. The format follows [Keep a Changelog](https://keepachangelog.com/)
 and the project uses [Semantic Versioning](https://semver.org/).
 
+## [1.1.0] - 2026-12-15
+
+### Added
+- **Joomla 4.4 and Joomla 5 are supported**, besides Joomla 6. Tested on Joomla 4.4.14, 5.4.12 and 6.2.2 (MariaDB,
+  PHP 8.3): every permission's tools through the API, the admin screens and the one-click account setup.
+- **PHP 8.1 and 8.2 are supported** (before: 8.3 or newer). The code is checked and unit-tested on PHP 8.1, 8.2, 8.3
+  and 8.4 for every change.
+- **Joomla 4 and older Joomla 5 releases: the assistant's token opens Site Manager only.** Those versions have no
+  per-component permission for their web services, so a token would have opened Joomla's own API (users,
+  configuration, articles…) as far as the account's Joomla rights go. Site Manager's system plugin now refuses the
+  token of the account the setup button made everywhere but on Site Manager's own API, as Joomla 6.2.1 and recent
+  Joomla 5 releases do by themselves.
+- **"Use the Site Manager API and MCP server" is checked by Site Manager itself** (`403 api_not_allowed`), so it also
+  counts on Joomla versions that do not check it.
+
+### Fixed
+- **Menu items: a duplicate alias** answered a server error (Joomla builds an administrator link into its message,
+  which its API application cannot do). It now answers `422 save_failed` with a clear message, on every Joomla version.
+
+### Changed
+- For Joomla 4: menus are saved through the menu model's own form (it is not an administrator model there), the
+  toolbar of the Logs and Approvals screens uses Joomla 4's shared toolbar, the plugins are constructed the Joomla 4
+  way, and the two event classes Joomla 4 lacks are no longer needed.
+- The update file offers new versions to Joomla 4.4, 5 and 6 sites.
+
 ## [1.0.2] - 2026-12-15
 
 ### Changed

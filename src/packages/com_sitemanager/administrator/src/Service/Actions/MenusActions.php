@@ -19,6 +19,7 @@ use Aboarken\Component\Sitemanager\Administrator\Service\Schema as S;
 use Joomla\CMS\Component\ComponentHelper;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\MVC\Model\AdminModel;
+use Joomla\CMS\MVC\Model\FormModel;
 
 /**
  * Feature 7 - Menus: menus (menu types) and menu items, through com_menus' own models.
@@ -53,7 +54,7 @@ final class MenusActions extends ContentCrudActions
             'params' => $client,
             'filters' => ['search' => [S::str('Text in the title or menu type.'), 'search']],
             'listStates' => fn (array $p) => ['client_id' => (int) ($p['client_id'] ?? 0)],
-            'itemStates' => static fn (AdminModel $m, array $p) => $m->setState('client_id', (int) ($p['client_id'] ?? 0)),
+            'itemStates' => static fn (FormModel $m, array $p) => $m->setState('client_id', (int) ($p['client_id'] ?? 0)),
             'defaults' => fn (array $p) => ['client_id' => (int) ($p['client_id'] ?? 0)],
             'forced'   => ['client_id'],
             'scope'    => fn (array $p) => ['client_id', (int) ($p['client_id'] ?? 0)],
@@ -118,7 +119,7 @@ final class MenusActions extends ContentCrudActions
                 'access'    => [S::int('Only this access level.'), 'access'],
             ],
             'listStates' => static fn (array $p) => ['filter.client_id' => (int) ($p['client_id'] ?? 0)],
-            'itemStates' => fn (AdminModel $m, array $p, ?int $id) => $this->itemState($m, $p, $id),
+            'itemStates' => fn (FormModel $m, array $p, ?int $id) => $this->itemState($m, $p, $id),
             'defaults' => fn () => ['parent_id' => 1, 'published' => 1, 'language' => '*', 'type' => 'component', 'browserNav' => 0],
             // The administrator's built-in component menu is protected in Joomla and not shown in its menu manager
             'protect'  => static fn (array $item) => (string) ($item['menutype'] ?? '') === 'main',
@@ -161,7 +162,7 @@ final class MenusActions extends ContentCrudActions
     /**
      * The menu item model reads its type, link, menu and client from its state (normally from the request).
      */
-    private function itemState(AdminModel $m, array $p, ?int $id): void
+    private function itemState(FormModel $m, array $p, ?int $id): void
     {
         $data = \is_array($p['data'] ?? null) ? $p['data'] : [];
         $row  = null;

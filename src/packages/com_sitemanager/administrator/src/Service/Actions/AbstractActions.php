@@ -23,6 +23,7 @@ use Aboarken\Component\Sitemanager\Administrator\Service\Services;
 use Joomla\CMS\Factory;
 use Joomla\CMS\Form\Form;
 use Joomla\CMS\MVC\Model\AdminModel;
+use Joomla\CMS\MVC\Model\FormModel;
 use Joomla\CMS\MVC\Model\BaseDatabaseModel;
 use Joomla\CMS\MVC\Model\ListModel;
 use Joomla\CMS\Table\Table;
@@ -304,7 +305,7 @@ abstract class AbstractActions implements ActionProviderInterface
      *
      * @return array<string, mixed>
      */
-    protected function getItem(AdminModel $model, int $id): array
+    protected function getItem(FormModel $model, int $id): array
     {
         $item = $model->getItem($id);
 
@@ -323,7 +324,7 @@ abstract class AbstractActions implements ActionProviderInterface
      *
      * @return array{id: int, before: array<string, mixed>|null, data: array<string, mixed>}
      */
-    protected function saveItem(AdminModel $model, ?int $id, array $changes, ?string $formPath = null, ?\Closure $prepare = null): array
+    protected function saveItem(FormModel $model, ?int $id, array $changes, ?string $formPath = null, ?\Closure $prepare = null): array
     {
         $table = $model->getTable();
         $key   = $table->getKeyName();
@@ -482,9 +483,21 @@ abstract class AbstractActions implements ActionProviderInterface
      *
      * @param  array<string, mixed>  $valid
      */
-    protected function commitSave(AdminModel $model, array $valid): int
+    protected function commitSave(FormModel $model, array $valid): int
     {
-        if (!$model->save($valid)) {
+        try {
+            $saved = $model->save($valid);
+        } catch (\Error $e) {
+            // Joomla builds an administrator link into its "this alias is already used" message for menu items,
+            // which the API application cannot do: say what is wrong instead of a server error
+            if (str_contains($e->getMessage(), 'Router::build')) {
+                throw new ApiException(422, 'save_failed', Lang::t('COM_SITEMANAGER_ERR_ALIAS_TAKEN'));
+            }
+
+            throw $e;
+        }
+
+        if (!$saved) {
             throw new ApiException(422, 'save_failed', $this->modelError($model));
         }
 

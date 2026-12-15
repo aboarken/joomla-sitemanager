@@ -58,7 +58,10 @@ final class SvgSanitizer
         // Processing instructions (PHP tags, xml-stylesheet) are removed
         $xpath = new \DOMXPath($dom);
 
-        foreach (iterator_to_array($xpath->query('//processing-instruction()') ?: []) as $pi) {
+        // iterator_to_array() takes an array only from PHP 8.2 on
+        $instructions = $xpath->query('//processing-instruction()');
+
+        foreach ($instructions ? iterator_to_array($instructions) : [] as $pi) {
             $pi->parentNode?->removeChild($pi);
             $this->removed++;
         }

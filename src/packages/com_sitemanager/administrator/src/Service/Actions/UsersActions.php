@@ -19,6 +19,7 @@ use Aboarken\Component\Sitemanager\Administrator\Service\Schema as S;
 use Joomla\CMS\Access\Access;
 use Joomla\CMS\Factory;
 use Joomla\CMS\MVC\Model\AdminModel;
+use Joomla\CMS\MVC\Model\FormModel;
 use Joomla\CMS\MVC\Model\ListModel;
 use Joomla\Database\ParameterType;
 
@@ -849,7 +850,7 @@ final class UsersActions extends AbstractActions
      *
      * @return array<string, mixed>
      */
-    private function simpleSave(Context $ctx, AdminModel $model, string $table, ?int $id, array $data, ?string $undoAction = null): array
+    private function simpleSave(Context $ctx, FormModel $model, string $table, ?int $id, array $data, ?string $undoAction = null): array
     {
         $prep = $this->saveItem($model, $id, $data, self::FORMS);
 
@@ -875,7 +876,7 @@ final class UsersActions extends AbstractActions
      *
      * @return array<string, mixed>
      */
-    private function simpleDelete(Context $ctx, AdminModel $model, string $table, int $id, array $alsoBackup = []): array
+    private function simpleDelete(Context $ctx, FormModel $model, string $table, int $id, array $alsoBackup = []): array
     {
         $item = $this->getItem($model, $id);
 

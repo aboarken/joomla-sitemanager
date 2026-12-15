@@ -18,7 +18,6 @@ use Aboarken\Component\Sitemanager\Administrator\Service\Lang;
 use Aboarken\Component\Sitemanager\Administrator\Service\Schema as S;
 use Joomla\CMS\Cache\CacheControllerFactoryInterface;
 use Joomla\CMS\Factory;
-use Joomla\CMS\Event\Cache\AfterPurgeEvent;
 
 /**
  * Feature 3 - Cache: list Joomla's cache groups and clear them, plus the caches of every detected page builder.
@@ -167,7 +166,14 @@ final class CacheActions extends AbstractActions
 
         if (!$ctx->dryRun && !$expired) {
             try {
-                Factory::getApplication()->getDispatcher()->dispatch('onAfterPurge', new AfterPurgeEvent('onAfterPurge', ['subject' => $group]));
+                // Joomla 5 and 6 have an event class for this; Joomla 4 passes the group as a plain argument
+                $class = '\\Joomla\\CMS\\Event\\Cache\\AfterPurgeEvent';
+
+                if (class_exists($class)) {
+                    Factory::getApplication()->getDispatcher()->dispatch('onAfterPurge', new $class('onAfterPurge', ['subject' => $group]));
+                } else {
+                    Factory::getApplication()->triggerEvent('onAfterPurge', [$group]);
+                }
             } catch (\Throwable) {
             }
         }

@@ -20,6 +20,7 @@ use Aboarken\Component\Sitemanager\Administrator\Service\Schema as S;
 use Joomla\CMS\Component\ComponentHelper;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\MVC\Model\AdminModel;
+use Joomla\CMS\MVC\Model\FormModel;
 
 /**
  * Feature 6 - Content: articles, categories, tags, custom fields and field groups, contacts and workflows,
@@ -130,7 +131,7 @@ final class ContentActions extends ContentCrudActions
                 'language'  => [S::str('Language tag.'), 'language'],
             ],
             'listStates' => fn (array $p) => ['filter.extension' => self::extension($p, 'com_content')],
-            'itemStates' => static function (AdminModel $m, array $p): void {
+            'itemStates' => static function (FormModel $m, array $p): void {
                 $ext   = self::extension($p, 'com_content');
                 $parts = explode('.', $ext);
                 $m->setState('category.extension', $ext);
@@ -165,7 +166,7 @@ final class ContentActions extends ContentCrudActions
                 'level'     => [S::int('Maximum depth.'), 'level'],
                 'language'  => [S::str('Language tag.'), 'language'],
             ],
-            'itemStates' => static fn (AdminModel $m) => $m->setState('tag.parent_id', 1),
+            'itemStates' => static fn (FormModel $m) => $m->setState('tag.parent_id', 1),
             'defaults'   => fn () => ['parent_id' => 1, 'published' => 1, 'language' => '*'],
             'map' => static fn (array $r) => self::only($r, ['id', 'title', 'alias', 'path', 'level', 'parent_id', 'published', 'access', 'language', 'created_time', 'countTaggedItems']),
         ];
@@ -191,7 +192,7 @@ final class ContentActions extends ContentCrudActions
                 'language' => [S::str('Language tag.'), 'language'],
             ],
             'listStates' => fn (array $p) => ['filter.context' => self::context($p)],
-            'itemStates' => static function (AdminModel $m, array $p): void {
+            'itemStates' => static function (FormModel $m, array $p): void {
                 $c     = self::context($p);
                 $parts = explode('.', $c);
                 $m->setState('field.context', $c);
@@ -231,7 +232,7 @@ final class ContentActions extends ContentCrudActions
                 'language' => [S::str('Language tag.'), 'language'],
             ],
             'listStates' => fn (array $p) => ['filter.context' => self::context($p)],
-            'itemStates' => static fn (AdminModel $m, array $p) => $m->setState('filter.context', self::context($p)),
+            'itemStates' => static fn (FormModel $m, array $p) => $m->setState('filter.context', self::context($p)),
             'defaults' => fn (array $p) => ['context' => self::context($p), 'state' => 1, 'language' => '*'],
             'forced'   => ['context'],
             'scope'    => fn (array $p) => ['context', self::context($p)],

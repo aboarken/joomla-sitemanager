@@ -13,7 +13,6 @@ namespace Aboarken\Plugin\WebServices\Sitemanager\Extension;
 \defined('_JEXEC') or die;
 
 use Aboarken\Component\Sitemanager\Administrator\Service\Services;
-use Joomla\CMS\Event\Application\BeforeApiRouteEvent;
 use Joomla\CMS\Plugin\CMSPlugin;
 use Joomla\Event\SubscriberInterface;
 use Joomla\Router\Route;
@@ -30,13 +29,22 @@ final class Sitemanager extends CMSPlugin implements SubscriberInterface
         return ['onBeforeApiRoute' => 'onBeforeApiRoute'];
     }
 
-    public function onBeforeApiRoute(BeforeApiRouteEvent $event): void
+    /**
+     * @param  \Joomla\Event\Event  $event  Joomla 5 and 6: a BeforeApiRouteEvent. Joomla 4: a plain event whose first
+     *                                        argument is the router.
+     */
+    public function onBeforeApiRoute($event): void
     {
         if (!class_exists(Services::class)) {
             return;
         }
 
-        $router   = $event->getRouter();
+        $router = method_exists($event, 'getRouter') ? $event->getRouter() : ($event->getArgument('router') ?? $event->getArgument(0));
+
+        if (!\is_object($router) || !method_exists($router, 'addRoutes')) {
+            return;
+        }
+
         $defaults = [
             'component' => 'com_sitemanager',
             'public'    => false,

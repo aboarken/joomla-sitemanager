@@ -9,7 +9,7 @@ chosen items (categories, menus, folders, templates, extensions, tables…), and
 The assistant gets its own account, set up with one click, that can do nothing on the site outside Site Manager. Risky
 permissions are off after installation, and the whole API is off until the administrator turns on the master switch.
 
-It works on any Joomla 6 site, with any template (Cassiopeia, Helix Ultimate, YOOtheme, Gantry, T4, Astroid…), with or
+It works on any Joomla 4.4, 5 or 6 site, with any template (Cassiopeia, Helix Ultimate, YOOtheme, Gantry, T4, Astroid…), with or
 without a page builder. Nothing is hard-coded to a site, template or extension.
 
 * [Requirements](#requirements)
@@ -28,8 +28,8 @@ without a page builder. Nothing is hard-coded to a site, template or extension.
 
 ## Requirements
 
-* Joomla **6.0** or newer
-* PHP **8.3** or newer, with the `zip`, `fileinfo`, `json` and `mbstring` extensions (all standard)
+* Joomla **4.4**, **5** or **6** (tested on 4.4.14, 5.4.12 and 6.2.2)
+* PHP **8.1** or newer, with the `zip`, `fileinfo`, `json` and `mbstring` extensions (all standard)
 * MySQL/MariaDB or PostgreSQL (whatever Joomla runs on)
 * Apache, Nginx or IIS; Linux or Windows hosting
 * **HTTPS** for the API (Site Manager refuses plain HTTP requests)
@@ -204,7 +204,7 @@ Always on, cannot be turned off (details in [SECURITY.md](SECURITY.md)):
 * **Authentication**: Joomla API token, permissions per user group, HTTPS only, optional IP allowlist, rate limit
   (default 120 requests a minute per user). Users who are not Super Users also need three Joomla permissions to
   connect: *Web Services Login* (`core.login.api`) in the Global Configuration, *Use the Site Manager API and MCP
-  server* (`core.api`, Joomla 6.2.1+) on the component, and a group the *User - Joomla API Token* plugin allows. The
+  server* (`core.api`) on the component, and a group the *User - Joomla API Token* plugin allows. The
   setup button on the *Connect* screen sets all three. Joomla's create, edit and delete rights are not needed: a
   permission on *Write* or *Modify* covers them while Site Manager handles the request.
 * **HTTPS behind a proxy or firewall** (Cloudflare, Sucuri, a load balancer): turn on *Behind Load Balancer* in
@@ -337,8 +337,13 @@ By hand, the steps are:
 7. **Check it.** *Site Manager › Permissions › Check a user*: type `ai`. Then log in as `ai`, open its profile, tab
    *Joomla API Token*, and copy the token for the assistant.
 
-With this setup, on a Joomla 6.2 test site, the `ai` account could use Site Manager, and Joomla's own API answered
-"Access Denied" to its token for users, articles, configuration, plugins and menus.
+With this setup, on Joomla 4.4, 5.4 and 6.2 test sites, the `ai` account could use Site Manager, and Joomla's own API
+answered "Access Denied" to its token for users, articles, configuration, plugins and menus.
+
+**Joomla 4 and older Joomla 5 releases** do not check a per-component permission on their web services: there, a token
+of any user who may log in to web services opens Joomla's own API as far as that user's Joomla rights go. Site Manager
+closes this for the account the setup button makes (its token opens nothing but Site Manager), and it checks *Use the
+Site Manager API and MCP server* itself. An account you set up by hand on those versions is not covered: use the button.
 
 If your own Super User account has an active API token that you do not need, turn it off: your profile, tab
 *Joomla API Token*, Active: No. To make a leaked token useless, choose *Reset* on the same tab.

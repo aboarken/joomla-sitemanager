@@ -32,7 +32,7 @@ cat > "$ROOT/dist/update.xml" <<XML
 		</tags>
 		<maintainer>Site Manager contributors</maintainer>
 		<maintainerurl>https://github.com/$REPO</maintainerurl>
-		<targetplatform name="joomla" version="$JOOMLA_MAJOR\.[0-9]+" />
+		<targetplatform name="joomla" version="(4\.4|5\.[0-9]+|6\.[0-9]+)" />
 		<php_minimum>$PHP_MIN</php_minimum>
 	</update>
 </updates>

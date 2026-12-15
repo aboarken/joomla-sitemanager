@@ -196,6 +196,10 @@ class Gateway
             throw new ApiException(403, 'ip_not_allowed', Lang::t('COM_SITEMANAGER_ERR_IP'));
         }
 
+        if (!$ctx->apiAllowed) {
+            throw new ApiException(403, 'api_not_allowed', Lang::t('COM_SITEMANAGER_ERR_API_NOT_ALLOWED'));
+        }
+
         // A user may use the API only when one of their user groups has at least one permission on
         if (!$this->services->permissions()->hasAny($ctx->groups)) {
             throw new ApiException(403, 'group_not_allowed', Lang::t('COM_SITEMANAGER_ERR_GROUP'));

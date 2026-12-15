@@ -56,6 +56,18 @@ abstract class SitemanagerView extends HtmlView
     /** Load the data for the template */
     abstract protected function prepare(): void;
 
+    /**
+     * The page's toolbar. Joomla 5 and 6 keep it on the document; Joomla 4 has one shared toolbar.
+     */
+    protected function pageToolbar(): \Joomla\CMS\Toolbar\Toolbar
+    {
+        $document = method_exists($this, 'getDocument') ? $this->getDocument() : ($this->document ?? null);
+
+        return \is_object($document) && method_exists($document, 'getToolbar')
+            ? $document->getToolbar()
+            : \Joomla\CMS\Toolbar\Toolbar::getInstance('toolbar');
+    }
+
     protected function toolbar(): void
     {
     }
