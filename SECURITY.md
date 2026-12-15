@@ -16,6 +16,9 @@ After installation **nothing is reachable**:
   password of such an account or of its own. Settings that decide who can register and in which group, where Joomla
   updates come from, and the mail and session servers are not changed through the API either. The Dashboard warns when a Super User has an
   active API token.
+  On Joomla 4 and older Joomla 5 releases, which do not check a per-component permission on their web services, Site
+  Manager's system plugin refuses the token of the account the setup button made everywhere but on Site Manager's own
+  API; an account set up by hand on those versions is not covered.
 * Only **Super Users** have permissions: *Site information* and *Health check* on *Read only*; everything else is
   *Off*, and every other user group has no access.
 * Requests need a valid **Joomla API token** (core *API Authentication – Web Services Joomla Token* plugin) of a user in

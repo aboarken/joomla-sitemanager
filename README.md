@@ -28,11 +28,19 @@ without a page builder. Nothing is hard-coded to a site, template or extension.
 
 ## Requirements
 
-* Joomla **4.4**, **5** or **6** (tested on 4.4.14, 5.4.12 and 6.2.2)
+* Joomla **4.4**, **5** or **6** (Joomla 4.0 to 4.3 are not supported)
 * PHP **8.1** or newer, with the `zip`, `fileinfo`, `json` and `mbstring` extensions (all standard)
 * MySQL/MariaDB or PostgreSQL (whatever Joomla runs on)
 * Apache, Nginx or IIS; Linux or Windows hosting
 * **HTTPS** for the API (Site Manager refuses plain HTTP requests)
+
+What each combination was tested with (version 1.1.0):
+
+| | How it was tested |
+|---|---|
+| Joomla 4.4 (4.4.14), 5 (5.4.12), 6 (6.2.2) | A real site of each on PHP 8.3 and MariaDB: every permission's tools through the API, the admin screens, the one-click account setup and Joomla's update check. Joomla 6 also on PostgreSQL. |
+| Joomla 5.0 to 5.3 | Not run; the code paths are the same as on 5.4 and 4.4. |
+| PHP 8.1 and 8.2 | The syntax check and the unit tests run on them for every change (also on 8.3 and 8.4). No Joomla site was run on them: try the first one on a test copy. |
 
 Notes for some servers:
 
@@ -67,7 +75,8 @@ From version 0.3.7 Joomla finds new versions itself: they appear in **System ›
 of any other extension, and are installed from there. Joomla reads
 `https://github.com/aboarken/joomla-sitemanager/releases/latest/download/update.xml`, a file every GitHub release
 publishes with the version, the download address and the SHA-256 and SHA-512 checksums of the package, which Joomla
-checks before installing. A site on an older version needs 0.3.7 (or newer) installed by hand once.
+checks before installing. A site on an older version needs 0.3.7 (or newer) installed by hand once. The update is
+offered to sites on Joomla 4.4, 5 and 6 with PHP 8.1 or newer.
 
 ## Quick start
 
@@ -204,7 +213,8 @@ Always on, cannot be turned off (details in [SECURITY.md](SECURITY.md)):
 * **Authentication**: Joomla API token, permissions per user group, HTTPS only, optional IP allowlist, rate limit
   (default 120 requests a minute per user). Users who are not Super Users also need three Joomla permissions to
   connect: *Web Services Login* (`core.login.api`) in the Global Configuration, *Use the Site Manager API and MCP
-  server* (`core.api`) on the component, and a group the *User - Joomla API Token* plugin allows. The
+  server* (`core.api`) on the component, and a group the *User - Joomla API Token* plugin allows. Site Manager checks
+  the second one itself (`403 api_not_allowed`), so it counts on every Joomla version. The
   setup button on the *Connect* screen sets all three. Joomla's create, edit and delete rights are not needed: a
   permission on *Write* or *Modify* covers them while Site Manager handles the request.
 * **HTTPS behind a proxy or firewall** (Cloudflare, Sucuri, a load balancer): turn on *Behind Load Balancer* in
@@ -591,11 +601,15 @@ build/catalog.php, build/reference.php       regenerate docs/REFERENCE.md from t
 ```
 
 ```bash
-composer install
+composer install            # PHP 8.3 or newer; on PHP 8.1 or 8.2 run "composer update" (older test tools)
 vendor/bin/phpunit          # unit tests (no Joomla installation needed)
 build/build.sh              # dist/pkg_sitemanager.zip
 php build/catalog.php /path/to/joomla > /tmp/catalog.json && php build/reference.php /tmp/catalog.json > docs/REFERENCE.md
 ```
+
+CI runs the syntax check and the unit tests on PHP 8.1, 8.2, 8.3 and 8.4. Code must stay within what PHP 8.1 and
+Joomla 4.4 offer: no typed class constants, readonly classes or functions added in PHP 8.2 and later, and no Joomla
+classes that exist only in Joomla 5 or 6 without a fallback (see how `CacheActions` and the two plugins do it).
 
 **Releasing:** set the new version in `src/pkg_sitemanager.xml`, the three extension manifests,
 `McpServer::SERVER_VERSION` and `media/joomla.asset.json`, add `sql/*/updates/<version>.sql` and a `CHANGELOG.md`
