@@ -494,3 +494,18 @@ html:has(.tis-r-ts){scroll-padding-top:110px}
 @media (max-width:991.98px){.sp-page-builder .ts-ctaf-pic{margin-top:36px}.sp-page-builder .ts-ctaf-pic>.sppb-column-addons{max-width:400px;margin:0 auto}.sp-page-builder .ts-ctaf-img img{aspect-ratio:16/11}}
 .sp-page-builder .ts-ctaf-text>.sppb-column-addons::before{content:none!important;display:none!important}
 .sp-page-builder .ts-ctaf-pic>.sppb-column-addons::after{content:none!important;display:none!important}
+.sp-page-builder .ts-ctaf-img img{object-position:86% 40%!important}
+.sp-page-builder .ts-cv-img img{object-position:14% 40%!important}
+.sp-page-builder .ts-pr-img .sppb-addon-single-image-container img{object-position:62% 30%!important}
+/* Join our community photo: zoomed out to show the whole girl */
+.sp-page-builder .ts-ctaf-pic>.sppb-column-addons{max-width:520px}
+.sp-page-builder .ts-ctaf-img img{aspect-ratio:4/3!important;object-position:80% 35%!important;animation:none!important;transform:none!important}
+@media (max-width:991.98px){.sp-page-builder .ts-ctaf-pic>.sppb-column-addons{max-width:520px}.sp-page-builder .ts-ctaf-img img{aspect-ratio:4/3!important}}
+.sp-page-builder .ts-ctaf-pic>.sppb-column-addons{max-width:600px}
+.sp-page-builder .ts-ctaf-img img{aspect-ratio:1920/900!important;object-position:50% 50%!important}
+@media (max-width:991.98px){.sp-page-builder .ts-ctaf-img img{aspect-ratio:1920/900!important}}
+/* Join our community photo: square frame again, cropped to the girl so she shows in full */
+.sp-page-builder .ts-ctaf-pic>.sppb-column-addons{max-width:400px}
+.sp-page-builder .ts-ctaf-img img{aspect-ratio:1/1!important;object-position:100% 50%!important}
+@media (max-width:991.98px){.sp-page-builder .ts-ctaf-pic>.sppb-column-addons{max-width:420px}.sp-page-builder .ts-ctaf-img img{aspect-ratio:1/1!important}}
+.sp-page-builder .ts-ctaf-img img{object-position:48% 45%!important}

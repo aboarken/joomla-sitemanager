@@ -119,11 +119,23 @@ PICS = {'images/about/about-46.jpg': ('Girls building a robotics project in fron
         'images/home/home-2.jpg': ('Boys reading together at a classroom table', 990, 655),
         'images/home/slide-8.jpg': ('Smiling girls sitting together on the school’s artificial grass pitch', 1920, 900),
         'images/about/about-51.jpg': ('Science teachers in white lab coats standing together in a school laboratory', 1500, 1060),
+        'images/home/slide-9.jpg': ('Girls in Egyptian and traditional costumes posing in front of an aeroplane mural', 1920, 900),
+        'images/home/slide-17.jpg': ('Three smiling pupils dressed as grandparents, with grey wigs and glasses, for a school costume day', 1920, 900),
+        'images/home/slide-3.jpg': ('A smiling young girl in glasses with colourful twisted ribbons in her hair', 1920, 900),
+        'images/home/slide-16.jpg': ('Smiling girls in traditional embroidered dresses colouring crafts at an outdoor table', 1920, 900),
         'images/about/about-58.jpg': ('A smiling young pupil wearing a whale hat at school', 1500, 2000)}
 def pic(key, path, cls, a=True):
     alt, w, h = PICS[path]; return image(key, path, alt, 'tis-img ' + cls, w, h, a=a)
+# page 175: every section gets a readable ID instead of section-id-<number>
+NAMES_A = {'a-banner': 'about-us', 'a-chap': 'page-links', 'a-who': 'who-we-are', 'a-pill': 'what-makes-us-different', 'a-quote': 'our-inspiration',
+           'a-values': 'core-values', 'a-vm': 'vision-and-mission', 'a-bel': 'our-beliefs', 'a-principal': 'principal-message',
+           'a-accred': 'accreditations', 'a-acc-k': 'key-accreditations', 'a-acc-more': 'accreditation-details', 'a-awards': 'awards', 'a-cta': 'join-our-community'}
+def name_sections(names):
+    by_uid = {uid(k): v for k, v in names.items()}
+    for s_ in S:
+        if s_.get('id') in by_uid: s_['settings']['id'] = by_uid[s_['id']]
 def design_a():
-    ids = {k: sid('a-' + k) for k, _ in CHAPTERS}
+    ids = {k: NAMES_A['a-' + k] for k, _ in CHAPTERS}
     S.append(banner('a-', 'ts-a', 'home-4.jpg', f'<p>{WHO_LEAD}</p>'))
     S.append(chapters('a-', 'ts-chap-a', ids))
     S.append(section('a-who', '5,7', [
@@ -144,7 +156,7 @@ def design_a():
                      'tis-r-ts ts-cv ts-cv-top tr-slant', bg='#eef4f0', pad=P(110, 40), label='A · Core values: heading'))
     vm = lambda k, ic, t, body, cls, d: anim(text(k, f'<div class="ts-cv-card {cls}"><span class="ts-cv-ic"><i class="{ic}" aria-hidden="true"></i></span><div><p class="ts-cv-k">{t}</p><p class="ts-cv-t">{body}</p></div></div>', 'ts-cv-w', a=False), d)
     S.append(section('a-vm', '5,7', [
-        col('a-vm-a', W5, [pic('a-vm-i', 'images/about/about-51.jpg', 'ts-cv-img'),
+        col('a-vm-a', W5, [pic('a-vm-i', 'images/home/slide-9.jpg', 'ts-cv-img'),
                            text('a-vm-mo', '<p class="ts-cv-motto"><span>Our Motto</span>“Students &amp; Staff First”</p>', 'ts-cv-motto-w', a=False)], 'col-md-5', 'ts-cv-pic'),
         col('a-vm-b', W7, [vm('a-vm-v', 'fas fa-binoculars', 'Our Vision', VISION, 'ts-cv-vision', 0),
                            vm('a-vm-m', 'fas fa-compass', 'Our Mission', MISSION, 'ts-cv-mission', 120)], 'col-md-7', 'ts-cv-cards')],
@@ -154,7 +166,7 @@ def design_a():
         'col-md-12', 'ts-steps')], 'tis-r-ts ts-cv ts-cv-bel', bg='#eef4f0', pad=P(30, 120), label='A · Beliefs'))
     S.append(section('a-principal', '5,7', [
         col('a-pr-a', W5, [text('a-pr-k', '<p>Message from the Principal</p>', 'tis-k'),
-                           heading('a-pr-h', 'Welcome to our vibrant learning community'), photo('a-pr-i', 'slide-26.jpg', 'ts-pr-img')], 'col-md-5', 'ts-pr-a'),
+                           heading('a-pr-h', 'Welcome to our vibrant learning community'), pic('a-pr-i', 'images/home/slide-16.jpg', 'ts-pr-img')], 'col-md-5', 'ts-pr-a'),
         col('a-pr-b', W7, [text('a-pr-t', letter_html(), 'ts-letter-w')], 'col-md-7', 'ts-pr-b')],
         'tis-r-ts ts-principal tr-slant', bg='#f4f6f9', pad=P(120, 120), label='A · Message from the Principal'))
     S.append(section('a-accred', '12', [head('a-ac', 'Accreditations', 'Recognised by leading international bodies', ACC_INTRO)], 'tis-r-ts ts-acc-h', pad=P(110, 30), label='A · Accreditations: heading'))
@@ -173,7 +185,7 @@ def design_a():
         col('a-ct-a', W7, [text('a-ct-k', '<p>Join Our Community</p>', 'tis-k'),
                            heading('a-ct-h', 'Discover how Thamer International Schools can support your child’s journey', 'h2', 'tis-h ts-ctaf-h'),
                            buttons('a-ct-b', BTN_JOIN)], 'col-md-7', 'ts-ctaf-text'),
-        col('a-ct-b2', W5, [pic('a-ct-i', 'images/about/about-58.jpg', 'ts-ctaf-img')], 'col-md-5', 'ts-ctaf-pic')],
+        col('a-ct-b2', W5, [pic('a-ct-i', 'images/home/slide-3.jpg', 'ts-ctaf-img')], 'col-md-5', 'ts-ctaf-pic')],
         'tis-r-ts ts-cta-full tis-dark', bg='#17426f', pad=P(110, 70), label='A · Join our community (full width)', center=True))
     for k in ids:  # make the chapter links land on the right sections
         pass
@@ -281,6 +293,7 @@ def design_c():
     S.append(cta('c-', 'ts-cta-c'))
 
 {'a': design_a, 'b': design_b, 'c': design_c}[DESIGN]()
+if DESIGN == 'a': name_sections(NAMES_A)
 def _years(o):  # years are shown without a thousands separator
     if isinstance(o, dict):
         if o.get('name') == 'animated_number' and str(o['settings'].get('number')) == '2000': o['settings']['use_number_format'] = 0
