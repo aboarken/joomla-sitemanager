@@ -114,6 +114,14 @@ def cta(p, cls=''):
         'tis-r-ts ts-cta ' + cls, pad=P(40, 110), label='Join our community')
 
 # ---------------------------------------------------------------- A · OUR STORY: one long, calm scroll, closest to the homepage
+# photos for page 175 only, none of them used on the homepage
+PICS = {'images/about/about-46.jpg': ('Girls building a robotics project in front of a wall that reads “Robotics, Innovate”', 1500, 1000),
+        'images/home/home-2.jpg': ('Boys reading together at a classroom table', 990, 655),
+        'images/home/slide-8.jpg': ('Smiling girls sitting together on the school’s artificial grass pitch', 1920, 900),
+        'images/about/about-51.jpg': ('Science teachers in white lab coats standing together in a school laboratory', 1500, 1060),
+        'images/about/about-58.jpg': ('A smiling young pupil wearing a whale hat at school', 1500, 2000)}
+def pic(key, path, cls, a=True):
+    alt, w, h = PICS[path]; return image(key, path, alt, 'tis-img ' + cls, w, h, a=a)
 def design_a():
     ids = {k: sid('a-' + k) for k, _ in CHAPTERS}
     S.append(banner('a-', 'ts-a', 'home-4.jpg', f'<p>{WHO_LEAD}</p>'))
@@ -121,7 +129,7 @@ def design_a():
     S.append(section('a-who', '5,7', [
         col('a-wh-a', W5, [text('a-wh-k', '<p>Who We Are</p>', 'tis-k'), heading('a-wh-h', 'A community of leaders and learners'),
                            text('a-wh-t', f'<p class="tis-lead">{WHO_LEAD}</p><p>{WHO_2}</p>')], 'col-md-5'),
-        col('a-wh-b', W7, [photo('a-wh-p1', 'about-42.jpg', 'ts-p1'), photo('a-wh-p2', 'slide-21.jpg', 'ts-p2'),
+        col('a-wh-b', W7, [pic('a-wh-p1', 'images/about/about-46.jpg', 'ts-p1'), pic('a-wh-p2', 'images/home/home-2.jpg', 'ts-p2'),
                            counter('a-wh-n', 2000, '', 'Established', cls='tis-num ts-since')], 'col-md-7', 'ts-collage')],
         'tis-r-ts ts-who', pad=P(110, 60), label='A · Who we are', center=True))
     S[-1]['settings']['id'] = ''
@@ -129,14 +137,14 @@ def design_a():
                                            for i, (ic, t, b) in enumerate(PILLARS)], 'tis-r-ts ts-pillars', pad=P(10, 110), label='A · Four pillars'))
     S.append(section('a-quote', '6,6', [
         col('a-qu-a', W6, [text('a-qu-t', QUOTE, 'ts-quote-w ts-quote-l')], 'col-md-6', 'ts-bn-text'),
-        col('a-qu-b', W6, [photo('a-qu-i', 'slide-22.jpg', 'ts-bn-photo')], 'col-md-6', 'ts-bn-pic')],
+        col('a-qu-b', W6, [pic('a-qu-i', 'images/home/slide-8.jpg', 'ts-bn-photo')], 'col-md-6', 'ts-bn-pic')],
         'tis-r-ts ts-banner-split ts-quote-split tis-dark', bg='#17426f', pad=P(150, 140), label='A · Quote (same design as the banner of sample B)', center=True))
     # Core Values: one tinted block — heading, a photo with the motto badge beside the vision and mission, then the beliefs as numbered steps
     S.append(section('a-values', '12', [head('a-va', 'Core Values', 'What we stand for', 'Our vision, mission, motto and beliefs guide every decision we make for our students.')],
                      'tis-r-ts ts-cv ts-cv-top tr-slant', bg='#eef4f0', pad=P(110, 40), label='A · Core values: heading'))
     vm = lambda k, ic, t, body, cls, d: anim(text(k, f'<div class="ts-cv-card {cls}"><span class="ts-cv-ic"><i class="{ic}" aria-hidden="true"></i></span><div><p class="ts-cv-k">{t}</p><p class="ts-cv-t">{body}</p></div></div>', 'ts-cv-w', a=False), d)
     S.append(section('a-vm', '5,7', [
-        col('a-vm-a', W5, [photo('a-vm-i', 'slide-5.jpg', 'ts-cv-img'),
+        col('a-vm-a', W5, [pic('a-vm-i', 'images/about/about-51.jpg', 'ts-cv-img'),
                            text('a-vm-mo', '<p class="ts-cv-motto"><span>Our Motto</span>“Students &amp; Staff First”</p>', 'ts-cv-motto-w', a=False)], 'col-md-5', 'ts-cv-pic'),
         col('a-vm-b', W7, [vm('a-vm-v', 'fas fa-binoculars', 'Our Vision', VISION, 'ts-cv-vision', 0),
                            vm('a-vm-m', 'fas fa-compass', 'Our Mission', MISSION, 'ts-cv-mission', 120)], 'col-md-7', 'ts-cv-cards')],
@@ -165,7 +173,7 @@ def design_a():
         col('a-ct-a', W7, [text('a-ct-k', '<p>Join Our Community</p>', 'tis-k'),
                            heading('a-ct-h', 'Discover how Thamer International Schools can support your child’s journey', 'h2', 'tis-h ts-ctaf-h'),
                            buttons('a-ct-b', BTN_JOIN)], 'col-md-7', 'ts-ctaf-text'),
-        col('a-ct-b2', W5, [photo('a-ct-i', 'about-61.jpg', 'ts-ctaf-img')], 'col-md-5', 'ts-ctaf-pic')],
+        col('a-ct-b2', W5, [pic('a-ct-i', 'images/about/about-58.jpg', 'ts-ctaf-img')], 'col-md-5', 'ts-ctaf-pic')],
         'tis-r-ts ts-cta-full tis-dark', bg='#17426f', pad=P(110, 70), label='A · Join our community (full width)', center=True))
     for k in ids:  # make the chapter links land on the right sections
         pass

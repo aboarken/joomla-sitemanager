@@ -142,7 +142,8 @@ def design_b():
         panes.append({"title": t, "subtitle": sub, "image_or_icon": "icon", "icon": ic, "item_visibility": True,
                       "content": f'<div class="tr-place"><div class="tr-place-i">{rimg(img, alt, w_, h_, i > 0)}</div><div class="tr-place-b"><p class="tr-tag">{sub}</p><h3>{t}</h3><p>{body}</p>'
                                  f'<ul class="tr-facts">{lis}</ul>{more(u, "Visit the " + t.lower() + " page")}</div></div>'})
-    ex = native('tab', 'b-ex-tabs', 'tr-tabs tr-explorer', style='pills', nav_position=R('nav-top'), sp_tab_item=panes)
+    for n, pn in enumerate(panes): pn['content'] = inner(f'b-ex-tabs-i{n}', pn['content'])
+    ex = native('tab', 'b-ex-tabs', 'tr-tabs tr-explorer', style='pills', nav_position='nav-top', sp_tab_item=panes)
     S.append(section('b-campus', '12', [head('b-ex', 'Explore the Campus', 'Choose a place and step inside',
         'Modern facilities support learning, sport and wellbeing across the school. Pick one to see it.'), col('b-ex-c', W12, [ex], 'col-md-12', 'tr-tabs-c')],
         'tis-r-x-campus tr-slant', bg='#eef4f0', pad=P(70, 150), label='B · Campus explorer (Tab addon)'))
