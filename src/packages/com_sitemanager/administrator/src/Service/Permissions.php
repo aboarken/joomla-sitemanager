@@ -15,7 +15,7 @@ namespace Aboarken\Component\Sitemanager\Administrator\Service;
 /**
  * Permissions per Joomla user group.
  *
- * Every user group has its own position (Off / Read only / Read and write) for every permission. Some permissions can
+ * Every user group has its own position (Off / Read / Write / Modify) for every permission. Some permissions can
  * also be limited to chosen items (folders, templates, extensions, database tables): a group then reaches only those.
  * A user who is in several groups gets, for every permission and item, the highest position any of their groups gives.
  *
@@ -25,6 +25,14 @@ namespace Aboarken\Component\Sitemanager\Administrator\Service;
 class Permissions
 {
     public const STATE_KEY = 'permissions';
+
+    /**
+     * Before 0.9.0 the highest position (2, "Read and write") also allowed deleting. Since 0.9.0 that is Modify (3)
+     * and 2 means Write. The positions stored before are raised once; this key records that it was done.
+     */
+    public const STATE_LEVELS = 'permission_levels';
+
+    public const LEVELS_VERSION = '0.9.0';
 
     /**
      * Every permission can be limited to chosen items; this is the kind of item. A permission whose kind is
@@ -92,18 +100,27 @@ class Permissions
             return $this->cache;
         }
 
-        $raw = $this->state->get(self::STATE_KEY);
+        $raw     = $this->state->get(self::STATE_KEY);
+        $upgrade = $this->state->get(self::STATE_LEVELS) !== self::LEVELS_VERSION;
 
         if ($raw === null) {
-            $out = $this->convertLegacy();
+            $out = $upgrade ? self::raiseReadWrite($this->convertLegacy()) : $this->convertLegacy();
             $this->state->set(self::STATE_KEY, (string) json_encode($out));
+            $this->state->set(self::STATE_LEVELS, self::LEVELS_VERSION);
 
             return $this->cache = $out;
         }
 
         $stored = json_decode($raw, true);
+        $out    = self::normalise(\is_array($stored) ? $stored : []);
 
-        return $this->cache = self::normalise(\is_array($stored) ? $stored : []);
+        if ($upgrade) {
+            $out = self::raiseReadWrite($out);
+            $this->state->set(self::STATE_KEY, (string) json_encode($out));
+            $this->state->set(self::STATE_LEVELS, self::LEVELS_VERSION);
+        }
+
+        return $this->cache = $out;
     }
 
     /**
@@ -303,7 +320,7 @@ class Permissions
      */
     /**
      * What a user with these groups can reach: for every permission that is not Off, the highest position, the
-     * groups that give it, and the items reached with Read only and with Read and write (null: every item).
+     * groups that give it, and the items reached with Read, Write and Modify (null: every item).
      *
      * @param  list<int>  $groups  The user's groups as the API sees them (inherited groups included)
      *
@@ -335,6 +352,7 @@ class Permissions
                 'groups'   => $from,
                 'read'   => $this->items($groups, $permission, Features::READ),
                 'write'  => $mode >= Features::WRITE ? $this->items($groups, $permission, Features::WRITE) : [],
+                'modify' => $mode >= Features::MODIFY ? $this->items($groups, $permission, Features::MODIFY) : [],
             ];
         }
 
@@ -427,6 +445,26 @@ class Permissions
         ksort($out);
 
         return $out;
+    }
+
+    /**
+     * "Read and write" as stored before 0.9.0 becomes Modify, so nobody loses a right they had.
+     *
+     * @param  array<int, array<string, array{mode: int, scope: ?list<string>, approval: string}>>  $all
+     *
+     * @return array<int, array<string, array{mode: int, scope: ?list<string>, approval: string}>>
+     */
+    private static function raiseReadWrite(array $all): array
+    {
+        foreach ($all as $g => $perms) {
+            foreach ($perms as $key => $p) {
+                if ($p['mode'] === Features::WRITE) {
+                    $all[$g][$key]['mode'] = Features::clampMode($key, Features::MODIFY);
+                }
+            }
+        }
+
+        return $all;
     }
 
     /**

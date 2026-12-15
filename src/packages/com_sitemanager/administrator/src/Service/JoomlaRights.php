@@ -17,7 +17,7 @@ namespace Aboarken\Component\Sitemanager\Administrator\Service;
  *
  * Joomla checks create, edit, publish and delete on every change it saves. Without this, a permission set to Read and
  * write in Site Manager would still be refused unless someone also allowed the same thing in Joomla's permission
- * screens. While Site Manager handles a request, a group with Read and write on a Site Manager permission is treated
+ * screens. While Site Manager handles a request, a group with Write or Modify (delete: Modify only) on a Site Manager permission is treated
  * as having these Joomla rights on the components of that permission. Nothing is stored in Joomla's permissions:
  * people in the same group get no extra rights on the site, and the assistant gets them only through Site Manager,
  * where the master switch, the "Limited to" lists, confirmations, backups and the log apply.
@@ -72,6 +72,9 @@ final class JoomlaRights
     {
         $permission = self::permissionFor($action, $asset);
 
-        return $permission !== null && $groups && $permissions->mode($groups, $permission) >= Features::WRITE;
+        // Joomla's own delete right only with Modify; creating and changing with Write
+        $needed = $action === 'core.delete' ? Features::MODIFY : Features::WRITE;
+
+        return $permission !== null && $groups && $permissions->mode($groups, $permission) >= $needed;
     }
 }

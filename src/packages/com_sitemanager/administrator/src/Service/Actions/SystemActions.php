@@ -43,7 +43,7 @@ final class SystemActions extends AbstractActions
             $this->action('backups_list', 'system', false, 'GET', 'backups', 'List the automatic backups made before changes (metadata only).', [
                 'type' => S::enum('Only this backup type.', ['file', 'folder', 'rows', 'action', 'full']),
             ] + S::paging(), [], [$this, 'backupsList']),
-            $this->action('log_restore', 'system', true, 'POST', 'log/:id/restore', 'Undo a logged change: restores every backup made by that request. Needs Read and write on the feature that made the change.', [
+            $this->action('log_restore', 'system', true, 'POST', 'log/:id/restore', 'Undo a logged change: restores every backup made by that request. Needs Write on the permission that made the change.', [
                 'id' => S::int('ID of the activity log entry to undo.'),
             ], ['id'], [$this, 'restore'], [
                 'pathVars' => ['id' => '(\d+)'],
@@ -111,6 +111,8 @@ final class SystemActions extends AbstractActions
                 $features[$feature]['limited_to'] = [
                     'read'  => $perms->items($ctx->groups, $feature, Features::READ),
                     'write' => $mode >= Features::WRITE ? $perms->items($ctx->groups, $feature, Features::WRITE) : [],
+                    // Deleting and trashing (Modify)
+                    'modify' => $mode >= Features::MODIFY ? $perms->items($ctx->groups, $feature, Features::MODIFY) : [],
                 ];
             }
         }
@@ -236,7 +238,7 @@ final class SystemActions extends AbstractActions
             throw new ApiException(409, 'not_restorable', Lang::t('COM_SITEMANAGER_ERR_NOT_RESTORABLE'));
         }
 
-        // Every feature whose change is undone must be on Read and write for this user, today
+        // Every permission whose change is undone must be on Write (or Modify) for this user, today
         foreach ($this->restoreFeatures($entry) as $f) {
             if (!Features::exists($f)) {
                 throw new ApiException(409, 'not_restorable', Lang::t('COM_SITEMANAGER_ERR_NOT_RESTORABLE'));

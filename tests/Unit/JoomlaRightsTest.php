@@ -40,13 +40,17 @@ final class JoomlaRightsTest extends TestCase
         self::assertNull(JoomlaRights::permissionFor('core.edit', ''));
     }
 
-    public function testOnlyReadAndWriteGivesTheRights(): void
+    public function testOnlyWriteAndModifyGiveTheRights(): void
     {
         $s = TestServices::make();
-        $s->permissions()->saveGroup(10, ['content' => ['mode' => Features::WRITE], 'menus' => ['mode' => Features::READ]]);
+        $s->permissions()->saveGroup(10, ['content' => ['mode' => Features::MODIFY], 'menus' => ['mode' => Features::READ], 'redirects' => ['mode' => Features::WRITE]]);
 
         self::assertTrue(JoomlaRights::allows($s->permissions(), [10], 'core.edit', 'com_content.article.1'));
         self::assertTrue(JoomlaRights::allows($s->permissions(), [10], 'core.delete', 'com_content.article.1'));
+        // Write: creating and changing, but Joomla's delete right only comes with Modify
+        self::assertTrue(JoomlaRights::allows($s->permissions(), [10], 'core.create', 'com_redirect'));
+        self::assertTrue(JoomlaRights::allows($s->permissions(), [10], 'core.edit.state', 'com_redirect.link.1'));
+        self::assertFalse(JoomlaRights::allows($s->permissions(), [10], 'core.delete', 'com_redirect.link.1'));
         // Read only: Site Manager refuses the change anyway, and Joomla's answer stands
         self::assertFalse(JoomlaRights::allows($s->permissions(), [10], 'core.edit', 'com_menus.menu.2'));
         // Off, and no groups

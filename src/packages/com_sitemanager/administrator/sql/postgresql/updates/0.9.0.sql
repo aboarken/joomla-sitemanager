@@ -1,0 +1,1 @@
+-- 0.9.0: no database changes (saved Read and write becomes Modify when Site Manager first reads its permissions)

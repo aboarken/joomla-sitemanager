@@ -85,6 +85,7 @@ abstract class AbstractActions implements ActionProviderInterface
             idempotent: $opts['idempotent'] ?? ($method === 'PUT' || $method === 'DELETE'),
             item: $opts['item'] ?? null,
             confirmLocked: $opts['confirmLocked'] ?? false,
+            deletes: $opts['deletes'] ?? false,
         );
     }
 

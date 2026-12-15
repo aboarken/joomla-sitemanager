@@ -113,6 +113,9 @@ $current  = array_values(array_filter($this->groups, fn ($g) => $g['id'] === $th
 									<div class="sm-wrap"><?php echo Text::_('COM_SITEMANAGER_CHECK_USER_READ'); ?>: <?php echo $show($a['read']); ?></div>
 									<?php if ($a['mode'] >= Features::WRITE) : ?>
 										<div class="sm-wrap"><?php echo Text::_('COM_SITEMANAGER_CHECK_USER_WRITE'); ?>: <?php echo $show($a['write']); ?></div>
+										<?php if ($a['mode'] >= Features::MODIFY) : ?>
+											<div class="sm-wrap"><?php echo Text::_('COM_SITEMANAGER_CHECK_USER_MODIFY'); ?>: <?php echo $show($a['modify'] ?? []); ?></div>
+										<?php endif; ?>
 										<div><?php echo Text::_('COM_SITEMANAGER_APPROVAL'); ?>: <?php echo Text::_(Features::approvalLocked($key) ? 'COM_SITEMANAGER_APPROVAL_LOCKED' : 'COM_SITEMANAGER_APPROVAL_' . strtoupper($a['approval'] ?? 'default')); ?></div>
 									<?php endif; ?>
 								</li>
@@ -188,14 +191,14 @@ $current  = array_values(array_filter($this->groups, fn ($g) => $g['id'] === $th
 							<div class="sm-perm-mode">
 								<fieldset class="btn-group btn-group-sm sm-mode text-nowrap" role="radiogroup">
 									<legend class="visually-hidden"><?php echo Text::_('COM_SITEMANAGER_POSITION'); ?>: <?php echo Text::_('COM_SITEMANAGER_FEATURE_' . strtoupper($key)); ?></legend>
-									<?php foreach ([Features::OFF, Features::READ, Features::WRITE] as $mode) : ?>
+									<?php foreach ([Features::OFF, Features::READ, Features::WRITE, Features::MODIFY] as $mode) : ?>
 										<?php if ($mode > $max) {
 											continue;
 										} ?>
 										<?php $id = 'sm-' . $key . '-' . $mode; ?>
 										<input type="radio" class="btn-check" name="<?php echo $name; ?>[mode]" id="<?php echo $id; ?>" value="<?php echo $mode; ?>"
 											<?php echo $f['mode'] === $mode ? 'checked' : ''; ?><?php echo $disabled; ?>>
-										<label class="btn text-nowrap btn-outline-<?php echo $mode === Features::OFF ? 'secondary' : ($mode === Features::READ ? 'info' : ($critical ? 'danger' : 'warning')); ?>" for="<?php echo $id; ?>">
+										<label class="btn text-nowrap btn-outline-<?php echo $mode === Features::OFF ? 'secondary' : ($mode === Features::READ ? 'info' : ($critical || $mode === Features::MODIFY ? 'danger' : 'warning')); ?>" for="<?php echo $id; ?>"<?php echo $mode > Features::OFF ? ' title="' . $this->escape(Text::_('COM_SITEMANAGER_MODE_' . strtoupper(Features::modeName($mode)) . '_DESC')) . '"' : ''; ?>>
 											<?php echo Text::_('COM_SITEMANAGER_MODE_' . strtoupper(Features::modeName($mode))); ?>
 										</label>
 									<?php endforeach; ?>

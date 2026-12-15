@@ -4,7 +4,7 @@ Site Manager lets an AI assistant (Claude, or any MCP or REST client) manage a J
 **REST API** and a remote **MCP server**.
 
 **Full control is possible, but every permission is set per Joomla user group.** For each user group the site
-administrator sets each permission to *Off*, *Read only* or *Read and write*, and can limit files, templates,
+administrator sets each permission to *Off*, *Read*, *Write* or *Modify*, and can limit files, templates,
 extensions and database tables to the ones they choose. Risky permissions are off after installation, and the whole API
 is off until the administrator turns on the master switch.
 
@@ -84,7 +84,23 @@ checks before installing. A site on an older version needs 0.3.7 (or newer) inst
 ## Permissions per user group
 
 The *Permissions* screen lists **every Joomla user group**. Choose a group, then set each permission to
-**Off / Read only / Read and write**. Each permission has a **risk label** and a short description.
+**Off / Read / Write / Modify**. Each permission has a **risk label** and a short description.
+
+| Position | What it allows |
+|---|---|
+| *Off* | Nothing: its tools are not listed and its endpoints answer `403 feature_off`. |
+| *Read* | Listing and reading only. |
+| *Write* | Read, plus **add and change**: create, edit, publish and unpublish, archive, enable and disable, install and update, overwrite a file, clear the cache, Undo. Nothing can be deleted or trashed. |
+| *Modify* | Write, plus **delete**: every delete tool, moving something to the trash (by a state change or an update that sets the state to trashed), and SQL `DELETE` in the database tool. |
+
+*Modify* is offered only where something can be deleted or trashed: Cache, Extension settings, Scheduled tasks, Global Configuration,
+Maintenance mode, Extension updates, Joomla update and Console stop at *Write*.
+
+While a call that deletes runs, every check it makes needs Modify too: a limited category or folder, PHP files, and
+the other permissions it touches. A *Write* user is refused with `403 feature_no_delete` (or `item_no_delete` for a
+limited item), also on a dry run. Delete tools are listed only with *Modify*. Before 0.9.0 the highest position was
+*Read and write*, which also deleted: installing 0.9.0 turns every saved *Read and write* into *Modify* once, so no one
+loses a right.
 
 * A user gets, for each permission, the **highest position of all their groups**.
 * A group with every permission *Off* has **no access** to the API; a user none of whose groups has a permission gets
@@ -123,15 +139,15 @@ The *Permissions* screen lists **every Joomla user group**. Choose a group, then
   the permission without a limit.
 
   An item outside the list answers `403 outside_permission`; an item that is *Read only* for every group of the user
-  answers `403 item_read_only` to a write.
+  answers `403 item_read_only` to a write, and an item that is on *Write* only answers `403 item_no_delete` to a delete.
 
 After installation only **Super Users** have permissions (the two below on *Read only*). Sites updated from 0.1.x keep
 their switches: each group that was allowed both by *Allowed user groups* and by a feature gets that feature's position.
 
 | # | Permission | Risk | Super Users after install |
 |---|---|---|---|
-| 1 | Site information | Low | Read only |
-| 2 | Health check | Low | Read only |
+| 1 | Site information | Low | Read |
+| 2 | Health check | Low | Read |
 | 3 | Cache | Low | Off |
 | 4 | Media and files | Medium | Off |
 | 5 | Templates | Medium | Off |
@@ -190,7 +206,7 @@ Always on, cannot be turned off (details in [SECURITY.md](SECURITY.md)):
 
 ### Two-step confirmation
 
-**Which changes need it is chosen per user group and permission** on the Permissions screen. Under *Read and write*,
+**Which changes need it is chosen per user group and permission** on the Permissions screen. Under *Write* and *Modify*,
 the *Approval* choice offers:
 
 | Choice | What needs approval |
@@ -262,8 +278,8 @@ site, and sends no email. When something is missing on an account set up earlier
 setup* and keeps the token that works.
 
 **Joomla's permission screens are never needed.** Joomla checks create, edit, publish and delete on every change.
-While Site Manager handles a request of the assistant, a group with **Read and write** on a Site Manager permission
-has these Joomla rights on the components of that permission: Content (articles, categories, contacts, tags, custom
+While Site Manager handles a request of the assistant, a group with **Write** or **Modify** on a Site Manager permission
+has these Joomla rights on the components of that permission (Joomla's delete right with *Modify* only): Content (articles, categories, contacts, tags, custom
 fields, workflows), Menus, Modules, Users, Templates, Redirects, Language overrides and Scheduled tasks. Nothing is
 stored in Joomla's permissions, so people in the same group get no extra rights on the site. Super User rights, the
 administrator login, Joomla's own API and component options are never given this way. If a user called `ai` already exists

@@ -343,9 +343,10 @@ final class AdminSupport
     public static function modeClass(int $mode): string
     {
         return match ($mode) {
-            Features::WRITE => 'warning',
-            Features::READ  => 'info',
-            default         => 'secondary',
+            Features::MODIFY => 'danger',
+            Features::WRITE  => 'warning',
+            Features::READ   => 'info',
+            default          => 'secondary',
         };
     }
 

@@ -3,6 +3,32 @@
 All notable changes to Site Manager are listed here. The format follows [Keep a Changelog](https://keepachangelog.com/)
 and the project uses [Semantic Versioning](https://semver.org/).
 
+## [0.9.0] - 2026-12-15
+
+### Changed
+- **Four positions per permission: Off, Read, Write and Modify.**
+  - *Read* (was *Read only*): list and read.
+  - *Write*: Read, plus add and change. It covers creating, editing, publishing and unpublishing, archiving,
+    enabling and disabling, installing and updating, overwriting a file, clearing the cache and Undo. Nothing can be
+    deleted or trashed.
+  - *Modify*: Write, plus delete. It covers every delete tool, moving something to the trash (a state change, or an
+    update that sets the state to trashed), and SQL `DELETE` in the database tool.
+- **Deleting needs Modify on everything it touches.** While a call that deletes runs, the checks it makes on a
+  limited category, folder, template, table or other permission ask for Modify too. A user on *Write* is refused with
+  `403 feature_no_delete`, or `item_no_delete` for a limited item, also on a dry run. Delete tools are listed in MCP only
+  with *Modify*.
+- **Modify only where something can be deleted.** Cache, Extension settings, Scheduled tasks, Global Configuration, Maintenance mode,
+  Extension updates, Joomla update and Console have no delete or trash tool, so *Write* stays their highest position.
+- **Joomla's own delete right** is given during a request only with *Modify*; create and edit come with *Write*.
+- **The assistant sees where it may delete:** *describe_site* lists the items reachable with Modify (`limited_to.modify`).
+- **Permissions screen:** four choices per permission, *Modify* shown in red. The user check adds "Can delete and
+  trash". Raising Write to Modify on a permission that needs a password asks for the password.
+
+### Upgrade
+- **Nobody loses a right.** Every permission saved as *Read and write* (which also deleted) becomes *Modify* once, the
+  first time 0.9.0 reads the permissions. A *Write* chosen afterwards stays *Write*. The old name `read_write` is still
+  read as Modify.
+
 ## [0.8.1] - 2026-12-14
 
 ### Security

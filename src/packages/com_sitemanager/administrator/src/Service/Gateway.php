@@ -19,7 +19,7 @@ use Aboarken\Component\Sitemanager\Administrator\Service\Security\SecretMask;
  * The gateway: every REST request and every MCP tool call goes through run(), so every check runs in one place.
  *
  * Order of checks: emergency stop, master switch and time limit, HTTPS, IP allowlist, user groups, rate limit,
- * the action, the permission of the user's groups (Off / Read only / Read and write, and the items it is limited to),
+ * the action, the permission of the user's groups (Off / Read / Write / Modify, and the items it is limited to),
  * parameters, two-step confirmation.
  * Every request is logged, refused ones too.
  */
@@ -42,7 +42,16 @@ class Gateway
             return true;
         }
 
-        return $this->services->permissions()->mode($ctx->groups, $feature) >= $mode;
+        return $this->services->permissions()->mode($ctx->groups, $feature) >= self::need($ctx, $mode);
+    }
+
+    /**
+     * While an action that deletes runs, every Write check it makes (its own permission, a limited item, PHP files,
+     * a category…) asks for Modify: deleting needs Modify on everything it touches.
+     */
+    private static function need(Context $ctx, int $mode): int
+    {
+        return $mode === Features::WRITE && $ctx->level === Features::MODIFY ? Features::MODIFY : $mode;
     }
 
     /**
@@ -50,7 +59,7 @@ class Gateway
      */
     public function allowsItem(Context $ctx, string $feature, int $mode, string $item): bool
     {
-        return $this->services->permissions()->modeFor($ctx->groups, $feature, $item) >= $mode;
+        return $this->services->permissions()->modeFor($ctx->groups, $feature, $item) >= self::need($ctx, $mode);
     }
 
     /**
@@ -62,7 +71,7 @@ class Gateway
             return;
         }
 
-        $this->refusePermission($ctx, $feature);
+        $this->refusePermission($ctx, $feature, self::need($ctx, $mode));
     }
 
     /**
@@ -77,18 +86,31 @@ class Gateway
         }
 
         $this->requireFeature($ctx, $feature, $mode);
+        $mode = self::need($ctx, $mode);
+
+        // The permission is on, but this item only allows changing, not deleting
+        if ($mode === Features::MODIFY && $this->services->permissions()->modeFor($ctx->groups, $feature, $item) === Features::WRITE) {
+            throw new ApiException(403, 'item_no_delete', Lang::t('COM_SITEMANAGER_ERR_ITEM_NO_DELETE', $label !== '' ? $label : $item), ['permission' => $feature, 'item' => $item]);
+        }
 
         // The permission is on, but not for this item (or only Read only for it)
-        if ($mode === Features::WRITE && $this->allowsItem($ctx, $feature, Features::READ, $item)) {
+        if ($mode >= Features::WRITE && $this->allowsItem($ctx, $feature, Features::READ, $item)) {
             throw new ApiException(403, 'item_read_only', Lang::t('COM_SITEMANAGER_ERR_ITEM_READ_ONLY', $label !== '' ? $label : $item), ['permission' => $feature, 'item' => $item]);
         }
 
         throw new ApiException(403, 'outside_permission', Lang::t('COM_SITEMANAGER_ERR_ITEM_NOT_ALLOWED', $label !== '' ? $label : $item, Lang::t('COM_SITEMANAGER_FEATURE_' . strtoupper($feature))), ['permission' => $feature, 'item' => $item]);
     }
 
-    private function refusePermission(Context $ctx, string $feature): never
+    private function refusePermission(Context $ctx, string $feature, int $needed = Features::WRITE): never
     {
-        if (Features::exists($feature) && $this->services->permissions()->mode($ctx->groups, $feature) === Features::READ) {
+        $has = Features::exists($feature) ? $this->services->permissions()->mode($ctx->groups, $feature) : Features::OFF;
+
+        // Write is on, but deleting (or trashing) needs Modify
+        if ($needed === Features::MODIFY && $has === Features::WRITE) {
+            throw new ApiException(403, 'feature_no_delete', Lang::t('COM_SITEMANAGER_ERR_FEATURE_NO_DELETE'), ['permission' => $feature, 'feature' => $feature]);
+        }
+
+        if ($has === Features::READ) {
             throw new ApiException(403, 'feature_read_only', Lang::t('COM_SITEMANAGER_ERR_FEATURE_READ_ONLY'), ['permission' => $feature, 'feature' => $feature]);
         }
 
@@ -100,15 +122,30 @@ class Gateway
      */
     public function isListed(ActionDefinition $def, Context $ctx): bool
     {
-        if (!$this->allows($ctx, $def->feature, $def->write ? Features::WRITE : Features::READ)) {
+        // Listing is not part of a running action: a delete that ran before in the same batch must not raise the checks
+        $running    = $ctx->level;
+        $ctx->level = Features::READ;
+
+        try {
+            return $this->listed($def, $ctx);
+        } finally {
+            $ctx->level = $running;
+        }
+    }
+
+    private function listed(ActionDefinition $def, Context $ctx): bool
+    {
+        $level = $def->baseLevel();
+
+        if (!$this->allows($ctx, $def->feature, $level)) {
             return false;
         }
 
-        if (Permissions::kind($def->feature) === 'actions' && !$this->allowsItem($ctx, $def->feature, $def->write ? Features::WRITE : Features::READ, $def->name)) {
+        if (Permissions::kind($def->feature) === 'actions' && !$this->allowsItem($ctx, $def->feature, $level, $def->name)) {
             return false;
         }
 
-        if ($def->item !== null && !$this->allowsItem($ctx, $def->feature, $def->write ? Features::WRITE : Features::READ, $def->item)) {
+        if ($def->item !== null && !$this->allowsItem($ctx, $def->feature, $level, $def->item)) {
             return false;
         }
 
@@ -191,6 +228,7 @@ class Gateway
         $ctx->target    = '';
         $ctx->action    = '';
         $ctx->feature   = '';
+        $ctx->level     = Features::READ;
         $ctx->dryRun    = false;
         $ctx->confirm   = null;
 
@@ -208,8 +246,15 @@ class Gateway
             $ctx->action  = $def->name;
             $ctx->feature = $def->feature;
 
-            $this->checkFeature($def, $ctx);
-            $params = $this->validate($def, $params);
+            // The lowest position first (so a refusal comes before any check of the parameters), then the one this call needs
+            $this->checkFeature($def, $ctx, $def->baseLevel());
+            $params     = $this->validate($def, $params);
+            $ctx->level = $def->level($params);
+
+            if ($ctx->level > $def->baseLevel()) {
+                $this->checkFeature($def, $ctx, $ctx->level);
+            }
+
             $ctx->target = $this->target($def, $params);
 
             if ($def->write) {
@@ -330,24 +375,24 @@ class Gateway
         return new Response($e->status, $body, $headers);
     }
 
-    private function checkFeature(ActionDefinition $def, Context $ctx): void
+    private function checkFeature(ActionDefinition $def, Context $ctx, int $level): void
     {
         if ($def->feature === 'system') {
             return;
         }
 
-        if (!$this->allows($ctx, $def->feature, $def->write ? Features::WRITE : Features::READ)) {
-            $this->refusePermission($ctx, $def->feature);
+        if (!$this->allows($ctx, $def->feature, $level)) {
+            $this->refusePermission($ctx, $def->feature, $level);
         }
 
         // Permissions limited to chosen tools
         if (Permissions::kind($def->feature) === 'actions') {
-            $this->requireItem($ctx, $def->feature, $def->write ? Features::WRITE : Features::READ, $def->name);
+            $this->requireItem($ctx, $def->feature, $level, $def->name);
         }
 
         // Actions that belong to one fixed item of the list (e.g. Tags, Access levels)
         if ($def->item !== null) {
-            $this->requireItem($ctx, $def->feature, $def->write ? Features::WRITE : Features::READ, $def->item);
+            $this->requireItem($ctx, $def->feature, $level, $def->item);
         }
 
         if ($def->available !== null && !($def->available)($ctx)) {

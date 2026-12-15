@@ -25,7 +25,7 @@ use Joomla\Database\DatabaseInterface;
  * Feature 22 - Database (Critical).
  *
  * Read only: SELECT (also WITH, SHOW, DESCRIBE, EXPLAIN) on the tables of the Joomla database, inside a read-only
- * transaction, with a row limit and a time limit. Read and write: one INSERT, UPDATE or DELETE on one table, previewed
+ * transaction, with a row limit and a time limit. Write: one INSERT, UPDATE or DELETE on one table, previewed
  * with a dry run (affected-row count) and backed up (the affected rows) before running. Never DROP, TRUNCATE, ALTER,
  * GRANT, CREATE USER or other databases (see SqlGuard).
  */
@@ -287,6 +287,15 @@ final class DatabaseActions extends AbstractActions
         $db    = $this->db();
         $guard = $this->guard($ctx, Features::WRITE);
         $info  = $guard->analyse((string) $p['sql'], true);
+
+        // DELETE needs Modify, on the permission and on the table when the permission is limited to some tables
+        if ($info['type'] === 'delete' && $ctx->level < Features::MODIFY) {
+            $ctx->level = Features::MODIFY;
+            $this->services->gateway()->requireFeature($ctx, 'database', Features::WRITE);
+            $guard = $this->guard($ctx, Features::MODIFY);
+            $info  = $guard->analyse((string) $p['sql'], true);
+        }
+
         $sql   = rtrim(trim($info['sql']), ';');
         $this->checkSensitive($guard, $sql, true);
         $type  = $info['type'];
