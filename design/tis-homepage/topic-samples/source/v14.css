@@ -60,3 +60,24 @@
 .sp-page-builder .ts-contact em{font-style:normal;color:var(--tis-text)}
 .sp-page-builder .sppb-section.ts-contact-s{background:#f4f6f9}
 @media (max-width:767.98px){.sp-page-builder .ts-contact{grid-template-columns:1fr}}
+
+/* ---- shared new pieces: stat chip, tip callout, chips ---- */
+.sp-page-builder .ts-g-stop{display:inline-block;margin-right:6px;padding:3px 10px;border-radius:999px;background:var(--tis-green);color:#fff;font-size:12px;font-weight:800;letter-spacing:.06em;text-transform:uppercase}
+.sp-page-builder .ts-stat{display:inline-flex;align-items:center;gap:10px;margin:16px 0 0;padding:9px 16px 9px 10px;border-radius:999px;background:#fff;box-shadow:0 8px 22px rgba(23,66,111,.1);font-size:15px;font-weight:800;color:var(--tis-navy)}
+.sp-page-builder .ts-stat i{display:inline-flex;align-items:center;justify-content:center;width:32px;height:32px;border-radius:50%;background:var(--tis-green);color:#fff;font-size:14px}
+.sp-page-builder .ts-chips{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0 0;padding:0;list-style:none}
+.sp-page-builder .ts-chips li{padding:7px 14px;border-radius:999px;border:1px solid rgba(23,66,111,.14);background:#fff;font-size:13.5px;font-weight:600;color:var(--tis-navy);transition:background .3s,color .3s,border-color .3s}
+.sp-page-builder .ts-chips li:hover{background:var(--tis-green);border-color:var(--tis-green);color:#fff}
+.sp-page-builder .ts-tip-w{margin-top:20px}
+.sp-page-builder .ts-tip{position:relative;margin:0;padding:18px 20px 18px 58px;border-radius:16px;background:#fff;box-shadow:0 10px 26px rgba(23,66,111,.08);font-size:15.5px;line-height:1.6;color:var(--tis-text)}
+.sp-page-builder .ts-tip::before{content:"\f0eb";position:absolute;left:18px;top:18px;width:28px;height:28px;border-radius:50%;background:var(--tis-gold);color:var(--tis-navy);display:flex;align-items:center;justify-content:center;font:900 13px/1 "Font Awesome 6 Free","Font Awesome 5 Free"}
+.sp-page-builder .ts-tip span{display:block;margin-bottom:4px;font-size:12px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--tis-green)}
+
+
+/* edges: each slanted wedge takes the colour of the section above it */
+.sp-page-builder .sppb-section.ts-q-after-tint::before{background:var(--tis-tint)!important}
+.sp-page-builder .sppb-section.ts-cv-bel.tr-slant{--tr-bg:var(--tis-tint)}
+.sp-page-builder .sppb-section.ts-contact-s{background:var(--tis-tint)!important}
+/* borders: one soft navy line everywhere */
+.sp-page-builder .ts-guide .tr-acc .sppb-panel,.sp-page-builder .ts-step,.sp-page-builder .ts-chips li{border-color:rgba(23,66,111,.12)!important}
+.sp-page-builder .ts-guide .ts-tip{border:1px solid rgba(23,66,111,.08)}
