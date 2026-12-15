@@ -9,7 +9,16 @@ Generated from the action catalog. Every REST endpoint is also an MCP tool with 
 * Every write accepts `dry_run` (REST `?dry_run=1`, MCP `"dry_run": true`) and `confirm` (two-step confirmation code).
 
 Answer: `{"ok": true, "action": "…", "data": …, "log_id": 12}`; writes add `dry_run` and `backup_ids`.
-Errors: `{"ok": false, "error": {"status": 403, "code": "feature_off", "message": "This feature is turned off in Site Manager"}}`.
+Errors: `{"ok": false, "error": {"status": 403, "code": "feature_off", "message": "…"}}`.
+
+**Positions.** Each permission is *Off*, *Read*, *Write* or *Modify* per user group. The *Position* column says what a tool needs:
+
+* **Read**: lists and reads.
+* **Write**: adds and changes; nothing is deleted or trashed. An update that sets a record's state to trashed needs *Modify*, whichever tool sends it.
+* **Modify**: deletes or trashes. A user on *Write* gets `403 feature_no_delete` (or `item_no_delete` for a limited item).
+* **Write, or Modify to trash/delete**: *Write* for ordinary changes; *Modify* when the call trashes or deletes (a state change to trashed, an SQL `DELETE`).
+
+*Confirmation* means two-step confirmation or approval by default; per user group and permission this can be widened to every change or, except for the permissions that always need it, turned off.
 
 ## Contents
 
@@ -39,12 +48,12 @@ Errors: `{"ok": false, "error": {"status": 403, "code": "feature_off", "message"
 
 ## Always available (while the master switch is on)
 
-| Tool | REST | Access | Description |
+| Tool | REST | Position | Description |
 |---|---|---|---|
-| `describe_site` | `GET site` | read | Describe this site and what Site Manager allows: your permissions and what they are limited to, allowed file areas, templates, page builders and limits. Call this first. |
-| `log_list` | `GET log` | read | Read the activity log (newest first). The log cannot be changed or deleted through the API. |
-| `backups_list` | `GET backups` | read | List the automatic backups made before changes (metadata only). |
-| `log_restore` | `POST log/:id/restore` | write, confirmation in some cases | Undo a logged change: restores every backup made by that request. Needs Read and write on the feature that made the change. |
+| `describe_site` | `GET site` | Read | Describe this site and what Site Manager allows: your permissions and what they are limited to, allowed file areas, templates, page builders and limits. Call this first. |
+| `log_list` | `GET log` | Read | Read the activity log (newest first). The log cannot be changed or deleted through the API. |
+| `backups_list` | `GET backups` | Read | List the automatic backups made before changes (metadata only). |
+| `log_restore` | `POST log/:id/restore` | Write, confirmation in some cases | Undo a logged change: restores every backup made by that request. Needs Write on the permission that made the change. |
 
 ### `describe_site`
 
@@ -109,7 +118,7 @@ MCP:
 
 ### `log_restore`
 
-Undo a logged change: restores every backup made by that request. Needs Read and write on the feature that made the change.
+Undo a logged change: restores every backup made by that request. Needs Write on the permission that made the change.
 
 | Parameter | Type | Required | Description |
 |---|---|---|---|
@@ -130,9 +139,9 @@ MCP:
 
 Risk: **Low**.
 
-| Tool | REST | Access | Description |
+| Tool | REST | Position | Description |
 |---|---|---|---|
-| `siteinfo_get` | `GET siteinfo` | read | Joomla, PHP, database and server versions, PHP settings, installed languages, disk space, folder permissions and the System Information data. Secrets are never included. |
+| `siteinfo_get` | `GET siteinfo` | Read | Joomla, PHP, database and server versions, PHP settings, installed languages, disk space, folder permissions and the System Information data. Secrets are never included. |
 
 ### `siteinfo_get`
 
@@ -157,10 +166,10 @@ MCP:
 
 Risk: **Low**.
 
-| Tool | REST | Access | Description |
+| Tool | REST | Position | Description |
 |---|---|---|---|
-| `health_check` | `GET health` | read | Run Joomla's own health checks: PHP settings warnings, database schema problems, folder permission problems, outdated extensions (from the last update check), unread post-installation messages and PHP version support. |
-| `health_errors` | `GET health/errors` | read | Last lines (at most 200) of the PHP error log and of Joomla's own logs. Server paths are masked. |
+| `health_check` | `GET health` | Read | Run Joomla's own health checks: PHP settings warnings, database schema problems, folder permission problems, outdated extensions (from the last update check), unread post-installation messages and PHP version support. |
+| `health_errors` | `GET health/errors` | Read | Last lines (at most 200) of the PHP error log and of Joomla's own logs. Server paths are masked. |
 
 ### `health_check`
 
@@ -205,10 +214,10 @@ MCP:
 
 Risk: **Low**.
 
-| Tool | REST | Access | Description |
+| Tool | REST | Position | Description |
 |---|---|---|---|
-| `cache_list` | `GET cache` | read | List Joomla cache groups (site and administrator) with their number of files and size, and the detected page builders whose cache can be cleared. |
-| `cache_clear` | `POST cache/clear` | write | Clear Joomla's cache (all groups or one group) and the cache of every detected page builder. Cache files are not backed up: they are rebuilt automatically. |
+| `cache_list` | `GET cache` | Read | List Joomla cache groups (site and administrator) with their number of files and size, and the detected page builders whose cache can be cleared. |
+| `cache_clear` | `POST cache/clear` | Write | Clear Joomla's cache (all groups or one group) and the cache of every detected page builder. Cache files are not backed up: they are rebuilt automatically. |
 
 ### `cache_list`
 
@@ -255,22 +264,22 @@ MCP:
 
 Risk: **Medium**.
 
-| Tool | REST | Access | Description |
+| Tool | REST | Position | Description |
 |---|---|---|---|
-| `files_areas` | `GET areas` | read | List the folders (allowed areas) these tools can reach, the allowed file types and the size limits. |
-| `files_list` | `GET files` | read | List the files and folders in a folder. |
-| `files_read` | `GET file` | read | Read a file. Text files come back as UTF-8 text, other files as base64. |
-| `files_write` | `PUT file` | write, destructive, confirmation in some cases | Create or replace a file. The content type is checked, SVG files are cleaned, PHP files are syntax-checked. The previous version is backed up. |
-| `files_move` | `PATCH file` | write, confirmation in some cases | Rename or move a file. |
-| `files_copy` | `POST file/copy` | write, confirmation in some cases | Copy a file. |
-| `files_delete` | `DELETE file` | write, destructive, confirmation in some cases | Delete a file (it is backed up first and can be restored). |
-| `folders_create` | `POST folder` | write, confirmation in some cases | Create a folder. |
-| `folders_move` | `PATCH folder` | write, confirmation in some cases | Rename or move a folder. |
-| `folders_copy` | `POST folder/copy` | write, confirmation in some cases | Copy a folder with everything inside. |
-| `folders_delete` | `DELETE folder` | write, destructive, confirmation | Delete a folder. Always needs two-step confirmation. Non-empty folders only when "recursive" is true and the settings allow deleting whole folders. |
-| `folders_zip` | `GET folder/zip` | read | Download a folder as a zip file. |
-| `folders_unzip` | `POST folder/unzip` | write, destructive, confirmation in some cases | Unzip a zip file into a folder. Every file inside is checked first; one file that breaks a rule rejects the whole zip. |
-| `files_search` | `GET search` | read | Search for text inside the text files of a folder (at most 200 matches). |
+| `files_areas` | `GET areas` | Read | List the folders (allowed areas) these tools can reach, the allowed file types and the size limits. |
+| `files_list` | `GET files` | Read | List the files and folders in a folder. |
+| `files_read` | `GET file` | Read | Read a file. Text files come back as UTF-8 text, other files as base64. |
+| `files_write` | `PUT file` | Write, confirmation in some cases | Create or replace a file. The content type is checked, SVG files are cleaned, PHP files are syntax-checked. The previous version is backed up. |
+| `files_move` | `PATCH file` | Write, confirmation in some cases | Rename or move a file. |
+| `files_copy` | `POST file/copy` | Write, confirmation in some cases | Copy a file. |
+| `files_delete` | `DELETE file` | Modify, confirmation in some cases | Delete a file (it is backed up first and can be restored). |
+| `folders_create` | `POST folder` | Write, confirmation in some cases | Create a folder. |
+| `folders_move` | `PATCH folder` | Write, confirmation in some cases | Rename or move a folder. |
+| `folders_copy` | `POST folder/copy` | Write, confirmation in some cases | Copy a folder with everything inside. |
+| `folders_delete` | `DELETE folder` | Modify, confirmation | Delete a folder. Always needs two-step confirmation. Non-empty folders only when "recursive" is true and the settings allow deleting whole folders. |
+| `folders_zip` | `GET folder/zip` | Read | Download a folder as a zip file. |
+| `folders_unzip` | `POST folder/unzip` | Write, confirmation in some cases | Unzip a zip file into a folder. Every file inside is checked first; one file that breaks a rule rejects the whole zip. |
+| `files_search` | `GET search` | Read | Search for text inside the text files of a folder (at most 200 matches). |
 
 ### `files_areas`
 
@@ -567,28 +576,28 @@ MCP:
 
 Risk: **Medium**.
 
-| Tool | REST | Access | Description |
+| Tool | REST | Position | Description |
 |---|---|---|---|
-| `templates_list` | `GET templates` | read | List the installed templates and their styles (site by default), with the default style marked. |
-| `templates_styles_get` | `GET templates/styles/:id` | read | Read a template style with all its settings (params) and menu assignments. |
-| `templates_styles_update` | `PATCH templates/styles/:id` | write | Change a template style: title and/or settings (params, only the keys to change). The previous version is backed up. |
-| `templates_styles_duplicate` | `POST templates/styles/:id/duplicate` | write | Make a copy of a template style (to try changes safely). |
-| `templates_styles_set_default` | `POST templates/styles/:id/default` | write | Make this style the default style of its client (site or administrator). |
-| `templates_styles_delete` | `DELETE templates/styles/:id` | write, destructive | Delete a template style. The default style cannot be deleted. |
-| `templates_files_areas` | `GET templates/areas` | read | List the folders (allowed areas) these tools can reach, the allowed file types and the size limits. |
-| `templates_files_list` | `GET templates/files` | read | List the files and folders in a folder. |
-| `templates_files_read` | `GET templates/file` | read | Read a file. Text files come back as UTF-8 text, other files as base64. |
-| `templates_files_write` | `PUT templates/file` | write, destructive, confirmation in some cases | Create or replace a file. The content type is checked, SVG files are cleaned, PHP files are syntax-checked. The previous version is backed up. |
-| `templates_files_move` | `PATCH templates/file` | write, confirmation in some cases | Rename or move a file. |
-| `templates_files_copy` | `POST templates/file/copy` | write, confirmation in some cases | Copy a file. |
-| `templates_files_delete` | `DELETE templates/file` | write, destructive, confirmation in some cases | Delete a file (it is backed up first and can be restored). |
-| `templates_folders_create` | `POST templates/folder` | write, confirmation in some cases | Create a folder. |
-| `templates_folders_move` | `PATCH templates/folder` | write, confirmation in some cases | Rename or move a folder. |
-| `templates_folders_copy` | `POST templates/folder/copy` | write, confirmation in some cases | Copy a folder with everything inside. |
-| `templates_folders_delete` | `DELETE templates/folder` | write, destructive, confirmation | Delete a folder. Always needs two-step confirmation. Non-empty folders only when "recursive" is true and the settings allow deleting whole folders. |
-| `templates_folders_zip` | `GET templates/folder/zip` | read | Download a folder as a zip file. |
-| `templates_folders_unzip` | `POST templates/folder/unzip` | write, destructive, confirmation in some cases | Unzip a zip file into a folder. Every file inside is checked first; one file that breaks a rule rejects the whole zip. |
-| `templates_files_search` | `GET templates/search` | read | Search for text inside the text files of a folder (at most 200 matches). |
+| `templates_list` | `GET templates` | Read | List the installed templates and their styles (site by default), with the default style marked. |
+| `templates_styles_get` | `GET templates/styles/:id` | Read | Read a template style with all its settings (params) and menu assignments. |
+| `templates_styles_update` | `PATCH templates/styles/:id` | Write | Change a template style: title and/or settings (params, only the keys to change). The previous version is backed up. |
+| `templates_styles_duplicate` | `POST templates/styles/:id/duplicate` | Write | Make a copy of a template style (to try changes safely). |
+| `templates_styles_set_default` | `POST templates/styles/:id/default` | Write | Make this style the default style of its client (site or administrator). |
+| `templates_styles_delete` | `DELETE templates/styles/:id` | Modify | Delete a template style. The default style cannot be deleted. |
+| `templates_files_areas` | `GET templates/areas` | Read | List the folders (allowed areas) these tools can reach, the allowed file types and the size limits. |
+| `templates_files_list` | `GET templates/files` | Read | List the files and folders in a folder. |
+| `templates_files_read` | `GET templates/file` | Read | Read a file. Text files come back as UTF-8 text, other files as base64. |
+| `templates_files_write` | `PUT templates/file` | Write, confirmation in some cases | Create or replace a file. The content type is checked, SVG files are cleaned, PHP files are syntax-checked. The previous version is backed up. |
+| `templates_files_move` | `PATCH templates/file` | Write, confirmation in some cases | Rename or move a file. |
+| `templates_files_copy` | `POST templates/file/copy` | Write, confirmation in some cases | Copy a file. |
+| `templates_files_delete` | `DELETE templates/file` | Modify, confirmation in some cases | Delete a file (it is backed up first and can be restored). |
+| `templates_folders_create` | `POST templates/folder` | Write, confirmation in some cases | Create a folder. |
+| `templates_folders_move` | `PATCH templates/folder` | Write, confirmation in some cases | Rename or move a folder. |
+| `templates_folders_copy` | `POST templates/folder/copy` | Write, confirmation in some cases | Copy a folder with everything inside. |
+| `templates_folders_delete` | `DELETE templates/folder` | Modify, confirmation | Delete a folder. Always needs two-step confirmation. Non-empty folders only when "recursive" is true and the settings allow deleting whole folders. |
+| `templates_folders_zip` | `GET templates/folder/zip` | Read | Download a folder as a zip file. |
+| `templates_folders_unzip` | `POST templates/folder/unzip` | Write, confirmation in some cases | Unzip a zip file into a folder. Every file inside is checked first; one file that breaks a rule rejects the whole zip. |
+| `templates_files_search` | `GET templates/search` | Read | Search for text inside the text files of a folder (at most 200 matches). |
 
 ### `templates_list`
 
@@ -1003,56 +1012,56 @@ MCP:
 
 Risk: **Medium**.
 
-| Tool | REST | Access | Description |
+| Tool | REST | Position | Description |
 |---|---|---|---|
-| `content_articles_list` | `GET content/articles` | read | List article records with filters. |
-| `content_articles_get` | `GET content/articles/:id` | read | Get one article with all its fields. |
-| `content_articles_create` | `POST content/articles` | write | Create a article through Joomla's own model (validation, events and plugins run). |
-| `content_articles_update` | `PATCH content/articles/:id` | write | Change a article. Send only the fields to change in "data"; the old version is backed up. |
-| `content_articles_delete` | `DELETE content/articles/:id` | write, destructive | Delete a article (it is trashed first, as Joomla requires). It is backed up first. |
-| `content_articles_state` | `PATCH content/articles/state` | write | Publish, unpublish, archive or trash article records. |
-| `content_articles_checkin` | `PATCH content/articles/checkin` | write | Check in (unlock) article records left checked out. |
-| `content_articles_feature` | `PATCH content/articles/featured` | write | Mark articles as featured or not featured. |
-| `content_articles_transition` | `POST content/articles/:id/transition` | write | Run a workflow transition on an article (only when workflows are enabled in the Articles options). |
-| `content_categories_list` | `GET content/categories` | read | List category records with filters. |
-| `content_categories_get` | `GET content/categories/:id` | read | Get one category with all its fields. |
-| `content_categories_create` | `POST content/categories` | write | Create a category through Joomla's own model (validation, events and plugins run). |
-| `content_categories_update` | `PATCH content/categories/:id` | write | Change a category. Send only the fields to change in "data"; the old version is backed up. |
-| `content_categories_delete` | `DELETE content/categories/:id` | write, destructive | Delete a category (it is trashed first, as Joomla requires). It is backed up first. |
-| `content_categories_state` | `PATCH content/categories/state` | write | Publish, unpublish, archive or trash category records. |
-| `content_categories_checkin` | `PATCH content/categories/checkin` | write | Check in (unlock) category records left checked out. |
-| `content_categories_rebuild` | `PATCH content/categories/rebuild` | write | Rebuild the category tree (repairs the nested-set values, like the Rebuild button in the Joomla admin). |
-| `content_tags_list` | `GET content/tags` | read | List tag records with filters. |
-| `content_tags_get` | `GET content/tags/:id` | read | Get one tag with all its fields. |
-| `content_tags_create` | `POST content/tags` | write | Create a tag through Joomla's own model (validation, events and plugins run). |
-| `content_tags_update` | `PATCH content/tags/:id` | write | Change a tag. Send only the fields to change in "data"; the old version is backed up. |
-| `content_tags_delete` | `DELETE content/tags/:id` | write, destructive | Delete a tag (it is trashed first, as Joomla requires). It is backed up first. |
-| `content_tags_state` | `PATCH content/tags/state` | write | Publish, unpublish, archive or trash tag records. |
-| `content_tags_checkin` | `PATCH content/tags/checkin` | write | Check in (unlock) tag records left checked out. |
-| `content_tags_rebuild` | `PATCH content/tags/rebuild` | write | Rebuild the tag tree (repairs the nested-set values, like the Rebuild button in the Joomla admin). |
-| `content_fields_list` | `GET content/fields` | read | List custom field records with filters. |
-| `content_fields_get` | `GET content/fields/:id` | read | Get one custom field with all its fields. |
-| `content_fields_create` | `POST content/fields` | write | Create a custom field through Joomla's own model (validation, events and plugins run). |
-| `content_fields_update` | `PATCH content/fields/:id` | write | Change a custom field. Send only the fields to change in "data"; the old version is backed up. |
-| `content_fields_delete` | `DELETE content/fields/:id` | write, destructive | Delete a custom field (it is trashed first, as Joomla requires). It is backed up first. |
-| `content_fields_state` | `PATCH content/fields/state` | write | Publish, unpublish, archive or trash custom field records. |
-| `content_fields_checkin` | `PATCH content/fields/checkin` | write | Check in (unlock) custom field records left checked out. |
-| `content_field_groups_list` | `GET content/fieldgroups` | read | List field group records with filters. |
-| `content_field_groups_get` | `GET content/fieldgroups/:id` | read | Get one field group with all its fields. |
-| `content_field_groups_create` | `POST content/fieldgroups` | write | Create a field group through Joomla's own model (validation, events and plugins run). |
-| `content_field_groups_update` | `PATCH content/fieldgroups/:id` | write | Change a field group. Send only the fields to change in "data"; the old version is backed up. |
-| `content_field_groups_delete` | `DELETE content/fieldgroups/:id` | write, destructive | Delete a field group (it is trashed first, as Joomla requires). It is backed up first. |
-| `content_field_groups_state` | `PATCH content/fieldgroups/state` | write | Publish, unpublish, archive or trash field group records. |
-| `content_field_groups_checkin` | `PATCH content/fieldgroups/checkin` | write | Check in (unlock) field group records left checked out. |
-| `content_contacts_list` | `GET content/contacts` | read | List contact records with filters. |
-| `content_contacts_get` | `GET content/contacts/:id` | read | Get one contact with all its fields. |
-| `content_contacts_create` | `POST content/contacts` | write | Create a contact through Joomla's own model (validation, events and plugins run). |
-| `content_contacts_update` | `PATCH content/contacts/:id` | write | Change a contact. Send only the fields to change in "data"; the old version is backed up. |
-| `content_contacts_delete` | `DELETE content/contacts/:id` | write, destructive | Delete a contact (it is trashed first, as Joomla requires). It is backed up first. |
-| `content_contacts_state` | `PATCH content/contacts/state` | write | Publish, unpublish, archive or trash contact records. |
-| `content_contacts_checkin` | `PATCH content/contacts/checkin` | write | Check in (unlock) contact records left checked out. |
-| `content_workflows_list` | `GET content/workflows` | read | List the content workflows and their stages. |
-| `content_workflow_transitions_list` | `GET content/workflows/:id/transitions` | read | List the transitions of a workflow. |
+| `content_articles_list` | `GET content/articles` | Read | List article records with filters. |
+| `content_articles_get` | `GET content/articles/:id` | Read | Get one article with all its fields. |
+| `content_articles_create` | `POST content/articles` | Write | Create a article through Joomla's own model (validation, events and plugins run). |
+| `content_articles_update` | `PATCH content/articles/:id` | Write | Change a article. Send only the fields to change in "data"; the old version is backed up. |
+| `content_articles_delete` | `DELETE content/articles/:id` | Modify | Delete a article (it is trashed first, as Joomla requires). It is backed up first. |
+| `content_articles_state` | `PATCH content/articles/state` | Write, or Modify to trash/delete | Publish, unpublish, archive or trash article records. |
+| `content_articles_checkin` | `PATCH content/articles/checkin` | Write | Check in (unlock) article records left checked out. |
+| `content_articles_feature` | `PATCH content/articles/featured` | Write | Mark articles as featured or not featured. |
+| `content_articles_transition` | `POST content/articles/:id/transition` | Write | Run a workflow transition on an article (only when workflows are enabled in the Articles options). |
+| `content_categories_list` | `GET content/categories` | Read | List category records with filters. |
+| `content_categories_get` | `GET content/categories/:id` | Read | Get one category with all its fields. |
+| `content_categories_create` | `POST content/categories` | Write | Create a category through Joomla's own model (validation, events and plugins run). |
+| `content_categories_update` | `PATCH content/categories/:id` | Write | Change a category. Send only the fields to change in "data"; the old version is backed up. |
+| `content_categories_delete` | `DELETE content/categories/:id` | Modify | Delete a category (it is trashed first, as Joomla requires). It is backed up first. |
+| `content_categories_state` | `PATCH content/categories/state` | Write, or Modify to trash/delete | Publish, unpublish, archive or trash category records. |
+| `content_categories_checkin` | `PATCH content/categories/checkin` | Write | Check in (unlock) category records left checked out. |
+| `content_categories_rebuild` | `PATCH content/categories/rebuild` | Write | Rebuild the category tree (repairs the nested-set values, like the Rebuild button in the Joomla admin). |
+| `content_tags_list` | `GET content/tags` | Read | List tag records with filters. |
+| `content_tags_get` | `GET content/tags/:id` | Read | Get one tag with all its fields. |
+| `content_tags_create` | `POST content/tags` | Write | Create a tag through Joomla's own model (validation, events and plugins run). |
+| `content_tags_update` | `PATCH content/tags/:id` | Write | Change a tag. Send only the fields to change in "data"; the old version is backed up. |
+| `content_tags_delete` | `DELETE content/tags/:id` | Modify | Delete a tag (it is trashed first, as Joomla requires). It is backed up first. |
+| `content_tags_state` | `PATCH content/tags/state` | Write, or Modify to trash/delete | Publish, unpublish, archive or trash tag records. |
+| `content_tags_checkin` | `PATCH content/tags/checkin` | Write | Check in (unlock) tag records left checked out. |
+| `content_tags_rebuild` | `PATCH content/tags/rebuild` | Write | Rebuild the tag tree (repairs the nested-set values, like the Rebuild button in the Joomla admin). |
+| `content_fields_list` | `GET content/fields` | Read | List custom field records with filters. |
+| `content_fields_get` | `GET content/fields/:id` | Read | Get one custom field with all its fields. |
+| `content_fields_create` | `POST content/fields` | Write | Create a custom field through Joomla's own model (validation, events and plugins run). |
+| `content_fields_update` | `PATCH content/fields/:id` | Write | Change a custom field. Send only the fields to change in "data"; the old version is backed up. |
+| `content_fields_delete` | `DELETE content/fields/:id` | Modify | Delete a custom field (it is trashed first, as Joomla requires). It is backed up first. |
+| `content_fields_state` | `PATCH content/fields/state` | Write, or Modify to trash/delete | Publish, unpublish, archive or trash custom field records. |
+| `content_fields_checkin` | `PATCH content/fields/checkin` | Write | Check in (unlock) custom field records left checked out. |
+| `content_field_groups_list` | `GET content/fieldgroups` | Read | List field group records with filters. |
+| `content_field_groups_get` | `GET content/fieldgroups/:id` | Read | Get one field group with all its fields. |
+| `content_field_groups_create` | `POST content/fieldgroups` | Write | Create a field group through Joomla's own model (validation, events and plugins run). |
+| `content_field_groups_update` | `PATCH content/fieldgroups/:id` | Write | Change a field group. Send only the fields to change in "data"; the old version is backed up. |
+| `content_field_groups_delete` | `DELETE content/fieldgroups/:id` | Modify | Delete a field group (it is trashed first, as Joomla requires). It is backed up first. |
+| `content_field_groups_state` | `PATCH content/fieldgroups/state` | Write, or Modify to trash/delete | Publish, unpublish, archive or trash field group records. |
+| `content_field_groups_checkin` | `PATCH content/fieldgroups/checkin` | Write | Check in (unlock) field group records left checked out. |
+| `content_contacts_list` | `GET content/contacts` | Read | List contact records with filters. |
+| `content_contacts_get` | `GET content/contacts/:id` | Read | Get one contact with all its fields. |
+| `content_contacts_create` | `POST content/contacts` | Write | Create a contact through Joomla's own model (validation, events and plugins run). |
+| `content_contacts_update` | `PATCH content/contacts/:id` | Write | Change a contact. Send only the fields to change in "data"; the old version is backed up. |
+| `content_contacts_delete` | `DELETE content/contacts/:id` | Modify | Delete a contact (it is trashed first, as Joomla requires). It is backed up first. |
+| `content_contacts_state` | `PATCH content/contacts/state` | Write, or Modify to trash/delete | Publish, unpublish, archive or trash contact records. |
+| `content_contacts_checkin` | `PATCH content/contacts/checkin` | Write | Check in (unlock) contact records left checked out. |
+| `content_workflows_list` | `GET content/workflows` | Read | List the content workflows and their stages. |
+| `content_workflow_transitions_list` | `GET content/workflows/:id/transitions` | Read | List the transitions of a workflow. |
 
 ### `content_articles_list`
 
@@ -2101,22 +2110,22 @@ MCP:
 
 Risk: **Medium**.
 
-| Tool | REST | Access | Description |
+| Tool | REST | Position | Description |
 |---|---|---|---|
-| `menus_list` | `GET menus` | read | List menu records with filters. |
-| `menus_get` | `GET menus/:id` | read | Get one menu with all its fields. |
-| `menus_create` | `POST menus` | write | Create a menu through Joomla's own model (validation, events and plugins run). |
-| `menus_update` | `PATCH menus/:id` | write | Change a menu. Send only the fields to change in "data"; the old version is backed up. |
-| `menus_delete` | `DELETE menus/:id` | write, destructive | Delete a menu. It is backed up first. |
-| `menus_items_list` | `GET menus/items` | read | List menu item records with filters. |
-| `menus_items_get` | `GET menus/items/:id` | read | Get one menu item with all its fields. |
-| `menus_items_create` | `POST menus/items` | write | Create a menu item through Joomla's own model (validation, events and plugins run). |
-| `menus_items_update` | `PATCH menus/items/:id` | write | Change a menu item. Send only the fields to change in "data"; the old version is backed up. |
-| `menus_items_delete` | `DELETE menus/items/:id` | write, destructive | Delete a menu item (it is trashed first, as Joomla requires). It is backed up first. |
-| `menus_items_state` | `PATCH menus/items/state` | write | Publish, unpublish, archive or trash menu item records. |
-| `menus_items_checkin` | `PATCH menus/items/checkin` | write | Check in (unlock) menu item records left checked out. |
-| `menus_items_rebuild` | `PATCH menus/items/rebuild` | write | Rebuild the menu item tree (repairs the nested-set values, like the Rebuild button in the Joomla admin). |
-| `menus_types_list` | `GET menus/types` | read | List the menu item types that can be created (component views, URL, alias, separator, heading), with the link to use for each. |
+| `menus_list` | `GET menus` | Read | List menu records with filters. |
+| `menus_get` | `GET menus/:id` | Read | Get one menu with all its fields. |
+| `menus_create` | `POST menus` | Write | Create a menu through Joomla's own model (validation, events and plugins run). |
+| `menus_update` | `PATCH menus/:id` | Write | Change a menu. Send only the fields to change in "data"; the old version is backed up. |
+| `menus_delete` | `DELETE menus/:id` | Modify | Delete a menu. It is backed up first. |
+| `menus_items_list` | `GET menus/items` | Read | List menu item records with filters. |
+| `menus_items_get` | `GET menus/items/:id` | Read | Get one menu item with all its fields. |
+| `menus_items_create` | `POST menus/items` | Write | Create a menu item through Joomla's own model (validation, events and plugins run). |
+| `menus_items_update` | `PATCH menus/items/:id` | Write | Change a menu item. Send only the fields to change in "data"; the old version is backed up. |
+| `menus_items_delete` | `DELETE menus/items/:id` | Modify | Delete a menu item (it is trashed first, as Joomla requires). It is backed up first. |
+| `menus_items_state` | `PATCH menus/items/state` | Write, or Modify to trash/delete | Publish, unpublish, archive or trash menu item records. |
+| `menus_items_checkin` | `PATCH menus/items/checkin` | Write | Check in (unlock) menu item records left checked out. |
+| `menus_items_rebuild` | `PATCH menus/items/rebuild` | Write | Rebuild the menu item tree (repairs the nested-set values, like the Rebuild button in the Joomla admin). |
+| `menus_types_list` | `GET menus/types` | Read | List the menu item types that can be created (component views, URL, alias, separator, heading), with the link to use for each. |
 
 ### `menus_list`
 
@@ -2419,18 +2428,18 @@ MCP:
 
 Risk: **Medium**.
 
-| Tool | REST | Access | Description |
+| Tool | REST | Position | Description |
 |---|---|---|---|
-| `modules_list` | `GET modules` | read | List module records with filters. |
-| `modules_get` | `GET modules/:id` | read | Get one module with all its fields. |
-| `modules_create` | `POST modules` | write | Create a module through Joomla's own model (validation, events and plugins run). |
-| `modules_update` | `PATCH modules/:id` | write | Change a module. Send only the fields to change in "data"; the old version is backed up. |
-| `modules_delete` | `DELETE modules/:id` | write, destructive | Delete a module (it is trashed first, as Joomla requires). It is backed up first. |
-| `modules_state` | `PATCH modules/state` | write | Publish, unpublish, archive or trash module records. |
-| `modules_checkin` | `PATCH modules/checkin` | write | Check in (unlock) module records left checked out. |
-| `modules_assign` | `PATCH modules/:id/assignment` | write | Choose the menu items (pages) a site module is shown on. |
-| `modules_positions` | `GET modules/positions` | read | List module positions: the positions declared by the installed templates and the positions modules already use. |
-| `modules_types_list` | `GET modules/types` | read | List the module types that can be created (e.g. mod_custom, mod_menu). |
+| `modules_list` | `GET modules` | Read | List module records with filters. |
+| `modules_get` | `GET modules/:id` | Read | Get one module with all its fields. |
+| `modules_create` | `POST modules` | Write | Create a module through Joomla's own model (validation, events and plugins run). |
+| `modules_update` | `PATCH modules/:id` | Write | Change a module. Send only the fields to change in "data"; the old version is backed up. |
+| `modules_delete` | `DELETE modules/:id` | Modify | Delete a module (it is trashed first, as Joomla requires). It is backed up first. |
+| `modules_state` | `PATCH modules/state` | Write, or Modify to trash/delete | Publish, unpublish, archive or trash module records. |
+| `modules_checkin` | `PATCH modules/checkin` | Write | Check in (unlock) module records left checked out. |
+| `modules_assign` | `PATCH modules/:id/assignment` | Write | Choose the menu items (pages) a site module is shown on. |
+| `modules_positions` | `GET modules/positions` | Read | List module positions: the positions declared by the installed templates and the positions modules already use. |
+| `modules_types_list` | `GET modules/types` | Read | List the module types that can be created (e.g. mod_custom, mod_menu). |
 
 ### `modules_list`
 
@@ -2657,14 +2666,14 @@ MCP:
 
 Risk: **Medium**.
 
-| Tool | REST | Access | Description |
+| Tool | REST | Position | Description |
 |---|---|---|---|
-| `pages_builders` | `GET builders` | read | List the page builders installed on this site. |
-| `pages_list` | `GET pages` | read | List pages of a page builder. |
-| `pages_get` | `GET page/:builder/:id` | read | Read a page with its full layout and a summary of its sections and add-ons. |
-| `pages_update` | `PUT page/:builder/:id` | write | Change a page (only the fields you send): title, content, published, language, access, css, og_title, og_image, og_description, attribs. content is the layout in the builder's own format (SP Page Builder: list of rows, each {settings, columns: [{settings, addons: [{name, settings}]}]}; read a page first and keep its structure). |
-| `pages_create` | `POST page/:builder` | write | Create a page: title (required), content, published, language, access... content is the layout in the builder's own format (SP Page Builder: list of rows, each {settings, columns: [{settings, addons: [{name, settings}]}]}; read a page first and keep its structure). |
-| `pages_delete` | `DELETE page/:builder/:id` | write, destructive | Delete a page (backed up first; Undo puts it back). |
+| `pages_builders` | `GET builders` | Read | List the page builders installed on this site. |
+| `pages_list` | `GET pages` | Read | List pages of a page builder. |
+| `pages_get` | `GET page/:builder/:id` | Read | Read a page with its full layout and a summary of its sections and add-ons. |
+| `pages_update` | `PUT page/:builder/:id` | Write | Change a page (only the fields you send): title, content, published, language, access, css, og_title, og_image, og_description, attribs. content is the layout in the builder's own format (SP Page Builder: list of rows, each {settings, columns: [{settings, addons: [{name, settings}]}]}; YOOtheme Pro: one {type: "layout", children: [...]} tree of {type, props, children} nodes, layout > section > row > column > elements; its pages are articles, so create is refused and delete moves the article to the trash; read a page first and keep its structure). |
+| `pages_create` | `POST page/:builder` | Write | Create a page: title (required), content, published, language, access... content is the layout in the builder's own format (SP Page Builder: list of rows, each {settings, columns: [{settings, addons: [{name, settings}]}]}; YOOtheme Pro: one {type: "layout", children: [...]} tree of {type, props, children} nodes, layout > section > row > column > elements; its pages are articles, so create is refused and delete moves the article to the trash; read a page first and keep its structure). |
+| `pages_delete` | `DELETE page/:builder/:id` | Modify | Delete a page (backed up first; Undo puts it back). |
 
 ### `pages_builders`
 
@@ -2711,7 +2720,7 @@ Read a page with its full layout and a summary of its sections and add-ons.
 
 | Parameter | Type | Required | Description |
 |---|---|---|---|
-| `builder` | string | yes | Page builder id from pages_builders, e.g. sppagebuilder. |
+| `builder` | string | yes | Page builder id from pages_builders, e.g. sppagebuilder or yootheme. |
 | `id` | integer | yes | Page ID. |
 
 ```bash
@@ -2727,11 +2736,11 @@ MCP:
 
 ### `pages_update`
 
-Change a page (only the fields you send): title, content, published, language, access, css, og_title, og_image, og_description, attribs. content is the layout in the builder's own format (SP Page Builder: list of rows, each {settings, columns: [{settings, addons: [{name, settings}]}]}; read a page first and keep its structure).
+Change a page (only the fields you send): title, content, published, language, access, css, og_title, og_image, og_description, attribs. content is the layout in the builder's own format (SP Page Builder: list of rows, each {settings, columns: [{settings, addons: [{name, settings}]}]}; YOOtheme Pro: one {type: "layout", children: [...]} tree of {type, props, children} nodes, layout > section > row > column > elements; its pages are articles, so create is refused and delete moves the article to the trash; read a page first and keep its structure).
 
 | Parameter | Type | Required | Description |
 |---|---|---|---|
-| `builder` | string | yes | Page builder id from pages_builders, e.g. sppagebuilder. |
+| `builder` | string | yes | Page builder id from pages_builders, e.g. sppagebuilder or yootheme. |
 | `id` | integer | yes | Page ID. |
 | `data` | object | yes | Fields of the page (same names as in the Joomla admin form). For updates, only the fields to change. |
 
@@ -2750,11 +2759,11 @@ MCP:
 
 ### `pages_create`
 
-Create a page: title (required), content, published, language, access... content is the layout in the builder's own format (SP Page Builder: list of rows, each {settings, columns: [{settings, addons: [{name, settings}]}]}; read a page first and keep its structure).
+Create a page: title (required), content, published, language, access... content is the layout in the builder's own format (SP Page Builder: list of rows, each {settings, columns: [{settings, addons: [{name, settings}]}]}; YOOtheme Pro: one {type: "layout", children: [...]} tree of {type, props, children} nodes, layout > section > row > column > elements; its pages are articles, so create is refused and delete moves the article to the trash; read a page first and keep its structure).
 
 | Parameter | Type | Required | Description |
 |---|---|---|---|
-| `builder` | string | yes | Page builder id from pages_builders, e.g. sppagebuilder. |
+| `builder` | string | yes | Page builder id from pages_builders, e.g. sppagebuilder or yootheme. |
 | `data` | object | yes | Fields of the page (same names as in the Joomla admin form). For updates, only the fields to change. |
 
 ```bash
@@ -2776,7 +2785,7 @@ Delete a page (backed up first; Undo puts it back).
 
 | Parameter | Type | Required | Description |
 |---|---|---|---|
-| `builder` | string | yes | Page builder id from pages_builders, e.g. sppagebuilder. |
+| `builder` | string | yes | Page builder id from pages_builders, e.g. sppagebuilder or yootheme. |
 | `id` | integer | yes | Page ID. |
 
 ```bash
@@ -2794,13 +2803,13 @@ MCP:
 
 Risk: **Medium**.
 
-| Tool | REST | Access | Description |
+| Tool | REST | Position | Description |
 |---|---|---|---|
-| `extensions_list` | `GET extensions` | read | List installed extensions with type, version, enabled state and whether they are protected (never disabled or uninstalled). |
-| `extensions_get` | `GET extensions/:id` | read | Read one extension: details, current settings (params) and the names of the available settings. |
-| `extensions_update` | `PATCH extensions/:id` | write | Change the settings of a component or plugin (only the keys you send change). Module settings belong to each module (Modules feature); template settings to template styles (Templates feature). |
-| `extensions_enable` | `POST extensions/:id/enable` | write | Enable an extension. |
-| `extensions_disable` | `POST extensions/:id/disable` | write, destructive | Disable an extension. Refused for the protected list (this package, login and API token plugins, default templates, Joomla core). |
+| `extensions_list` | `GET extensions` | Read | List installed extensions with type, version, enabled state and whether they are protected (never disabled or uninstalled). |
+| `extensions_get` | `GET extensions/:id` | Read | Read one extension: details, current settings (params) and the names of the available settings. |
+| `extensions_update` | `PATCH extensions/:id` | Write | Change the settings of a component or plugin (only the keys you send change). Module settings belong to each module (Modules feature); template settings to template styles (Templates feature). |
+| `extensions_enable` | `POST extensions/:id/enable` | Write | Enable an extension. |
+| `extensions_disable` | `POST extensions/:id/disable` | Write | Disable an extension. Refused for the protected list (this package, login and API token plugins, default templates, Joomla core). |
 
 ### `extensions_list`
 
@@ -2911,13 +2920,13 @@ MCP:
 
 Risk: **Medium**.
 
-| Tool | REST | Access | Description |
+| Tool | REST | Position | Description |
 |---|---|---|---|
-| `overrides_list` | `GET overrides` | read | List the language overrides of a language and client. |
-| `overrides_strings` | `GET overrides/strings` | read | Search the original language strings (to find the key to override). |
-| `overrides_get` | `GET overrides/:key` | read | Read one override and the original text it replaces. |
-| `overrides_save` | `PUT overrides/:key` | write | Add or change a language override. |
-| `overrides_delete` | `DELETE overrides/:key` | write, destructive | Delete a language override (the original text is used again). |
+| `overrides_list` | `GET overrides` | Read | List the language overrides of a language and client. |
+| `overrides_strings` | `GET overrides/strings` | Read | Search the original language strings (to find the key to override). |
+| `overrides_get` | `GET overrides/:key` | Read | Read one override and the original text it replaces. |
+| `overrides_save` | `PUT overrides/:key` | Write | Add or change a language override. |
+| `overrides_delete` | `DELETE overrides/:key` | Modify | Delete a language override (the original text is used again). |
 
 ### `overrides_list`
 
@@ -3035,13 +3044,13 @@ MCP:
 
 Risk: **Medium**.
 
-| Tool | REST | Access | Description |
+| Tool | REST | Position | Description |
 |---|---|---|---|
-| `redirects_list` | `GET redirects` | read | List redirects (old URL to new URL). Also tells whether the System - Redirect plugin is enabled (redirects only work when it is). |
-| `redirects_get` | `GET redirects/:id` | read | Read one redirect. |
-| `redirects_create` | `POST redirects` | write | Add a redirect. data: old_url (required), new_url, comment, published (1/0), header (301, 302, 303, 307, 308; needs advanced mode in the Redirect options). |
-| `redirects_update` | `PATCH redirects/:id` | write | Change a redirect (only the fields you send). |
-| `redirects_delete` | `DELETE redirects/:id` | write, destructive | Delete a redirect (backed up first). |
+| `redirects_list` | `GET redirects` | Read | List redirects (old URL to new URL). Also tells whether the System - Redirect plugin is enabled (redirects only work when it is). |
+| `redirects_get` | `GET redirects/:id` | Read | Read one redirect. |
+| `redirects_create` | `POST redirects` | Write | Add a redirect. data: old_url (required), new_url, comment, published (1/0), header (301, 302, 303, 307, 308; needs advanced mode in the Redirect options). |
+| `redirects_update` | `PATCH redirects/:id` | Write | Change a redirect (only the fields you send). |
+| `redirects_delete` | `DELETE redirects/:id` | Modify | Delete a redirect (backed up first). |
 
 ### `redirects_list`
 
@@ -3151,13 +3160,13 @@ MCP:
 
 Risk: **Medium**.
 
-| Tool | REST | Access | Description |
+| Tool | REST | Position | Description |
 |---|---|---|---|
-| `tasks_list` | `GET tasks` | read | List Joomla's scheduled tasks with their type, state, last and next run and last result. |
-| `tasks_get` | `GET tasks/:id` | read | Read one scheduled task with its settings. |
-| `tasks_enable` | `POST tasks/:id/enable` | write | Enable a scheduled task. |
-| `tasks_disable` | `POST tasks/:id/disable` | write | Disable a scheduled task. |
-| `tasks_run` | `POST tasks/:id/run` | write | Run a scheduled task now (what it does depends on the task; a run cannot be undone). |
+| `tasks_list` | `GET tasks` | Read | List Joomla's scheduled tasks with their type, state, last and next run and last result. |
+| `tasks_get` | `GET tasks/:id` | Read | Read one scheduled task with its settings. |
+| `tasks_enable` | `POST tasks/:id/enable` | Write | Enable a scheduled task. |
+| `tasks_disable` | `POST tasks/:id/disable` | Write | Disable a scheduled task. |
+| `tasks_run` | `POST tasks/:id/run` | Write | Run a scheduled task now (what it does depends on the task; a run cannot be undone). |
 
 ### `tasks_list`
 
@@ -3263,31 +3272,31 @@ MCP:
 
 Risk: **High**.
 
-| Tool | REST | Access | Description |
+| Tool | REST | Position | Description |
 |---|---|---|---|
-| `users_list` | `GET users` | read | List user accounts (no password hashes). |
-| `users_get` | `GET users/:id` | read | Get one user account with its groups (no password hash). |
-| `users_create` | `POST users` | write | Create a user account. data: name, username, email, password (optional), groups (list of group IDs), block, sendEmail, requireReset, params. |
-| `users_update` | `PATCH users/:id` | write, destructive | Change a user account (only the fields given). The account whose token is in use cannot have its password, groups or block state changed. |
-| `users_delete` | `DELETE users/:id` | write, destructive, confirmation | Delete a user account. Never the account whose token is in use, never the last Super User. |
-| `users_block` | `POST users/:id/block` | write | Block or unblock a user account. |
-| `users_groups` | `POST users/:id/groups` | write | Set the groups of a user account (replaces the current groups). Not for the account whose token is in use; never removes the last Super User. |
-| `users_activate` | `POST users/:id/activate` | write | Activate a user account that is waiting for activation. |
-| `groups_list` | `GET users/groups` | read | List user groups (with the number of users and whether the group is a Super User group). |
-| `groups_get` | `GET users/groups/:id` | read | Get one user group. |
-| `groups_create` | `POST users/groups` | write | Create a user group. data: title, parent_id. |
-| `groups_update` | `PATCH users/groups/:id` | write | Change a user group (title, parent_id). |
-| `groups_delete` | `DELETE users/groups/:id` | write, destructive, confirmation | Delete a user group. Refused for groups of the token user and when it would remove the last Super User. |
-| `levels_list` | `GET users/levels` | read | List viewing access levels. |
-| `levels_get` | `GET users/levels/:id` | read | Get one viewing access level. |
-| `levels_create` | `POST users/levels` | write | Create a viewing access level. data: title, rules (list of group IDs). |
-| `levels_update` | `PATCH users/levels/:id` | write | Change a viewing access level (title, rules). |
-| `levels_delete` | `DELETE users/levels/:id` | write, destructive | Delete a viewing access level (refused while it is in use). |
-| `notes_list` | `GET users/notes` | read | List user notes. |
-| `notes_get` | `GET users/notes/:id` | read | Get one user note. |
-| `notes_create` | `POST users/notes` | write | Create a user note. data: user_id, subject, body, catid, state. |
-| `notes_update` | `PATCH users/notes/:id` | write | Change a user note. |
-| `notes_delete` | `DELETE users/notes/:id` | write, destructive | Delete a user note. |
+| `users_list` | `GET users` | Read | List user accounts (no password hashes). |
+| `users_get` | `GET users/:id` | Read | Get one user account with its groups (no password hash). |
+| `users_create` | `POST users` | Write | Create a user account. data: name, username, email, password (optional), groups (list of group IDs), block, sendEmail, requireReset, params. |
+| `users_update` | `PATCH users/:id` | Write | Change a user account (only the fields given). The account whose token is in use cannot have its password, groups or block state changed. |
+| `users_delete` | `DELETE users/:id` | Modify, confirmation | Delete a user account. Never the account whose token is in use, never the last Super User. |
+| `users_block` | `POST users/:id/block` | Write | Block or unblock a user account. |
+| `users_groups` | `POST users/:id/groups` | Write | Set the groups of a user account (replaces the current groups). Not for the account whose token is in use; never removes the last Super User. |
+| `users_activate` | `POST users/:id/activate` | Write | Activate a user account that is waiting for activation. |
+| `groups_list` | `GET users/groups` | Read | List user groups (with the number of users and whether the group is a Super User group). |
+| `groups_get` | `GET users/groups/:id` | Read | Get one user group. |
+| `groups_create` | `POST users/groups` | Write | Create a user group. data: title, parent_id. |
+| `groups_update` | `PATCH users/groups/:id` | Write | Change a user group (title, parent_id). |
+| `groups_delete` | `DELETE users/groups/:id` | Modify, confirmation | Delete a user group. Refused for groups of the token user and when it would remove the last Super User. |
+| `levels_list` | `GET users/levels` | Read | List viewing access levels. |
+| `levels_get` | `GET users/levels/:id` | Read | Get one viewing access level. |
+| `levels_create` | `POST users/levels` | Write | Create a viewing access level. data: title, rules (list of group IDs). |
+| `levels_update` | `PATCH users/levels/:id` | Write | Change a viewing access level (title, rules). |
+| `levels_delete` | `DELETE users/levels/:id` | Modify | Delete a viewing access level (refused while it is in use). |
+| `notes_list` | `GET users/notes` | Read | List user notes. |
+| `notes_get` | `GET users/notes/:id` | Read | Get one user note. |
+| `notes_create` | `POST users/notes` | Write | Create a user note. data: user_id, subject, body, catid, state. |
+| `notes_update` | `PATCH users/notes/:id` | Write | Change a user note. |
+| `notes_delete` | `DELETE users/notes/:id` | Modify | Delete a user note. |
 
 ### `users_list`
 
@@ -3769,10 +3778,10 @@ MCP:
 
 Risk: **High**.
 
-| Tool | REST | Access | Description |
+| Tool | REST | Position | Description |
 |---|---|---|---|
-| `config_get` | `GET config` | read | Read the Global Configuration, grouped as site, seo, metadata, cache, session, mail, logging and server. Secrets are shown only as "set" or "not set". |
-| `config_update` | `PATCH config` | write | Change Global Configuration values (only the keys given). Saved through Joomla's own Global Configuration model. Database settings, secret, live_site and the log/tmp paths can never be changed. Use dry_run to see the changes first. |
+| `config_get` | `GET config` | Read | Read the Global Configuration, grouped as site, seo, metadata, cache, session, mail, logging and server. Secrets are shown only as "set" or "not set". |
+| `config_update` | `PATCH config` | Write | Change Global Configuration values (only the keys given). Saved through Joomla's own Global Configuration model. Database settings, secret, live_site and the log/tmp paths can never be changed. Use dry_run to see the changes first. |
 
 ### `config_get`
 
@@ -3818,11 +3827,11 @@ MCP:
 
 Risk: **High**.
 
-| Tool | REST | Access | Description |
+| Tool | REST | Position | Description |
 |---|---|---|---|
-| `maintenance_status` | `GET maintenance` | read | Tell whether the site is offline (maintenance mode), the offline message, and when it goes back online by itself. |
-| `maintenance_offline` | `POST maintenance/offline` | write | Take the site offline (maintenance mode). Administrators can still sign in. Optional: a message for visitors, and minutes after which the site goes back online by itself. |
-| `maintenance_online` | `POST maintenance/online` | write | Bring the site back online (end maintenance mode). |
+| `maintenance_status` | `GET maintenance` | Read | Tell whether the site is offline (maintenance mode), the offline message, and when it goes back online by itself. |
+| `maintenance_offline` | `POST maintenance/offline` | Write | Take the site offline (maintenance mode). Administrators can still sign in. Optional: a message for visitors, and minutes after which the site goes back online by itself. |
+| `maintenance_online` | `POST maintenance/online` | Write | Bring the site back online (end maintenance mode). |
 
 ### `maintenance_status`
 
@@ -3878,11 +3887,11 @@ MCP:
 
 Risk: **High**.
 
-| Tool | REST | Access | Description |
+| Tool | REST | Position | Description |
 |---|---|---|---|
-| `updates_check` | `POST updates/check` | read | Look for extension updates now (asks the update servers of the installed extensions). |
-| `updates_list` | `GET updates` | read | List the extension updates found by the last check (Joomla core is not listed: see coreupdate). |
-| `updates_install` | `POST updates/install` | write, destructive | Install extension updates (by update id from updates_list). The folders of each extension are backed up first. Not for Joomla core. |
+| `updates_check` | `POST updates/check` | Read | Look for extension updates now (asks the update servers of the installed extensions). |
+| `updates_list` | `GET updates` | Read | List the extension updates found by the last check (Joomla core is not listed: see coreupdate). |
+| `updates_install` | `POST updates/install` | Write | Install extension updates (by update id from updates_list). The folders of each extension are backed up first. Not for Joomla core. |
 
 ### `updates_check`
 
@@ -3946,11 +3955,11 @@ MCP:
 
 Risk: **High**.
 
-| Tool | REST | Access | Description |
+| Tool | REST | Position | Description |
 |---|---|---|---|
-| `installer_install` | `POST installer/install` | write, destructive, confirmation | Install an extension from a URL (http/https, a .zip or an update .xml) or from a zip file sent as base64. Always asks for confirmation and makes a full-site backup first. Undo uninstalls it again. |
-| `installer_uninstall` | `DELETE installer/extensions/:id` | write, destructive, confirmation | Uninstall an extension (by extension id). Protected extensions are refused. Always asks for confirmation and makes a full-site backup first. |
-| `installer_discover` | `GET installer/discover` | read | Look for extensions whose files are on the server but that are not installed yet (Discover), and list them. |
+| `installer_install` | `POST installer/install` | Write, confirmation | Install an extension from a URL (http/https, a .zip or an update .xml) or from a zip file sent as base64. Always asks for confirmation and makes a full-site backup first. Undo uninstalls it again. |
+| `installer_uninstall` | `DELETE installer/extensions/:id` | Modify, confirmation | Uninstall an extension (by extension id). Protected extensions are refused. Always asks for confirmation and makes a full-site backup first. |
+| `installer_discover` | `GET installer/discover` | Read | Look for extensions whose files are on the server but that are not installed yet (Discover), and list them. |
 
 ### `installer_install`
 
@@ -4011,10 +4020,10 @@ MCP:
 
 Risk: **High**.
 
-| Tool | REST | Access | Description |
+| Tool | REST | Position | Description |
 |---|---|---|---|
-| `coreupdate_check` | `GET coreupdate` | read | Check whether a new Joomla version is available (asks the Joomla update server). |
-| `coreupdate_install` | `POST coreupdate/install` | write, destructive, confirmation | Update Joomla to the latest version of the same major version. Always asks for confirmation and makes a full-site backup first. The package checksum must match. Major upgrades are refused: use the Joomla administrator. |
+| `coreupdate_check` | `GET coreupdate` | Read | Check whether a new Joomla version is available (asks the Joomla update server). |
+| `coreupdate_install` | `POST coreupdate/install` | Write, confirmation | Update Joomla to the latest version of the same major version. Always asks for confirmation and makes a full-site backup first. The package checksum must match. Major upgrades are refused: use the Joomla administrator. |
 
 ### `coreupdate_check`
 
@@ -4050,14 +4059,14 @@ MCP:
 
 Risk: **Critical**.
 
-| Tool | REST | Access | Description |
+| Tool | REST | Position | Description |
 |---|---|---|---|
-| `php_list` | `GET php/files` | read | List the PHP files in a folder (default: every allowed template folder). With Whole-site file access on, any folder of the site. |
-| `php_read` | `GET php/file` | read | Read a PHP file (configuration.php is shown with its secrets masked). |
-| `php_write` | `PUT php/file` | write, destructive, confirmation | Create or replace a PHP file, e.g. a template override. The code is syntax-checked first and refused on errors; the previous version is backed up. Always needs two-step confirmation. |
-| `php_delete` | `DELETE php/file` | write, destructive, confirmation | Delete a PHP file (for example a template override). It is backed up first. Always needs two-step confirmation. |
-| `php_lint` | `POST php/lint` | read | Check PHP code for syntax errors without writing anything. |
-| `php_overrides_list` | `GET php/overrides` | read | List the template overrides (files in templates/{template}/html/) of the allowed templates, with the original layout each one overrides when it can be found. |
+| `php_list` | `GET php/files` | Read | List the PHP files in a folder (default: every allowed template folder). With Whole-site file access on, any folder of the site. |
+| `php_read` | `GET php/file` | Read | Read a PHP file (configuration.php is shown with its secrets masked). |
+| `php_write` | `PUT php/file` | Write, confirmation | Create or replace a PHP file, e.g. a template override. The code is syntax-checked first and refused on errors; the previous version is backed up. Always needs two-step confirmation. |
+| `php_delete` | `DELETE php/file` | Modify, confirmation | Delete a PHP file (for example a template override). It is backed up first. Always needs two-step confirmation. |
+| `php_lint` | `POST php/lint` | Read | Check PHP code for syntax errors without writing anything. |
+| `php_overrides_list` | `GET php/overrides` | Read | List the template overrides (files in templates/{template}/html/) of the allowed templates, with the original layout each one overrides when it can be found. |
 
 ### `php_list`
 
@@ -4181,18 +4190,18 @@ MCP:
 
 ## 21. Whole-site file access
 
-Risk: **Critical**. No tools of its own: when it is on, the *Media and files* tools (and the PHP files tools) also reach every folder of the Joomla site. Read only allows reading, Read and write allows writing (two-step confirmation). `configuration.php` stays read-only with its secrets masked.
+Risk: **Critical**. No tools of its own: when it is on, the *Media and files* tools (and the PHP files tools) also reach every folder of the Joomla site. *Read* allows reading, *Write* allows writing and *Modify* also deleting (always with two-step confirmation). `configuration.php` stays read-only with its secrets masked.
 
 ## 22. Database
 
 Risk: **Critical**.
 
-| Tool | REST | Access | Description |
+| Tool | REST | Position | Description |
 |---|---|---|---|
-| `db_tables` | `GET db/tables` | read | List the tables of the Joomla database (with the table prefix) and their approximate row counts. Use #__ as the prefix in queries. |
-| `db_describe` | `GET db/table/:table` | read | Show the columns, types and primary key of a Joomla table (name with #__ or the real prefix). |
-| `db_query` | `POST db/query` | read | Run one read-only SQL statement (SELECT, WITH ... SELECT, SHOW, DESCRIBE, EXPLAIN) on the Joomla database. Write #__ for the table prefix. Results are limited in rows and time. |
-| `db_execute` | `POST db/execute` | write, destructive, confirmation | Run one INSERT, UPDATE or DELETE on one table of the Joomla database. Use dry_run first to see how many rows change. The affected rows are backed up before running (Undo puts them back). Always needs two-step confirmation. |
+| `db_tables` | `GET db/tables` | Read | List the tables of the Joomla database (with the table prefix) and their approximate row counts. Use #__ as the prefix in queries. |
+| `db_describe` | `GET db/table/:table` | Read | Show the columns, types and primary key of a Joomla table (name with #__ or the real prefix). |
+| `db_query` | `POST db/query` | Read | Run one read-only SQL statement (SELECT, WITH ... SELECT, SHOW, DESCRIBE, EXPLAIN) on the Joomla database. Write #__ for the table prefix. Results are limited in rows and time. |
+| `db_execute` | `POST db/execute` | Write, or Modify to trash/delete, confirmation | Run one INSERT, UPDATE or DELETE on one table of the Joomla database. Use dry_run first to see how many rows change. The affected rows are backed up before running (Undo puts them back). Always needs two-step confirmation. |
 
 ### `db_tables`
 
@@ -4275,11 +4284,11 @@ MCP:
 
 Risk: **Critical**.
 
-| Tool | REST | Access | Description |
+| Tool | REST | Position | Description |
 |---|---|---|---|
-| `console_list` | `GET console/commands` | read | List the Joomla console commands the administrator allows, whether each only reads or changes something, and their arguments and options. |
-| `console_read` | `POST console/read` | read | Run an allowed console command that only reads (e.g. extension:list, core:update:check, scheduler:list). |
-| `console_run` | `POST console/run` | write, destructive, confirmation | Run any allowed console command, also those that change something (e.g. cache:clean, site:down, scheduler:run). Always needs two-step confirmation; dry_run shows the exact command line. |
+| `console_list` | `GET console/commands` | Read | List the Joomla console commands the administrator allows, whether each only reads or changes something, and their arguments and options. |
+| `console_read` | `POST console/read` | Read | Run an allowed console command that only reads (e.g. extension:list, core:update:check, scheduler:list). |
+| `console_run` | `POST console/run` | Write, confirmation | Run any allowed console command, also those that change something (e.g. cache:clean, site:down, scheduler:run). Always needs two-step confirmation; dry_run shows the exact command line. |
 
 ### `console_list`
 

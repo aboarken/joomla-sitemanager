@@ -67,7 +67,13 @@ echo "* Authentication: `Authorization: Bearer YOUR_TOKEN` (or `X-Joomla-Token: 
 echo "* Parameters: query string or JSON body (REST), `arguments` (MCP). Path variables are shown as `:name`.\n";
 echo "* Every write accepts `dry_run` (REST `?dry_run=1`, MCP `\"dry_run\": true`) and `confirm` (two-step confirmation code).\n\n";
 echo "Answer: `{\"ok\": true, \"action\": \"…\", \"data\": …, \"log_id\": 12}`; writes add `dry_run` and `backup_ids`.\n";
-echo "Errors: `{\"ok\": false, \"error\": {\"status\": 403, \"code\": \"feature_off\", \"message\": \"This feature is turned off in Site Manager\"}}`.\n\n";
+echo "Errors: `{\"ok\": false, \"error\": {\"status\": 403, \"code\": \"feature_off\", \"message\": \"…\"}}`.\n\n";
+echo "**Positions.** Each permission is *Off*, *Read*, *Write* or *Modify* per user group. The *Position* column says what a tool needs:\n\n";
+echo "* **Read**: lists and reads.\n";
+echo "* **Write**: adds and changes; nothing is deleted or trashed. An update that sets a record's state to trashed needs *Modify*, whichever tool sends it.\n";
+echo "* **Modify**: deletes or trashes. A user on *Write* gets `403 feature_no_delete` (or `item_no_delete` for a limited item).\n";
+echo "* **Write, or Modify to trash/delete**: *Write* for ordinary changes; *Modify* when the call trashes or deletes (a state change to trashed, an SQL `DELETE`).\n\n";
+echo "*Confirmation* means two-step confirmation or approval by default; per user group and permission this can be widened to every change or, except for the permissions that always need it, turned off.\n\n";
 echo "## Contents\n\n";
 
 foreach ($features as $key => [$label, $risk]) {
@@ -81,7 +87,7 @@ echo "\n";
 foreach ($features as $key => [$label, $risk]) {
     if (empty($byFeature[$key])) {
         if ($key === 'wholesite') {
-            echo "## $label\n\nRisk: **$risk**. No tools of its own: when it is on, the *Media and files* tools (and the PHP files tools) also reach every folder of the Joomla site. Read only allows reading, Read and write allows writing (two-step confirmation). `configuration.php` stays read-only with its secrets masked.\n\n";
+            echo "## $label\n\nRisk: **$risk**. No tools of its own: when it is on, the *Media and files* tools (and the PHP files tools) also reach every folder of the Joomla site. *Read* allows reading, *Write* allows writing and *Modify* also deleting (always with two-step confirmation). `configuration.php` stays read-only with its secrets masked.\n\n";
         }
 
         continue;
@@ -93,10 +99,11 @@ foreach ($features as $key => [$label, $risk]) {
         echo "Risk: **$risk**.\n\n";
     }
 
-    echo "| Tool | REST | Access | Description |\n|---|---|---|---|\n";
+    echo "| Tool | REST | Position | Description |\n|---|---|---|---|\n";
 
     foreach ($byFeature[$key] as $a) {
-        $access = $a['write'] ? 'write' . ($a['destructive'] ? ', destructive' : '') . ($a['confirm'] === true || $risk === 'Critical' ? ', confirmation' : ($a['confirm'] === 'depends' ? ', confirmation in some cases' : '')) : 'read';
+        $position = ['read' => 'Read', 'write' => 'Write', 'modify' => 'Modify', 'write_or_modify' => 'Write, or Modify to trash/delete'][$a['position'] ?? ($a['write'] ? 'write' : 'read')];
+        $access   = $position . ($a['write'] ? ($a['confirm'] === true || $risk === 'Critical' ? ', confirmation' : ($a['confirm'] === 'depends' ? ', confirmation in some cases' : '')) : '');
         echo '| `' . $a['name'] . '` | `' . $a['method'] . ' ' . $a['path'] . '` | ' . $access . ' | ' . str_replace('|', '\\|', $a['description']) . " |\n";
     }
 
