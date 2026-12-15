@@ -50,6 +50,9 @@ foreach (\Aboarken\Component\Sitemanager\Administrator\Service\Services::joomla(
         'required'    => $def->required,
         'destructive' => $def->destructive,
         'confirm'     => \is_bool($def->confirm) ? $def->confirm : 'depends',
+        // The position the tool needs: read, write, modify (it deletes), or "write_or_modify" when that depends on
+        // the parameters (a state change to "trashed", an SQL DELETE)
+        'position'    => !$def->write ? 'read' : ($def->method === 'DELETE' || $def->deletes === true ? 'modify' : ($def->deletes instanceof \Closure || isset($def->params['state']) || $def->name === 'db_execute' ? 'write_or_modify' : 'write')),
     ];
 }
 
