@@ -309,3 +309,144 @@ html:has(.tis-r-ts){scroll-padding-top:110px}
 .sp-page-builder .ts-card-acc .sppb-icon{background:#e9eef5}
 .sp-page-builder .ts-card-acc .sppb-icon i{color:var(--tis-navy)}
 .sp-page-builder .ts-card-acc:hover .sppb-icon{background:var(--tis-navy)}
+/* A · quote: same design as the banner of sample B (navy, photo on the right, slanted edges) */
+.sp-page-builder .sppb-section.ts-quote-split::before{content:"";position:absolute;left:0;right:0;top:-1px;height:calc(var(--tis-slant) + 1px);background:#fff;clip-path:polygon(0 0,100% 0,0 100%);z-index:1;pointer-events:none}
+.sp-page-builder .ts-quote-l{text-align:left;max-width:none;margin:0}
+.sp-page-builder .ts-quote-l .ts-quote{position:relative;padding-top:64px}
+.sp-page-builder .ts-quote-l .ts-quote::before{content:"\201C";position:absolute;left:-6px;top:-34px;font:800 150px/1 Georgia,serif;color:var(--tis-gold);opacity:.9}
+.sp-page-builder .ts-quote-l p{font-size:clamp(28px,3.4vw,50px);line-height:1.18;font-weight:800;font-style:normal;letter-spacing:-.01em}
+.sp-page-builder .ts-quote-l footer{display:flex;align-items:center;gap:14px;margin-top:26px}
+.sp-page-builder .ts-quote-l footer::before{content:"";width:46px;height:3px;border-radius:3px;background:var(--tis-gold)}
+.sp-page-builder .ts-quote-split .ts-bn-photo img{aspect-ratio:5/4}
+@media (max-width:767.98px){.sp-page-builder .ts-quote-l .ts-quote{padding-top:48px}.sp-page-builder .ts-quote-l .ts-quote::before{font-size:110px;top:-24px}}
+/* cards: same title size and same text size in every card, titles take the same height, cards the same height */
+.sp-page-builder .ts-pillars .sppb-row>[class*="sppb-col-"],.sp-page-builder .ts-acc-k .sppb-row>[class*="sppb-col-"]{display:flex}
+.sp-page-builder .ts-pillars .sppb-column,.sp-page-builder .ts-acc-k .sppb-column,.sp-page-builder .ts-pillars .sppb-column-addons,.sp-page-builder .ts-acc-k .sppb-column-addons{display:flex;flex-direction:column;flex:1 1 auto;width:100%}
+.sp-page-builder .ts-pillars .sppb-column-addons>.sppb-addon-wrapper,.sp-page-builder .ts-acc-k .sppb-column-addons>.sppb-addon-wrapper,.sp-page-builder .ts-pillars .sppb-column-addons>.sppb-addon-wrapper>div,.sp-page-builder .ts-acc-k .sppb-column-addons>.sppb-addon-wrapper>div{flex:1 1 auto;display:flex;flex-direction:column}
+.sp-page-builder .ts-card{flex:1 1 auto;display:flex;flex-direction:column}
+.sp-page-builder .ts-card .sppb-addon-content{flex:1 1 auto;grid-template-rows:auto 1fr;align-content:start}
+.sp-page-builder .ts-card .sppb-feature-box-title{font-size:18px!important;line-height:1.3!important;font-weight:800;min-height:calc(18px * 1.3 * 3);display:flex;align-items:center}
+.sp-page-builder .ts-card .sppb-addon-text,.sp-page-builder .ts-card .sppb-addon-text p{font-size:15px!important;line-height:1.65!important;color:var(--tis-text)}
+@media (max-width:991.98px){.sp-page-builder .ts-card .sppb-feature-box-title{min-height:calc(18px * 1.3 * 2)}}
+@media (max-width:575.98px){.sp-page-builder .ts-card .sppb-feature-box-title{min-height:0}}
+/* banner and quote photo: curved frame (the curve goes on the frame, so the photo's slow drift can't square it off) */
+.sp-page-builder .ts-bn-photo .sppb-addon-single-image-container{overflow:hidden;border-radius:32px 32px 32px 130px;box-shadow:0 30px 60px -20px rgba(0,0,0,.55)}
+.sp-page-builder .ts-bn-photo img{border-radius:0!important;box-shadow:none!important;outline:0!important}
+@media (max-width:767.98px){.sp-page-builder .ts-bn-photo .sppb-addon-single-image-container{border-radius:22px 22px 22px 80px}}
+.sp-page-builder .ts-card .sppb-media-content{align-self:start}
+.sp-page-builder .ts-card .sppb-feature-box-title{min-height:calc(18px * 1.3 * 2)}
+@media (max-width:575.98px){.sp-page-builder .ts-card .sppb-feature-box-title{min-height:0}}
+@media (max-width:991.98px){.sp-page-builder .ts-quote-l p{font-size:clamp(26px,4.4vw,36px)}}
+/* principal: eyebrow and title above the photo */
+.sp-page-builder .ts-pr-img img{margin:26px 0 0}
+.sp-page-builder .ts-pr-img .sppb-addon-single-image-container{margin-top:26px;overflow:hidden;border-radius:22px 22px 22px 90px;box-shadow:var(--tis-deep)}
+.sp-page-builder .ts-pr-img .sppb-addon-single-image-container img{margin:0;border-radius:0!important;box-shadow:none!important}
+
+/* ================= A · Core Values (redesigned) ================= */
+.sp-page-builder .sppb-section.ts-cv{background:var(--tis-tint)}
+.sp-page-builder .sppb-section.ts-cv-top{--tr-bg:var(--tis-tint)}
+/* photo with the motto badge */
+.sp-page-builder .sppb-column.ts-cv-pic>.sppb-column-addons{position:relative;padding:0 0 46px}
+.sp-page-builder .ts-cv-img .sppb-addon-single-image-container{overflow:hidden;border-radius:22px 22px 22px 90px;box-shadow:var(--tis-deep)}
+.sp-page-builder .ts-cv-img img{display:block;width:100%;aspect-ratio:4/5;object-fit:cover;object-position:50% 40%;border-radius:0!important;box-shadow:none!important}
+.sp-page-builder .ts-cv-pic>.sppb-column-addons::before{content:"";position:absolute;left:-26px;top:-26px;width:130px;height:130px;background:radial-gradient(rgba(43,104,67,.45) 2px,transparent 2.5px) 0 0/15px 15px;z-index:0}
+.sp-page-builder .ts-cv-pic .ts-cv-img{position:relative;z-index:1}
+.sp-page-builder .ts-cv-motto-w{position:absolute!important;right:-28px;bottom:0;z-index:2;max-width:78%}
+.sp-page-builder .ts-cv-motto{margin:0;padding:22px 26px 22px 70px;position:relative;border-radius:22px 22px 22px 6px;background:#fff;box-shadow:var(--tis-deep);font-size:clamp(19px,1.7vw,24px);font-weight:800;line-height:1.2;color:var(--tis-navy)}
+.sp-page-builder .ts-cv-motto::before{content:"\f4c4";position:absolute;left:20px;top:50%;transform:translateY(-50%);width:36px;height:36px;display:flex;align-items:center;justify-content:center;border-radius:12px;background:var(--tis-green);color:#fff;font:900 16px/1 "Font Awesome 6 Free","Font Awesome 5 Free"}
+.sp-page-builder .ts-cv-motto span{display:block;margin-bottom:4px;font-size:12.5px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--tis-green)}
+/* vision and mission cards */
+.sp-page-builder .sppb-column.ts-cv-cards>.sppb-column-addons{display:flex;flex-direction:column;gap:24px;padding-left:clamp(0px,3vw,40px)}
+.sp-page-builder .ts-cv-card{position:relative;display:grid;grid-template-columns:64px minmax(0,1fr);gap:22px;align-items:start;padding:36px 36px 36px 32px;border-radius:26px;background:#fff;box-shadow:var(--tis-shadow);overflow:hidden;transition:transform .45s var(--tis-ease),box-shadow .45s}
+.sp-page-builder .ts-cv-card:hover{transform:translateY(-6px);box-shadow:var(--tis-deep)}
+.sp-page-builder .ts-cv-card::before{content:"";position:absolute;left:0;top:0;bottom:0;width:5px;background:var(--tis-navy)}
+.sp-page-builder .ts-cv-mission::before{background:var(--tis-green)}
+.sp-page-builder .ts-cv-card::after{content:"";position:absolute;right:-46px;bottom:-46px;width:150px;height:150px;border-radius:50%;border:22px solid rgba(23,66,111,.05)}
+.sp-page-builder .ts-cv-ic{display:flex;align-items:center;justify-content:center;width:64px;height:64px;border-radius:20px;background:var(--tis-navy);color:#fff;font-size:26px;box-shadow:0 12px 24px -10px rgba(23,66,111,.6)}
+.sp-page-builder .ts-cv-mission .ts-cv-ic{background:var(--tis-green);box-shadow:0 12px 24px -10px rgba(43,104,67,.6)}
+.sp-page-builder .ts-cv-k{margin:2px 0 8px;font-size:13px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--tis-green)}
+.sp-page-builder .ts-cv-t{margin:0;font-size:clamp(16.5px,1.25vw,19px);line-height:1.6;font-weight:600;color:var(--tis-navy)}
+.sp-page-builder .ts-cv-vision .ts-cv-t{font-size:clamp(19px,1.6vw,24px);line-height:1.45;font-weight:700}
+/* beliefs: numbered steps */
+.sp-page-builder .sppb-column.ts-steps>.sppb-column-addons{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:22px;counter-reset:s}
+.sp-page-builder .ts-steps>.sppb-column-addons>:nth-child(-n+2){grid-column:1 / -1;text-align:center}
+.sp-page-builder .ts-steps .ts-cv-bh .sppb-addon-title{margin:4px 0 18px!important;font-size:clamp(24px,2.3vw,32px)!important;color:var(--tis-navy)}
+.sp-page-builder .ts-steps>.sppb-column-addons>.sppb-addon-wrapper:nth-child(n+3)>div,.sp-page-builder .ts-step-w,.sp-page-builder .ts-step-w .sppb-addon-content{height:100%}
+.sp-page-builder .ts-step{position:relative;height:100%;box-sizing:border-box;padding:30px 26px 28px;border-radius:22px;background:#fff;border:1px solid rgba(23,66,111,.08);overflow:hidden;transition:transform .45s var(--tis-ease),box-shadow .45s,border-color .45s}
+.sp-page-builder .ts-step:hover{transform:translateY(-6px);box-shadow:var(--tis-shadow);border-color:rgba(43,104,67,.35)}
+.sp-page-builder .ts-step::after{content:"";position:absolute;left:26px;right:26px;bottom:0;height:4px;border-radius:4px 4px 0 0;background:var(--tis-green);transform:scaleX(0);transform-origin:left;transition:transform .5s var(--tis-ease)}
+.sp-page-builder .ts-step:hover::after{transform:scaleX(1)}
+.sp-page-builder .ts-step-n{display:block;margin-bottom:10px;font-size:54px;font-weight:800;line-height:1;color:transparent;-webkit-text-stroke:1.5px var(--tis-green);transition:color .45s}
+.sp-page-builder .ts-step:hover .ts-step-n{color:var(--tis-green)}
+.sp-page-builder .ts-step p{margin:0;font-size:16px;line-height:1.55;font-weight:600;color:var(--tis-navy)}
+/* the seventh belief closes the grid as a wide navy card */
+.sp-page-builder .ts-steps>.sppb-column-addons>.sppb-addon-wrapper:last-child{grid-column:span 2}
+.sp-page-builder .ts-steps>.sppb-column-addons>.sppb-addon-wrapper:last-child .ts-step{background:var(--tis-navy);border-color:transparent}
+.sp-page-builder .ts-steps>.sppb-column-addons>.sppb-addon-wrapper:last-child .ts-step p{color:#fff}
+.sp-page-builder .ts-steps>.sppb-column-addons>.sppb-addon-wrapper:last-child .ts-step-n{-webkit-text-stroke-color:var(--tis-gold)}
+.sp-page-builder .ts-steps>.sppb-column-addons>.sppb-addon-wrapper:last-child .ts-step:hover .ts-step-n{color:var(--tis-gold)}
+.sp-page-builder .ts-steps>.sppb-column-addons>.sppb-addon-wrapper:last-child .ts-step::after{background:var(--tis-gold)}
+@media (max-width:991.98px){
+ .sp-page-builder .sppb-column.ts-steps>.sppb-column-addons{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .sp-page-builder .ts-cv-pic{margin-bottom:40px}
+ .sp-page-builder .sppb-column.ts-cv-pic>.sppb-column-addons{max-width:520px;margin:0 auto}
+ .sp-page-builder .ts-cv-motto-w{right:-10px}
+ .sp-page-builder .sppb-column.ts-cv-cards>.sppb-column-addons{padding-left:0}
+}
+@media (max-width:575.98px){
+ .sp-page-builder .sppb-column.ts-steps>.sppb-column-addons{grid-template-columns:1fr;gap:14px}
+ .sp-page-builder .ts-steps>.sppb-column-addons>.sppb-addon-wrapper:last-child{grid-column:auto}
+ .sp-page-builder .ts-step-n{font-size:42px}
+ .sp-page-builder .ts-cv-card{grid-template-columns:1fr;gap:14px;padding:28px 24px}
+ .sp-page-builder .ts-cv-motto-w{right:0;max-width:90%}
+ .sp-page-builder .ts-cv-ic{width:54px;height:54px;font-size:22px}
+}
+.sp-page-builder .ts-pr-img .sppb-addon-single-image-container img{aspect-ratio:1/1;height:auto!important;object-fit:cover;object-position:50% 30%}
+@media (max-width:991.98px){.sp-page-builder .ts-pr-a{margin-bottom:34px}.sp-page-builder .ts-pr-img .sppb-addon-single-image-container img{aspect-ratio:16/10}}
+/* principal photo: the frame sets the shape, the photo fills it */
+.sp-page-builder .ts-pr-img .sppb-addon-single-image-container{aspect-ratio:1/1;height:auto!important}
+.sp-page-builder .ts-pr-img .sppb-addon-single-image-container img{width:100%!important;height:100%!important;aspect-ratio:auto!important}
+@media (max-width:991.98px){.sp-page-builder .ts-pr-img .sppb-addon-single-image-container{aspect-ratio:16/10}}
+
+/* A · Latest recognition: the eight most recent portrait certificates, four in a row */
+.sp-page-builder .sppb-column.ts-award-latest>.sppb-column-addons{grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:26px}
+.sp-page-builder .ts-award-latest .ts-award img{aspect-ratio:5/7;object-fit:contain!important;padding:10px}
+.sp-page-builder .ts-award-latest .ts-award .sppb-addon-single-image-container,.sp-page-builder .ts-award-latest .ts-award a{border-radius:18px}
+@media (max-width:575.98px){.sp-page-builder .sppb-column.ts-award-latest>.sppb-column-addons{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:14px}}
+/* Core values: the vision and mission cards fill the height of the photo beside them */
+@media (min-width:992px){
+ .sp-page-builder .ts-cv-vm .sppb-row{align-items:stretch!important}
+ .sp-page-builder .ts-cv-vm .sppb-row>[class*="sppb-col-"]{display:flex}
+ .sp-page-builder .ts-cv-vm .sppb-column{display:flex;flex-direction:column;width:100%}
+ .sp-page-builder .sppb-column.ts-cv-cards>.sppb-column-addons{flex:1 1 auto;padding-bottom:46px;box-sizing:border-box}
+ .sp-page-builder .ts-cv-cards>.sppb-column-addons>.sppb-addon-wrapper{flex:1 1 0;display:flex;flex-direction:column}
+ .sp-page-builder .ts-cv-cards>.sppb-column-addons>.sppb-addon-wrapper>div,.sp-page-builder .ts-cv-cards .ts-cv-w,.sp-page-builder .ts-cv-cards .ts-cv-w .sppb-addon-content{flex:1 1 auto;display:flex;flex-direction:column}
+ .sp-page-builder .ts-cv-cards .ts-cv-card{flex:1 1 auto;align-content:center}
+}
+/* accreditation logos: each logo centred in its cell, more room above and below */
+.sp-page-builder .sppb-column.ts-logos>.sppb-column-addons>.addon-root-image{min-height:156px;padding:30px 14px}
+.sp-page-builder .sppb-column.ts-logos>.sppb-column-addons>.addon-root-image>div,.sp-page-builder .sppb-column.ts-logos .tis-logo,.sp-page-builder .sppb-column.ts-logos .tis-logo .sppb-addon-content,.sp-page-builder .sppb-column.ts-logos .tis-logo .sppb-addon-single-image-container{display:flex!important;align-items:center;justify-content:center;width:100%;height:100%;margin:0!important;text-align:center}
+.sp-page-builder .sppb-column.ts-logos .tis-logo a{display:inline-flex;align-items:center;justify-content:center}
+.sp-page-builder .ts-acc-more .sppb-column.ts-logos>.sppb-column-addons{padding:28px 22px}
+@media (max-width:991.98px){.sp-page-builder .sppb-column.ts-logos>.sppb-column-addons>.addon-root-image{min-height:120px;padding:22px 10px}}
+/* core values cards: a little tighter on laptops so they end level with the photo */
+@media (min-width:992px) and (max-width:1399.98px){.sp-page-builder .ts-cv-card{padding:26px 28px 26px 26px;gap:18px}.sp-page-builder .ts-cv-mission .ts-cv-t{font-size:15.5px;line-height:1.55}.sp-page-builder .ts-cv-vision .ts-cv-t{font-size:19px}}
+/* principal photo: runs down to the bottom of the letter, with a square accent on its left */
+@media (min-width:992px){
+ .sp-page-builder .ts-principal .sppb-row{align-items:stretch!important}
+ .sp-page-builder .ts-principal .sppb-row>[class*="sppb-col-"]{display:flex}
+ .sp-page-builder .ts-principal .sppb-column{display:flex;flex-direction:column;width:100%}
+ .sp-page-builder .ts-pr-a>.sppb-column-addons{position:static!important;flex:1 1 auto;display:flex;flex-direction:column}
+ .sp-page-builder .ts-pr-a>.sppb-column-addons>.sppb-addon-wrapper:last-child{flex:1 1 auto;display:flex;flex-direction:column;min-height:320px}
+ .sp-page-builder .ts-pr-a>.sppb-column-addons>.sppb-addon-wrapper:last-child>div,.sp-page-builder .ts-pr-img,.sp-page-builder .ts-pr-img .sppb-addon-content{flex:1 1 auto;display:flex;flex-direction:column}
+ .sp-page-builder .ts-pr-img .sppb-addon-single-image-container{flex:1 1 auto;aspect-ratio:auto!important;position:relative}
+ .sp-page-builder .ts-pr-img .sppb-addon-single-image-container img{position:absolute;inset:0;object-position:50% 30%}
+ .sp-page-builder .ts-pr-b>.sppb-column-addons,.sp-page-builder .ts-pr-b .ts-letter-w,.sp-page-builder .ts-pr-b .ts-letter-w .sppb-addon-content{height:100%}
+}
+.sp-page-builder .ts-pr-img{position:relative}
+.sp-page-builder .ts-pr-img::before{content:"";position:absolute;left:-34px;bottom:-34px;width:min(46%,190px);aspect-ratio:1/1;border-radius:22px;background:var(--tis-green);z-index:0}
+.sp-page-builder .ts-pr-img::after{content:"";position:absolute;left:-58px;bottom:-58px;width:min(46%,190px);aspect-ratio:1/1;border:3px solid var(--tis-gold);border-radius:18px;z-index:0}
+.sp-page-builder .ts-pr-img .sppb-addon-content{position:relative;z-index:1}
+@media (max-width:991.98px){.sp-page-builder .ts-pr-img::before{left:-14px;bottom:-14px;width:120px}.sp-page-builder .ts-pr-img::after{left:-26px;bottom:-26px;width:120px}}
+@media (max-width:575.98px){.sp-page-builder .ts-pr-img::after{display:none}.sp-page-builder .ts-pr-img::before{left:-8px;bottom:-10px;width:90px}}
+@media (max-width:991.98px){.sp-page-builder .ts-pr-a{margin-bottom:56px}}

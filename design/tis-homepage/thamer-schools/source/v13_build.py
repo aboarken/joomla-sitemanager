@@ -127,20 +127,26 @@ def design_a():
     S[-1]['settings']['id'] = ''
     S.append(section('a-pill', '3,3,3,3', [col(f'a-pl{i}', W3, [feature(f'a-pf{i}', t, '', icon=ic, body=f'<p>{b}</p>', cls='ts-card', pos='before', delay=90 * i)], 'col-md-3')
                                            for i, (ic, t, b) in enumerate(PILLARS)], 'tis-r-ts ts-pillars', pad=P(10, 110), label='A · Four pillars'))
-    S.append(section('a-quote', '12', [col('a-qu-c', W12, [text('a-qu-t', QUOTE, 'ts-quote-w')], 'col-md-12')], 'tis-r-ts ts-quote-band tis-dark', pad=P(90, 90), label='A · Quote'))
+    S.append(section('a-quote', '6,6', [
+        col('a-qu-a', W6, [text('a-qu-t', QUOTE, 'ts-quote-w ts-quote-l')], 'col-md-6', 'ts-bn-text'),
+        col('a-qu-b', W6, [photo('a-qu-i', 'slide-22.jpg', 'ts-bn-photo')], 'col-md-6', 'ts-bn-pic')],
+        'tis-r-ts ts-banner-split ts-quote-split tis-dark', bg='#17426f', pad=P(150, 140), label='A · Quote (same design as the banner of sample B)', center=True))
+    # Core Values: one tinted block — heading, a photo with the motto badge beside the vision and mission, then the beliefs as numbered steps
     S.append(section('a-values', '12', [head('a-va', 'Core Values', 'What we stand for', 'Our vision, mission, motto and beliefs guide every decision we make for our students.')],
-                     'tis-r-ts ts-values-h', pad=P(110, 36), label='A · Core values: heading'))
-    S.append(section('a-vm', '6,6', [
-        col('a-vm-a', W6, [text('a-vm-v', f'<p class="ts-vk">Our Vision</p><p class="ts-vq">{VISION}</p>', 'ts-vcard ts-vcard-navy')], 'col-md-6'),
-        col('a-vm-b', W6, [text('a-vm-m', f'<p class="ts-vk">Our Mission</p><p class="ts-vq ts-vq-s">{MISSION}</p>', 'ts-vcard ts-vcard-green')], 'col-md-6')],
-        'tis-r-ts ts-vm', pad=P(0, 40), label='A · Vision and mission'))
-    S.append(section('a-motto', '12', [col('a-mo-c', W12, [text('a-mo-t', MOTTO, 'tis-motto ts-motto')], 'col-md-12')], 'tis-r-ts ts-motto-row', pad=P(0, 40), label='A · Motto'))
-    S.append(section('a-bel', '12', [col('a-be-c', W12, [text('a-be-k', '<p>Our Beliefs</p>', 'tis-k')] +
-        [blocknumber(f'a-b{i}', f'{i + 1:02d}', '', f'<p>{b}</p>', cls='ts-belief', delay=60 * (i % 4)) for i, b in enumerate(BELIEFS)], 'col-md-12', 'ts-beliefs')],
-        'tis-r-ts ts-beliefs-s', pad=P(10, 120), label='A · Beliefs'))
+                     'tis-r-ts ts-cv ts-cv-top tr-slant', bg='#eef4f0', pad=P(110, 40), label='A · Core values: heading'))
+    vm = lambda k, ic, t, body, cls, d: anim(text(k, f'<div class="ts-cv-card {cls}"><span class="ts-cv-ic"><i class="{ic}" aria-hidden="true"></i></span><div><p class="ts-cv-k">{t}</p><p class="ts-cv-t">{body}</p></div></div>', 'ts-cv-w', a=False), d)
+    S.append(section('a-vm', '5,7', [
+        col('a-vm-a', W5, [photo('a-vm-i', 'slide-5.jpg', 'ts-cv-img'),
+                           text('a-vm-mo', '<p class="ts-cv-motto"><span>Our Motto</span>“Students &amp; Staff First”</p>', 'ts-cv-motto-w', a=False)], 'col-md-5', 'ts-cv-pic'),
+        col('a-vm-b', W7, [vm('a-vm-v', 'fas fa-binoculars', 'Our Vision', VISION, 'ts-cv-vision', 0),
+                           vm('a-vm-m', 'fas fa-compass', 'Our Mission', MISSION, 'ts-cv-mission', 120)], 'col-md-7', 'ts-cv-cards')],
+        'tis-r-ts ts-cv ts-cv-vm', bg='#eef4f0', pad=P(10, 70), label='A · Vision, mission and motto', center=True))
+    S.append(section('a-bel', '12', [col('a-be-c', W12, [text('a-be-k', '<p>Our Beliefs</p>', 'tis-k'), heading('a-be-h', 'Seven beliefs that shape every day at T.I.S.', 'h3', 'tis-h ts-cv-bh')] +
+        [anim(text(f'a-b{i}', f'<div class="ts-step"><span class="ts-step-n" aria-hidden="true">{i + 1:02d}</span><p>{b_}</p></div>', 'ts-step-w', a=False), 70 * (i % 4)) for i, b_ in enumerate(BELIEFS)],
+        'col-md-12', 'ts-steps')], 'tis-r-ts ts-cv ts-cv-bel', bg='#eef4f0', pad=P(30, 120), label='A · Beliefs'))
     S.append(section('a-principal', '5,7', [
-        col('a-pr-a', W5, [photo('a-pr-i', 'slide-26.jpg', 'ts-pr-img'), text('a-pr-k', '<p>Message from the Principal</p>', 'tis-k'),
-                           heading('a-pr-h', 'Welcome to our vibrant learning community')], 'col-md-5', 'ts-pr-a'),
+        col('a-pr-a', W5, [text('a-pr-k', '<p>Message from the Principal</p>', 'tis-k'),
+                           heading('a-pr-h', 'Welcome to our vibrant learning community'), photo('a-pr-i', 'slide-26.jpg', 'ts-pr-img')], 'col-md-5', 'ts-pr-a'),
         col('a-pr-b', W7, [text('a-pr-t', letter_html(), 'ts-letter-w')], 'col-md-7', 'ts-pr-b')],
         'tis-r-ts ts-principal tr-slant', bg='#f4f6f9', pad=P(120, 120), label='A · Message from the Principal'))
     S.append(section('a-accred', '12', [head('a-ac', 'Accreditations', 'Recognised by leading international bodies', ACC_INTRO)], 'tis-r-ts ts-acc-h', pad=P(110, 30), label='A · Accreditations: heading'))
@@ -150,8 +156,10 @@ def design_a():
         col('a-am-a', W7, logo_grid('a-'), 'col-md-7', 'tis-acc-grid ts-logos'),
         col('a-am-b', W5, [anim(accordion('a-am-acc', ACC_MORE, 'tr-acc ts-acc'))], 'col-md-5')],
         'tis-r-ts ts-acc-more', pad=P(10, 110), label='A · Logos and details (Accordion addon)', center=True))
-    S.append(section('a-awards', '12', [head('a-aw', 'Awards', 'Recognition over the years', 'Accreditation certificates, approvals and certificates of thanks the school has received. Select any certificate to view it larger.'),
-        col('a-aw-c', W12, award_imgs('a-', AWARDS), 'col-md-12', 'ts-award-grid')],
+    LATEST = ['about-40.jpg', 'about-38.jpg', 'about-6.jpg', 'about-9.jpg', 'about-37.jpg', 'about-12.jpg', 'about-7.jpg', 'about-14.jpg']   # newest first, portrait only
+    latest = [next(a_ for a_ in AWARDS if a_[0].endswith('/' + f)) for f in LATEST]
+    S.append(section('a-awards', '12', [head('a-aw', 'Awards', 'Latest recognition', 'Our most recent accreditation certificates and approvals. Select any certificate to view it larger.'),
+        col('a-aw-c', W12, award_imgs('a-', latest), 'col-md-12', 'ts-award-grid ts-award-latest')],
         'tis-r-ts ts-awards tr-slant', bg='#eef4f0', pad=P(120, 110), label='A · Awards (Image addons with lightbox)'))
     S.append(cta('a-', 'ts-cta-a'))
     for k in ids:  # make the chapter links land on the right sections
