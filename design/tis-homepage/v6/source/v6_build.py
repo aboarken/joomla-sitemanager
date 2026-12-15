@@ -139,7 +139,7 @@ GREET = '<p class="tis-greet"><b>Welcome to T.I.S.</b><span></span><span></span>
 # 1 HERO: native section video background (the admin.tis.edu.sa showreel), poster photo, H1, buttons, quick links as Feature addons
 hero = section('hero', '12', [col('hero-c', W12, [
     raw('hero-k', GREET, 'tis-greet-w'),
-    heading('hero-h1', 'Inspiring Excellence. <span>Shaping Tomorrow.</span>', 'h1', 'tis-h1', a=False),
+    heading('hero-h1', 'Inspiring Excellence <span>Shaping Tomorrow</span>', 'h1', 'tis-h1', a=False),
     text('hero-p', '<p>Empowering students with knowledge, character, creativity and the confidence to shape a better future.</p>', 'tis-lead tis-on-dark', a=False),
     buttons('hero-btns', [('Admissions Enquiry', URL['enquiry'], 'primary', False), ('Explore Our School', URL['about'], 'outline', False)], 'tis-bg tis-on-dark', a=False),
     *[feature(f'hero-q{i}', t, u, icon=ic, pos='left', new_tab=nt, tag='p', cls='tis-quick', a=False) for i, (t, u, ic, nt) in enumerate([

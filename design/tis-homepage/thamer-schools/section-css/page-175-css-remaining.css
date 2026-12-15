@@ -64,3 +64,22 @@ html:has(.tis-r-ts){scroll-padding-top:110px}
   .sp-page-builder .tr-timeline .timeline-date { animation-duration: auto; animation-timing-function: linear; animation-delay: 0s; animation-iteration-count: 1; animation-direction: normal; animation-fill-mode: both; animation-play-state: running; animation-name: tr-fade; animation-timeline: view(); animation-range: entry 10% entry 90%; }
 }
 }
+/* Animations matching the homepage (they must stay at page level: section CSS cannot hold @keyframes or @supports) */
+@keyframes tis-up{from{opacity:0;translate:0 28px}to{opacity:1;translate:0 0}}
+@keyframes tis-float{50%{transform:translateY(-8px)}}
+@media (prefers-reduced-motion:no-preference){
+ #sp-main-body #about-us .ts-bn-c>.sppb-column-addons>.sppb-addon-wrapper{animation:tis-up .9s cubic-bezier(.22,.7,.2,1) both}
+ #sp-main-body #about-us .ts-bn-c>.sppb-column-addons>.sppb-addon-wrapper:nth-child(2){animation-delay:.12s}
+ #sp-main-body #about-us .ts-bn-c>.sppb-column-addons>.sppb-addon-wrapper:nth-child(3){animation-delay:.24s}
+ #sp-main-body #about-us .ts-bn-c>.sppb-column-addons>.sppb-addon-wrapper:nth-child(4){animation-delay:.36s}
+ #sp-main-body #about-us .ts-bn-c .sppb-wow{animation:none!important;visibility:visible!important;opacity:1!important}
+ #sp-main-body #who-we-are .ts-since .sppb-addon-content,#sp-main-body #vision-and-mission .ts-cv-motto{animation:tis-float 6s ease-in-out infinite}
+}
+@supports (animation-timeline:view()){
+ @media (prefers-reduced-motion:no-preference){
+  #sp-main-body .sppb-section[class*="tis-r-"] .tis-img img{animation:tis-drift 18s ease-in-out infinite alternate,tis-glide linear both;animation-timeline:auto,view();animation-range:normal,cover}
+  #sp-main-body #who-we-are .ts-p2 img{animation-name:tis-drift-b,tis-glide;animation-duration:15s,auto}
+  #sp-main-body #who-we-are .tis-img .sppb-addon-single-image-container,#sp-main-body #vision-and-mission .ts-cv-img .sppb-addon-single-image-container,#sp-main-body #principal-message .ts-pr-img .sppb-addon-single-image-container,#sp-main-body #our-inspiration .ts-bn-photo .sppb-addon-single-image-container{animation:tis-unveil linear both;animation-timeline:view();animation-range:entry 0% entry 90%}
+  #sp-main-body #who-we-are .ts-p2 .sppb-addon-single-image-container{animation-range:entry 20% cover 30%}
+ }
+}

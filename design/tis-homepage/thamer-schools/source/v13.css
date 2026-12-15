@@ -525,3 +525,6 @@ html:has(.tis-r-ts){scroll-padding-top:110px}
 .sp-page-builder .ts-pillars .ts-card .sppb-addon-content::after{content:"";position:absolute;left:26px;right:26px;bottom:0;height:4px;border-radius:4px 4px 0 0;background:var(--tis-green);transform:scaleX(0);transform-origin:left;transition:transform .5s var(--tis-ease)}
 .sp-page-builder .ts-pillars .ts-card:hover .sppb-addon-content::after{transform:scaleX(1)}
 .sp-page-builder .ts-steps>.sppb-column-addons>:nth-child(-n+2),.sp-page-builder .ts-steps .ts-cv-bh .sppb-addon-title{text-align:left!important}
+.sp-page-builder .ts-a .ts-h1 .sppb-addon-title{font-size:clamp(40px,3.8vw,52px)!important;line-height:1.2!important;font-weight:700!important;letter-spacing:-.01em!important}
+@media (max-width:991.98px){.sp-page-builder .ts-a .ts-h1 .sppb-addon-title{font-size:36px!important}}
+@media (max-width:575.98px){.sp-page-builder .ts-a .ts-h1 .sppb-addon-title{font-size:33px!important}}
