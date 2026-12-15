@@ -35,10 +35,10 @@ LETTER = ['Welcome to the official website of Thamer International Schools (T.I.
           'We warmly invite you to visit our campus and experience the spirit of T.I.S. firsthand.']
 SIGN = '<p class="ts-sign"><strong>Academic Director</strong><span>Thamer International Schools</span></p>'
 ACC_INTRO = 'Thamer International Schools (T.I.S.) are proud to be recognized and accredited by leading international and national educational bodies, reflecting our commitment to high-quality education and global standards.'
-ACC_KEY = [('fas fa-award', 'Cognia', 'T.I.S. is fully accredited by Cognia, ensuring internationally benchmarked standards in teaching, learning, and school governance.'),
-           ('fas fa-school-flag', 'Ministry of Education', 'T.I.S. is officially accredited by the Ministry of Education in KSA as a Leading International School.'),
-           ('fas fa-graduation-cap', 'Cambridge International Education', 'T.I.S. is an officially assigned Cambridge International Attached Centre in Jeddah, authorized to conduct Cambridge examinations for both boys and girls.'),
-           ('fas fa-pen-to-square', 'SAT Examination Centre', 'Since May 2017, T.I.S. has been an officially certified SAT Examination Centre, supporting students in accessing international university pathways.')]
+ACC_KEY = [('fas fa-award', 'Cognia', 'T.I.S. is fully accredited by Cognia, with internationally benchmarked standards in teaching, learning and school governance. Next step: Cognia AER.'),
+           ('fas fa-school-flag', 'Ministry of Education', 'Officially accredited by the Ministry of Education in KSA as a Leading International School in Jeddah, and honoured with the ETEC Excellence Award.'),
+           ('fas fa-graduation-cap', 'Cambridge International', 'An officially assigned Cambridge International Attached Centre in Jeddah, running Cambridge exams for boys and girls, from Checkpoint to A-Level.'),
+           ('fas fa-pen-to-square', 'SAT Examination Centre', 'An officially certified SAT Examination Centre since May 2017, so students can sit the SAT at school on their way to international universities.')]
 def ul(items): return '<ul class="ts-ticks">' + ''.join(f'<li>{i}</li>' for i in items) + '</ul>'
 CURRIC = ul(['IGCSE / GCE A-Level (British Curriculum)', 'American High School Diploma (College Board / SAT)'])
 ASSESS = ul(['Cambridge Checkpoint Examinations (Primary and Secondary, British Curriculum)', 'MAP (Measures of Academic Progress), American Curriculum',
