@@ -88,3 +88,4 @@
 /* Counts of Off, Read, Write and Modify: the text sits in the middle of each badge */
 .sitemanager .sm-count-badge { display: inline-block; min-width: 5.25rem; padding: .45em .7em; line-height: 1; text-align: center; text-indent: 0; letter-spacing: normal; }
 .sitemanager .sm-count-badge > span { margin: 0; padding: 0; }
+.sitemanager .sm-count-badge.sm-count-compact { min-width: 0; padding: .4em .55em; }
