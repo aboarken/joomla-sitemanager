@@ -140,7 +140,7 @@ def design_a():
     S.append(chapters('a-', 'ts-chap-a', ids))
     S.append(section('a-who', '5,7', [
         col('a-wh-a', W5, [text('a-wh-k', '<p>Who We Are</p>', 'tis-k'), heading('a-wh-h', 'A community of leaders and learners'),
-                           text('a-wh-t', f'<p class="tis-lead">{WHO_LEAD}</p><p>{WHO_2}</p>')], 'col-md-5'),
+                           text('a-wh-t', f'<p class="tis-lead">{WHO_LEAD}</p><p class="tis-lead">{WHO_2}</p>')], 'col-md-5'),
         col('a-wh-b', W7, [pic('a-wh-p1', 'images/about/about-46.jpg', 'ts-p1'), pic('a-wh-p2', 'images/home/home-2.jpg', 'ts-p2'),
                            counter('a-wh-n', 2000, '', 'Established', cls='tis-num ts-since')], 'col-md-7', 'ts-collage')],
         'tis-r-ts ts-who', pad=P(110, 60), label='A · Who we are', center=True))
