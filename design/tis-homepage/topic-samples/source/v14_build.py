@@ -92,7 +92,9 @@ T['services'] = dict(
           facts=['Open Sunday to Thursday, 8:00 a.m. to 2:30 p.m.', 'Payment: cash only', 'Uniform exchanges within 3 days, in original packaging with the invoice', 'Book lists sent by email at the start of every year'],
           more=p('Books can be exchanged within 3 days with the original receipt if there is a defect; no refunds are given once books are purchased. KG students receive their books from their class teachers.') + p('Book Store Department: +966-12-6971865, ext. 116.') + '<p><a class="tr-more" href="https://bookings.tis.edu.sa/" target="_blank" rel="noopener">Order online</a></p>')])
 
+EXTRA = {'safety-and-security': ('Monthly fire drills', 'Practise at home: drills are a model for safety at home, and families are encouraged to discuss and practise emergency plans together.', []), 'parents-access': ('Gates guarded 24/7', 'Collecting your child? Only people registered in our files may collect a child, and an early pick-up needs an Early Dismissal Permission Slip from the Head of School’s office.', ['Uniformed guards', 'Car windshield sticker', 'Limited visits in lesson time']), 'arrival-and-dismissal': ('Registered pick-up only', 'Running late? Let the school know. Children collected late are cared for in designated waiting areas.', []), 'attendance-and-lateness': ('90% minimum attendance', 'Plan ahead: please make medical and dental appointments after school hours whenever possible.', []), 'uniform-and-appearance': ('Closed shoes, white socks', 'Need a uniform? School and P.E. uniforms are available at the school uniform shop.', []), 'library': ('Arabic and English', '“If we encounter a man of rare intellect, we should ask him what books he reads.” – Ralph Waldo Emerson', ['English books', 'Arabic books', 'Islamic books', 'Holy Quran', 'Encyclopedias', 'Dictionaries', 'Thesauruses', 'Globes']), 'computer-labs': ('8 labs · 26 computers each', 'Every lab has a data show to help teachers guide and teach students.', ['Lower Primary', 'Upper Primary', 'Middle School Girls ×2', 'Middle School Boys ×2', 'Senior Girls', 'Senior Boys']), 'science-labs': ('6 labs, Cambridge certified', 'Safety first: every lab has a fire extinguisher, a fire blanket, a safety shower and safety signs.', ['Science Lab', 'Physics Lab', 'Biology Lab', 'Chemistry Lab']), 'gymnasiums': ('5 fully equipped gyms', 'Our motto: sound bodies have sound minds.', ['Boys’ gym', 'Girls’ gym and aerobics area', 'Upper Primary and KG play area', 'Thursday club']), 'courts': ('Shaded by day, floodlit at night', 'Designed for safety: the playground is covered with safe manufactured grass designed for students.', ['Football', 'Soccer', 'Basketball', 'Badminton', 'Volleyball', 'Gymnastics', 'Athletics']), 'counseling': ('Self-referral welcome', 'We will be more than happy to get your call or arrange a meeting with you.', ['Social skills', 'Settling into school', 'Support for parents', 'Support for teachers']), 'clinic': ('Full-time doctor and nurse', 'Each school year, parents fill out a health status update so your child’s health file stays current.', ['Fever in the last 24 hours', 'Heavy nasal discharge', 'Constant cough', 'Signs of a communicable disease', 'Lice']), 'canteens': ('7:30 a.m. – 2:55 p.m.', 'Please pack a personal plastic water bottle: students may drink water in lessons without leaving the classroom.', ['Healthy snacks', 'Healthy drinks', 'Break times only', 'No glass containers']), 'university-advising': ('Middle East · Europe · USA', 'The High School Advisor attends regular workshops to stay up to date with university requirements, majors and entrance exams.', ['Academic planning', 'Choosing majors', 'Career planning', 'University orientations', 'Small-group counselling']), 'store': ('Sun–Thu, 8:00 a.m. – 2:30 p.m.', 'Order online at bookings.tis.edu.sa, or contact the Book Store Department on +966-12-6971865, ext. 116.', ['Uniform Shop', 'Book Store', 'Cash only', '3-day exchanges'])}
 D = T[TOPIC]; IT = D['items']; NAMES = {}
+for _it in IT: _it['stat'], _it['tip'], _it['chips'] = EXTRA[_it['k']]
 def sec(key, *a, **k):
     s = section(TOPIC[0] + DESIGN + '-' + key, *a, **k); NAMES[s['id']] = key; return s
 def img(key, pic, cls, a=True):
@@ -119,15 +121,19 @@ def figs(cls='ts-figs'):
     return s
 
 # ------------------------------------------------------------------ A · GUIDE: one calm scroll, a split section per sub-page
+STOP = {'policies': 'Rule', 'facilities': 'Stop', 'services': 'Service'}.get(TOPIC, '')
 def design_a():
-    S.append(bg_banner()); S.append(links())
+    S.append(bg_banner('ts-t-' + TOPIC)); S.append(links())
     for i, it in enumerate(IT):
         left = i % 2 == 0
         pic = col(K(f'g{i}-p'), W5, [img(f'g{i}-i', it['pic'], 'ts-g-img'), text(K(f'g{i}-n'), f'<p class="ts-g-num">{i + 1:02d}</p>', 'ts-g-numw', a=False)], 'col-md-5', 'ts-g-pic')
-        txt = col(K(f'g{i}-t'), W7, [text(K(f'g{i}-k'), f'<p>{D["title"]}</p>', 'tis-k'), heading(K(f'g{i}-h'), it['t']),
-                  text(K(f'g{i}-l'), f'<p class="tis-lead">{it["lead"]}</p>' + tick(it['facts'])),
+        chips = ('<ul class="ts-chips">' + ''.join(f'<li>{c}</li>' for c in it['chips']) + '</ul>') if it['chips'] else ''
+        txt = col(K(f'g{i}-t'), W7, [text(K(f'g{i}-k'), f'<p><span class="ts-g-stop">{STOP} {i + 1:02d}</span> {D["title"]}</p>', 'tis-k'), heading(K(f'g{i}-h'), it['t']),
+                  text(K(f'g{i}-st'), f'<p class="ts-stat"><i class="{it["ic"]}" aria-hidden="true"></i>{it["stat"]}</p>', 'ts-stat-w', a=False),
+                  text(K(f'g{i}-l'), f'<p class="tis-lead">{it["lead"]}</p>' + tick(it['facts']) + chips),
+                  text(K(f'g{i}-tip'), f'<p class="ts-tip"><span>Good to know</span>{it["tip"]}</p>', 'ts-tip-w'),
                   anim(accordion(K(f'g{i}-acc'), [('More details', it['more'])], 'tr-acc ts-acc ts-g-more'))], 'col-md-7', 'ts-g-txt')
-        S.append(sec(it['k'], '5,7' if left else '7,5', [pic, txt] if left else [txt, pic], 'tis-r-ts ts-guide ' + ('ts-g-l' if left else 'ts-g-r') + (' tr-slant' if i % 2 else ''),
+        S.append(sec(it['k'], '5,7' if left else '7,5', [pic, txt] if left else [txt, pic], 'tis-r-ts ts-guide ts-t-' + TOPIC + ' ' + ('ts-g-l' if left else 'ts-g-r') + (' tr-slant' if i % 2 else ''),
                      bg='#eef4f0' if i % 2 else None, pad=P(110, 100), label=f'A · {it["t"]}', center=True))
     S.append(cta_full())
 
