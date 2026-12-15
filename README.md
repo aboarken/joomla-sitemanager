@@ -4,9 +4,10 @@ Site Manager lets an AI assistant (Claude, or any MCP or REST client) manage a J
 **REST API** and a remote **MCP server**.
 
 **Full control is possible, but every permission is set per Joomla user group.** For each user group the site
-administrator sets each permission to *Off*, *Read*, *Write* or *Modify*, and can limit files, templates,
-extensions and database tables to the ones they choose. Risky permissions are off after installation, and the whole API
-is off until the administrator turns on the master switch.
+administrator sets each of the 23 permissions to *Off*, *Read*, *Write* or *Modify*, can limit every permission to
+chosen items (categories, menus, folders, templates, extensions, tables…), and chooses which changes wait for approval.
+The assistant gets its own account, set up with one click, that can do nothing on the site outside Site Manager. Risky
+permissions are off after installation, and the whole API is off until the administrator turns on the master switch.
 
 It works on any Joomla 6 site, with any template (Cassiopeia, Helix Ultimate, YOOtheme, Gantry, T4, Astroid…), with or
 without a page builder. Nothing is hard-coded to a site, template or extension.
@@ -70,21 +71,26 @@ checks before installing. A site on an older version needs 0.3.7 (or newer) inst
 
 ## Quick start
 
-0. **Give the AI assistant its own account** instead of using your Super User's token: see
+1. **Set up the AI assistant's account**: *Components › Site Manager › Connect*, type your password and click
+   **Set up the AI assistant account**. It creates the user group *AI Assistant* and the user `ai`, lets that group
+   connect, and shows the account's API token once. Do not use your Super User's token: see
    [Give the AI assistant its own account](#give-the-ai-assistant-its-own-account).
-1. **Create an API token**: *Users › Manage › (your user) › Joomla API Token* tab. Make sure the plugins
-   *API Authentication – Web Services Joomla Token* and *User – Joomla API Token* are enabled
-   (*System › Plugins*). The *Connect* screen of Site Manager shows their state with direct links.
-2. **Choose what the AI may do**: *Components › Site Manager › Permissions* — pick the user group of the token's user
-   and set its permissions.
+2. **Choose what the AI may do**: *Components › Site Manager › Permissions*, pick the group *AI Assistant* and set its
+   permissions. Everything starts *Off*.
 3. **Turn on the master switch** on the Dashboard, with a time limit (1 hour, 4 hours, 1 day, 1 week or until you turn it off).
-4. **Connect your AI client** (see [Connecting an AI client](#connecting-an-ai-client)).
+4. **Connect your AI client** with the address and the token from the *Connect* screen (see
+   [Connecting an AI client](#connecting-an-ai-client)).
 5. Ask the assistant to call `describe_site` first: it tells the AI which permissions it has and what it may touch.
 
 ## Permissions per user group
 
 The *Permissions* screen lists **every Joomla user group**. Choose a group, then set each permission to
-**Off / Read / Write / Modify**. Each permission has a **risk label** and a short description.
+**Off / Read / Write / Modify**. The permissions are grouped by risk (Low, Medium, High, Critical), each with a short
+description. Above them, four counts show how many of the group's permissions are *Off*, *Read*, *Write* and *Modify*,
+and *Show only permissions that are on* hides the rest. For a permission that is on you also choose what it is
+*Limited to* and, from *Write* up, which changes need *Approval* (see [Two-step confirmation](#two-step-confirmation)).
+*Check what a user can reach*, under the list of groups, shows for any username exactly what that user's groups add up
+to and whether Joomla lets the account connect.
 
 | Position | What it allows |
 |---|---|
@@ -106,11 +112,12 @@ loses a right.
 * A group with every permission *Off* has **no access** to the API; a user none of whose groups has a permission gets
   `403 group_not_allowed`.
 * The **Dashboard** shows **who has access**: every user (not blocked) whose groups, parent groups included, give at
-  least one permission, with how many permissions they can change or only read, whether Joomla accepts their API token
-  now (token plugins on, an active token, a group allowed to have a token, the Joomla permission to use the API) and when
-  they last used the REST API or the MCP server. Click a name for the full check on the *Permissions* screen.
+  least one permission, with how many permissions they have on *Off*, *Read*, *Write* and *Modify*, whether Joomla
+  accepts their API token now (token plugins on, an active token, a group allowed to have a token, the Joomla
+  permissions to log in to web services and to use the API) and when they last used the REST API or the MCP server.
+  Click a name for the full check on the *Permissions* screen.
 * When a permission is *Off* for the user, its REST endpoints answer `403 feature_off` and its MCP tools are not listed.
-  When it is *Read only*, only its read endpoints work and only its read tools are listed.
+  When it is *Read*, only its read endpoints work and only its read tools are listed.
 * **Every permission can be limited** (*Limited to*: *All …* or *Chosen … only*), per user group:
 
 | Permission | Limited to | What the limit does |
@@ -132,16 +139,16 @@ loses a right.
 | Extension updates | Installed extensions | Only updates of the ticked extensions |
 | PHP files | Folders of the site (two levels deep) | PHP files only in the ticked folders and the folders inside them, through every tool |
 | Whole-site file access | Folders of the site (two levels deep) | Only the ticked folders outside the allowed areas; `/` is only the files directly in the main folder |
-| Database | Joomla tables | Queries may only name the ticked tables (protected tables stay blocked) |
+| Database | Joomla tables | Queries may only name the ticked tables (protected tables stay blocked); *Tick tables starting with…* ticks all tables that share the first word of their name, for example one extension's tables |
 | Joomla console commands | The commands allowed in the options | Only the ticked commands run |
 
   Actions on a whole table at once (rebuilding a category or menu tree, listing the whole site recursively) need
   the permission without a limit.
 
-  An item outside the list answers `403 outside_permission`; an item that is *Read only* for every group of the user
+  An item outside the list answers `403 outside_permission`; an item that is on *Read* for every group of the user
   answers `403 item_read_only` to a write, and an item that is on *Write* only answers `403 item_no_delete` to a delete.
 
-After installation only **Super Users** have permissions (the two below on *Read only*). Sites updated from 0.1.x keep
+After installation only **Super Users** have permissions (the two below on *Read*). Sites updated from 0.1.x keep
 their switches: each group that was allowed both by *Allowed user groups* and by a feature gets that feature's position.
 
 | # | Permission | Risk | Super Users after install |
@@ -170,8 +177,23 @@ their switches: each group that was allowed both by *Allowed user groups* and by
 | 22 | Database | **Critical** | Off |
 | 23 | Joomla console commands | **Critical** | Off |
 
-Critical permissions show a red warning and need your password to turn on, or to widen what they are limited to.
-[SECURITY.md](SECURITY.md) explains exactly what each permission allows.
+**Your password is needed** (a Super User's) to turn on, raise or widen what is limited for the Critical permissions
+and for *Users and groups*, *Global configuration*, *Install and uninstall* and the *Joomla core update*, and to choose
+*No approval* for a permission. [SECURITY.md](SECURITY.md) explains exactly what each permission allows.
+
+**What no permission allows.** Whatever is turned on, the assistant cannot:
+
+* log in to the Joomla administrator or the site with the account the setup button makes, or use Joomla's own Web
+  Services API with it;
+* put anyone into a user group that can log in to the administrator, move a group under such a group, or change the
+  email address, username or password of an account that can log in there, or of its own account;
+* change who may register and which group new users join, where Joomla's updates come from, the upload rules of the
+  Media component, or the settings of sign-in plugins (with *Extension settings*);
+* change the database, mail, session or cache servers, the secret, the log and temporary folders or the proxy, or
+  lower *Force HTTPS* (with *Global configuration*);
+* read the passwords, keys and tokens that Site Manager masks (the limits are in
+  [SECURITY.md](SECURITY.md#what-masking-cannot-promise)), write `configuration.php`, change Site Manager's own files,
+  settings or permissions, or reach the backups.
 
 ## Safety
 
@@ -180,10 +202,13 @@ Always on, cannot be turned off (details in [SECURITY.md](SECURITY.md)):
 * **Master switch**, off after installation, with a **time limit**; it turns itself off when the time runs out.
 * **Emergency stop**: the big *Stop now* button, or a file named `sitemanager.stop` in the site root.
 * **Authentication**: Joomla API token, permissions per user group, HTTPS only, optional IP allowlist, rate limit
-  (default 120 requests a minute per user). Users who are not Super Users also need Joomla's own permissions:
-  *Web Services Login* (`core.login.api`) in the Global Configuration, *Use the Site Manager API and MCP server*
-  (`core.api`, Joomla 6.2.1+) on the component, a group the *User - Joomla API Token* plugin allows, and the normal
-  create / edit / delete / edit-state permissions for what they change.
+  (default 120 requests a minute per user). Users who are not Super Users also need three Joomla permissions to
+  connect: *Web Services Login* (`core.login.api`) in the Global Configuration, *Use the Site Manager API and MCP
+  server* (`core.api`, Joomla 6.2.1+) on the component, and a group the *User - Joomla API Token* plugin allows. The
+  setup button on the *Connect* screen sets all three. Joomla's create, edit and delete rights are not needed: a
+  permission on *Write* or *Modify* covers them while Site Manager handles the request.
+* **HTTPS behind a proxy or firewall** (Cloudflare, Sucuri, a load balancer): turn on *Behind Load Balancer* in
+  *Global Configuration › Server*, or Site Manager sees the requests as plain HTTP and refuses them.
 * **Secrets stay on the site.** Passwords, keys and tokens are replaced before a response leaves: in the Global
   Configuration and its copies, in the settings of extensions, modules, menu items, template styles and tasks, in
   log lines, in PHP, JSON and YAML files, in search results, zips and database results. The tables with logins and
@@ -191,14 +216,16 @@ Always on, cannot be turned off (details in [SECURITY.md](SECURITY.md)):
 * **The master switch closes Site Manager only.** Joomla's own Web Services API stays open to anyone who holds a
   valid Joomla API token. The Dashboard warns when a Super User has an active token; see
   [Give the AI assistant its own account](#give-the-ai-assistant-its-own-account).
-* **Super Users only** in the admin: turning on a Critical permission for a user group, or widening what it is
-  limited to, downloading or restoring backups and approving pending requests. The password check locks for 15 minutes
-  after 5 wrong tries.
-* **Two-step confirmation** for Critical permissions, install/uninstall, core update, database writes and folder deletion:
-  by default an administrator approves each request in *Approvals*; in the settings you can choose a confirmation code
-  that the assistant repeats instead.
+* **Super Users only** in the admin: the changes that need the password (see
+  [Permissions per user group](#permissions-per-user-group)), setting up the assistant's account, downloading or
+  restoring backups and approving pending requests. The password check locks for 15 minutes after 5 wrong tries.
+* **Two-step confirmation** for risky changes: everything a Critical permission changes, install and uninstall, the
+  core update, and deleting a user, a user group or a folder. By default an administrator approves each request in
+  *Approvals*; in the settings you can choose a confirmation code that the assistant repeats instead. Per user group
+  and permission you can ask for approval of every change, or of none.
 * **Protected list** and **lock-out protection**.
-* **Automatic backups** before every change and **Undo** (Restore button and `log_restore` tool).
+* **Automatic backups** before every change and **Undo** (Restore button and `log_restore` tool). Through the API a
+  user undoes their own changes only; an administrator undoes anyone's on the *Logs* screen.
 * **Activity log** of every request, refused ones too; CSV export; not changeable through the API.
 * **Dry run** on every write.
 * **Path, file-type, MIME, SVG, zip, PHP-syntax and SQL checks**.
@@ -216,8 +243,9 @@ the *Approval* choice offers:
 | **No approval** | nothing: changes go through straight away (choosing it needs your password) |
 
 PHP files, Whole-site file access, Database, Console commands, Install and uninstall, and the Joomla core update always
-need approval, and so do file changes that touch PHP files, `.htaccess` or `web.config`. A user in several groups gets the
-strictest choice of the groups that give the permission. Reading never needs approval.
+need approval, and so do file changes that touch PHP files, `.htaccess` or `web.config`, and unzipping or copying or
+moving a folder for a user who has *PHP files* on. A user in several groups gets the strictest choice of the groups that
+give the permission. Undoing a change follows the choice of the permission it undoes. Reading never needs approval.
 
 By default (*Approval in the Joomla admin*), the first request answers `202`: an administrator approves or rejects it
 in *Components › Site Manager › Approvals*, and the code only works after approval. With *Confirmation code
@@ -274,17 +302,21 @@ permissions and the logs apply. You can also block it or reset its token without
 
 **One click:** *Site Manager › Connect › Set up the AI assistant account* (Super Users, with their password) does
 steps 1 to 5 below and shows the new API token once. It creates only what is missing, changes nothing else on the
-site, and sends no email. When something is missing on an account set up earlier, the button reads *Complete the
-setup* and keeps the token that works.
+site, and sends no email. The account can connect with its token only: the setup denies the group the administrator
+and the site login. When something is missing on an account set up earlier, the button reads *Complete the setup*;
+when everything is in place it reads *Make a new token for ai*, and the old token stops working at once.
 
 **Joomla's permission screens are never needed.** Joomla checks create, edit, publish and delete on every change.
 While Site Manager handles a request of the assistant, a group with **Write** or **Modify** on a Site Manager permission
 has these Joomla rights on the components of that permission (Joomla's delete right with *Modify* only): Content (articles, categories, contacts, tags, custom
 fields, workflows), Menus, Modules, Users, Templates, Redirects, Language overrides and Scheduled tasks. Nothing is
 stored in Joomla's permissions, so people in the same group get no extra rights on the site. Super User rights, the
-administrator login, Joomla's own API and component options are never given this way. If a user called `ai` already exists
-in other groups, it is left alone and the setup stops before changing anything. The same button later makes a new
-token; the old one stops working at once. Then set the group's permissions (step 6).
+administrator login, Joomla's own API and component options are never given this way.
+
+The setup takes over nothing it did not make. A group *AI Assistant* that Site Manager did not set up, or that has
+other members or groups under it, stops the setup before anything changes, and so does a user `ai` that is in other
+groups. A user `ai` it did not set up, in that group only, gets a new random password and a new token. Then set the
+group's permissions (step 6).
 
 By hand, the steps are:
 
@@ -425,7 +457,7 @@ curl "$SM/log?limit=10" -H "Authorization: Bearer $TOKEN"                       
 There is one MCP tool per REST endpoint, with the same name and parameters (for example `files_list`,
 `files_write`, `pages_update`, `users_list`, `config_update`, `db_query`, `extensions_install`, `console_run`).
 Tools carry `readOnlyHint` (reads) and `destructiveHint` (changes and deletes) annotations. The tool list always
-matches the switchboard. `describe_site` returns your permissions and what they are limited to, the allowed file areas, the detected templates
+matches the user's permissions: a tool is listed only when the permission's position allows it. `describe_site` returns your permissions and what they are limited to, the allowed file areas, the detected templates
 and page builders, so the AI knows what it can do before it starts.
 
 ```json
