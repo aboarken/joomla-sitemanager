@@ -118,10 +118,70 @@ def figs(cls='ts-figs'):
     for a in json.loads(json.dumps(s))['columns'][0]['addons']: pass
     return s
 
+# ------------------------------------------------------------------ extra designed sections for the A pages (Thamer Schools style)
+X = {
+ 'policies': dict(
+   cards=[('fas fa-shield-halved', 'Safe campus', 'Safety plans are reviewed periodically, and fire drills run at least once a month at scheduled and unscheduled times.'),
+          ('fas fa-user-shield', 'Secure gates', 'Main gates are manned by uniformed guards 24 hours a day, and visitor access is limited during lessons.'),
+          ('fas fa-clock', 'Every day on time', 'Students arrive before lessons begin, and only registered people may collect a child at dismissal.'),
+          ('fas fa-shirt', 'Proud to wear it', 'The uniform is the pride of every learner, worn clean, smart and clearly marked every school day.')],
+   quote=('Safe, fair and clear for every family', 'Our policies keep every student safe, every day running on time and our whole community proud of how it looks.', (HM('slide-26.jpg'), 'Young pupils in yellow uniforms smiling in a corridor decorated with a jungle mural', 1920, 900)),
+   steps_k='At a glance', steps_h='Six rules every family should know',
+   steps=['Arrive before lessons begin and be collected on time.', 'At least 90% attendance across the school year.', 'A written excuse after more than two days of absence.',
+          'Closed black or navy shoes with white socks every day.', 'Mobiles collected by floor supervisors in Middle and Senior School.', 'Only people registered in our files may collect a child.']),
+ 'facilities': dict(
+   cards=[('fas fa-computer', '8 computer labs', 'With 26 computers in each lab and a data show to help teachers guide every lesson.'),
+          ('fas fa-flask', '6 science labs', 'Three for boys and three for girls, all certified by the Cambridge Examinations Board.'),
+          ('fas fa-dumbbell', '5 gymnasiums', 'Fully equipped halls, an aerobics area and a play area for Upper Primary and KG.'),
+          ('fas fa-vr-cardboard', 'VR, Robotics and Gaming', 'State-of-the-art laboratories for immersive, technology-enhanced learning.')],
+   quote=('“If we encounter a man of rare intellect, we should ask him what books he reads.”', 'Ralph Waldo Emerson', (HM('slide-23.jpg'), 'Girls reading together at a table in the school library', 1920, 900)),
+   gallery=[(A_(41), 'Pupils reading at long tables in the school library', 1500, 999), (A_(44), 'A computer lab with rows of computers and colourful wall displays', 1500, 999),
+            (A_(45), 'Pupils wearing virtual reality headsets around a table', 1500, 1000), (A_(46), 'Girls building a robotics project in the innovation lab', 1500, 1000),
+            (A_(50), 'A colourful indoor play area with mats and tunnels', 1500, 1000), (A_(49), 'Girls exercising on step platforms in a gymnasium', 1500, 1000),
+            (A_(48), 'The shaded green stadium with its artificial grass pitch', 1500, 999), (A_(47), 'The boys’ football team lined up on the green stadium pitch', 1500, 1125)]),
+ 'services': dict(
+   cards=[('fas fa-hand-holding-heart', 'Wellbeing', 'Social Workers guide students and families, from social skills to settling into school.'),
+          ('fas fa-stethoscope', 'Health', 'A full-time doctor and nurse focus on preventive, curative and educational care.'),
+          ('fas fa-apple-whole', 'Nutrition', 'Healthy snacks and drinks at break times, from 7:30 a.m. to 2:55 p.m.'),
+          ('fas fa-graduation-cap', 'Future', 'The High School Advisor helps with courses, majors, careers and universities.')],
+   quote=('“A well-fed child is always an attentive person.”', 'That is why our canteens offer healthy snacks and drinks every day.', (A_(54), 'Pupils choosing snacks in the school canteen', 1500, 1000)),
+   steps_k='Good to know', steps_h='Six things that help every day',
+   steps=['Keep your child home with a fever in the last 24 hours.', 'Send a personal plastic water bottle, never glass.', 'Fill out the health status update each school year.',
+          'Students can ask to see a Social Worker themselves.', 'The store is open Sunday to Thursday, 8:00 a.m. to 2:30 p.m.', 'Uniform items can be exchanged within 3 days with the invoice.'],
+   contact=[('fas fa-phone', 'Book Store', '+966-12-6971865, ext. 116', 'tel:+966126971865'), ('fas fa-cart-shopping', 'Order online', 'bookings.tis.edu.sa', 'https://bookings.tis.edu.sa/'),
+            ('fas fa-comments', 'Social Workers', 'Call us or arrange a meeting', URL['contact'])])}
+def cards_sec(name, label):
+    cs = X[TOPIC]['cards']
+    return sec(name, '3,3,3,3', [col(K(f'pc{i}'), W3, [feature(K(f'pf{i}'), t, '', icon=ic, body=f'<p>{b}</p>', cls='ts-card', pos='before', delay=90 * i)], 'col-md-3') for i, (ic, t, b) in enumerate(cs)],
+               'tis-r-ts ts-pillars', pad=P(90, 100), label=label)
+def quote_sec(name, label):
+    q, by, pic = X[TOPIC]['quote']
+    html = f'<blockquote class="ts-quote"><p>{q}</p><footer>{by}</footer></blockquote>'
+    return sec(name, '6,6', [col(K('qu-a'), W6, [text(K('qu-t'), html, 'ts-quote-w ts-quote-l')], 'col-md-6', 'ts-bn-text'),
+                             col(K('qu-b'), W6, [img('qu-i', pic, 'ts-bn-photo')], 'col-md-6', 'ts-bn-pic')],
+               'tis-r-ts ts-banner-split ts-quote-split tis-dark', bg='#17426f', pad=P(150, 140), label=label, center=True)
+def steps_sec(name, label):
+    x = X[TOPIC]
+    return sec(name, '12', [col(K('st-c'), W12, [text(K('st-k'), f'<p>{x["steps_k"]}</p>', 'tis-k'), heading(K('st-h'), x['steps_h'], 'h3', 'tis-h ts-cv-bh')] +
+        [anim(text(K(f'st{i}'), f'<div class="ts-step"><span class="ts-step-n" aria-hidden="true">{i + 1:02d}</span><p>{b}</p></div>', 'ts-step-w', a=False), 70 * (i % 3)) for i, b in enumerate(x['steps'])],
+        'col-md-12', 'ts-steps ts-steps-6')], 'tis-r-ts ts-cv ts-cv-bel', bg='#eef4f0', pad=P(110, 110), label=label)
+def gallery_sec(name, label):
+    g = X[TOPIC]['gallery']
+    return sec(name, '12', [head(K('ga'), 'Take a look around', 'Our campus in pictures', 'Select any photo to view it larger.'),
+        col(K('ga-c'), W12, [lightbox(anim(img(f'ga{i}', pc, 'ts-gal'), 60 * (i % 4))) for i, pc in enumerate(g)], 'col-md-12', 'ts-gallery')],
+        'tis-r-ts ts-gal-s', pad=P(110, 110), label=label)
+def contact_sec(name, label):
+    cs = X[TOPIC]['contact']
+    lis = ''.join(f'<li><a href="{u}"' + (' target="_blank" rel="noopener"' if u.startswith('http') else '') + f'><span class="ts-fi"><i class="{ic}" aria-hidden="true"></i></span><strong>{t}</strong><em>{v}</em></a></li>' for ic, t, v, u in cs)
+    return sec(name, '12', [col(K('cn-c'), W12, [text(K('cn-k'), '<p>Get in touch</p>', 'tis-k'), heading(K('cn-h'), 'We are here to help', 'h3', 'tis-h'),
+        text(K('cn-l'), f'<ul class="ts-contact">{lis}</ul>', 'ts-contact-w')], 'col-md-12', 'ts-contact-c')], 'tis-r-ts ts-contact-s', pad=P(100, 100), label=label)
+
 # ------------------------------------------------------------------ A · GUIDE: one calm scroll, a split section per sub-page
 def design_a():
     S.append(bg_banner()); S.append(links())
+    S.append(cards_sec({'policies': 'our-commitments', 'facilities': 'at-a-glance', 'services': 'how-we-support-you'}[TOPIC], 'A · Cards'))
     for i, it in enumerate(IT):
+        if i == 2: S.append(quote_sec({'policies': 'our-promise', 'facilities': 'a-love-of-reading', 'services': 'health-first'}[TOPIC], 'A · Quote band'))
         left = i % 2 == 0
         pic = col(K(f'g{i}-p'), W5, [img(f'g{i}-i', it['pic'], 'ts-g-img'), text(K(f'g{i}-n'), f'<p class="ts-g-num">{i + 1:02d}</p>', 'ts-g-numw', a=False)], 'col-md-5', 'ts-g-pic')
         txt = col(K(f'g{i}-t'), W7, [text(K(f'g{i}-k'), f'<p>{D["title"]}</p>', 'tis-k'), heading(K(f'g{i}-h'), it['t']),
@@ -129,6 +189,9 @@ def design_a():
                   anim(accordion(K(f'g{i}-acc'), [('More details', it['more'])], 'tr-acc ts-acc ts-g-more'))], 'col-md-7', 'ts-g-txt')
         S.append(sec(it['k'], '5,7' if left else '7,5', [pic, txt] if left else [txt, pic], 'tis-r-ts ts-guide ' + ('ts-g-l' if left else 'ts-g-r') + (' tr-slant' if i % 2 else ''),
                      bg='#eef4f0' if i % 2 else None, pad=P(110, 100), label=f'A · {it["t"]}', center=True))
+    if TOPIC == 'facilities': S.append(gallery_sec('take-a-look-around', 'A · Gallery'))
+    else: S.append(steps_sec('at-a-glance-rules' if TOPIC == 'policies' else 'good-to-know', 'A · Numbered cards'))
+    if TOPIC == 'services': S.append(contact_sec('get-in-touch', 'A · Contact'))
     S.append(cta_full())
 
 # ------------------------------------------------------------------ B · EXPLORER: tabs per sub-page, flip cards, questions
