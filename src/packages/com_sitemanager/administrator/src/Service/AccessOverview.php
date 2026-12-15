@@ -88,6 +88,8 @@ final class AccessOverview
                 'via'      => array_keys($via),
                 'read'     => \count($access) - \count($write),
                 'write'    => \count($write),
+                // The position of every permission for this user (Off included), for the counts on the Dashboard
+                'modes'    => array_map(static fn (string $key) => (int) ($access[$key]['mode'] ?? Features::OFF), Features::keys()),
                 'critical' => (bool) array_filter(array_keys($write), [Features::class, 'isCritical']),
                 'connect'  => $this->connectChecks($id, $groups, $hasAcl($id), $canLogin === null || $canLogin($id)),
                 'lastUse'  => $last[$id] ?? null,

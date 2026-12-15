@@ -174,11 +174,9 @@ $token  = HTMLHelper::_('form.token');
 												· <?php echo $this->escape(implode(', ', array_map(static fn ($g) => $d['groupTitles'][$g] ?? ('#' . $g), $u['via']))); ?></div>
 										</td>
 										<td>
-											<?php if ($u['write']) : ?>
-												<span class="badge bg-<?php echo $u['critical'] ? 'danger' : 'warning text-dark'; ?>"><?php echo Text::plural('COM_SITEMANAGER_DASH_WHO_N_WRITE', $u['write']); ?></span>
-											<?php endif; ?>
-											<?php if ($u['read']) : ?>
-												<span class="badge bg-info"><?php echo Text::plural('COM_SITEMANAGER_DASH_WHO_N_READ', $u['read']); ?></span>
+											<?php echo AdminSupport::modeCounts($u['modes'], true); ?>
+											<?php if ($u['critical']) : ?>
+												<div class="small text-danger mt-1"><span class="icon-exclamation-triangle" aria-hidden="true"></span> <?php echo Text::_('COM_SITEMANAGER_PERMS_CRITICAL_ON'); ?></div>
 											<?php endif; ?>
 										</td>
 										<td>
@@ -203,7 +201,6 @@ $token  = HTMLHelper::_('form.token');
 						<p class="small text-muted"><?php echo Text::plural('COM_SITEMANAGER_DASH_WHO_N_BLOCKED', $people['blocked']); ?></p>
 					<?php endif; ?>
 					<h3 class="h6 mt-3"><?php echo Text::_('COM_SITEMANAGER_DASH_WHO_PER_PERMISSION'); ?></h3>
-					<p class="mb-2"><?php echo AdminSupport::modeCounts(array_column($d['features'], 'mode')); ?></p>
 					<ul class="list-unstyled sm-feature-grid">
 						<?php foreach ($d['features'] as $key => $f) : ?>
 							<?php $risk = Features::risk($key); ?>

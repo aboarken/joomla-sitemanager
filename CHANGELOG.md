@@ -3,6 +3,14 @@
 All notable changes to Site Manager are listed here. The format follows [Keep a Changelog](https://keepachangelog.com/)
 and the project uses [Semantic Versioning](https://semver.org/).
 
+## [1.0.2] - 2026-12-15
+
+### Changed
+- **Dashboard, Who has access:** each user's *Permissions* column shows how many permissions that user has on *Off*,
+  *Read*, *Write* and *Modify*, in place of "N can change" and "N read only". A user with a Critical permission on
+  keeps a red note under the counts.
+- **Dashboard:** the counts above *Per permission* (added in 1.0.1) are removed.
+
 ## [1.0.1] - 2026-12-15
 
 ### Changed
