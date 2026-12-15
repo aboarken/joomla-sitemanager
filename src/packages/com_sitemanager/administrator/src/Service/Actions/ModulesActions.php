@@ -18,6 +18,7 @@ use Aboarken\Component\Sitemanager\Administrator\Service\Features;
 use Aboarken\Component\Sitemanager\Administrator\Service\Lang;
 use Aboarken\Component\Sitemanager\Administrator\Service\Schema as S;
 use Joomla\CMS\MVC\Model\AdminModel;
+use Joomla\CMS\MVC\Model\FormModel;
 
 /**
  * Feature 8 - Modules: site and administrator modules, positions, settings and menu assignments,
@@ -68,7 +69,7 @@ final class ModulesActions extends ContentCrudActions
                 'language' => [S::str('Language tag.'), 'language'],
             ],
             'listStates' => static fn (array $p) => ['client_id' => (int) ($p['client_id'] ?? 0)],
-            'itemStates' => static function (AdminModel $m, array $p): void {
+            'itemStates' => static function (FormModel $m, array $p): void {
                 $m->setState('item.client_id', (int) ($p['client_id'] ?? 0));
             },
             'defaults' => fn (array $p) => ['client_id' => (int) ($p['client_id'] ?? 0), 'published' => 1, 'language' => '*', 'assignment' => '0', 'assigned' => [], 'showtitle' => 1],

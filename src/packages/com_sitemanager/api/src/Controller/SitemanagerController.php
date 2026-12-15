@@ -164,7 +164,7 @@ class SitemanagerController extends BaseController
         $groups = array_values(array_map('intval', $user ? $user->getAuthorisedGroups() : []));
         $client = RequestInfo::clientIp($_SERVER, $this->behindProxy());
 
-        return new Context(
+        $ctx = new Context(
             userId: (int) ($user->id ?? 0),
             username: (string) ($user->username ?? ''),
             groups: $groups,
@@ -174,6 +174,11 @@ class SitemanagerController extends BaseController
             https: RequestInfo::isHttps($_SERVER, $this->behindProxy()),
             forwarded: $client['forwarded']
         );
+
+        // Joomla 4 and older Joomla 5 releases do not check "core.api" on a component themselves
+        $ctx->apiAllowed = !$user || !$user->id || $user->authorise('core.admin') || $user->authorise('core.api', 'com_sitemanager');
+
+        return $ctx;
     }
 
     /**

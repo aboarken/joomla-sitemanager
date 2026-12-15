@@ -20,7 +20,7 @@ use Joomla\Database\DatabaseInterface;
 return new class () implements InstallerScriptInterface {
     private string $minimumPhp = '8.3.0';
 
-    private string $minimumJoomla = '6.0.0';
+    private string $minimumJoomla = '4.4.0';
 
     public function install(InstallerAdapter $adapter): bool
     {

@@ -66,7 +66,7 @@ class HtmlView extends SitemanagerView
         }
 
         $count   = \count($this->pending);
-        $toolbar = $this->getDocument()->getToolbar();
+        $toolbar = $this->pageToolbar();
 
         foreach (['approve' => ['icon-check', 'btn btn-success'], 'reject' => ['icon-times', 'btn btn-danger']] as $what => [$icon, $class]) {
             $label = 'COM_SITEMANAGER_' . strtoupper($what) . '_ALL';

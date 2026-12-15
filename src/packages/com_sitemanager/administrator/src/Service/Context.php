@@ -34,6 +34,12 @@ final class Context
     public bool $internal = false;
 
     /**
+     * Whether Joomla's permission "Use the Site Manager API and MCP server" (core.api on the component) allows this
+     * user. Joomla 6.2.1 and the last Joomla 5 releases check it themselves; on older versions Site Manager does.
+     */
+    public bool $apiAllowed = true;
+
+    /**
      * @param  list<int>  $groups  The user's authorised groups
      */
     public function __construct(

@@ -18,6 +18,7 @@ use Aboarken\Component\Sitemanager\Administrator\Service\Lang;
 use Aboarken\Component\Sitemanager\Administrator\Service\Security\AuthHeader;
 use Aboarken\Component\Sitemanager\Administrator\Service\Services;
 use Aboarken\Component\Sitemanager\Administrator\Service\StateStore;
+use Joomla\CMS\Access\Access;
 use Joomla\CMS\Access\Exception\NotAllowed;
 use Joomla\CMS\Plugin\CMSPlugin;
 use Joomla\Event\SubscriberInterface;
@@ -33,6 +34,7 @@ final class Sitemanager extends CMSPlugin implements SubscriberInterface
         return [
             'onAfterInitialise' => 'onAfterInitialise',
             'onAfterApiRoute'   => 'onAfterApiRoute',
+            'onUserAfterLogin'  => 'onUserAfterLogin',
         ];
     }
 
@@ -78,6 +80,51 @@ final class Sitemanager extends CMSPlugin implements SubscriberInterface
         } catch (\Throwable) {
             // The guard must never break the site
         }
+    }
+
+    /**
+     * The AI assistant's account is for Site Manager only. Joomla 6.2.1 and the last Joomla 5 releases refuse its
+     * token on their own web services (it lacks the "core.api" permission of those components); Joomla 4 and older
+     * Joomla 5 releases have no such check, so it is made here: a token of a user in the group the setup button made
+     * opens nothing but Site Manager's API.
+     *
+     * @param  \Joomla\Event\Event  $event  Joomla 5 and 6: an AfterLoginEvent. Joomla 4: a plain event with the options.
+     */
+    public function onUserAfterLogin($event): void
+    {
+        $app = $this->getApplication();
+
+        if (!$app->isClient('api') || (string) $app->getInput()->get('option', '', 'cmd') === 'com_sitemanager' || !class_exists(Services::class)) {
+            return;
+        }
+
+        try {
+            $options = method_exists($event, 'getOptions') ? $event->getOptions() : ($event->getArgument('options') ?? $event->getArgument(0));
+            $user    = \is_array($options) && isset($options['user']) && \is_object($options['user']) ? $options['user'] : $app->getIdentity();
+
+            if (!$user || (int) $user->id <= 0 || $user->authorise('core.admin')) {
+                return;
+            }
+
+            $group = Services::joomla()->state()->getInt('assistant_group');
+
+            if ($group <= 0 || !\in_array($group, array_map('intval', Access::getGroupsByUser((int) $user->id, true)), true)) {
+                return;
+            }
+
+            // Joomla versions with their own check need no help
+            $file = (new \ReflectionClass($app))->getFileName();
+
+            if (\is_string($file) && str_contains((string) @file_get_contents($file), "'core.api'")) {
+                return;
+            }
+        } catch (\Throwable) {
+            return;
+        }
+
+        $this->loadLanguage();
+
+        throw new NotAllowed($app->getLanguage()->_('PLG_SYSTEM_SITEMANAGER_ASSISTANT_ONLY'), 403);
     }
 
     /**

@@ -19,6 +19,7 @@ use Aboarken\Component\Sitemanager\Administrator\Service\Lang;
 use Aboarken\Component\Sitemanager\Administrator\Service\Schema as S;
 use Joomla\CMS\Factory;
 use Joomla\CMS\MVC\Model\AdminModel;
+use Joomla\CMS\MVC\Model\FormModel;
 use Joomla\CMS\MVC\Model\ListModel;
 
 /**
@@ -158,7 +159,7 @@ abstract class ContentCrudActions extends AbstractActions
     /**
      * @param  array<string, mixed>  $spec
      */
-    protected function itemModel(array $spec, array $p, ?int $id = null): AdminModel
+    protected function itemModel(array $spec, array $p, ?int $id = null): FormModel
     {
         /** @var AdminModel $model */
         $model = $this->model($spec['component'], $spec['item']);

@@ -79,7 +79,7 @@ class HtmlView extends SitemanagerView
 
     protected function toolbar(): void
     {
-        $toolbar = $this->getDocument()->getToolbar();
+        $toolbar = $this->pageToolbar();
         $toolbar->linkButton('export', 'COM_SITEMANAGER_LOG_EXPORT')
             ->url('index.php?option=com_sitemanager&task=logs.export&' . Session::getFormToken() . '=1')
             ->icon('icon-download');
