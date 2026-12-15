@@ -29,7 +29,7 @@ without a page builder. Nothing is hard-coded to a site, template or extension.
 ## Requirements
 
 * Joomla **4.4**, **5** or **6** (tested on 4.4.14, 5.4.12 and 6.2.2)
-* PHP **8.3** or newer, with the `zip`, `fileinfo`, `json` and `mbstring` extensions (all standard)
+* PHP **8.1** or newer, with the `zip`, `fileinfo`, `json` and `mbstring` extensions (all standard)
 * MySQL/MariaDB or PostgreSQL (whatever Joomla runs on)
 * Apache, Nginx or IIS; Linux or Windows hosting
 * **HTTPS** for the API (Site Manager refuses plain HTTP requests)

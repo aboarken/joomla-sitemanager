@@ -18,7 +18,7 @@ use Joomla\Database\DatabaseInterface;
  * Package installation script: checks requirements and enables the package plugins.
  */
 return new class () implements InstallerScriptInterface {
-    private string $minimumPhp = '8.3.0';
+    private string $minimumPhp = '8.1.0';
 
     private string $minimumJoomla = '4.4.0';
 

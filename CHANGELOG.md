@@ -6,9 +6,10 @@ and the project uses [Semantic Versioning](https://semver.org/).
 ## [1.1.0] - 2026-12-15
 
 ### Added
-- **Joomla 4.4 and Joomla 5 are supported**, besides Joomla 6. PHP 8.3 or newer is still needed. Tested on Joomla
-  4.4.14, 5.4.12 and 6.2.2 (MariaDB): every permission's tools through the API, the admin screens and the one-click
-  account setup.
+- **Joomla 4.4 and Joomla 5 are supported**, besides Joomla 6. Tested on Joomla 4.4.14, 5.4.12 and 6.2.2 (MariaDB,
+  PHP 8.3): every permission's tools through the API, the admin screens and the one-click account setup.
+- **PHP 8.1 and 8.2 are supported** (before: 8.3 or newer). The code is checked and unit-tested on PHP 8.1, 8.2, 8.3
+  and 8.4 for every change.
 - **Joomla 4 and older Joomla 5 releases: the assistant's token opens Site Manager only.** Those versions have no
   per-component permission for their web services, so a token would have opened Joomla's own API (users,
   configuration, articles…) as far as the account's Joomla rights go. Site Manager's system plugin now refuses the

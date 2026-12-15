@@ -1,15 +1,15 @@
 {
     "name": "aboarken/joomla-sitemanager",
-    "description": "Site Manager for Joomla 6: secure REST API and MCP server with a feature switchboard",
+    "description": "Site Manager for Joomla 4.4, 5 and 6: secure REST API and MCP server with permissions per user group",
     "type": "project",
     "license": "GPL-2.0-or-later",
     "require": {
-        "php": "^8.3"
+        "php": "^8.1"
     },
     "require-dev": {
-        "phpunit/phpunit": "^11.5",
-        "joomla/database": "^4.0",
-        "joomla/registry": "^4.0"
+        "joomla/database": "^3.0 || ^4.0",
+        "joomla/registry": "^3.0 || ^4.0",
+        "phpunit/phpunit": "^10.5 || ^11.5"
     },
     "autoload-dev": {
         "psr-4": {
