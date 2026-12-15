@@ -156,12 +156,17 @@ def design_a():
         col('a-am-a', W7, logo_grid('a-'), 'col-md-7', 'tis-acc-grid ts-logos'),
         col('a-am-b', W5, [anim(accordion('a-am-acc', ACC_MORE, 'tr-acc ts-acc'))], 'col-md-5')],
         'tis-r-ts ts-acc-more', pad=P(10, 110), label='A · Logos and details (Accordion addon)', center=True))
-    LATEST = ['about-40.jpg', 'about-38.jpg', 'about-6.jpg', 'about-9.jpg', 'about-37.jpg', 'about-12.jpg', 'about-7.jpg', 'about-14.jpg']   # newest first, portrait only
+    LATEST = ['about-40.jpg', 'about-38.jpg', 'about-39.jpg', 'about-6.jpg', 'about-9.jpg', 'about-37.jpg', 'about-12.jpg', 'about-7.jpg', 'about-14.jpg', 'about-10.jpg', 'about-8.jpg', 'about-13.jpg']   # the 12 most recent accreditation certificates, newest first
     latest = [next(a_ for a_ in AWARDS if a_[0].endswith('/' + f)) for f in LATEST]
     S.append(section('a-awards', '12', [head('a-aw', 'Awards', 'Latest recognition', 'Our most recent accreditation certificates and approvals. Select any certificate to view it larger.'),
         col('a-aw-c', W12, award_imgs('a-', latest), 'col-md-12', 'ts-award-grid ts-award-latest')],
         'tis-r-ts ts-awards tr-slant', bg='#eef4f0', pad=P(120, 110), label='A · Awards (Image addons with lightbox)'))
-    S.append(cta('a-', 'ts-cta-a'))
+    S.append(section('a-cta', '7,5', [
+        col('a-ct-a', W7, [text('a-ct-k', '<p>Join Our Community</p>', 'tis-k'),
+                           heading('a-ct-h', 'Discover how Thamer International Schools can support your child’s journey', 'h2', 'tis-h ts-ctaf-h'),
+                           buttons('a-ct-b', BTN_JOIN)], 'col-md-7', 'ts-ctaf-text'),
+        col('a-ct-b2', W5, [photo('a-ct-i', 'about-61.jpg', 'ts-ctaf-img')], 'col-md-5', 'ts-ctaf-pic')],
+        'tis-r-ts ts-cta-full tis-dark', bg='#17426f', pad=P(110, 70), label='A · Join our community (full width)', center=True))
     for k in ids:  # make the chapter links land on the right sections
         pass
 

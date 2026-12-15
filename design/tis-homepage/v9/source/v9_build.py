@@ -37,14 +37,18 @@ def words(key, cls):
 def native(name, key, cls, **settings):
     s = {"title": "", "heading_selector": "h3", "class": cls, "admin_label": "", "hidden_xl": 0, "hidden_lg": 0, "hidden_md": 0, "hidden_sm": 0, "hidden_xs": 0}
     s.update(settings); return {"id": uid(key), "name": name, "visibility": True, "settings": s}
+def inner(key, html):
+    """Content of a Tab or Accordion item in the editor's own format: a list of nested add-ons (here one Text Block)."""
+    return [{"id": uid(key), "name": "text_block", "visibility": True,
+             "settings": {"text": html, "class": "", "admin_label": "", "hidden_xl": 0, "hidden_lg": 0, "hidden_md": 0, "hidden_sm": 0, "hidden_xs": 0}}]
 def accordion(key, items, cls):
     """Native Accordion addon: items = [(title, html)]. First item open."""
     return native('accordion', key, cls, style='panel-default', openitem='', icon_position='right', keep_item_open=0,
-                  sp_accordion_item=[{"title": t, "content": h, "visual_item_type": "icon", "icon": "", "item_visibility": True} for t, h in items])
+                  sp_accordion_item=[{"title": t, "content": inner(f'{key}-i{n}', h), "visual_item_type": "icon", "icon": "", "item_visibility": True} for n, (t, h) in enumerate(items)])
 def tabs(key, items, cls):
     """Native Tab addon: items = [(title, subtitle, html)]."""
-    return native('tab', key, cls, style='pills', nav_position=R('nav-top'),
-                  sp_tab_item=[{"title": t, "subtitle": sub, "image_or_icon": "icon", "icon": "", "content": h, "item_visibility": True} for t, sub, h in items])
+    return native('tab', key, cls, style='pills', nav_position='nav-top',
+                  sp_tab_item=[{"title": t, "subtitle": sub, "image_or_icon": "icon", "icon": "", "content": inner(f'{key}-i{n}', h), "item_visibility": True} for n, (t, sub, h) in enumerate(items)])
 def tiles(prefix):
     return [feature(f'{prefix}{i}', t, u, icon=ic, cls='tis-tile', pos='left', delay=50 * i) for i, (u, t, ic) in enumerate(TILES)]
 def accred(prefix, sec_cls, bg=None, btn=True):

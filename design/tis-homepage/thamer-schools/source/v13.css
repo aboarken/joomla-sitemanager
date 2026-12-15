@@ -443,10 +443,54 @@ html:has(.tis-r-ts){scroll-padding-top:110px}
  .sp-page-builder .ts-pr-img .sppb-addon-single-image-container img{position:absolute;inset:0;object-position:50% 30%}
  .sp-page-builder .ts-pr-b>.sppb-column-addons,.sp-page-builder .ts-pr-b .ts-letter-w,.sp-page-builder .ts-pr-b .ts-letter-w .sppb-addon-content{height:100%}
 }
-.sp-page-builder .ts-pr-img{position:relative}
-.sp-page-builder .ts-pr-img::before{content:"";position:absolute;left:-34px;bottom:-34px;width:min(46%,190px);aspect-ratio:1/1;border-radius:22px;background:var(--tis-green);z-index:0}
-.sp-page-builder .ts-pr-img::after{content:"";position:absolute;left:-58px;bottom:-58px;width:min(46%,190px);aspect-ratio:1/1;border:3px solid var(--tis-gold);border-radius:18px;z-index:0}
-.sp-page-builder .ts-pr-img .sppb-addon-content{position:relative;z-index:1}
-@media (max-width:991.98px){.sp-page-builder .ts-pr-img::before{left:-14px;bottom:-14px;width:120px}.sp-page-builder .ts-pr-img::after{left:-26px;bottom:-26px;width:120px}}
-@media (max-width:575.98px){.sp-page-builder .ts-pr-img::after{display:none}.sp-page-builder .ts-pr-img::before{left:-8px;bottom:-10px;width:90px}}
 @media (max-width:991.98px){.sp-page-builder .ts-pr-a{margin-bottom:56px}}
+
+/* principal photo: dots at the bottom-left corner */
+.sp-page-builder .ts-pr-img{position:relative}
+.sp-page-builder .ts-pr-img::before{content:"";position:absolute;left:-30px;bottom:-30px;width:150px;height:150px;background:radial-gradient(var(--tis-green) 2.2px,transparent 2.7px) 0 0/16px 16px;opacity:.55;z-index:0;pointer-events:none}
+.sp-page-builder .ts-pr-img .sppb-addon-content{position:relative;z-index:1}
+@media (max-width:991.98px){.sp-page-builder .ts-pr-img::before{left:-14px;bottom:-18px;width:110px;height:110px}}
+
+/* Latest recognition: 12 certificates, six in a row; the whole certificate opens the lightbox, with a zoom icon on hover */
+.sp-page-builder .sppb-column.ts-award-latest>.sppb-column-addons{grid-template-columns:repeat(6,minmax(0,1fr))!important;gap:20px}
+@media (max-width:991.98px){.sp-page-builder .sppb-column.ts-award-latest>.sppb-column-addons{grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:16px}}
+@media (max-width:575.98px){.sp-page-builder .sppb-column.ts-award-latest>.sppb-column-addons{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:14px}}
+.sp-page-builder .ts-award .sppb-addon-single-image-container{position:relative;overflow:hidden}
+.sp-page-builder .ts-award a.sppb-addon-image-overlay-icon{position:absolute!important;inset:0!important;z-index:2;display:flex!important;align-items:center;justify-content:center;width:auto!important;height:auto!important;margin:0!important;padding:0!important;border-radius:inherit!important;background:rgba(23,66,111,0)!important;box-shadow:none!important;color:transparent!important;font-size:0!important;line-height:0!important;transform:none!important;opacity:1!important;transition:background .35s}
+.sp-page-builder .ts-award a.sppb-addon-image-overlay-icon::after{content:"\f00e"!important;position:static!important;inset:auto!important;display:flex!important;align-items:center;justify-content:center;width:52px;height:52px;border-radius:50%;background:#fff!important;color:var(--tis-navy)!important;font:900 19px/1 "Font Awesome 6 Free","Font Awesome 5 Free"!important;box-shadow:0 10px 24px rgba(16,48,79,.3);opacity:0!important;transform:scale(.6);transition:opacity .3s,transform .4s var(--tis-ease)}
+.sp-page-builder .ts-award a.sppb-addon-image-overlay-icon::before{display:none!important;content:none!important}
+.sp-page-builder .ts-award a.sppb-addon-image-overlay-icon:hover,.sp-page-builder .ts-award a.sppb-addon-image-overlay-icon:focus-visible{background:rgba(23,66,111,.45)!important}
+.sp-page-builder .ts-award a.sppb-addon-image-overlay-icon:hover::after,.sp-page-builder .ts-award a.sppb-addon-image-overlay-icon:focus-visible::after{opacity:1!important;transform:scale(1)}
+.sp-page-builder .ts-award .sppb-addon-single-image-container:hover img{transform:scale(1.06)}
+/* A · Join our community: full-width navy band with a photo and dots */
+.sp-page-builder .sppb-section.ts-cta-full{overflow:hidden;background:linear-gradient(115deg,var(--tis-navy-d) 0%,var(--tis-navy) 62%)!important}
+.sp-page-builder .sppb-section.ts-cta-full::before{content:"";position:absolute;left:0;right:0;top:-1px;height:calc(var(--tis-slant) + 1px);background:var(--tis-tint);clip-path:polygon(0 0,100% 0,0 100%);z-index:1;pointer-events:none}
+.sp-page-builder .sppb-section.ts-cta-full::after{content:"";position:absolute;right:-120px;top:18%;width:420px;height:420px;border-radius:50%;border:70px solid rgba(255,255,255,.04);pointer-events:none}
+.sp-page-builder .ts-ctaf-text>.sppb-column-addons{position:relative;z-index:2}
+.sp-page-builder .ts-ctaf-text>.sppb-column-addons::before{content:"";position:absolute;left:-46px;top:-40px;width:150px;height:110px;background:radial-gradient(rgba(255,193,37,.55) 2px,transparent 2.5px) 0 0/16px 16px;z-index:-1;pointer-events:none}
+.sp-page-builder .ts-ctaf-h .sppb-addon-title{margin:8px 0 30px!important;max-width:20ch;font-size:clamp(30px,3.4vw,50px)!important;font-weight:800;line-height:1.12;color:#fff!important}
+.sp-page-builder .ts-ctaf-pic>.sppb-column-addons{position:relative;z-index:2}
+.sp-page-builder .ts-ctaf-pic>.sppb-column-addons::before{content:"";position:absolute;left:-34px;bottom:-34px;width:160px;height:160px;background:radial-gradient(rgba(255,193,37,.6) 2px,transparent 2.5px) 0 0/16px 16px;z-index:0;pointer-events:none}
+.sp-page-builder .ts-ctaf-pic>.sppb-column-addons::after{content:"";position:absolute;right:-26px;top:-26px;width:120px;height:120px;background:radial-gradient(rgba(255,255,255,.35) 2px,transparent 2.5px) 0 0/16px 16px;z-index:0;pointer-events:none}
+.sp-page-builder .ts-ctaf-img{position:relative;z-index:1}
+.sp-page-builder .ts-ctaf-img .sppb-addon-single-image-container{overflow:hidden;border-radius:32px 32px 32px 130px;box-shadow:0 30px 60px -20px rgba(0,0,0,.55)}
+.sp-page-builder .ts-ctaf-img img{display:block;width:100%;aspect-ratio:4/5;object-fit:cover;object-position:50% 30%;border-radius:0!important;box-shadow:none!important}
+@media (max-width:991.98px){.sp-page-builder .ts-ctaf-pic{margin-top:44px}.sp-page-builder .ts-ctaf-pic>.sppb-column-addons{max-width:460px;margin:0 auto}.sp-page-builder .ts-ctaf-img img{aspect-ratio:16/11}}
+@media (max-width:575.98px){.sp-page-builder .ts-ctaf-pic>.sppb-column-addons::before{left:-10px;bottom:-14px;width:100px;height:100px}.sp-page-builder .ts-ctaf-pic>.sppb-column-addons::after{right:-6px;top:-10px;width:80px;height:80px}.sp-page-builder .ts-ctaf-text>.sppb-column-addons::before{left:-10px}.sp-page-builder .ts-ctaf-img .sppb-addon-single-image-container{border-radius:22px 22px 22px 80px}}
+/* page links on phones: all five links visible, wrapped over two rows instead of a sideways scroll */
+@media (max-width:767.98px){
+ .sp-page-builder .sppb-section.ts-chap{margin-top:-18px}
+ .sp-page-builder .ts-chap-w nav{display:block}
+ .sp-page-builder .ts-chapters{display:flex!important;flex-wrap:wrap!important;justify-content:center!important;gap:6px!important;overflow:visible!important;max-width:100%;padding:10px!important;border-radius:22px!important}
+ .sp-page-builder .ts-chapters li{flex:0 0 auto}
+ .sp-page-builder .ts-chapters a{white-space:nowrap;padding:8px 13px!important;font-size:13.5px!important;background:var(--tis-tint)}
+}
+/* Join our community: a little smaller */
+.sp-page-builder .ts-ctaf-h .sppb-addon-title{font-size:clamp(26px,2.6vw,38px)!important;margin:6px 0 24px!important;max-width:22ch}
+.sp-page-builder .ts-ctaf-pic>.sppb-column-addons{max-width:380px;margin-left:auto}
+.sp-page-builder .ts-ctaf-img img{aspect-ratio:1/1}
+.sp-page-builder .ts-ctaf-img .sppb-addon-single-image-container{border-radius:26px 26px 26px 100px}
+.sp-page-builder .sppb-section.ts-cta-full::after{width:320px;height:320px;border-width:54px}
+@media (max-width:991.98px){.sp-page-builder .ts-ctaf-pic{margin-top:36px}.sp-page-builder .ts-ctaf-pic>.sppb-column-addons{max-width:400px;margin:0 auto}.sp-page-builder .ts-ctaf-img img{aspect-ratio:16/11}}
+.sp-page-builder .ts-ctaf-text>.sppb-column-addons::before{content:none!important;display:none!important}
+.sp-page-builder .ts-ctaf-pic>.sppb-column-addons::after{content:none!important;display:none!important}
