@@ -1,0 +1,16 @@
+
+.sp-megamenu-parent > li > .sp-dropdown{width:340px!important}
+.sp-megamenu-parent > li > .sp-dropdown .sp-dropdown-inner{background:#fff!important;border-radius:0 0 20px 20px!important;padding:14px!important;box-shadow:0 26px 50px -12px rgba(8,26,46,.45)!important;border-top:3px solid #ffc125}
+.sp-megamenu-parent > li > .sp-dropdown .sp-dropdown-items>li>a{position:relative;display:grid!important;grid-template-columns:44px 1fr;column-gap:14px;align-items:center;padding:12px 14px!important;border-radius:14px;color:#17426f!important;font-weight:700!important;font-size:15.5px!important;transition:background .25s}
+.sp-megamenu-parent > li > .sp-dropdown .sp-dropdown-items>li>a::before{grid-row:1 / span 2;display:flex;align-items:center;justify-content:center;width:44px;height:44px;border-radius:12px;background:#eef4f0;color:#2b6843;font:900 18px/1 "Font Awesome 6 Free","Font Awesome 5 Free"}
+.sp-megamenu-parent > li > .sp-dropdown .sp-dropdown-items>li>a::after{grid-column:2;font-size:12.5px;font-weight:400;line-height:1.35;color:#4b5f77;margin-top:2px}
+.sp-megamenu-parent > li > .sp-dropdown .sp-dropdown-items>li>a:hover{background:#eef4f0}
+.sp-megamenu-parent > li > .sp-dropdown .sp-dropdown-items>li>a:hover::before{background:#2b6843;color:#fff}
+.sp-megamenu-parent > li > .sp-dropdown a[href="/about/thamer-schools"]::before{content:"\f549"}
+.sp-megamenu-parent > li > .sp-dropdown a[href="/about/thamer-schools"]::after{content:"Who we are, our values and accreditations"}
+.sp-megamenu-parent > li > .sp-dropdown a[href="/about/policies"]::before{content:"\f3ed"}
+.sp-megamenu-parent > li > .sp-dropdown a[href="/about/policies"]::after{content:"Safety, attendance, uniform and pick-up"}
+.sp-megamenu-parent > li > .sp-dropdown a[href="/about/services"]::before{content:"\f4be"}
+.sp-megamenu-parent > li > .sp-dropdown a[href="/about/services"]::after{content:"Counselling, clinic, canteens and advising"}
+.sp-megamenu-parent > li > .sp-dropdown a[href="/about/facilities"]::before{content:"\f19c"}
+.sp-megamenu-parent > li > .sp-dropdown a[href="/about/facilities"]::after{content:"Library, labs, gymnasiums and courts"}

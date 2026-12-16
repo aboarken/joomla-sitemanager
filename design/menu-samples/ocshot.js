@@ -1,0 +1,11 @@
+const {chromium}=require('playwright');const fs=require('fs');(async()=>{const b=await chromium.launch();
+const NAMES={'/about/thamer-schools':'Thamer Schools','/about/policies':'School Policies','/about/services':'Student Services','/about/facilities':'Campus & Facilities'};
+for(const s of ['a','b','c']){const css=fs.readFileSync(`/tmp/claude-0/s/203032586177/scratchpad/menu/oc_${s}.css`,'utf8');
+ const p=await b.newPage({viewport:{width:390,height:844},deviceScaleFactor:2});
+ await p.addInitScript(([css,NAMES])=>{document.addEventListener('DOMContentLoaded',()=>{const st=document.createElement('style');st.textContent=css+'.eb-inst,.eb-backdrop,#sp-cookie-consent{display:none!important}';document.head.appendChild(st);
+   for(const a of document.querySelectorAll('.offcanvas-menu a'))if(NAMES[a.getAttribute('href')])a.textContent=NAMES[a.getAttribute('href')]})},[css,NAMES]);
+ await p.goto('https://www.tis.edu.sa/?r='+Date.now(),{waitUntil:'load',timeout:90000});await p.waitForTimeout(2000);
+ await p.locator('.offcanvas-toggler-right').first().click();await p.waitForTimeout(1000);
+ await p.locator('.offcanvas-menu li.item-254 > .menu-toggler').click().catch(e=>console.log('tog',e.message.slice(0,60)));await p.waitForTimeout(900);
+ await p.screenshot({path:`/tmp/claude-0/s/203032586177/scratchpad/menu/oc_${s}.png`});
+ const r=await p.evaluate(()=>{const o=document.querySelector('.offcanvas-menu').getBoundingClientRect();return [Math.round(o.left),Math.round(o.width),document.documentElement.scrollWidth-innerWidth]});console.log(s,JSON.stringify(r));await p.close()}await b.close()})();

@@ -1,0 +1,17 @@
+
+.sp-megamenu-parent > li > .sp-dropdown{width:620px!important}
+.sp-megamenu-parent > li > .sp-dropdown .sp-dropdown-inner{background:#fff!important;border-radius:0 0 22px 22px!important;padding:18px!important;box-shadow:0 30px 60px -14px rgba(8,26,46,.5)!important}
+.sp-megamenu-parent > li > .sp-dropdown .sp-dropdown-items{display:grid!important;grid-template-columns:1fr 1fr;gap:12px}
+.sp-megamenu-parent > li > .sp-dropdown .sp-dropdown-items>li>a{display:flex!important;flex-direction:column;gap:4px;height:100%;box-sizing:border-box;padding:18px 18px 16px!important;border-radius:16px;background:#f4f6f9;color:#17426f!important;font-weight:800!important;font-size:16px!important;border-bottom:3px solid transparent;transition:transform .3s,box-shadow .3s,border-color .3s,background .3s}
+.sp-megamenu-parent > li > .sp-dropdown .sp-dropdown-items>li>a::before{display:flex;align-items:center;justify-content:center;width:42px;height:42px;margin-bottom:8px;border-radius:50%;background:#17426f;color:#ffc125;font:900 17px/1 "Font Awesome 6 Free","Font Awesome 5 Free"}
+.sp-megamenu-parent > li > .sp-dropdown .sp-dropdown-items>li>a::after{font-size:13px;font-weight:400;line-height:1.4;color:#4b5f77}
+.sp-megamenu-parent > li > .sp-dropdown .sp-dropdown-items>li>a:hover{background:#fff;transform:translateY(-3px);box-shadow:0 14px 30px -12px rgba(23,66,111,.35);border-bottom-color:#2b6843}
+.sp-megamenu-parent > li > .sp-dropdown .sp-dropdown-inner::after{content:"Discover T.I.S.  ·  Apply now  →";display:block;margin-top:14px;padding:12px 16px;border-radius:12px;background:#2b6843;color:#fff;font-weight:700;font-size:14px;text-align:center}
+.sp-megamenu-parent > li > .sp-dropdown a[href="/about/thamer-schools"]::before{content:"\f549"}
+.sp-megamenu-parent > li > .sp-dropdown a[href="/about/thamer-schools"]::after{content:"Who we are, our values and accreditations"}
+.sp-megamenu-parent > li > .sp-dropdown a[href="/about/policies"]::before{content:"\f3ed"}
+.sp-megamenu-parent > li > .sp-dropdown a[href="/about/policies"]::after{content:"Safety, attendance, uniform and pick-up"}
+.sp-megamenu-parent > li > .sp-dropdown a[href="/about/services"]::before{content:"\f4be"}
+.sp-megamenu-parent > li > .sp-dropdown a[href="/about/services"]::after{content:"Counselling, clinic, canteens and advising"}
+.sp-megamenu-parent > li > .sp-dropdown a[href="/about/facilities"]::before{content:"\f19c"}
+.sp-megamenu-parent > li > .sp-dropdown a[href="/about/facilities"]::after{content:"Library, labs, gymnasiums and courts"}
