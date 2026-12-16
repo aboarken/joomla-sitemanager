@@ -1,0 +1,1600 @@
+/* =====================================================================
+   T.I.S. Main Website - custom CSS
+   One file for everything: this replaces both custom.css and the Helix
+   Custom Code > Custom CSS field (leave that field empty).
+   Rules that compete with the template start with "body", so they win
+   even though template.css loads after this file.
+   Yellow: #ffc125, the yellow in the T.I.S. logo (#ffc125, its lighter shade, for hover).
+   ===================================================================== */
+
+
+/* ---------- 1. Colours the template does not set to the T.I.S. blue ---------- */
+
+/* article page title */
+.article-header h1 {
+    color: #17426f !important;
+}
+
+/* article titles in blog and category lists */
+.article-list .article .article-body .article-header h2 a {
+    color: #17426f !important;
+}
+
+/* primary buttons everywhere, including extensions that set their own colour */
+.btn-primary {
+    background-color: #17426f !important;
+    border-color: #17426f !important;
+}
+
+/* "previous" and "next" buttons under an article: same blue, also on hover, with "next" pushed to the right */
+.view-article nav.pagenavigation .pagination {
+    position: relative;
+}
+
+.view-article nav.pagenavigation .pagination a:last-child {
+    position: absolute;
+    right: 0;
+}
+
+.view-article nav.pagenavigation .pagination a,
+.view-article nav.pagenavigation .pagination a:hover {
+    background: #17426f;
+    border-color: #17426f;
+}
+
+
+/* ---------- 2. Header: logo, mobile menu button, title banner, main menu position ---------- */
+
+/* logo: nudged left, and capped in size on tablet/desktop and on phones */
+.logo-image {
+    margin-inline-start: -5px;
+}
+
+@media screen and (min-width: 768px) {
+    .logo-image {
+        max-height: 50px;
+        max-width: 196px;
+    }
+}
+
+@media screen and (max-width: 767px) {
+    .logo-image {
+        max-height: 45px;
+        max-width: 177px;
+    }
+}
+
+/* mobile menu button: three light lines, centred in the header */
+.burger-icon {
+    width: 25px;
+    cursor: pointer;
+}
+
+.burger-icon > span {
+    display: block;
+    height: 3px;
+    margin: 4px 0;
+    background-color: #eee !important;
+}
+
+#sp-header #offcanvas-toggler {
+    align-items: center;
+}
+
+/* space on the right of the mobile menu button on phones */
+@media screen and (max-width: 767px) {
+    #sp-header #sp-menu {
+        padding-inline-end: 10px !important;
+    }
+}
+
+
+/* Page title header (menu items with "Enable Page Title"): a compact brand band in the site colours */
+body .sp-page-title {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    padding-block: clamp(28px, 5.5vw, 72px);
+    padding-inline: 0;
+    background-color: #17426f;
+    background-position: center;
+    background-size: cover;
+    border-block-end: 4px solid #ffc125;
+}
+
+/* blue wash over the background image so the title is always readable */
+body .sp-page-title::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: linear-gradient(100deg, rgba(23, 66, 111, .80) 0%, rgba(23, 66, 111, .50) 45%, rgba(23, 66, 111, .12) 100%);
+}
+
+[dir="rtl"] body .sp-page-title::before {
+    background: linear-gradient(260deg, rgba(23, 66, 111, .80) 0%, rgba(23, 66, 111, .50) 45%, rgba(23, 66, 111, .12) 100%);
+}
+
+body .sp-page-title .sp-page-title-heading {
+    margin: 0;
+    color: #fff;
+    font-size: clamp(26px, 2.2vw + 18px, 46px);
+    font-weight: 600;
+    line-height: 1.2;
+    letter-spacing: 0;
+    text-shadow: 0 1px 3px rgba(0, 0, 0, .45);
+    overflow-wrap: anywhere;
+}
+
+/* yellow accent under the title */
+body .sp-page-title .sp-page-title-heading::after {
+    content: "";
+    display: block;
+    inline-size: 56px;
+    block-size: 4px;
+    margin-block-start: clamp(10px, 1.2vw, 16px);
+    border-radius: 2px;
+    background: #ffc125;
+}
+
+body .sp-page-title .sp-page-title-sub-heading {
+    max-inline-size: 60ch;
+    margin: clamp(10px, 1.2vw, 16px) 0 0;
+    color: #fff;
+    text-shadow: 0 1px 2px rgba(0, 0, 0, .45);
+    font-size: clamp(15px, .4vw + 13px, 18px);
+    font-weight: 400;
+    line-height: 1.5;
+}
+
+body .sp-page-title .breadcrumb {
+    flex-wrap: wrap;
+    margin: clamp(12px, 1.4vw, 18px) 0 0;
+    padding: 0;
+    background: none;
+    font-size: 14px;
+}
+
+body .sp-page-title .breadcrumb > li,
+body .sp-page-title .breadcrumb > li + li::before,
+body .sp-page-title .breadcrumb > .active {
+    color: rgba(255, 255, 255, .75);
+}
+
+body .sp-page-title .breadcrumb > li > a {
+    color: #fff;
+    text-decoration: none;
+}
+
+body .sp-page-title .breadcrumb > li > a:hover,
+body .sp-page-title .breadcrumb > li > a:focus-visible {
+    color: #ffc125;
+    text-decoration: underline;
+}
+
+/* inner pages with a title band: the header sits over the band and is see-through, the same as the home page */
+body:has(#sp-page-title .sp-page-title) {
+    --tis-header-h: 70px;
+}
+
+@media (max-width: 767px) {
+    body:has(#sp-page-title .sp-page-title) {
+        --tis-header-h: 60px;
+    }
+}
+
+body:has(#sp-page-title .sp-page-title) #sp-header:not(.header-sticky) {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    z-index: 99;
+    background-color: rgba(23, 66, 111, .15);
+    transition: background-color .3s;
+}
+
+body:has(#sp-page-title .sp-page-title) #sp-header.header-sticky {
+    background-color: rgba(23, 66, 111, .94);
+    -webkit-backdrop-filter: blur(8px);
+    backdrop-filter: blur(8px);
+}
+
+html[data-theme="dark"] body:has(#sp-page-title .sp-page-title) #sp-header:not(.header-sticky) {
+    background-color: rgba(13, 26, 41, .15);
+}
+
+html[data-theme="dark"] body:has(#sp-page-title .sp-page-title) #sp-header.header-sticky {
+    background-color: rgba(13, 26, 41, .94);
+}
+
+/* the header no longer takes room at the top, so the page does not need the gap Helix adds when it sticks:
+   the band keeps no gap and the content keeps its usual top space (100px, 60px on tablets and phones, none on page builder pages) */
+body.sticky-header:has(#sp-page-title .sp-page-title) #sp-header.header-sticky ~ section#sp-page-title {
+    padding-top: 0;
+}
+
+body.sticky-header:has(#sp-page-title .sp-page-title) #sp-header.header-sticky ~ section#sp-main-body {
+    padding-top: 100px;
+}
+
+@media (max-width: 991px) {
+    body.sticky-header:has(#sp-page-title .sp-page-title) #sp-header.header-sticky ~ section#sp-main-body {
+        padding-top: 60px;
+    }
+}
+
+body.sticky-header.com-sppagebuilder:has(#sp-page-title .sp-page-title) #sp-header.header-sticky ~ section#sp-main-body {
+    padding-top: 0;
+}
+
+/* the band starts under the header: add the header's height above the title so nothing is covered */
+body:has(#sp-page-title .sp-page-title) #sp-page-title .sp-page-title {
+    padding-top: calc(var(--tis-header-h) + clamp(28px, 5.5vw, 72px));
+}
+
+/* home page: the header sits over the slider and is see-through, the same as the admin home page;
+   a soft dark fade behind it keeps the white logo and menu readable over light photos */
+body.itemid-136 #sp-header:not(.header-sticky) {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    z-index: 99;
+    background-color: rgba(23, 66, 111, .15);
+    background-image: linear-gradient(180deg, rgba(10, 30, 52, .62) 0%, rgba(10, 30, 52, .30) 70%, rgba(10, 30, 52, 0) 100%);
+    transition: background-color .3s;
+}
+
+body.itemid-136 #sp-header.header-sticky {
+    background-color: rgba(23, 66, 111, .94);
+    -webkit-backdrop-filter: blur(8px);
+    backdrop-filter: blur(8px);
+}
+
+html[data-theme="dark"] body.itemid-136 #sp-header:not(.header-sticky) {
+    background-color: rgba(13, 26, 41, .15);
+}
+
+html[data-theme="dark"] body.itemid-136 #sp-header.header-sticky {
+    background-color: rgba(13, 26, 41, .94);
+}
+
+/* inner pages: the same see-through header as the home page, with the same soft dark fade at the top,
+   and the same see-through navy with blur once it sticks */
+body:has(#sp-page-title .sp-page-title) #sp-header:not(.header-sticky) {
+    background-image: linear-gradient(180deg, rgba(10, 30, 52, .62) 0%, rgba(10, 30, 52, .3) 70%, rgba(10, 30, 52, 0) 100%);
+}
+
+body.sticky-header #sp-header.header-sticky {
+    background-color: rgba(23, 66, 111, .94);
+    -webkit-backdrop-filter: blur(8px);
+    backdrop-filter: blur(8px);
+}
+
+html[data-theme="dark"] body.sticky-header #sp-header.header-sticky {
+    background-color: rgba(13, 26, 41, .94);
+}
+
+/* the header takes no room at the top, so the page does not need the gap Helix adds when it sticks */
+body.sticky-header.itemid-136 #sp-header.header-sticky ~ section#sp-main-body {
+    padding-top: 0;
+}
+
+/* main menu position in the header: logo and button take the room they need, the menu is centred in the space between */
+@media screen and (min-width: 992px) {
+    /* only the header's own row, not the rows inside mega menus */
+    body #sp-header > .row,
+    body #sp-header > .container > .row,
+    body #sp-header > .container > .container-inner > .row {
+        flex-wrap: nowrap;
+        align-items: center;
+    }
+
+    body #sp-header #sp-logo,
+    body #sp-header #sp-menu-right {
+        flex: 0 0 auto;
+        width: auto;
+        max-width: none;
+    }
+
+    body #sp-header #sp-menu {
+        flex: 1 1 0;
+        width: auto;
+        max-width: none;
+        min-width: 0;
+    }
+
+    body #sp-header #sp-menu > .sp-column {
+        display: flex;
+        justify-content: center;
+    }
+
+    body #sp-header .sp-megamenu-parent {
+        margin: 0;
+        white-space: nowrap;
+    }
+
+    /* submenus wrap their own text as before */
+    body #sp-header .sp-megamenu-parent .sp-dropdown {
+        white-space: normal;
+    }
+}
+
+/* main menu items closer together on 1200-1299px screens, so they fit on one line;
+   the yellow hover line follows the narrower spacing */
+@media screen and (min-width: 1200px) and (max-width: 1299px) {
+    body #sp-header .sp-megamenu-parent > li > a {
+        padding: 0 7px;
+    }
+
+    body #sp-header .sp-megamenu-parent > li.sp-menu-item > a::before {
+        left: 7px;
+        right: 7px;
+    }
+}
+
+
+/* ---------- 3. Main menu redesign (desktop dropdowns and mobile slide-in menu) ---------- */
+
+/* header: a thin line along its bottom, the same as the line above the five icons */
+body #sp-header,
+body #sp-header.header-sticky {
+    box-shadow: inset 0 -1px 0 rgba(255,255,255,.18);
+}
+
+/* top-level items: yellow line that grows under the item on hover and for the current page */
+body #sp-header .sp-megamenu-parent > li > a,
+body #sp-header .sp-megamenu-parent > li > span {
+    position: relative;
+    transition: color .25s;
+}
+
+body #sp-header .sp-megamenu-parent > li > a::before,
+body #sp-header .sp-megamenu-parent > li > span::before {
+    content: "";
+    position: absolute;
+    left: 15px;
+    right: 15px;
+    bottom: 18px;
+    height: 2px;
+    border-radius: 2px;
+    background: #ffc125;
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform .3s cubic-bezier(.22,.7,.2,1);
+}
+
+body #sp-header .sp-megamenu-parent > li:hover > a::before,
+body #sp-header .sp-megamenu-parent > li:hover > span::before,
+body #sp-header .sp-megamenu-parent > li.active > a::before {
+    transform: scaleX(1);
+}
+
+/* the dropdown panel: joined to the header with no gap (its blue comes from the template) */
+body #sp-header .sp-megamenu-parent .sp-dropdown.sp-dropdown-main {
+    top: 100%;
+    margin-top: 0;
+    margin-bottom: 0;
+    padding: 0;
+}
+
+body #sp-header .sp-megamenu-parent .sp-dropdown .sp-dropdown-inner {
+    border: 0;
+    border-radius: 0 0 12px 12px;
+    box-shadow: 0 18px 36px rgba(8,26,46,.35);
+    padding: 20px 24px 18px;
+}
+
+body #sp-header .sp-megamenu-parent .sp-has-child:hover > .sp-dropdown {
+    animation: tisMenuIn .25s cubic-bezier(.22,.7,.2,1) both;
+}
+
+@keyframes tisMenuIn {
+    from {
+        opacity: 0;
+    }
+    to {
+        opacity: 1;
+    }
+}
+
+/* column headings: same font and size as the links, written as typed (no capitals), slightly bolder */
+body #sp-header .sp-megamenu-parent .sp-dropdown .sp-mega-group > li > a,
+body #sp-header .sp-megamenu-parent .sp-dropdown .menu_item.item-header > a,
+body #sp-header .sp-megamenu-parent .sp-dropdown li.sp-menu-item > a.sp-group-title {
+    display: block;
+    margin: 0 0 8px;
+    padding: 0 0 9px;
+    font-family: inherit;
+    font-size: 15px !important;
+    font-weight: 600;
+    line-height: 1.3;
+    letter-spacing: 0;
+    text-transform: none;
+    color: #fff;
+    background: linear-gradient(#ffc125,#ffc125) left bottom / 28px 2px no-repeat;
+    cursor: default;
+}
+
+/* links: compact rows with no space between them */
+body #sp-header .sp-megamenu-parent .sp-dropdown .sp-dropdown-items,
+body #sp-header .sp-megamenu-parent .sp-dropdown li.sp-menu-item {
+    margin: 0;
+    padding: 0;
+}
+
+body #sp-header .sp-megamenu-parent .sp-dropdown li.sp-menu-item > a,
+body #sp-header .sp-megamenu-parent .sp-dropdown li.sp-menu-item > span:not(.sp-menu-badge) {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin: 0 -10px;
+    padding: 8px 10px;
+    border-radius: 6px;
+    font-size: 15px;
+    font-weight: 400;
+    line-height: 1.3;
+    color: rgba(255,255,255,.9);
+    transition: background .2s,color .2s,padding .25s cubic-bezier(.22,.7,.2,1);
+}
+
+body #sp-header .sp-megamenu-parent .sp-dropdown li.sp-menu-item > a:not(.sp-group-title):hover,
+body #sp-header .sp-megamenu-parent .sp-dropdown li.sp-menu-item:hover > a:not(.sp-group-title),
+body #sp-header .sp-megamenu-parent .sp-dropdown li.sp-menu-item.active > a:not(.sp-group-title) {
+    background: rgba(255,255,255,.1);
+    color: #ffc125;
+    padding-inline-start: 14px;
+}
+
+body #sp-header .sp-megamenu-parent .sp-dropdown li.sp-menu-item.active > a:not(.sp-group-title) {
+    font-weight: 500;
+}
+
+/* arrow on links that open a fly-out list */
+body #sp-header .sp-megamenu-parent .sp-dropdown li.sp-has-child > a::after {
+    color: #ffc125;
+    font-size: 11px;
+    margin-inline-start: auto;
+    float: none;
+    transition: transform .25s;
+}
+
+body #sp-header .sp-megamenu-parent .sp-dropdown li.sp-has-child:hover > a::after {
+    transform: translateX(3px);
+}
+
+/* fly-out lists: touch the list they open from */
+body #sp-header .sp-megamenu-parent .sp-dropdown.sp-dropdown-sub {
+    margin: 0;
+    padding: 0;
+}
+
+body #sp-header .sp-megamenu-parent .sp-dropdown.sp-dropdown-sub .sp-dropdown-inner {
+    border-radius: 0 10px 10px 0;
+    padding: 10px 18px;
+    box-shadow: 0 14px 30px rgba(8,26,46,.35);
+}
+
+/* size: keep each dropdown at the width set in the Helix menu builder on every screen.
+   The template forces all mega dropdowns to 920px on screens up to 1440px wide; these rules put the builder width back.
+   They cover builder widths from 300 to 1200 in steps of 50 (300, 350, 400 ...), plus 780 for the Systems menu. */
+@media (max-width:1440px) {
+    body #sp-header .sp-megamenu-parent .sp-dropdown.sp-dropdown-mega[style*="width: 300px"] {
+        width: 300px !important;
+    }
+
+    body #sp-header .sp-megamenu-parent .sp-dropdown.sp-dropdown-mega[style*="width: 350px"] {
+        width: 350px !important;
+    }
+
+    body #sp-header .sp-megamenu-parent .sp-dropdown.sp-dropdown-mega[style*="width: 400px"] {
+        width: 400px !important;
+    }
+
+    body #sp-header .sp-megamenu-parent .sp-dropdown.sp-dropdown-mega[style*="width: 450px"] {
+        width: 450px !important;
+    }
+
+    body #sp-header .sp-megamenu-parent .sp-dropdown.sp-dropdown-mega[style*="width: 500px"] {
+        width: 500px !important;
+    }
+
+    body #sp-header .sp-megamenu-parent .sp-dropdown.sp-dropdown-mega[style*="width: 550px"] {
+        width: 550px !important;
+    }
+
+    body #sp-header .sp-megamenu-parent .sp-dropdown.sp-dropdown-mega[style*="width: 600px"] {
+        width: 600px !important;
+    }
+
+    body #sp-header .sp-megamenu-parent .sp-dropdown.sp-dropdown-mega[style*="width: 650px"] {
+        width: 650px !important;
+    }
+
+    body #sp-header .sp-megamenu-parent .sp-dropdown.sp-dropdown-mega[style*="width: 700px"] {
+        width: 700px !important;
+    }
+
+    body #sp-header .sp-megamenu-parent .sp-dropdown.sp-dropdown-mega[style*="width: 750px"] {
+        width: 750px !important;
+    }
+
+    body #sp-header .sp-megamenu-parent .sp-dropdown.sp-dropdown-mega[style*="width: 780px"] {
+        width: 780px !important;
+    }
+
+    body #sp-header .sp-megamenu-parent .sp-dropdown.sp-dropdown-mega[style*="width: 800px"] {
+        width: 800px !important;
+    }
+
+    body #sp-header .sp-megamenu-parent .sp-dropdown.sp-dropdown-mega[style*="width: 850px"] {
+        width: 850px !important;
+    }
+
+    body #sp-header .sp-megamenu-parent .sp-dropdown.sp-dropdown-mega[style*="width: 900px"] {
+        width: 900px !important;
+    }
+
+    body #sp-header .sp-megamenu-parent .sp-dropdown.sp-dropdown-mega[style*="width: 950px"] {
+        width: 950px !important;
+    }
+
+    body #sp-header .sp-megamenu-parent .sp-dropdown.sp-dropdown-mega[style*="width: 1000px"] {
+        width: 1000px !important;
+    }
+
+    body #sp-header .sp-megamenu-parent .sp-dropdown.sp-dropdown-mega[style*="width: 1050px"] {
+        width: 1050px !important;
+    }
+
+    body #sp-header .sp-megamenu-parent .sp-dropdown.sp-dropdown-mega[style*="width: 1100px"] {
+        width: 1100px !important;
+    }
+
+    body #sp-header .sp-megamenu-parent .sp-dropdown.sp-dropdown-mega[style*="width: 1150px"] {
+        width: 1150px !important;
+    }
+
+    body #sp-header .sp-megamenu-parent .sp-dropdown.sp-dropdown-mega[style*="width: 1200px"] {
+        width: 1200px !important;
+    }
+}
+
+/* keyboard focus */
+body #sp-header .sp-megamenu-parent a:focus-visible {
+    outline: 3px solid #ffc125;
+    outline-offset: 2px;
+    border-radius: 6px;
+}
+
+@media (prefers-reduced-motion:reduce) {
+    body #sp-header .sp-megamenu-parent .sp-has-child:hover > .sp-dropdown {
+        animation: none;
+    }
+
+    body #sp-header .sp-megamenu-parent * {
+        transition: none !important;
+    }
+}
+
+/* ---------- mobile slide-in menu ---------- */
+body .offcanvas-menu .close-offcanvas {
+    background: rgba(255,255,255,.16);
+    color: #fff;
+    transition: background .25s;
+}
+
+body .offcanvas-menu .close-offcanvas:hover,
+body .offcanvas-menu .close-offcanvas:focus {
+    background: #ffc125;
+    color: #17426f; /* blue on yellow: readable (white on yellow was not) */
+}
+
+body .offcanvas-menu .close-offcanvas:focus-visible {
+    outline: 3px solid #fff;
+    outline-offset: 2px;
+}
+
+/* the panel slides in faster, and not at all for visitors who ask for less motion */
+body .offcanvas-menu,
+body .offcanvas-overlay {
+    transition-duration: .3s;
+}
+
+@media (prefers-reduced-motion:reduce) {
+    body .offcanvas-menu,
+    body .offcanvas-overlay,
+    body .offcanvas-menu * {
+        transition: none !important;
+    }
+}
+
+/* top-level rows, with a thin line between them */
+body .offcanvas-menu .offcanvas-inner .sp-module:not(:has(.sp-page-builder)) ul:not(li ul) > li {
+    border-bottom: 1px solid rgba(255,255,255,.12);
+}
+
+body .offcanvas-menu .offcanvas-inner .sp-module:not(:has(.sp-page-builder)) ul:not(li ul) > li:last-child {
+    border-bottom: 0;
+}
+
+body .offcanvas-menu .offcanvas-inner .sp-module:not(:has(.sp-page-builder)) ul:not(li ul) > li > a,
+body .offcanvas-menu .offcanvas-inner .sp-module:not(:has(.sp-page-builder)) ul:not(li ul) > li > span {
+    padding: 9px 0;
+    font-size: 15px;
+    font-weight: 500;
+    line-height: 1.3;
+    color: #fff;
+    transition: color .2s;
+}
+
+/* hover, tap and current page in yellow */
+body .offcanvas-menu .offcanvas-inner .sp-module:not(:has(.sp-page-builder)) ul > li a:hover,
+body .offcanvas-menu .offcanvas-inner .sp-module:not(:has(.sp-page-builder)) ul > li a:focus,
+body .offcanvas-menu .offcanvas-inner .sp-module:not(:has(.sp-page-builder)) ul > li.active > a,
+body .offcanvas-menu .offcanvas-inner .sp-module:not(:has(.sp-page-builder)) ul > li.current > a {
+    color: #ffc125;
+}
+
+/* submenus: compact rows behind an yellow line */
+body .offcanvas-menu .offcanvas-inner .sp-module:not(:has(.sp-page-builder)) ul > li ul {
+    margin-block: 0 10px;
+    margin-inline: 2px 0;
+    padding-block: 0;
+    padding-inline: 14px 0;
+    border-inline-start: 2px solid #ffc125;
+}
+
+body .offcanvas-menu .offcanvas-inner .sp-module:not(:has(.sp-page-builder)) ul > li ul ul {
+    margin-block: 2px 6px;
+    margin-inline: 2px 0;
+    border-inline-start-color: rgba(255,255,255,.28);
+}
+
+body .offcanvas-menu .offcanvas-inner .sp-module:not(:has(.sp-page-builder)) ul > li ul li a,
+body .offcanvas-menu .offcanvas-inner .sp-module:not(:has(.sp-page-builder)) ul > li ul li span {
+    padding: 6px 0;
+    font-size: 14.5px;
+    font-weight: 400;
+    line-height: 1.3;
+    color: rgba(255,255,255,.86);
+}
+
+body .offcanvas-menu .offcanvas-inner .sp-module:not(:has(.sp-page-builder)) ul > li ul li a:hover,
+body .offcanvas-menu .offcanvas-inner .sp-module:not(:has(.sp-page-builder)) ul > li ul li a:focus,
+body .offcanvas-menu .offcanvas-inner .sp-module:not(:has(.sp-page-builder)) ul > li ul li.active > a {
+    color: #ffc125;
+}
+
+
+/* ---------- 4. Footer menus (Quick Links, Academics, Multimedia, Silver Jubilee) ---------- */
+
+/* a thin line along the bottom of the footer area, like the one under the header (colours come from the template) */
+body #sp-bottom {
+    box-shadow: inset 0 -1px 0 rgba(23,66,111,.15);
+}
+
+/* headings: your blue (the template uses a purple-navy) with a short yellow line under each, like the menu headings */
+body #sp-bottom .sp-module .sp-module-title {
+    color: #17426f;
+    margin: 0 0 16px;
+    padding: 0 0 10px;
+    font-size: 16px;
+    font-weight: 600;
+    line-height: 1.3;
+    background: linear-gradient(#ffc125,#ffc125) left bottom / 28px 2px no-repeat;
+}
+
+/* links: a soft rounded box on hover, like the links in the header menus */
+body #sp-bottom .sp-module ul > li {
+    margin-bottom: 2px;
+}
+
+body #sp-bottom .sp-module ul > li > a {
+    display: inline-block;
+    margin: 0 -10px;
+    padding: 4px 10px;
+    border-radius: 6px;
+    transition: background .2s, color .2s, padding .25s cubic-bezier(.22,.7,.2,1);
+}
+
+body #sp-bottom .sp-module ul > li > a:hover,
+body #sp-bottom .sp-module ul > li > a:focus {
+    background: rgba(23,66,111,.07);
+    color: #2b6843;
+    padding-inline-start: 14px;
+}
+
+body #sp-bottom .sp-module ul > li > a:focus-visible {
+    outline: 3px solid #ffc125;
+    outline-offset: 2px;
+    border-radius: 4px;
+}
+
+/* footer logo (the 25-year tree logo): lifts slightly on hover */
+body #sp-bottom .sp-module a:has(> img) {
+    display: inline-block;
+    transition: transform .3s cubic-bezier(.22,.7,.2,1);
+}
+
+body #sp-bottom .sp-module a:has(> img):hover {
+    transform: translateY(-3px);
+}
+
+@media (prefers-reduced-motion:reduce) {
+    body #sp-bottom .sp-module a {
+        transition: none !important;
+    }
+}
+
+/* footer area on small phones: less space above and below */
+@media screen and (max-width: 480px) {
+    #sp-bottom {
+        padding: 60px 0px 25px !important;
+    }
+}
+
+
+/* ---------- 5. Footer social icons ---------- */
+
+/* the X logo in place of the old Twitter bird, wherever the Twitter icon is used */
+.fa-twitter::before {
+    content: "\e61b" !important;
+    font-family: "Font Awesome 6 Brands";
+}
+
+/* footer social icons: bigger, all on one line */
+body #sp-footer ul.social-icons {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: center;
+    margin-bottom: 0;
+}
+
+body #sp-footer ul.social-icons > li {
+    margin-bottom: 0 !important;
+}
+
+body #sp-footer ul.social-icons > li > a {
+    display: flex;
+    align-items: center;
+    font-size: 20px;
+    line-height: 1;
+}
+
+body #sp-footer ul.social-icons > li > a svg {
+    width: 1em !important;
+    height: 1em;
+    top: 0 !important;
+}
+
+
+/* ---------- 6. Special pages: offline, coming soon and error (404) ---------- */
+
+/* offline and coming-soon pages: title and text size */
+html.coming-soon:root .coming-soon-title,
+html.offline:root .coming-soon-title {
+    color: #17426f;
+    font-size: 40px;
+}
+
+html.coming-soon:root .coming-soon-content,
+html.offline:root .coming-soon-content {
+    font-size: 20px;
+}
+
+/* error page and coming-soon counter: numbers, message and button in blue */
+.error-code,
+.coming-soon-number {
+    color: #17426f !important;
+}
+
+html.error-page .error-message {
+    color: #17426f !important;
+}
+
+html.error-page .btn {
+    background-color: #17426f !important;
+}
+
+
+/* ---------- 7. Extensions ---------- */
+
+/* RSTickets! Pro: ticket and knowledgebase headings */
+a.rst-title,
+h1.rst-heading,
+h2.rst-section-title,
+h1.rst-kb-heading {
+    font-size: 30px;
+    font-weight: 500;
+}
+
+/* RSFiles: hide the home icon above the file list (only on RSFiles pages) */
+body.com-rsfiles ul.list-unstyled.list-inline {
+    display: none;
+}
+
+/* Google reCAPTCHA badge: keep it below menus and pop-ups */
+.grecaptcha-badge {
+    z-index: 1 !important;
+}
+
+/* cookie banner text size */
+.sp-cookie-consent-content {
+    font-size: 16px;
+}
+
+/* cookie banner on phones: keep it inside the screen (it is 400px wide with a 20px gap, wider than a phone) */
+@media screen and (max-width: 480px) {
+    body #sp-cookie-consent.position-bottom_left,
+    body #sp-cookie-consent.position-bottom_right {
+        left: 12px;
+        right: 12px;
+        bottom: 12px;
+        width: auto;
+        max-width: none;
+    }
+}
+
+/* tag pages: size of the item titles on desktop, tablet and phone */
+@media screen and (min-width: 992px) {
+    .com-tags .list-group-item h3 {
+        font-size: 25px;
+    }
+}
+
+@media screen and (min-width: 768px) and (max-width: 991px) {
+    .com-tags .list-group-item h3 {
+        font-size: 18px;
+    }
+}
+
+@media screen and (max-width: 767px) {
+    .com-tags .list-group-item h3 {
+        font-size: 16px;
+    }
+}
+
+
+/* ---------- 8. Blog articles ---------- */
+
+/* space under the article title, on screens 576px and wider */
+@media screen and (min-width: 576px) {
+    .thamerschools-blog-details .article-header {
+        margin-bottom: 20px !important;
+    }
+}
+
+
+/* ---------- 9. Multi-factor authentication (MFA) pages ---------- */
+/* The MFA pages use h1/h2 headings, so without these rules they take the
+   template's large heading sizes (72px h1 on desktop). These rules give them
+   normal sizes, the template's font (inherited), T.I.S. colours and a centred card. They cover:
+   the code page (.users-mfa-captive), "choose another method" (#com-users-select),
+   and the MFA setup pages in the user profile (#com-users-methods-list, #com-users-method-edit). */
+
+body .users-mfa-captive,
+body #com-users-select,
+body #com-users-methods-list,
+body #com-users-method-edit {
+    font-family: inherit;
+    font-size: 16px;
+    line-height: 1.6;
+    color: #3d4a5c;
+}
+
+/* the code page and the method picker: a centred card */
+body .users-mfa-captive,
+body #com-users-select {
+    max-width: 900px;
+    margin: 40px auto;
+    padding: 40px 48px;
+    background: #fff;
+    border: 1px solid #e3e9f0;
+    border-radius: 16px;
+    box-shadow: 0 10px 30px rgba(23,66,111,.08);
+}
+
+/* page headings: normal size, T.I.S. blue, short yellow line underneath */
+body #users-mfa-title,
+body #com-users-select-heading,
+body #com-users-methods-list-head,
+body #com-users-method-edit-title,
+body #com-users-method-edit h1,
+body #com-users-method-edit h2,
+body #com-users-methods-list > h2 {
+    margin: 0 0 18px;
+    padding: 0 0 12px;
+    font-family: inherit;
+    font-size: 32px;
+    line-height: 1.25;
+    font-weight: 700;
+    letter-spacing: 0;
+    color: #17426f;
+    background: linear-gradient(#ffc125, #ffc125) left bottom / 28px 2px no-repeat;
+}
+
+/* smaller headings inside the setup pages */
+body #com-users-methods-list h2.h4,
+body #com-users-methods-list .alert-heading {
+    font-family: inherit;
+    font-size: 18px;
+    line-height: 1.3;
+    font-weight: 700;
+    color: #17426f;
+}
+
+body #com-users-methods-list .com-users-methods-list-method-record-title-container {
+    font-family: inherit;
+    font-size: 16px !important;
+    font-weight: 600;
+}
+
+/* text under the heading */
+body .users-mfa-captive-pre-message,
+body .users-mfa-captive-post-message,
+body #com-users-select-information {
+    font-size: 15px;
+    line-height: 1.6;
+    color: #6b7a8c;
+}
+
+/* label and code box */
+body .users-mfa-captive .col-form-label {
+    font-size: 15px;
+    font-weight: 600;
+    color: #17426f;
+}
+
+body .users-mfa-captive #users-mfa-code {
+    height: 50px;
+    font-family: inherit;
+    font-size: 20px;
+    font-weight: 500;
+    letter-spacing: .25em;
+    color: #17426f;
+    border: 1px solid #cfd8e3;
+    border-radius: 10px;
+}
+
+body .users-mfa-captive #users-mfa-code:focus {
+    border-color: #17426f;
+    box-shadow: 0 0 0 3px rgba(255,193,37,.45);
+}
+
+/* buttons: Validate in T.I.S. blue, Log out as a quieter outline button */
+body .users-mfa-captive .btn,
+body #com-users-select .btn,
+body #com-users-methods-list .btn,
+body #com-users-method-edit .btn {
+    font-family: inherit;
+    font-weight: 600;
+    border-radius: 999px;
+}
+
+body .users-mfa-captive #users-mfa-captive-button-submit {
+    padding: 10px 26px;
+    font-size: 16px;
+    background: #17426f;
+    border-color: #17426f;
+}
+
+body .users-mfa-captive #users-mfa-captive-button-submit:hover,
+body .users-mfa-captive #users-mfa-captive-button-submit:focus {
+    background: #2b6843;
+    border-color: #2b6843;
+}
+
+body .users-mfa-captive #users-mfa-captive-button-logout {
+    padding: 8px 18px;
+    font-size: 14px;
+    color: #b42318;
+    background: transparent;
+    border: 1px solid #f1b8b2;
+}
+
+body .users-mfa-captive #users-mfa-captive-button-logout:hover,
+body .users-mfa-captive #users-mfa-captive-button-logout:focus {
+    color: #fff;
+    background: #b42318;
+    border-color: #b42318;
+}
+
+/* "Use a different method" link */
+body #users-mfa-captive-form-choose-another a {
+    font-size: 15px;
+    font-weight: 600;
+    color: #2b6843;
+    text-decoration: none;
+}
+
+body #users-mfa-captive-form-choose-another a:hover {
+    color: #17426f;
+}
+
+/* method picker: each method as a rounded row with a hover highlight */
+body #com-users-select .com-users-method {
+    margin-bottom: 8px;
+    padding: 12px 14px !important;
+    border: 1px solid #e3e9f0 !important;
+    border-radius: 12px;
+    background: #f6f8fb !important;
+    transition: background .2s, border-color .2s;
+}
+
+body #com-users-select .com-users-method:hover,
+body #com-users-select .com-users-method:focus {
+    background: #fff !important;
+    border-color: #ffc125 !important;
+}
+
+body #com-users-select .com-users-method-title {
+    font-size: 17px !important;
+    color: #17426f;
+}
+
+body #com-users-select .com-users-method-image {
+    max-height: 40px;
+    width: auto;
+}
+
+/* phones: less padding, smaller heading, buttons full width */
+@media screen and (max-width: 575px) {
+    body .users-mfa-captive,
+    body #com-users-select {
+        margin: 20px auto;
+        padding: 24px 20px;
+    }
+
+    body #users-mfa-title,
+    body #com-users-select-heading,
+    body #com-users-methods-list-head,
+    body #com-users-method-edit-title {
+        font-size: 26px;
+    }
+
+    body .users-mfa-captive #users-mfa-captive-button-submit,
+    body .users-mfa-captive #users-mfa-captive-button-logout {
+        display: block;
+        width: 100%;
+        margin: 0 0 10px 0 !important;
+    }
+}
+
+
+/* Off-canvas menu: arrow buttons that open and close submenus */
+body .offcanvas-menu .offcanvas-inner li.menu-parent {
+    position: relative;
+}
+
+body .offcanvas-menu .offcanvas-inner li.menu-parent > a,
+body .offcanvas-menu .offcanvas-inner li.menu-parent > span {
+    padding-inline-end: 48px;
+}
+
+body .offcanvas-menu .offcanvas-inner .menu-toggler {
+    position: absolute;
+    inset-block-start: 2px;
+    inset-inline-end: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    padding: 0;
+    border: 0;
+    border-radius: 8px;
+    background: transparent;
+    color: inherit;
+    cursor: pointer;
+}
+
+body .offcanvas-menu .offcanvas-inner .menu-toggler::before {
+    content: "";
+    width: 9px;
+    height: 9px;
+    margin-block-start: -4px;
+    border-inline-end: 2px solid #fff;
+    border-block-end: 2px solid #fff;
+    transform: rotate(45deg);
+    transition: transform .2s ease;
+}
+
+body .offcanvas-menu .offcanvas-inner .menu-parent-open > .menu-toggler::before {
+    margin-block-start: 4px;
+    transform: rotate(-135deg);
+}
+
+body .offcanvas-menu .offcanvas-inner .menu-toggler:hover,
+body .offcanvas-menu .offcanvas-inner .menu-toggler:focus,
+body .offcanvas-menu .offcanvas-inner .menu-toggler:active {
+    background: transparent;
+    box-shadow: none;
+    outline: 0;
+}
+
+body .offcanvas-menu .offcanvas-inner .menu-toggler:hover::before {
+    border-color: #ffc125;
+}
+
+body .offcanvas-menu .offcanvas-inner .menu-toggler:focus-visible {
+    box-shadow: 0 0 0 2px #ffc125;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    body .offcanvas-menu .offcanvas-inner .menu-toggler::before {
+        transition: none;
+    }
+}
+
+/* Off-canvas menu: only the arrow button shows (not the framework's plus/minus icon) */
+body .offcanvas-menu .offcanvas-inner li > a > .menu-toggler,
+body .offcanvas-menu .offcanvas-inner li > span > .menu-toggler {
+    display: none !important;
+}
+
+body .offcanvas-menu .offcanvas-inner li.menu-parent > .menu-toggler {
+    inset-block-start: 0;
+    transform: none;
+    font-family: inherit;
+}
+
+body .offcanvas-menu .offcanvas-inner li.menu-parent > .menu-toggler::after {
+    content: none !important;
+}
+
+body .offcanvas-menu .offcanvas-inner li li.menu-parent > .menu-toggler {
+    height: 30px;
+}
+
+/* ---------- Social media icons: footer and off-canvas menu ---------- */
+
+/* plain icons in the school colours (no background); the usual order of social networks */
+body #sp-footer ul.social-icons,
+body .offcanvas-menu .sppb-addon-icons-group ul.sppb-icons-group-list {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+body #sp-footer ul.social-icons {
+    justify-content: flex-end;
+    margin-inline-end: -8px;
+}
+
+body #sp-footer ul.social-icons > li,
+body .offcanvas-menu .sppb-addon-icons-group ul.sppb-icons-group-list > li {
+    display: block;
+    margin: 0 !important;
+    padding: 0;
+}
+
+body #sp-footer ul.social-icons > li > a,
+body .offcanvas-menu .sppb-addon-icons-group ul.sppb-icons-group-list > li > a {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    margin: 0 !important;
+    padding: 0;
+    border: 0;
+    border-radius: 6px;
+    background: transparent;
+    color: #17426f;
+    font-size: 20px;
+    line-height: 1;
+    text-decoration: none;
+    transition: color 0.2s ease, transform 0.2s ease;
+}
+
+body #sp-footer ul.social-icons > li > a:hover,
+body #sp-footer ul.social-icons > li > a:focus {
+    background: transparent;
+    color: #1e8449;
+    transform: translateY(-2px);
+}
+
+body #sp-footer ul.social-icons > li > a:focus-visible,
+body .offcanvas-menu .sppb-addon-icons-group ul.sppb-icons-group-list > li > a:focus-visible {
+    outline: 2px solid #ffc125;
+    outline-offset: 1px;
+}
+
+body .offcanvas-menu .sppb-addon-icons-group ul.sppb-icons-group-list > li > a i {
+    margin: 0;
+    font-size: inherit;
+    line-height: 1;
+    color: inherit;
+}
+
+/* usual order: Facebook, X, Instagram, LinkedIn, YouTube, TikTok, Snapchat */
+body #sp-footer ul.social-icons > .social-icon-facebook { order: 1; }
+body #sp-footer ul.social-icons > .social-icon-twitter { order: 2; }
+body #sp-footer ul.social-icons > .social-icon-instagram { order: 3; }
+body #sp-footer ul.social-icons > .social-icon-linkedin { order: 4; }
+body #sp-footer ul.social-icons > .social-icon-youtube { order: 5; }
+body #sp-footer ul.social-icons > .social-icon-tiktok { order: 6; }
+body #sp-footer ul.social-icons > .social-icon-snapchat { order: 7; }
+
+@media (max-width: 575.98px) {
+    body #sp-footer ul.social-icons {
+        justify-content: center;
+        margin-top: 12px;
+        margin-inline-end: 0;
+    }
+}
+
+/* off-canvas menu: the seven icons sit on one line, level with the menu text */
+body .offcanvas-menu .sp-page-builder:has(.sppb-addon-icons-group) .sppb-section {
+    margin: 16px 0 12px !important;
+}
+
+body .offcanvas-menu .sp-page-builder .sppb-addon-wrapper:has(.sppb-addon-icons-group),
+body .offcanvas-menu .sp-page-builder .sppb-addon-wrapper:has(.sppb-addon-icons-group) > div {
+    margin: 0 !important;
+}
+
+body .offcanvas-menu .sppb-addon-icons-group ul.sppb-icons-group-list {
+    flex-wrap: nowrap;
+    justify-content: space-between;
+    gap: 0;
+}
+
+body .offcanvas-menu .sppb-addon-icons-group ul.sppb-icons-group-list > li > a {
+    width: 30px;
+    height: 34px;
+    color: #ffffff;
+    font-size: 19px;
+}
+
+body .offcanvas-menu .sppb-addon-icons-group ul.sppb-icons-group-list > li > a:hover,
+body .offcanvas-menu .sppb-addon-icons-group ul.sppb-icons-group-list > li > a:focus {
+    background: transparent;
+    color: #ffc125;
+    transform: translateY(-2px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    body #sp-footer ul.social-icons > li > a,
+    body .offcanvas-menu .sppb-addon-icons-group ul.sppb-icons-group-list > li > a {
+        transition: none;
+    }
+
+    body #sp-footer ul.social-icons > li > a:hover,
+    body .offcanvas-menu .sppb-addon-icons-group ul.sppb-icons-group-list > li > a:hover {
+        transform: none;
+    }
+}
+
+/* off-canvas menu: the arrow ends where the line under the menu item ends */
+body .offcanvas-menu .offcanvas-inner li.menu-parent > .menu-toggler {
+    justify-content: flex-end;
+    padding-inline-end: 3px;
+}
+
+/* header buttons: the same rounded corners as the buttons on the pages */
+#sp-header #sp-menu-right .sppb-btn,
+body .offcanvas-menu .sp-page-builder .sppb-btn {
+    border-radius: 8px;
+}
+
+/* off-canvas menu: the close (X) button is drawn with two lines, so the X is always exactly in the middle */
+body .offcanvas-menu .close-offcanvas {
+    display: block;
+    width: 26px;
+    height: 26px;
+    padding: 0;
+    border-radius: 50%;
+    line-height: 26px;
+}
+
+body .offcanvas-menu .close-offcanvas > span {
+    display: none;
+}
+
+body .offcanvas-menu .close-offcanvas::before,
+body .offcanvas-menu .close-offcanvas::after {
+    content: "";
+    position: absolute;
+    inset-block-start: 50%;
+    inset-inline-start: 50%;
+    width: 12px;
+    height: 2px;
+    margin: -1px 0 0 -6px;
+    border-radius: 1px;
+    background: currentColor;
+}
+
+body .offcanvas-menu .close-offcanvas::before {
+    transform: rotate(45deg);
+}
+
+body .offcanvas-menu .close-offcanvas::after {
+    transform: rotate(-45deg);
+}
+
+/* the close button is a see-through light blue circle with a white X; a little lighter on hover and when focused */
+body .offcanvas-menu .close-offcanvas {
+    background: rgba(168, 205, 243, .22);
+    color: #fff;
+}
+
+body .offcanvas-menu .close-offcanvas:hover,
+body .offcanvas-menu .close-offcanvas:focus {
+    background: rgba(168, 205, 243, .4);
+    color: #fff;
+}
+
+/* off-canvas menu: a closed submenu shows an arrow pointing right; it points down when the submenu is open */
+body .offcanvas-menu .offcanvas-inner li.menu-parent > .menu-toggler::before {
+    margin-block-start: 0;
+    transform: rotate(-45deg);
+}
+
+body .offcanvas-menu .offcanvas-inner li.menu-parent.menu-parent-open > .menu-toggler::before {
+    margin-block-start: -4px;
+    transform: rotate(45deg);
+}
+
+[dir="rtl"] body .offcanvas-menu .offcanvas-inner li.menu-parent:not(.menu-parent-open) > .menu-toggler::before {
+    transform: rotate(45deg);
+}
+
+
+/* =====================================================================
+   Main website only: rules moved here unchanged from
+   Helix > Custom Code > Custom CSS (styles "Main - Default" and
+   "Articles - Default") and from the old custom.css.
+   Rules that came from the Helix field start with "body", so they still
+   win over template.css, which loads after this file.
+   ===================================================================== */
+
+/* ---------- Colours ---------- */
+
+.bg-info,
+body .badge-info,
+body span.list-hits.badge.bg-primary {
+    background-color: #17426f !important;
+}
+
+body .btn-primary,
+body .sppb-btn-primary {
+    color: #fff;
+    border-color: #17426f;
+    background-color: #17426f;
+}
+
+html.offline:root .offline-wrapper .btn.btn-success {
+    background: #17426f;
+}
+
+html.error-page:root .btn:hover,
+html.error-page:root .btn:focus,
+html.error-page:root .btn:active {
+    background-color: #17426f !important;
+}
+
+/* article lists: "read more", intro text and date in blue */
+.article-list .article .readmore a {
+    color: #17426f !important;
+}
+
+.article-introtext,
+.published {
+    color: #17426f;
+}
+
+/* SP Page Builder: section sub-headings and feature box titles */
+body .sp-page-builder .page-content .sppb-section-title .sppb-title-subheading {
+    color: #17426f;
+}
+
+body .sppb-title-subheading {
+    text-align: justify !important;
+}
+
+body .sppb-feature-box-title {
+    color: #17426f !important;
+}
+
+/* ---------- Page numbers ---------- */
+
+body .page-item.active .page-link,
+body .pagination > .active > a,
+body .pagination > .active > span {
+    border-color: #17426f !important;
+    background-color: #17426f !important;
+    color: #fff !important;
+}
+
+body .pagination {
+    display: flex;
+    justify-content: space-between;
+    width: 100%;
+    margin: 0 !important;
+    padding: 0 !important;
+    list-style: none;
+}
+
+/* ---------- Spacing and sizes used by the pages ---------- */
+
+body .mb-0,
+body .my-0 {
+    font-size: 24px;
+}
+
+body .pt-3,
+body .py-3 {
+    padding-top: 0.4rem !important;
+}
+
+.btn-group,
+.btn-group-vertical {
+    padding-bottom: 30px;
+}
+
+.float-end {
+    display: none;
+}
+
+ul.list-unstyled.list-inline {
+    display: none;
+}
+
+/* system messages stay hidden, as before */
+body .alert {
+    display: none;
+}
+
+/* blog article: space under the author and date line */
+.thamerschools-blog-details .thamerschools-blog-details-info-wrapper {
+    margin-bottom: 30px;
+}
+
+/* Achievements, Blog, News and Vacancies (the pages that used the "Articles - Default" style): no side padding on full-width columns */
+body.itemid-281 .sppb-col-md-12,
+body.itemid-282 .sppb-col-md-12,
+body.itemid-315 .sppb-col-md-12,
+body.itemid-351 .sppb-col-md-12 {
+    padding-right: 0;
+    padding-left: 0;
+}
+
+/* ---------- Cookie banner ---------- */
+
+body #sp-cookie-consent *,
+body #sp-cookie-consent *::before,
+body #sp-cookie-consent *::after {
+    font-family: 'Roboto', sans-serif;
+    font-size: 16px;
+}
+
+/* ---------- Extensions ---------- */
+
+/* Facebook feed */
+body .ffp-feed-load-more-btn {
+    background: #17426f;
+    color: #fff;
+}
+
+body .ffp-feed-header-cover-blank {
+    height: 43px;
+    background: #17426f;
+}
+
+/* DPCalendar */
+body .com-dpcalendar-list .dp-event__title {
+    font-size: 22px;
+    font-weight: 450;
+}
+
+body .com-dpcalendar-list .dp-event__title-dot {
+    display: none;
+}
+
+body .com-dpcalendar-event .dp-heading {
+    font-size: 25px;
+    font-weight: 400;
+}
+
+body .com-dpcalendar-event:not(.has-bookings):not(.has-series):not(.has-locations):not(.has-schedule) .com-dpcalendar-event__description,
+body .com-dpcalendar-event:not(.has-bookingform) .com-dpcalendar-event__actions,
+body .com-dpcalendar-event:not(.has-bookingform) .com-dpcalendar-event__cta,
+body .com-dpcalendar-event__booking-form,
+body div.com-dpcalendar-event__event-text {
+    display: none;
+}
+
+/* calendar pop-up (date fields) */
+@media screen and (min-width: 768px) {
+    .yui-calcontainer .yui-cal-nav {
+        font-size: 70%;
+    }
+}
+
+@media screen and (max-width: 767px) {
+    .yui-calcontainer .yui-cal-nav {
+        font-size: 50%;
+    }
+}
+
+/* EngageBox pop-ups */
+body .eb-inst,
+body .eb-inst *,
+body .eb-inst *:before,
+body .eb-inst *:after {
+    font-size: 15.5px;
+}
+
+/* RSForm! Pro: show the option buttons, progress bar colours */
+body .form-check-inline input[type="radio"] {
+    display: inline;
+}
+
+body .formResponsive .rsformProgressContainer .rsformProgressBar {
+    background-image: -webkit-linear-gradient(top, #17426f, #0480be);
+}
+
+body .progress-bar {
+    background-color: #157347;
+}
+
+body .progress {
+    height: 1.5rem;
+    margin-bottom: 20px;
+}
+
+/* FAQ Book Pro: column headings, and hide answers, buttons and actions */
+body h3.fb_column_header a,
+body h3.fb_column_header a:hover,
+body h3.fb_column_header a:focus {
+    color: #17426f;
+    font-weight: 500;
+}
+
+body .qItem_answers,
+body .qItem_answers_buttons,
+body .qItem_actions,
+body .qItem_assign,
+body .NavTopUL_buttons {
+    display: none;
+}
+
+
+/* footer social icons: keep their own colour on hover and keyboard focus (no colour change), in light and dark mode */
+html body #sp-footer ul.social-icons > li > a:is(:hover, :focus),
+html body #sp-footer ul.social-icons > li > a:is(:hover, :focus) :is(span, i, svg, path) {
+    color: #17426f !important;
+}
+
+html body #sp-footer ul.social-icons > li > a:is(:hover, :focus) :is(svg, path) {
+    fill: #17426f !important;
+}
+
+html[data-theme="dark"] body #sp-footer ul.social-icons > li > a:is(:hover, :focus),
+html[data-theme="dark"] body #sp-footer ul.social-icons > li > a:is(:hover, :focus) :is(span, i, svg, path) {
+    color: #dbe5f0 !important;
+}
+
+html[data-theme="dark"] body #sp-footer ul.social-icons > li > a:is(:hover, :focus) :is(svg, path) {
+    fill: #dbe5f0 !important;
+}
+
+/* article text pasted from Word: use the template font (Roboto) and the normal text size, as on admin.tis.edu.sa.
+   Inline sizes of 13pt and up, or in %, are kept because they mark deliberate emphasis. */
+#sp-main-body [style*="font-family"],
+#sp-main-body font[face],
+#sp-main-body .yui-calendar,
+#sp-main-body .yui-calendar :is(a, th, td) {
+    font-family: inherit !important;
+}
+
+#sp-main-body :is([style*="font-size: 8pt"], [style*="font-size: 9pt"], [style*="font-size: 10pt"], [style*="font-size: 11pt"], [style*="font-size: 12pt"], [style*="font-size: 12px"], [style*="font-size: 12.1599998474121px"], [style*="font-size: 14.6667px"], [style*="font-size:11pt"], [style*="font-size:12pt"]) {
+    font-size: inherit !important;
+}
