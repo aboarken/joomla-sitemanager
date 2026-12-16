@@ -2,10 +2,12 @@
 
 Three designs for each combined page, built with SP Page Builder native addons only (Text Block, Heading, Image, Feature, Tab, Accordion, Flip Box, Animated Number, Button Group, Raw HTML for the forms).
 
-| Page | Sample A · Guide | Sample B · Explorer | Sample C · Board |
-|---|---|---|---|
-| Registration | page 187 | page 188 | page 189 |
-| Transportation | page 190 | page 191 | page 192 |
+| Page | A · Guide | B · Explorer | C · Board | D · Journey | E · Magazine | F · Dashboard |
+|---|---|---|---|---|---|---|
+| Registration | 187 | 188 | 189 | 193 | 194 | 195 |
+| Transportation | 190 | 191 | 192 | 196 | 197 | 198 |
+
+Samples A–C show the three forms in place; samples D–F link to every form (Register Now, Entrance Exam, Tuition Fees, Make an Enquiry, Back to School) with buttons.
 
 Content comes only from the existing Admissions sub-pages:
 - Registration: Admission Policy (article 173), Payment Policy (174), Withdrawal Policy (175), Entrance Exam (SP Page Builder page 40), the Register Now, Make an Enquiry and Tuition Fees forms (RSForm! Pro forms 1, 3 and 30, shown in place), Back to School (link; sign-in required), and eight questions from the FAQ.

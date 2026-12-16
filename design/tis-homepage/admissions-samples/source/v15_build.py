@@ -154,7 +154,8 @@ def sec(key, *a, **k):
 def img(key, pic, cls, a=True):
     src, alt, w, h = pic; return image(TOPIC[0] + DESIGN + key, src, alt, 'tis-img ' + cls, w, h, a=a)
 def K(x): return TOPIC[0] + DESIGN + '-' + x
-BTNS = {'registration': [('Apply Now', '#apply', 'primary', False), ('Make an Enquiry', '#apply', 'outline', False)],
+BTNS = {'registration': ([('Apply Now', '#apply', 'primary', False), ('Make an Enquiry', '#apply', 'outline', False)] if DESIGN in 'abc' else
+                         [('Register Now', PG['register'], 'primary', False), ('Make an Enquiry', PG['enquiry'], 'outline', False)]),
         'transportation': [('Call the Office', 'tel:+966126392400', 'primary', False), ('Make an Enquiry', PG['enquiry'], 'outline', False)]}[TOPIC]
 
 # ------------------------------------------------------------------ shared blocks
@@ -178,7 +179,7 @@ def links(extra=()):
 EXTRA_LINKS = {'registration': [('age-requirement', 'Age Requirement'), ('apply', 'Apply'), ('faq', 'FAQ')], 'transportation': [('contact', 'Contact')]}[TOPIC]
 def cta_full():
     t = {'registration': 'Discover how Thamer International Schools can support your child’s journey', 'transportation': 'Questions about routes, schedules or availability?'}[TOPIC]
-    b = BTNS if TOPIC == 'transportation' else [('Register Now', '#apply', 'primary', False), ('Contact Us', URL['contact'], 'outline', False)]
+    b = BTNS if TOPIC == 'transportation' else [('Register Now', '#apply' if DESIGN in 'abc' else PG['register'], 'primary', False), ('Contact Us', URL['contact'], 'outline', False)]
     return sec('join-our-community', '7,5', [
         col(K('ct-a'), W7, [text(K('ct-k'), '<p>' + ('Join Our Community' if TOPIC == 'registration' else 'Transportation Office') + '</p>', 'tis-k'), heading(K('ct-h'), t, 'h2', 'tis-h ts-ctaf-h'), buttons(K('ct-b'), b)], 'col-md-7', 'ts-ctaf-text'),
         col(K('ct-b2'), W5, [img('ct-i', (HM('slide-26.jpg'), 'Smiling young pupils in yellow school uniforms lined up in a colourful school corridor', 1920, 900), 'ts-ctaf-img')], 'col-md-5', 'ts-ctaf-pic')],
@@ -320,7 +321,173 @@ def design_c():
     S.append(contact_sec('C · Contact', bg='#eef4f0' if TOPIC == 'transportation' else '#eef4f0'))
     S.append(cta_full())
 
-{'a': design_a, 'b': design_b, 'c': design_c}[DESIGN]()
+
+# ================================================================== D, E, F: every form is a button that opens the form's own page
+ACTIONS = {'registration': [('fas fa-user-plus', 'Register Now', 'Fill in the online application form for your child.', PG['register'], 'Open the form'),
+                            ('fas fa-laptop-file', 'Entrance Exam', 'Syllabi and preparation for the digitized entrance exam.', PG['exam'], 'Go to the exam page'),
+                            ('fas fa-file-invoice-dollar', 'Tuition Fees', 'Request the tuition fees for the grade you are applying for.', PG['fees'], 'Request the fees'),
+                            ('fas fa-comments', 'Make an Enquiry', 'Ask the Admission Office a question. We usually reply within a day.', PG['enquiry'], 'Send an enquiry')],
+           'transportation': [('fas fa-pen-to-square', 'Apply for the Bus', 'Transportation is provided for a specified fee upon application. Tell us what you need.', PG['enquiry'], 'Make an enquiry'),
+                              ('fas fa-phone', 'Transportation Office', '+966-12-6392400 | +966-12-6986400, extension 112.', 'tel:+966126392400', 'Call the office'),
+                              ('fas fa-route', 'Route Coverage', 'Selected residential areas within Jeddah, based on demand and safety.', '#route-coverage', 'See the map'),
+                              ('fas fa-user-check', 'Rules on the Bus', 'Five rules every rider follows, from home and back again.', '#rules', 'Read the rules')]}[TOPIC]
+def action_cards(prefix, cls='ts-act', delay=80):
+    return [col(K(f'{prefix}c{i}'), W3, [feature(K(f'{prefix}f{i}'), t, u, icon=ic, body=f'<p>{b}</p>', cls=cls, pos='before', btn=bt, delay=delay * i)], 'col-md-3')
+            for i, (ic, t, b, u, bt) in enumerate(ACTIONS)]
+def form_buttons(*keys):
+    lab = {'register': 'Register Now', 'enquiry': 'Make an Enquiry', 'fees': 'Request Tuition Fees', 'exam': 'Entrance Exam', 'bts': 'Back to School'}
+    return [(lab[k], PG[k], 'primary' if n == 0 else 'outline', False) for n, k in enumerate(keys)]
+def exam_cards_btn(label, bg=None, dark=False):
+    it = IX['entrance-exam']
+    sy = [col(K(f'xc{i}'), W4, [feature(K(f'xf{i}'), t, u, img=ic, alt='', body=f'<p>{b}</p>', cls='ts-card ts-syl', pos='before', new_tab=True, btn='Download', delay=90 * i)], 'col-md-4') for i, (t, ic, b, u) in enumerate(SYL)]
+    return [sec('entrance-exam-heading', '8,4', [col(K('xh-a'), W8, [text(K('xh-k'), '<p>Entrance Exam</p>', 'tis-k'), heading(K('xh-h'), it['t']), text(K('xh-t'), f'<p>{it["lead"]}</p>')], 'col-md-8'),
+                col(K('xh-b'), W4, [buttons(K('xh-btn'), form_buttons('exam', 'register'), 'tis-bg ts-right')], 'col-md-4', 'ts-xh-b')],
+                'tis-r-ts ts-values-h' + (' tis-dark' if dark else ''), bg=bg, pad=P(110, 36), label=label + ': heading', center=True),
+            sec('entrance-exam', '4,4,4', sy, 'tis-r-ts ts-pillars ts-syl-s' + (' tis-dark' if dark else ''), bg=bg, pad=P(0, 110), label=label + ' (Feature addons)')]
+def policy_html(k):
+    it = IX[k]; return item_body(it) + tip(it['tip'])
+
+# ------------------------------------------------------------------ D · JOURNEY: action cards over the banner, a step-by-step path, then the policies
+def design_d():
+    S.append(bg_banner())
+    S.append(sec('quick-actions', '3,3,3,3', action_cards('qa'), 'tis-r-ts ts-acts', pad=P(0, 70), label='D · Quick actions (Feature addons with buttons)'))
+    if TOPIC == 'registration':
+        pr = IX['admission-process']
+        steps = [anim(blocknumber(K(f'st{i}'), f'{i + 1:02d}', t, f'<p>{b}</p>', cls='ts-jstep'), 70 * i) for i, (t, b) in enumerate(pr['steps'])]
+        S.append(sec('admission-process', '5,7', [
+            col(K('pr-a'), W5, [text(K('pr-k'), '<p>How to apply</p>', 'tis-k'), heading(K('pr-h'), pr['t']), text(K('pr-t'), f'<p class="tis-lead">{pr["lead"]}</p>' + tip(pr['tip'])),
+                                buttons(K('pr-b'), form_buttons('register', 'exam'))], 'col-md-5', 'ts-jr-a'),
+            col(K('pr-b2'), W7, steps, 'col-md-7', 'ts-journey')], 'tis-r-ts ts-jr-s tr-slant', bg='#eef4f0', pad=P(110, 110), label='D · Admission process (Block Number addons)'))
+        rd = IX['required-documents']
+        S.append(sec('required-documents', '7,5', [
+            col(K('rd-a'), W7, [text(K('rd-k'), '<p>Before you apply</p>', 'tis-k'), heading(K('rd-h'), rd['t']), text(K('rd-t'), item_body(rd) + tip(rd['tip']))], 'col-md-7', 'ts-g-txt'),
+            col(K('rd-b'), W5, [img('rd-i', rd['pic'], 'ts-g-img')], 'col-md-5', 'ts-g-pic')], 'tis-r-ts ts-guide ts-g-r', pad=P(110, 100), label='D · Records and documents', center=True))
+        S.extend(exam_cards_btn('D · Entrance exam', bg='#eef4f0'))
+        S.append(age_sec('D · Age requirement', bg=None))
+        fp = IX['fees-and-payment']
+        S.append(sec('fees-and-payment', '6,6', [
+            col(K('fp-a'), W6, [text(K('fp-k'), '<p>Fees</p>', 'tis-k'), heading(K('fp-h'), fp['t']), text(K('fp-t'), f'<p class="tis-lead">{fp["lead"]}</p><p class="ts-sub">Payment Schedule</p><ol class="ts-inst">' + ''.join(f'<li><span>{f.split(":")[0]}</span>{f.split(": ", 1)[1]}</li>' for f in fp['facts']) + '</ol>'),
+                                buttons(K('fp-b'), form_buttons('fees', 'enquiry'))], 'col-md-6'),
+            col(K('fp-b2'), W6, [text(K('fp-tip'), tip(fp['tip']), 'ts-tip-w'), anim(accordion(K('fp-acc'), guide_more(fp), 'tr-acc ts-acc'))], 'col-md-6', 'ts-fp-b')],
+            'tis-r-ts ts-fp-s tr-slant', bg='#eef4f0', pad=P(110, 110), label='D · Tuition fees and payment'))
+        wd = IX['withdrawal']
+        S.append(sec('withdrawal', '6,6', [
+            col(K('wd-a'), W6, [text(K('wd-c1'), f'<div class="ts-panel"><p class="ts-bk">Withdrawal</p><h3>Leaving the school</h3><p>{wd["lead"]}</p>' + tick(wd['facts']) + tip(wd['tip']) + '</div>')], 'col-md-6'),
+            col(K('wd-b'), W6, [text(K('wd-c2'), '<div class="ts-panel ts-panel-navy"><p class="ts-bk">Late Admissions</p><h3>Joining after the year starts</h3><p>Admission after the start of the academic year is considered only under specific conditions:</p>' + tick(wd['late']) + f'<p>{wd["late_note"]}</p></div>')], 'col-md-6')],
+            'tis-r-ts ts-wd-s', pad=P(110, 110), label='D · Withdrawal and late admissions'))
+        S.append(faq_sec('D · FAQ (Accordion addon)', bg='#eef4f0', cols2=True))
+        ao = IX['admission-office']
+        S.append(sec('admission-office', '5,7', [
+            col(K('ao-a'), W5, [text(K('ao-k'), '<p>Visit us</p>', 'tis-k'), heading(K('ao-h'), ao['t']), text(K('ao-t'), f'<p class="tis-lead">{ao["lead"]}</p>' + tip(ao['tip']) + ao['more'])], 'col-md-5'),
+            col(K('ao-b'), W7, [text(K('ao-l'), contact_list(CONTACT), 'ts-contact-w ts-contact-2')], 'col-md-7')], 'tis-r-ts ts-contact-s', pad=P(110, 110), label='D · Admission Office', center=True))
+    else:
+        sm = IX['safety']
+        cards = [col(K(f'sm{i}'), W4 if i < 3 else W6, [feature(K(f'smf{i}'), f, '', icon=ic, cls='ts-card ts-mini', pos='before', delay=70 * i)], 'col-md-4' if i < 3 else 'col-md-6')
+                 for i, (f, ic) in enumerate(zip(sm['facts'], ['fas fa-id-card', 'fas fa-user-shield', 'fas fa-screwdriver-wrench', 'fas fa-people-arrows', 'fas fa-kit-medical']))]
+        S.append(sec('safety-heading', '7,5', [col(K('sh-a'), W7, [text(K('sh-k'), '<p>Safety first</p>', 'tis-k'), heading(K('sh-h'), sm['t']), text(K('sh-t'), f'<p class="tis-lead">{sm["lead"]}</p>')], 'col-md-7'),
+            col(K('sh-b'), W5, [img('sh-i', sm['pic'], 'ts-g-img ts-small-pic')], 'col-md-5')], 'tis-r-ts ts-values-h', pad=P(110, 30), label='D · Safety: heading', center=True))
+        S.append(sec('safety', '4,4,4,6,6', cards, 'tis-r-ts ts-pillars ts-mini-s', pad=P(0, 110), label='D · Safety measures (Feature addons)'))
+        rc = IX['route-coverage']
+        S.append(sec('route-coverage', '6,6', [
+            col(K('rc-a'), W6, [text(K('rc-k'), '<p>Where we go</p>', 'tis-k'), heading(K('rc-h'), rc['t']), text(K('rc-t'), item_body(rc) + tip(rc['tip'])), buttons(K('rc-b'), [('Call the Office', 'tel:+966126392400', 'primary', False), ('Make an Enquiry', PG['enquiry'], 'outline', False)])], 'col-md-6'),
+            col(K('rc-b2'), W6, [lightbox(img('rc-i', rc['pic'], 'ts-map'))], 'col-md-6')], 'tis-r-ts ts-rc-s tr-slant', bg='#eef4f0', pad=P(110, 110), label='D · Route coverage', center=True))
+        fe, ru = IX['fees'], IX['rules']
+        S.append(sec('rules', '6,6', [
+            col(K('fe-a'), W6, [text(K('fe-c'), f'<div class="ts-panel"><p class="ts-bk">Fees</p><h3>{fe["t"]}</h3><p>{fe["lead"]}</p>' + tick(fe['facts']) + tip(fe['tip']) + '</div>')], 'col-md-6'),
+            col(K('ru-a'), W6, [text(K('ru-c'), f'<div class="ts-panel ts-panel-navy"><p class="ts-bk">On board</p><h3>{ru["t"]}</h3><p>{ru["lead"]}</p>' + tick(ru['facts']) + f'<p>{ru["tip"]}</p></div>')], 'col-md-6')],
+            'tis-r-ts ts-wd-s', pad=P(110, 110), label='D · Fees and rules'))
+        di = IX['discipline']
+        S.append(sec('discipline', '5,7', [
+            col(K('di-a'), W5, [text(K('di-k'), '<p>Discipline</p>', 'tis-k'), heading(K('di-h'), di['t']), text(K('di-t'), f'<p class="tis-lead">{di["lead"]}</p>' + tip(di['tip']))], 'col-md-5'),
+            col(K('di-b'), W7, [text(K('di-l'), '<ol class="ts-ladder">' + ''.join(f'<li><strong>{f.split(":")[0]}</strong><span>{f.split(": ", 1)[1]}</span></li>' for f in di['facts']) + '</ol>')], 'col-md-7')],
+            'tis-r-ts ts-di-s tr-slant', bg='#eef4f0', pad=P(110, 110), label='D · Disciplinary procedures', center=True))
+        S.append(contact_sec('D · Contact', bg=None))
+    S.append(cta_full())
+
+# ------------------------------------------------------------------ E · MAGAZINE: photo banner, an action bar, a tab per policy
+def design_e():
+    S.append(split_banner())
+    acts = ''.join(f'<li><a href="{u}"><span class="ts-fi"><i class="{ic}" aria-hidden="true"></i></span><strong>{t}</strong><em>{bt} →</em></a></li>' for ic, t, b, u, bt in ACTIONS)
+    S.append(sec('quick-actions', '12', [col(K('ab-c'), W12, [text(K('ab-l'), f'<nav aria-label="Forms and quick links"><ul class="ts-actbar">{acts}</ul></nav>', 'ts-actbar-w', a=False)], 'col-md-12')],
+                 'tis-r-ts ts-actbar-s', pad=P0, label='E · Action bar (links to the forms)'))
+    if TOPIC == 'registration':
+        groups = [('Admission Policy', 'Office, process and documents', ['admission-office', 'admission-process', 'required-documents'], ('register', 'enquiry')),
+                  ('Payment Policy', 'Instalments and rules', ['fees-and-payment'], ('fees', 'enquiry')),
+                  ('Withdrawal Policy', 'Leaving and late admissions', ['withdrawal'], ('enquiry',))]
+        panes = []
+        for t, sub, ks, fb in groups:
+            h = ''.join(f'<div class="ts-tabpart"><h3>{IX[k]["t"]}</h3>{policy_html(k)}</div>' for k in ks)
+            h += '<p class="ts-tabbtns">' + ''.join(lnk(PG[f], {'register': 'Register Now', 'enquiry': 'Make an Enquiry', 'fees': 'Request Tuition Fees'}[f], 'ts-doc' + (' ts-doc-p' if n == 0 else '')) for n, f in enumerate(fb)) + '</p>'
+            panes.append((t, sub, h))
+        S.append(sec('policies', '12', [head(K('po'), 'Our policies', 'Admission, payment and withdrawal', 'Everything families need before applying, as written in our policies.'),
+            col(K('po-c'), W12, [anim(tabs(K('po-tabs'), panes, 'tr-tabs ts-form-tabs ts-pol-tabs'))], 'col-md-12', 'tr-tabs-c')], 'tis-r-ts ts-pol-s', pad=P(110, 100), label='E · Policies (Tab addon)'))
+        S.append(age_sec('E · Age requirement', bg='#eef4f0', grid=True))
+        S.extend(exam_cards_btn('E · Entrance exam', bg='#17426f', dark=True))
+        S.append(faq_sec('E · FAQ (Accordion addon)', bg=None, cols2=True))
+        S.append(contact_sec('E · Contact'))
+    else:
+        panes = [(it['t'], '', f'<div class="tr-pane"><div class="tr-pane-i">{rimg(*it["pic"], i > 0)}</div><div class="tr-pane-b"><span class="ts-fi"><i class="{it["ic"]}" aria-hidden="true"></i></span><h3>{it["t"]}</h3>{item_body(it)}' + tip(it['tip']) + '</div></div>')
+                 for i, it in enumerate(IT) if it['k'] != 'route-coverage']
+        S.append(sec('policies', '12', [head(K('po'), 'Transportation', 'Safety, fees and rules', 'Choose a tab to read each part in full.'),
+            col(K('po-c'), W12, [anim(tabs(K('po-tabs'), panes, 'tr-tabs ts-who-tabs ts-adm-tabs'))], 'col-md-12', 'tr-tabs-c')], 'tis-r-ts ts-who-b', pad=P(110, 100), label='E · Transportation (Tab addon)'))
+        rc = IX['route-coverage']
+        S.append(sec('route-coverage', '5,7', [
+            col(K('rc-a'), W5, [text(K('rc-k'), '<p>Route Coverage</p>', 'tis-k'), heading(K('rc-h'), 'Where our buses go', 'h2', 'tis-h', a=True), text(K('rc-t'), item_body(rc) + tip(rc['tip'])),
+                                buttons(K('rc-b'), [('Make an Enquiry', PG['enquiry'], 'primary', False), ('Call the Office', 'tel:+966126392400', 'outline', False)])], 'col-md-5'),
+            col(K('rc-b2'), W7, [lightbox(img('rc-i', rc['pic'], 'ts-map'))], 'col-md-7')], 'tis-r-ts ts-rc-s tis-dark', bg='#17426f', pad=P(110, 110), label='E · Route map', center=True))
+        S.append(contact_sec('E · Contact'))
+    S.append(cta_full())
+
+# ------------------------------------------------------------------ F · DASHBOARD: hero with form tiles, key figures, flip cards, everything else in an accordion
+def design_f():
+    tiles = [feature(K(f'ht{i}'), t, u, icon=ic, body=f'<p>{b}</p>', cls='ts-htile', pos='left', btn='', delay=70 * i) for i, (ic, t, b, u, bt) in enumerate(ACTIONS)]
+    S.append(sec('banner', '5,7', [
+        col(K('hf-a'), W5, [text(K('bn-k'), '<p>Admissions</p>', 'tis-k'), heading(K('bn-h'), D['title'], 'h1', 'tis-h ts-h1'),
+                            text(K('bn-s'), f'<p class="ts-tag">{D["tag"]}</p><p>{D["intro"]}</p>', 'ts-bn-t'), buttons(K('bn-b'), BTNS)], 'col-md-5', 'ts-bn-text'),
+        col(K('hf-b'), W7, tiles, 'col-md-7', 'ts-htiles')], 'tis-r-ts ts-banner-split ts-hero-tiles tis-dark', bg='#17426f', pad=P(160, 120), label='F · Banner with form tiles (Feature addons)', center=True))
+    S.append(figs())
+    if TOPIC == 'registration':
+        fl = [IX['admission-process'], IX['required-documents'], IX['fees-and-payment']]
+        steps = IX['admission-process']['steps']
+        S.append(sec('admission-process', '12', [col(K('ps-c'), W12, [text(K('ps-k'), '<p>How to apply</p>', 'tis-k'), heading(K('ps-h'), 'Five steps to a place at T.I.S.', 'h2', 'tis-h ts-cv-bh')] +
+            [anim(text(K(f'ps{i}'), f'<div class="ts-step"><span class="ts-step-n" aria-hidden="true">{i + 1:02d}</span><h3>{t}</h3><p>{b}</p></div>', 'ts-step-w ts-step-long', a=False), 60 * i) for i, (t, b) in enumerate(steps)] +
+            [buttons(K('ps-b'), form_buttons('register', 'exam', 'enquiry'), 'tis-bg ts-steps-btns')], 'col-md-12', 'ts-steps ts-steps-6')],
+            'tis-r-ts ts-cv ts-cv-bel tr-slant', bg='#eef4f0', pad=P(110, 110), label='F · Admission process (numbered cards)'))
+    else:
+        fl = [IX['safety'], IX['fees'], IX['discipline']]
+        S.append(sec('rules', '12', [col(K('ps-c'), W12, [text(K('ps-k'), '<p>On board</p>', 'tis-k'), heading(K('ps-h'), 'Five rules every rider follows', 'h2', 'tis-h ts-cv-bh')] +
+            [anim(text(K(f'ps{i}'), f'<div class="ts-step"><span class="ts-step-n" aria-hidden="true">{i + 1:02d}</span><p>{b}</p></div>', 'ts-step-w', a=False), 60 * i) for i, b in enumerate(IX['rules']['facts'])] +
+            [text(K('ps-tip'), tip(IX['rules']['tip'] + ' ' + IX['safety']['tip']), 'ts-tip-w ts-steps-btns')], 'col-md-12', 'ts-steps ts-steps-6')],
+            'tis-r-ts ts-cv ts-cv-bel tr-slant', bg='#eef4f0', pad=P(110, 110), label='F · Rules (numbered cards)'))
+    cards = []
+    for i, it in enumerate(fl):
+        front = f'<span class="tr-fi"><i class="{it["ic"]}" aria-hidden="true"></i></span><p class="tr-fk">Good to know</p><h3>{it["t"]}</h3><p class="tr-fh" aria-hidden="true">Hover to read</p>'
+        x = flip(K(f'fl{i}'), front, f'<h3>{it["t"]}</h3><p>{it["tip"]}</p>', cls='tr-flip ts-flip', delay=90 * i); x['settings']['height'] = R(320, 320, 340, 300, 340)
+        cards.append(col(K(f'flc{i}'), W4, [x], 'col-md-4'))
+    S.append(sec('good-to-know-heading', '12', [head(K('gk'), 'Good to know', 'Three things families ask about', 'Turn each card for one key point.')], 'tis-r-ts ts-values-h', pad=P(110, 36), label='F · Good to know: heading'))
+    S.append(sec('good-to-know', '4,4,4', cards, 'tis-r-ts tr-flips ts-flips', pad=P(0, 110), label='F · Good to know (Flip Box addons)'))
+    if TOPIC == 'registration':
+        S.extend(exam_cards_btn('F · Entrance exam', bg='#eef4f0'))
+        items = []
+        for k, fb in [('admission-office', ('enquiry',)), ('required-documents', ('register',)), ('fees-and-payment', ('fees',)), ('withdrawal', ('enquiry',))]:
+            h = policy_html(k) + '<p class="ts-tabbtns">' + ''.join(lnk(PG[f], {'register': 'Register Now', 'enquiry': 'Make an Enquiry', 'fees': 'Request Tuition Fees'}[f], 'ts-doc ts-doc-p') for f in fb) + '</p>'
+            items.append((IX[k]['t'], h))
+        items.insert(2, ('Age Requirement', age_table()))
+        S.append(sec('details', '4,8', [
+            col(K('dt-a'), W4, [text(K('dt-k'), '<p>In detail</p>', 'tis-k'), heading(K('dt-h'), 'Our policies in full'), text(K('dt-t'), '<p>Open any topic to read it in full, with the right form one click away.</p>'),
+                                img('dt-i', IX['withdrawal']['pic'], 'ts-va-img')], 'col-md-4', 'ts-va-a'),
+            col(K('dt-b'), W8, [anim(accordion(K('dt-acc'), items, 'tr-acc ts-acc ts-dt-acc'))], 'col-md-8', 'ts-va-b')], 'tis-r-ts ts-values-c', pad=P(110, 110), label='F · Policies (Accordion addon)'))
+        S.append(faq_sec('F · FAQ (Accordion addon)', bg='#eef4f0', cols2=False))
+    else:
+        items = [(IX[k]['t'], policy_html(k)) for k in ('route-coverage', 'fees', 'discipline')]
+        S.append(sec('details', '4,8', [
+            col(K('dt-a'), W4, [text(K('dt-k'), '<p>In detail</p>', 'tis-k'), heading(K('dt-h'), 'Routes, fees and discipline'), text(K('dt-t'), '<p>Open any topic to read it in full.</p>'),
+                                lightbox(img('dt-i', IX['route-coverage']['pic'], 'ts-map ts-map-s'))], 'col-md-4', 'ts-va-a'),
+            col(K('dt-b'), W8, [anim(accordion(K('dt-acc'), items, 'tr-acc ts-acc ts-dt-acc'))], 'col-md-8', 'ts-va-b')], 'tis-r-ts ts-values-c tr-slant', bg='#eef4f0', pad=P(110, 110), label='F · Details (Accordion addon)'))
+    S.append(contact_sec('F · Contact', bg=None))
+    S.append(cta_full())
+
+{'a': design_a, 'b': design_b, 'c': design_c, 'd': design_d, 'e': design_e, 'f': design_f}[DESIGN]()
 for s_ in S:                       # readable section IDs
     if s_.get('id') in NAMES: s_['settings']['id'] = NAMES[s_['id']]
 finish(W + '../out/v15' + TOPIC[0] + DESIGN, ['v6.css', 'vr.css', 'v13.css', 'v14.css', 'v15.css'])
