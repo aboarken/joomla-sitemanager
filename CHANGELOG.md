@@ -3,6 +3,41 @@
 All notable changes to Site Manager are listed here. The format follows [Keep a Changelog](https://keepachangelog.com/)
 and the project uses [Semantic Versioning](https://semver.org/).
 
+## [1.1.1] - 2026-12-16
+
+Fixes from an audit against the Joomla developer manual (manual.joomla.org): security, extension structure, and the
+accessibility and interface-text guidelines.
+
+### Security
+- **Approval requests no longer store the request's parameters.** Passwords sent to `users_create` or
+  `users_update`, and other values, were kept in the approvals table until the request was purged. Only who asked
+  and from where are kept; a request is matched by the hash of its parameters, and the administrator sees the
+  masked summary as before.
+- **Site Manager's security options need a Super User.** Joomla lets anyone with *Configure Options* save a
+  component's options. For the options that loosen Site Manager's protection (allowed folders and file types,
+  console commands, the PHP program, the IP allowlist, HTTP, the confirmation mode and the limits) the system
+  plugin now refuses the save unless a Super User makes it.
+- **Who has access and Check a user** show user accounts only to administrators who may manage users (*Users*) or
+  configure Site Manager.
+
+### Fixed
+- **A broken error message:** "The menu … does not exist" showed `_QQ_` around the menu name on every Joomla
+  version. All double quotes in the language files are now written as the manual asks (`\"`).
+- **Text contrast:** the "Read" badges, the orange "Write" buttons and text, and the Restore buttons now reach the
+  4.5:1 contrast WCAG AA asks for.
+- **Screen readers:** the Connect checklist says "Done" or "Missing", the user groups list says what the number on
+  each group means, Critical permissions in *Check a user* are named, the risk headings read "Low risk" and so on,
+  the password box is announced when it appears, and *Copied* is announced after a Copy button.
+- **Plurals:** "Restored (one backup)" and the Super User token warning use Joomla's plural strings.
+- **Logs and Backups** show the permission's name, not its internal key.
+
+### Changed
+- Language files are also installed in the extensions' own folders, as the manual recommends, so they stay when an
+  administrator removes a site language.
+- The admin script declares its dependency on Joomla's `core` script.
+- The package install script parses on old PHP versions, so it shows "Site Manager needs PHP 8.1 or newer" instead of
+  failing.
+
 ## [1.1.0] - 2026-12-15
 
 ### Added

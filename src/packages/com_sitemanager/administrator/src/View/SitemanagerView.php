@@ -27,6 +27,12 @@ abstract class SitemanagerView extends HtmlView
 
     protected bool $canAdmin = false;
 
+    /**
+     * Whether the screens may show user accounts (names, usernames, groups): with Site Manager's "Configure ACL &
+     * Options" right or Joomla's right to manage users, as the Users component asks.
+     */
+    protected bool $canSeeUsers = false;
+
     /** Title language key suffix, e.g. DASHBOARD */
     protected string $titleKey = 'DASHBOARD';
 
@@ -35,7 +41,9 @@ abstract class SitemanagerView extends HtmlView
     public function display($tpl = null)
     {
         $this->services = Services::joomla();
-        $this->canAdmin = Factory::getApplication()->getIdentity()->authorise('core.admin', 'com_sitemanager');
+        $identity          = Factory::getApplication()->getIdentity();
+        $this->canAdmin    = $identity->authorise('core.admin', 'com_sitemanager');
+        $this->canSeeUsers = $this->canAdmin || $identity->authorise('core.manage', 'com_users');
         $this->prepare();
 
         $wa = $this->getDocument()->getWebAssetManager();

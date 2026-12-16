@@ -92,7 +92,7 @@ class BackupsController extends BaseController
             $services->backups()->restore($id, $ctx);
             $logId = AdminSupport::log('admin_restore_backup', 'backup=' . $id, 'ok', (string) $backup->feature, '', $ctx->backupIds[0] ?? 0);
             $services->backups()->linkToLog($ctx->backupIds, $logId);
-            $this->setMessage(Text::sprintf('COM_SITEMANAGER_MSG_RESTORED', 1));
+            $this->setMessage(Text::plural('COM_SITEMANAGER_MSG_RESTORED', 1));
         } catch (\Throwable $e) {
             AdminSupport::log('admin_restore_backup', 'backup=' . $id, 'error', (string) $backup->feature, $e->getMessage());
             $this->setMessage(Text::sprintf('COM_SITEMANAGER_MSG_RESTORE_FAILED', htmlspecialchars($e->getMessage(), ENT_QUOTES, 'UTF-8')), 'error');

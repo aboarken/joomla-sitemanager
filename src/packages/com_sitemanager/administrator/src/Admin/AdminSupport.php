@@ -360,7 +360,7 @@ final class AdminSupport
         foreach ($counts as $mode => $count) {
             $class = match ($mode) {
                 Features::OFF   => 'bg-secondary',
-                Features::READ  => 'bg-info text-dark',
+                Features::READ  => 'bg-info',
                 Features::WRITE => 'bg-warning text-dark',
                 default         => 'bg-danger',
             };
@@ -371,6 +371,15 @@ final class AdminSupport
 
         return '<span class="d-inline-flex flex-wrap align-items-center ' . ($compact ? 'gap-1' : 'gap-2') . ' sm-mode-counts" role="status" aria-label="'
             . htmlspecialchars(Text::_('COM_SITEMANAGER_PERMS_COUNTS'), ENT_QUOTES, 'UTF-8') . '">' . $html . '</span>';
+    }
+
+    /** A permission's name as the screens show it; the key itself for anything unknown (e.g. "system") */
+    public static function featureLabel(string $feature): string
+    {
+        $key  = 'COM_SITEMANAGER_FEATURE_' . strtoupper($feature);
+        $text = Text::_($key);
+
+        return $text === $key ? $feature : $text;
     }
 
     public static function modeClass(int $mode): string
@@ -467,7 +476,7 @@ final class AdminSupport
     private static function copyButton(string $id, bool $small = true): string
     {
         return '<button type="button" class="btn ' . ($small ? 'btn-sm ' : '') . 'btn-outline-secondary sm-copy" data-sm-copy="' . self::e($id) . '" data-sm-copied="'
-            . self::e('<span class="icon-check" aria-hidden="true"></span> ' . Text::_('COM_SITEMANAGER_CONNECT_COPIED')) . '">'
+            . self::e('<span class="icon-check" aria-hidden="true"></span> ' . Text::_('COM_SITEMANAGER_CONNECT_COPIED')) . '" data-sm-copied-text="' . self::e(Text::_('COM_SITEMANAGER_CONNECT_COPIED')) . '">'
             . '<span class="icon-copy" aria-hidden="true"></span> ' . Text::_('COM_SITEMANAGER_CONNECT_COPY') . '</button>';
     }
 
@@ -521,7 +530,8 @@ final class AdminSupport
      */
     public static function checkItem(bool $fine, string $label): string
     {
-        return '<li class="' . ($fine ? '' : 'text-muted') . '"><span class="icon-' . ($fine ? 'check text-success' : 'times text-danger') . '" aria-hidden="true"></span> ' . $label . '</li>';
+        return '<li class="' . ($fine ? '' : 'text-muted') . '"><span class="icon-' . ($fine ? 'check text-success' : 'times text-danger') . '" aria-hidden="true"></span> '
+            . '<span class="visually-hidden">' . Text::_($fine ? 'COM_SITEMANAGER_CHECK_DONE' : 'COM_SITEMANAGER_CHECK_MISSING') . ': </span>' . $label . '</li>';
     }
 
     /**

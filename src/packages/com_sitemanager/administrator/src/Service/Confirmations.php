@@ -68,15 +68,8 @@ class Confirmations
         $approval = $this->mode === 'approval';
         $expires  = Clock::now() + ($approval ? $this->approvalHours * 3600 : self::TTL);
 
-        $request = $params;
-        unset($request['confirm'], $request['dry_run']);
-
-        // Large contents are not stored, only their size and hash
-        array_walk_recursive($request, static function (&$v): void {
-            if (\is_string($v) && \strlen($v) > 2000) {
-                $v = '[' . \strlen($v) . ' bytes, sha256 ' . substr(hash('sha256', $v), 0, 16) . ']';
-            }
-        });
+        // The parameters themselves are not stored: they can hold passwords and other secrets, and a confirmation is
+        // matched by their hash. What the administrator sees is the (masked) summary.
 
         $row = (object) [
             'code_hash'      => hash('sha256', $code),
@@ -84,7 +77,7 @@ class Confirmations
             'action'         => $action,
             'params_hash'    => self::paramsHash($action, $params),
             'summary'        => mb_substr($summary, 0, 60000),
-            'request'        => (string) json_encode(['ip' => $ctx->ip, 'username' => $ctx->username, 'params' => $request], JSON_UNESCAPED_SLASHES | JSON_PARTIAL_OUTPUT_ON_ERROR),
+            'request'        => (string) json_encode(['ip' => $ctx->ip, 'username' => $ctx->username], JSON_UNESCAPED_SLASHES | JSON_PARTIAL_OUTPUT_ON_ERROR),
             'created'        => Clock::sql(),
             'expires'        => Clock::sql($expires),
             'status'         => 'pending',

@@ -73,7 +73,7 @@ $token   = Session::getFormToken();
 							<td><?php echo (int) $b->id; ?></td>
 							<td class="text-nowrap"><?php echo AdminSupport::date($b->created); ?></td>
 							<td><span class="badge bg-<?php echo $b->type === 'full' ? 'dark' : 'secondary'; ?>"><?php echo Text::_('COM_SITEMANAGER_BACKUP_TYPE_' . strtoupper($b->type)); ?></span></td>
-							<td><?php echo $this->escape($b->feature); ?></td>
+							<td><?php echo $this->escape(AdminSupport::featureLabel((string) $b->feature)); ?></td>
 							<td><code><?php echo $this->escape($b->action); ?></code></td>
 							<td class="sm-target"><?php echo $this->escape($b->target); ?></td>
 							<td class="text-nowrap"><?php echo $b->size ? HTMLHelper::_('number.bytes', (int) $b->size) : '—'; ?></td>

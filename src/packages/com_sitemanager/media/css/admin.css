@@ -89,3 +89,7 @@
 .sitemanager .sm-count-badge { display: inline-block; min-width: 5.25rem; padding: .45em .7em; line-height: 1; text-align: center; text-indent: 0; letter-spacing: normal; }
 .sitemanager .sm-count-badge > span { margin: 0; padding: 0; }
 .sitemanager .sm-count-badge.sm-count-compact { min-width: 0; padding: .4em .55em; }
+/* Contrast (WCAG AA): Joomla's orange is too light for text on white; Site Manager uses a darker shade for it */
+.sitemanager .text-warning { color: #8a5300 !important; }
+.sitemanager .btn-outline-warning:not(:hover):not(:focus):not(:active):not(.active) { color: #8a5300; }
+.sitemanager .btn-check:checked + .btn-outline-warning { color: #1c1c1c; }

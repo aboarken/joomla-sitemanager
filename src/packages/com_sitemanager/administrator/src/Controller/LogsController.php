@@ -59,7 +59,7 @@ class LogsController extends BaseController
         } elseif ($result['restored'] === 0) {
             $this->setMessage(Text::_('COM_SITEMANAGER_MSG_NOTHING_TO_RESTORE'), 'warning');
         } else {
-            $this->setMessage(Text::sprintf('COM_SITEMANAGER_MSG_RESTORED', $result['restored']));
+            $this->setMessage(Text::plural('COM_SITEMANAGER_MSG_RESTORED', $result['restored']));
         }
 
         $this->setRedirect(Route::_('index.php?option=com_sitemanager&view=logs', false));

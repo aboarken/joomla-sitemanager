@@ -76,7 +76,7 @@ $action = Route::_('index.php?option=com_sitemanager&view=approvals');
 	<?php else : ?>
 		<?php
 		$decisionBadge = ['pending' => 'bg-warning text-dark', 'approved' => 'bg-success', 'rejected' => 'bg-danger', 'expired' => 'bg-secondary'];
-		$appliedBadge  = ['applied' => 'bg-success', 'failed' => 'bg-danger', 'waiting' => 'bg-info text-dark', 'not_applied' => 'bg-secondary'];
+		$appliedBadge  = ['applied' => 'bg-success', 'failed' => 'bg-danger', 'waiting' => 'bg-info', 'not_applied' => 'bg-secondary'];
 		?>
 		<div class="table-responsive">
 			<table class="table table-sm align-middle">
