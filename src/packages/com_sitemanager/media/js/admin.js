@@ -22,10 +22,19 @@
       const old = btn.innerHTML;
       btn.innerHTML = btn.dataset.smCopied || old;
       setTimeout(() => { btn.innerHTML = old; }, 1500);
+      // Screen readers hear it from a status region; the button keeps its accessible name
+      let status = document.getElementById('sm-copy-status');
+      if (!status) {
+        status = document.createElement('div');
+        status.id = 'sm-copy-status';
+        status.className = 'visually-hidden';
+        status.setAttribute('role', 'status');
+        document.body.appendChild(status);
+      }
+      status.textContent = '';
+      setTimeout(() => { status.textContent = btn.dataset.smCopiedText || 'Copied'; }, 50);
     };
-    if (navigator.clipboard && window.isSecureContext) {
-      navigator.clipboard.writeText(text).then(done);
-    } else {
+    const fallback = () => {
       const range = document.createRange();
       range.selectNodeContents(el);
       const sel = window.getSelection();
@@ -36,6 +45,12 @@
       }
       document.execCommand('copy');
       done();
+    };
+    // The browser may refuse the clipboard (permissions): then copy the selected text the older way
+    if (navigator.clipboard && window.isSecureContext) {
+      navigator.clipboard.writeText(text).then(done, fallback);
+    } else {
+      fallback();
     }
   });
 

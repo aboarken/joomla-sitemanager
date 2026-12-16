@@ -25,7 +25,7 @@ $token  = HTMLHelper::_('form.token');
 	<?php
 	$stats = [
 		['power-off', $d['master'] ? Text::_('COM_SITEMANAGER_DASH_MASTER_IS_ON') : Text::_('COM_SITEMANAGER_DASH_MASTER_IS_OFF'), Text::_('COM_SITEMANAGER_DASH_MASTER'), '#sm-master', $d['master'] ? 'text-success' : ''],
-		['users', (string) $d['people']['total'], Text::_('COM_SITEMANAGER_DASH_WHO'), '#sm-who', ''],
+		['users', $d['people'] !== null ? (string) $d['people']['total'] : '—', Text::_('COM_SITEMANAGER_DASH_WHO'), '#sm-who', ''],
 		['clock', (string) \count($d['pending']), Text::_('COM_SITEMANAGER_DASH_PENDING'), Route::_('index.php?option=com_sitemanager&view=approvals'), $d['pending'] ? 'text-warning' : ''],
 		['list', $d['log'] ? AdminSupport::date($d['log'][0]->created) : '—', Text::_('COM_SITEMANAGER_DASH_LAST_ACTION'), Route::_('index.php?option=com_sitemanager&view=logs'), ''],
 	];
@@ -74,7 +74,7 @@ $token  = HTMLHelper::_('form.token');
 	<?php if ($d['superTokens']) : ?>
 		<div class="alert alert-warning" role="alert" id="sm-super-token">
 			<span class="icon-exclamation-triangle" aria-hidden="true"></span>
-			<?php echo Text::sprintf(count($d['superTokens']) === 1 ? 'COM_SITEMANAGER_WARN_SUPER_TOKEN' : 'COM_SITEMANAGER_WARN_SUPER_TOKEN_N', $this->escape(implode(', ', $d['superTokens']))); ?>
+			<?php echo Text::plural('COM_SITEMANAGER_WARN_SUPER_TOKEN', count($d['superTokens']), $this->escape(implode(', ', $d['superTokens']))); ?>
 			<a class="alert-link" href="<?php echo Route::_('index.php?option=com_sitemanager&view=connect'); ?>#sm-account"><?php echo Text::_('COM_SITEMANAGER_WARN_SUPER_TOKEN_LINK'); ?></a>
 		</div>
 	<?php endif; ?>
@@ -148,6 +148,10 @@ $token  = HTMLHelper::_('form.token');
 				<div class="card-body">
 					<?php echo AdminSupport::cardTitle('lock', Text::_('COM_SITEMANAGER_DASH_FEATURES'), '<a class="btn btn-sm btn-outline-primary text-nowrap" href="' . Route::_('index.php?option=com_sitemanager&view=features') . '">' . Text::_('COM_SITEMANAGER_DASH_EDIT_FEATURES') . '</a>'); ?>
 					<?php $people = $d['people']; ?>
+					<?php if ($people === null) : ?>
+						<h3 class="h6" id="sm-who"><?php echo Text::_('COM_SITEMANAGER_DASH_WHO'); ?></h3>
+						<p class="small text-muted"><?php echo Text::_('COM_SITEMANAGER_DASH_WHO_NO_RIGHT'); ?></p>
+					<?php else : ?>
 					<h3 class="h6" id="sm-who"><?php echo Text::_('COM_SITEMANAGER_DASH_WHO'); ?>
 						<span class="badge bg-secondary"><?php echo (int) $people['total']; ?></span>
 					</h3>
@@ -199,6 +203,7 @@ $token  = HTMLHelper::_('form.token');
 					<?php endif; ?>
 					<?php if ($people['blocked']) : ?>
 						<p class="small text-muted"><?php echo Text::plural('COM_SITEMANAGER_DASH_WHO_N_BLOCKED', $people['blocked']); ?></p>
+					<?php endif; ?>
 					<?php endif; ?>
 					<h3 class="h6 mt-3"><?php echo Text::_('COM_SITEMANAGER_DASH_WHO_PER_PERMISSION'); ?></h3>
 					<ul class="list-unstyled sm-feature-grid">

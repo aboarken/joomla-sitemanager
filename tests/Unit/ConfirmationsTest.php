@@ -116,13 +116,15 @@ final class ConfirmationsTest extends TestCase
         $this->fails(fn () => $c->consume($ctx, 'a', [], $e->details['confirm_code']), 403, 'approval_rejected');
     }
 
-    public function testLargeContentNotStored(): void
+    public function testRequestParametersAreNotStored(): void
     {
         $db  = Db::create();
         $c   = new Confirmations($db);
-        $c->create(TestServices::context(), 'files_write', ['content' => str_repeat('x', 5000)], 's');
+        $c->create(TestServices::context(), 'users_update', ['id' => 5, 'data' => ['password' => 'Secret-Pass-123'], 'content' => str_repeat('x', 5000)], 's');
         $request = (string) $db->setQuery('SELECT request FROM jos_sitemanager_confirmations')->loadResult();
-        self::assertStringNotContainsString(str_repeat('x', 3000), $request);
-        self::assertStringContainsString('5000 bytes', $request);
+
+        // Only who asked and from where: passwords and contents stay out of the table
+        self::assertSame(['ip' => '203.0.113.5', 'username' => 'tester'], json_decode($request, true));
+        self::assertStringNotContainsString('Secret-Pass-123', $request);
     }
 }

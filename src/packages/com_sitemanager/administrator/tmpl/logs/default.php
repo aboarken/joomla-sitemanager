@@ -105,7 +105,7 @@ $f = $this->filters;
 							<td class="text-nowrap"><?php echo AdminSupport::date($r->created); ?></td>
 							<td><?php echo $this->escape($r->username); ?></td>
 							<td><?php echo $this->escape($r->ip); ?> <small class="text-muted"><?php echo $this->escape($r->transport); ?></small></td>
-							<td><?php echo $this->escape($r->feature); ?></td>
+							<td><?php echo $this->escape(AdminSupport::featureLabel((string) $r->feature)); ?></td>
 							<td><code><?php echo $this->escape($r->action); ?></code></td>
 							<td class="sm-target"><span class="sm-target-clip" title="<?php echo $this->escape($r->target); ?>"><?php echo $this->escape($r->target); ?></span></td>
 							<td><span class="badge sm-result-<?php echo $this->escape($r->result); ?>"><?php echo Text::_('COM_SITEMANAGER_RESULT_' . strtoupper($r->result)); ?></span> <small class="text-muted"><?php echo (int) $r->status; ?></small></td>

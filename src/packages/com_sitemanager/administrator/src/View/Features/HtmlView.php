@@ -92,7 +92,7 @@ class HtmlView extends SitemanagerView
 
         $this->check = trim((string) Factory::getApplication()->getInput()->getString('check', ''));
 
-        if ($this->check !== '') {
+        if ($this->check !== '' && $this->canSeeUsers) {
             $this->checked = $this->checkUser($this->check);
         }
     }

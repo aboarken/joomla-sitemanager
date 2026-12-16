@@ -35,6 +35,7 @@ final class Sitemanager extends CMSPlugin implements SubscriberInterface
             'onAfterInitialise' => 'onAfterInitialise',
             'onAfterApiRoute'   => 'onAfterApiRoute',
             'onUserAfterLogin'  => 'onUserAfterLogin',
+            'onExtensionBeforeSave' => 'onExtensionBeforeSave',
         ];
     }
 
@@ -126,6 +127,111 @@ final class Sitemanager extends CMSPlugin implements SubscriberInterface
 
         throw new NotAllowed($app->getLanguage()->_('PLG_SYSTEM_SITEMANAGER_ASSISTANT_ONLY'), 403);
     }
+
+    /**
+     * Site Manager's options that weaken its protection (what is reachable, which file types and console commands are
+     * allowed, the PHP program it runs, the IP allowlist, HTTP, confirmation mode) may only be changed by a Super
+     * User. Joomla lets anyone with "Configure Options" save a component's options; for these settings that is not
+     * enough, like turning on a Critical permission on the Permissions screen.
+     *
+     * @param  \Joomla\Event\Event  $event  Joomla 6: a BeforeSaveEvent. Joomla 4 and 5: context, table and isNew as arguments.
+     */
+    public function onExtensionBeforeSave($event): void
+    {
+        $context = method_exists($event, 'getContext') ? $event->getContext() : ($event->getArgument('context') ?? $event->getArgument(0));
+        $table   = method_exists($event, 'getItem') ? $event->getItem() : ($event->getArgument('subject') ?? $event->getArgument(1));
+
+        if ($context !== 'com_config.component' || !\is_object($table) || (string) ($table->element ?? '') !== 'com_sitemanager') {
+            return;
+        }
+
+        $user = $this->getApplication()->getIdentity();
+
+        if ($user && $user->authorise('core.admin')) {
+            return;
+        }
+
+        $db  = \Joomla\CMS\Factory::getContainer()->get(\Joomla\Database\DatabaseInterface::class);
+        $old = json_decode((string) $db->setQuery(
+            $db->createQuery()->select($db->quoteName('params'))->from($db->quoteName('#__extensions'))
+                ->where($db->quoteName('element') . ' = ' . $db->quote('com_sitemanager'))
+                ->where($db->quoteName('type') . ' = ' . $db->quote('component'))
+        )->loadResult(), true) ?: [];
+        $new      = json_decode((string) ($table->params ?? ''), true) ?: [];
+        $defaults = self::optionDefaults();
+
+        foreach (self::SUPER_USER_OPTIONS as $key) {
+            // An option never saved has its default from config.xml; the site templates default to the site's
+            // default template (the form ticks it until the options are saved, see SitetemplatesField)
+            $before = \array_key_exists($key, $old) ? $old[$key] : ($defaults[$key] ?? null);
+
+            if ($key === 'area_templates' && !\array_key_exists($key, $old) && empty($old['settings_saved'])) {
+                $before = array_map('strval', $db->setQuery(
+                    $db->createQuery()->select($db->quoteName('template'))->from($db->quoteName('#__template_styles'))
+                        ->where($db->quoteName('client_id') . ' = 0')
+                        ->where($db->quoteName('home') . ' = ' . $db->quote('1'))
+                )->loadColumn() ?: []);
+            }
+            $after  = \array_key_exists($key, $new) ? $new[$key] : $before;
+
+            // A list of check boxes has its default as "a,b,c"
+            if (\is_array($after) && \is_string($before)) {
+                $before = $before === '' ? [] : explode(',', $before);
+            }
+
+            if (\is_array($before) && \is_string($after)) {
+                $after = $after === '' ? [] : explode(',', $after);
+            }
+
+            if (self::optionText($after) !== self::optionText($before)) {
+                $this->loadLanguage();
+                $message = $this->getApplication()->getLanguage()->_('PLG_SYSTEM_SITEMANAGER_OPTIONS_SUPER_USER');
+
+                // Joomla's Options screen does not show the text of the error it gets: say it here
+                $this->getApplication()->enqueueMessage($message, 'error');
+
+                throw new \RuntimeException($message);
+            }
+        }
+    }
+
+    /** An option's value as text, so that 1 and "1", or a list in any order, compare as equal */
+    private static function optionText(mixed $value): string
+    {
+        if (\is_array($value)) {
+            $value = array_map('strval', $value);
+            sort($value);
+
+            return implode("\n", $value);
+        }
+
+        return trim(str_replace("\r\n", "\n", (string) $value));
+    }
+
+    /**
+     * @return array<string, string>  The defaults of the component's options, from its config.xml
+     */
+    private static function optionDefaults(): array
+    {
+        $file = JPATH_ADMINISTRATOR . '/components/com_sitemanager/config.xml';
+        $xml  = is_file($file) ? @simplexml_load_file($file) : false;
+        $out  = [];
+
+        if ($xml !== false) {
+            foreach ($xml->xpath('//field[@name]') ?: [] as $field) {
+                $out[(string) $field['name']] = (string) ($field['default'] ?? '');
+            }
+        }
+
+        return $out;
+    }
+
+    /** Options only a Super User may change (see onExtensionBeforeSave) */
+    private const SUPER_USER_OPTIONS = [
+        'ip_allowlist', 'allow_http_localhost', 'rate_limit', 'area_images', 'area_templates', 'area_extra', 'file_types',
+        'max_text_mb', 'max_large_mb', 'folder_delete', 'confirm_mode', 'approval_hours', 'console_commands', 'php_cli',
+        'db_row_limit', 'db_time_limit',
+    ];
 
     /**
      * The core web services must not change Site Manager's own settings or turn its plugins off.

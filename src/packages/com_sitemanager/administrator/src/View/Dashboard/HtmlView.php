@@ -57,9 +57,9 @@ class HtmlView extends SitemanagerView
             'urls'        => AdminSupport::urls(),
             'plugins'     => AdminSupport::tokenPlugins(),
             'confirmMode' => $s->settings()->confirmMode(),
-            'people'      => $overview->users(AdminSupport::groupParents(), [AdminSupport::class, 'canUseApi'], AccessOverview::LIMIT, [AdminSupport::class, 'canLoginApi']),
+            'people'      => $this->canSeeUsers ? $overview->users(AdminSupport::groupParents(), [AdminSupport::class, 'canUseApi'], AccessOverview::LIMIT, [AdminSupport::class, 'canLoginApi']) : null,
             // Super Users whose API token is active: it opens Joomla's own API, which the master switch does not close
-            'superTokens' => $overview->usersWithActiveToken(AdminSupport::superGroups()),
+            'superTokens' => $this->canSeeUsers ? $overview->usersWithActiveToken(AdminSupport::superGroups()) : [],
             'groupTitles' => $this->groupTitles(),
         ];
     }
