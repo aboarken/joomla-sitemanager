@@ -35,7 +35,7 @@ without a page builder. Nothing is hard-coded to a site, template or extension.
 * Apache, Nginx or IIS; Linux or Windows hosting
 * **HTTPS** for the API (Site Manager refuses plain HTTP requests)
 
-What each combination was tested with (version 1.1.0):
+What each combination was tested with (versions 1.1.0 and 1.1.1):
 
 | | How it was tested |
 |---|---|
@@ -100,7 +100,8 @@ description. Above them, four counts show how many of the group's permissions ar
 and *Show only permissions that are on* hides the rest. For a permission that is on you also choose what it is
 *Limited to* and, from *Write* up, which changes need *Approval* (see [Two-step confirmation](#two-step-confirmation)).
 *Check what a user can reach*, under the list of groups, shows for any username exactly what that user's groups add up
-to and whether Joomla lets the account connect.
+to and whether Joomla lets the account connect. It, and *Who has access* on the Dashboard, are shown only to
+administrators who may manage users (*Users* component) or configure Site Manager (*Configure ACL & Options*).
 
 | Position | What it allows |
 |---|---|
@@ -230,10 +231,15 @@ Always on, cannot be turned off (details in [SECURITY.md](SECURITY.md)):
 * **Super Users only** in the admin: the changes that need the password (see
   [Permissions per user group](#permissions-per-user-group)), setting up the assistant's account, downloading or
   restoring backups and approving pending requests. The password check locks for 15 minutes after 5 wrong tries.
+* **Security options need a Super User.** Joomla lets anyone with *Configure Options* save a component's options. For
+  the options that loosen Site Manager's protection (allowed folders and file types, console commands, the PHP
+  program, the IP allowlist, HTTP on localhost, the confirmation mode and the limits) the system plugin refuses the
+  save unless a Super User makes it. Other options save as before.
 * **Two-step confirmation** for risky changes: everything a Critical permission changes, install and uninstall, the
   core update, and deleting a user, a user group or a folder. By default an administrator approves each request in
   *Approvals*; in the settings you can choose a confirmation code that the assistant repeats instead. Per user group
-  and permission you can ask for approval of every change, or of none.
+  and permission you can ask for approval of every change, or of none. A waiting request keeps only who asked and
+  from where, never its parameters (passwords included); the administrator sees its masked summary.
 * **Protected list** and **lock-out protection**.
 * **Automatic backups** before every change and **Undo** (Restore button and `log_restore` tool). Through the API a
   user undoes their own changes only; an administrator undoes anyone's on the *Logs* screen.
@@ -607,6 +613,11 @@ vendor/bin/phpunit          # unit tests (no Joomla installation needed)
 build/build.sh              # dist/pkg_sitemanager.zip
 php build/catalog.php /path/to/joomla > /tmp/catalog.json && php build/reference.php /tmp/catalog.json > docs/REFERENCE.md
 ```
+
+Follow the Joomla developer manual (manual.joomla.org); 1.1.1 was audited against it. In particular: write double
+quotes in language strings as `\"`, use `Text::plural` with `_1` strings for counts and numbered placeholders
+(`%1$s`) when a string has more than one, keep text contrast at 4.5:1 or more and say states in words (not only by
+colour or an icon), and read request data through Joomla's `Input`.
 
 CI runs the syntax check and the unit tests on PHP 8.1, 8.2, 8.3, 8.4 and 8.5, and shows deprecations in the test
 output (on PHP 8.5 the only one comes from `joomla/database`'s SQLite driver, which only the tests use). Code must stay within what PHP 8.1 and

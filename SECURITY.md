@@ -19,6 +19,11 @@ After installation **nothing is reachable**:
   On Joomla 4 and older Joomla 5 releases, which do not check a per-component permission on their web services, Site
   Manager's system plugin refuses the token of the account the setup button made everywhere but on Site Manager's own
   API; an account set up by hand on those versions is not covered.
+* Site Manager's **security options** (allowed folders and file types, console commands, the PHP program, the IP
+  allowlist, HTTP on localhost, the confirmation mode and the limits) can be changed only by a Super User, even by
+  administrators who have *Configure Options* on the component.
+* A **request waiting for approval** stores who asked and from where, never its parameters, so passwords sent with
+  it do not end up in the database.
 * Only **Super Users** have permissions: *Site information* and *Health check* on *Read only*; everything else is
   *Off*, and every other user group has no access.
 * Requests need a valid **Joomla API token** (core *API Authentication – Web Services Joomla Token* plugin) of a user in
