@@ -1,0 +1,69 @@
+/* ================= Admissions samples: Registration and Transportation (v15) ================= */
+.sp-page-builder .ts-sub{margin:22px 0 6px!important;font-weight:700;color:var(--tis-navy);font-size:17px}
+/* application steps: numbered rows */
+.sp-page-builder .ts-proc{list-style:none;counter-reset:proc;margin:18px 0 6px;padding:0;display:grid;gap:12px}
+.sp-page-builder .ts-proc li{counter-increment:proc;position:relative;padding:16px 18px 16px 66px;border-radius:16px;background:#fff;box-shadow:0 10px 26px rgba(23,66,111,.08);line-height:1.6}
+.sp-page-builder .ts-proc li::before{content:counter(proc,decimal-leading-zero);position:absolute;left:16px;top:16px;width:36px;height:36px;border-radius:50%;background:var(--tis-green);color:#fff;font:700 13px/36px Arial,sans-serif;text-align:center}
+.sp-page-builder .ts-proc strong{display:block;color:var(--tis-navy);margin-bottom:2px}
+.sp-page-builder .ts-proc span{color:var(--tis-text);font-size:15px}
+/* payment schedule: a timeline of four instalments */
+.sp-page-builder .ts-inst{list-style:none;margin:14px 0 6px;padding:0 0 0 20px;border-left:2px dashed rgba(43,104,67,.35)}
+.sp-page-builder .ts-inst li{position:relative;margin:0 0 14px;padding:0 0 0 22px;line-height:1.6;color:var(--tis-text)}
+.sp-page-builder .ts-inst li::before{content:"";position:absolute;left:-29px;top:6px;width:16px;height:16px;border-radius:50%;background:var(--tis-gold);box-shadow:0 0 0 4px #fff}
+.sp-page-builder .ts-inst li span{display:block;font-weight:700;color:var(--tis-navy)}
+/* discipline: a ladder that darkens step by step */
+.sp-page-builder .ts-ladder{list-style:none;margin:18px 0 6px;padding:0;display:grid;gap:10px}
+.sp-page-builder .ts-ladder li{display:grid;grid-template-columns:150px 1fr;align-items:center;gap:14px;padding:14px 18px;border-radius:14px;background:#fff;box-shadow:0 10px 26px rgba(23,66,111,.08);border-left:6px solid var(--tis-green)}
+.sp-page-builder .ts-ladder li:nth-child(2){border-left-color:#5b8f3a}.sp-page-builder .ts-ladder li:nth-child(3){border-left-color:var(--tis-gold)}
+.sp-page-builder .ts-ladder li:nth-child(4){border-left-color:#d98b1f}.sp-page-builder .ts-ladder li:nth-child(5){border-left-color:var(--tis-navy)}
+.sp-page-builder .ts-ladder strong{color:var(--tis-navy)}.sp-page-builder .ts-ladder span{color:var(--tis-text);font-size:15px;line-height:1.55}
+@media (max-width:575.98px){.sp-page-builder .ts-ladder li{grid-template-columns:1fr;gap:2px}}
+/* document buttons */
+.sp-page-builder .ts-docs{display:flex;flex-wrap:wrap;gap:12px;margin:10px 0 4px!important}
+.sp-page-builder .ts-doc{display:inline-flex;align-items:center;gap:10px;padding:12px 20px;border-radius:999px;border:1.5px solid var(--tis-navy);color:var(--tis-navy)!important;font-weight:700;text-decoration:none!important;transition:background .3s,color .3s}
+.sp-page-builder .ts-doc:hover,.sp-page-builder .ts-doc:focus-visible{background:var(--tis-navy);color:#fff!important}
+.sp-page-builder .ts-doc-p{background:var(--tis-green);border-color:var(--tis-green);color:#fff!important}
+.sp-page-builder .ts-doc-p:hover{background:#1f5233;border-color:#1f5233}
+.sp-page-builder .ts-dl{font-weight:700;color:var(--tis-green)!important}
+.sp-page-builder .ts-old-img{max-width:100%;height:auto;border-radius:12px}
+/* age requirement */
+.sp-page-builder .ts-agegrid{list-style:none;margin:6px 0 0;padding:0;display:grid;grid-template-columns:repeat(5,1fr);gap:12px}
+.sp-page-builder .ts-agegrid li{padding:16px 10px;border-radius:16px;background:#fff;text-align:center;box-shadow:0 10px 26px rgba(23,66,111,.08);transition:transform .3s var(--tis-ease),box-shadow .3s}
+.sp-page-builder .ts-agegrid li:hover{transform:translateY(-4px);box-shadow:0 16px 30px rgba(23,66,111,.14)}
+.sp-page-builder .ts-agegrid strong{display:block;color:var(--tis-navy);font-size:15px}
+.sp-page-builder .ts-agegrid span{display:block;margin-top:4px;font:700 22px/1.1 Arial,sans-serif;color:var(--tis-green)}
+.sp-page-builder .ts-agegrid li:nth-child(-n+3) span{color:#d98b1f}
+@media (max-width:991.98px){.sp-page-builder .ts-agegrid{grid-template-columns:repeat(4,1fr)}}
+@media (max-width:575.98px){.sp-page-builder .ts-agegrid{grid-template-columns:repeat(3,1fr);gap:8px}.sp-page-builder .ts-agegrid span{font-size:18px}}
+.sp-page-builder .ts-age-w{overflow-x:auto;border-radius:18px;box-shadow:0 10px 26px rgba(23,66,111,.08);background:#fff}
+.sp-page-builder .ts-age{width:100%;border-collapse:collapse;column-count:2}
+.sp-page-builder .ts-age caption{caption-side:top;text-align:left;padding:16px 20px 6px;font-weight:700;color:var(--tis-navy)}
+.sp-page-builder .ts-age th,.sp-page-builder .ts-age td{padding:10px 20px;text-align:left;border-top:1px solid #edf1f5}
+.sp-page-builder .ts-age thead th{background:var(--tis-navy);color:#fff;border-top:0}
+.sp-page-builder .ts-age tbody tr:nth-child(odd){background:#f7faf8}
+.sp-page-builder .ts-age tbody th{color:var(--tis-navy)}
+@media (min-width:768px){.sp-page-builder .ts-age tbody{display:grid;grid-template-columns:1fr 1fr}.sp-page-builder .ts-age thead{display:none}.sp-page-builder .ts-age tbody tr{display:flex;justify-content:space-between}}
+/* entrance exam syllabus cards */
+.sp-page-builder .ts-syl .sppb-feature-box-image img,.sp-page-builder .ts-syl .sppb-img-container img{width:58px!important;height:58px!important;object-fit:contain}
+.sp-page-builder .ts-syl .sppb-btn{margin-top:14px}
+/* forms */
+.sp-page-builder .ts-formframe{background:#fff;border-radius:22px;padding:26px;box-shadow:0 16px 40px rgba(23,66,111,.1)}
+.sp-page-builder .ts-formframe iframe{display:block;width:100%;min-height:520px;border:0;background:transparent}
+.sp-page-builder .ts-form-alt{margin:12px 0 0!important;font-size:14px;color:var(--tis-text)}
+.sp-page-builder .ts-form-intro{margin:0 0 16px!important;color:var(--tis-text)}
+.sp-page-builder .ts-form-tabs .sppb-nav{justify-content:center}
+@media (max-width:575.98px){.sp-page-builder .ts-formframe{padding:14px}}
+/* FAQ in two columns on wide screens */
+@media (min-width:992px){.sp-page-builder .ts-faq-2 .sppb-panel-group{display:grid;grid-template-columns:1fr 1fr;gap:0 24px;align-items:start}}
+/* route map */
+.sp-page-builder .ts-map .sppb-addon-single-image-container{max-width:760px;margin:0 auto;border-radius:24px;overflow:hidden;box-shadow:var(--tis-deep)}
+.sp-page-builder .ts-map img{display:block;width:100%;height:auto}
+/* bento tiles that link to the details */
+.sp-page-builder .ts-bt-a{display:block;color:inherit!important;text-decoration:none!important;height:100%}
+/* tabs holding a whole topic */
+.sp-page-builder .ts-adm-tabs .tr-pane-b .ts-proc li{background:#f7faf8;box-shadow:none}
+/* accordion arrow: a chevron that turns to point down on the open item (the template swaps it for a minus) */
+.sp-page-builder .tr-acc .sppb-toggle-direction i::before{content:"\f054"!important;font-family:"Font Awesome 6 Free","Font Awesome 5 Free"!important;font-weight:900!important}
+/* key figures on phones: two rows, so they float less over the banner and keep clear of the next heading */
+@media (max-width:991.98px){.sp-page-builder .sppb-section.ts-figs+.sppb-section{padding-top:135px!important}}
+@media (max-width:767.98px){.sp-page-builder .sppb-section.ts-figs+.sppb-section{padding-top:180px!important}}
