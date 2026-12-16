@@ -1,0 +1,19 @@
+/* Mobile menu: full screen, navy with gold dots, large items, no icons (sample A) */
+
+body .offcanvas-menu{width:100%!important;max-width:100%!important;right:0}
+body .offcanvas-menu .offcanvas-inner{padding:22px 24px 40px!important;min-height:100%;box-sizing:border-box}
+body .offcanvas-menu .offcanvas-inner .sp-module{margin-bottom:0!important}
+body .offcanvas-menu .offcanvas-inner ul.menu{margin:18px 0 0!important;padding:0!important}
+body .offcanvas-menu .offcanvas-inner ul.menu>li{position:relative;border:0!important;margin:0!important}
+body .offcanvas-menu .offcanvas-inner ul.menu>li>a{display:flex!important;align-items:center;gap:14px}
+body .offcanvas-menu .offcanvas-inner ul.menu>li>.menu-toggler{position:absolute!important;right:0;top:0;height:56px;width:56px}
+
+body .offcanvas-menu{background:radial-gradient(rgba(255,193,37,.18) 1.6px,transparent 2px) 0 0/18px 18px,linear-gradient(165deg,#10304f 0%,#17426f 60%,#1f4f80 100%)!important}
+body .offcanvas-menu .close-offcanvas{width:46px!important;height:46px!important;border-radius:50%!important;border:2px solid #ffc125!important;background:transparent!important;color:#ffc125!important;top:22px!important;right:22px!important}
+body .offcanvas-menu .offcanvas-inner .sppb-addon-single-image-container img{max-width:170px!important}
+body .offcanvas-menu .offcanvas-inner ul.menu>li>a{padding:15px 56px 15px 0!important;font-size:22px!important;font-weight:800!important;color:#fff!important;border-bottom:1px solid rgba(255,255,255,.1)}
+body .offcanvas-menu .offcanvas-inner ul.menu>li.active>a{color:#ffc125!important}
+body .offcanvas-menu .offcanvas-inner ul.menu ul.menu-child{margin:6px 0 10px 0!important;padding:6px 0 6px 16px!important;border-left:2px solid #ffc125}
+body .offcanvas-menu .offcanvas-inner ul.menu ul.menu-child a{display:block;padding:9px 0!important;font-size:17px!important;color:rgba(255,255,255,.85)!important}
+body .offcanvas-menu .offcanvas-inner .sppb-btn{width:100%!important;border-radius:999px!important;padding:16px!important;font-weight:800!important;letter-spacing:.06em}
+body .offcanvas-menu .offcanvas-inner ul.menu>li>a::before{content:none!important;display:none!important}
