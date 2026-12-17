@@ -232,3 +232,6 @@
 .sp-page-builder .ts-split-a .sppb-addon-header .sppb-addon-title{margin:0!important}
 @media (max-width:991.98px){.sp-page-builder .ts-split-icw{display:block!important}.sp-page-builder .ts-split-a .ts-split-ic{width:48px;height:48px;border-radius:15px;font-size:20px}}
 .sp-page-builder .ts-split-a>.sppb-column-addons{align-content:start;grid-auto-rows:auto;height:auto!important}
+/* age requirement: space between the sentence and the grid, and the grid ends level with the Good to know box */
+.sp-page-builder .ts-age-l .ts-agegrid,.sp-page-builder .ts-age-l .ts-age-w{margin-top:20px!important}
+@media (min-width:992px){.sp-page-builder .ts-age-s .sppb-row{align-items:flex-end!important}.sp-page-builder .ts-age-s .sppb-column-addons>.sppb-addon-wrapper:last-child,.sp-page-builder .ts-age-s .ts-tip-w{margin-bottom:0!important}}
