@@ -223,3 +223,12 @@
 .sp-page-builder .ts-ovcard .sppb-img-container{display:block!important;width:100%!important;height:auto!important;max-width:none!important;border-radius:0!important;background:none!important;margin:0!important;padding:0!important;overflow:hidden}
 .sp-page-builder .ts-ovcard .sppb-img-container img{display:block!important;width:100%!important;height:auto!important;max-width:none!important}
 .sp-page-builder .ts-ovcard .sppb-addon-content{display:block!important;grid-template-columns:none!important}
+/* I · the navy icon sits to the left of the title */
+.sp-page-builder .ts-split-a>.sppb-column-addons{display:grid;grid-template-columns:auto 1fr;column-gap:16px;align-items:center}
+.sp-page-builder .ts-split-a>.sppb-column-addons>.sppb-addon-wrapper{grid-column:1/-1}
+.sp-page-builder .ts-split-a>.sppb-column-addons>.sppb-addon-wrapper:has(.ts-split-icw){grid-column:1;display:block!important}
+.sp-page-builder .ts-split-a>.sppb-column-addons>.sppb-addon-wrapper:has(.sppb-addon-header){grid-column:2}
+.sp-page-builder .ts-split-a .ts-split-ic{margin:0!important;width:56px;height:56px;border-radius:18px;font-size:23px}
+.sp-page-builder .ts-split-a .sppb-addon-header .sppb-addon-title{margin:0!important}
+@media (max-width:991.98px){.sp-page-builder .ts-split-icw{display:block!important}.sp-page-builder .ts-split-a .ts-split-ic{width:48px;height:48px;border-radius:15px;font-size:20px}}
+.sp-page-builder .ts-split-a>.sppb-column-addons{align-content:start;grid-auto-rows:auto;height:auto!important}
