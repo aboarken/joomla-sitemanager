@@ -579,14 +579,24 @@ def design_h():
 def design_i():
     S.append(bg_banner())   # full-width photo banner under the see-through header, as on the About pages
     acts = ''.join(f'<li><a href="{u}"' + (' target="_blank" rel="noopener"' if nt(u) else '') + f'><span class="ts-fi"><i class="{ic}" aria-hidden="true"></i></span><strong>{t}</strong><em>{bt} →</em></a></li>' for ic, t, b, u, bt in ACTIONS)
-    S.append(sec('quick-actions', '12', [col(K('ab-c'), W12, [text(K('ab-l'), f'<nav aria-label="Forms and quick links"><ul class="ts-actbar">{acts}</ul></nav>', 'ts-actbar-w', a=False)], 'col-md-12')],
-                 'tis-r-ts ts-actbar-s', pad=P0, label='I · Action bar (links to the forms, new tab)'))
+    bar = [col(K('ab-c'), W12, [text(K('ab-l'), f'<nav aria-label="Forms and quick links"><ul class="ts-actbar">{acts}</ul></nav>', 'ts-actbar-w', a=False)], 'col-md-12')]
+    if TOPIC == 'registration':
+        # under the banner: the page-links box of the About pages; the forms box moves to the middle of the page
+        pl = [('admission-office', 'Admission Office'), ('admission-process', 'Admission Process'), ('required-documents', 'Documents'), ('entrance-exam-heading', 'Entrance Exam'),
+              ('forms', 'Forms'), ('age-requirement', 'Age Requirement'), ('fees-and-payment', 'Tuition Fees'), ('withdrawal', 'Withdrawal'), ('faq', 'FAQ'), ('contact', 'Contact')]
+        lis = ''.join(f'<li><a href="#{a}">{t}</a></li>' for a, t in pl)
+        S.append(sec('page-links', '12', [col(K('ch-c'), W12, [text(K('ch-t'), f'<nav aria-label="On this page"><ul class="ts-chapters">{lis}</ul></nav>', 'ts-chap-w', a=False)], 'col-md-12')],
+                     'tis-r-ts ts-chap ts-chap-a', pad=P0, label='I · Page links'))
+    else:
+        S.append(sec('quick-actions', '12', bar, 'tis-r-ts ts-actbar-s', pad=P0, label='I · Action bar (links to the forms, new tab)'))
     order = [it['k'] for it in IT]
     for i, k in enumerate(order):
         it = IX[k]
         if TOPIC == 'registration' and k == 'entrance-exam':
             S.extend(exam_cards_btn('I · Entrance exam', bg='#eef4f0' if i % 2 else None)); continue
         if TOPIC == 'registration' and k == 'fees-and-payment':
+            S.append(sec('forms', '12', [head(K('fm'), 'Forms', 'Apply, ask or prepare for the exam', 'Each link opens on its own page, in a new tab.')] + bar,
+                         'tis-r-ts ts-actbar-s ts-actbar-mid', pad=P(90, 90), label='I · Forms and entrance exam (links, new tab)'))
             S.append(age_sec('I · Age requirement', bg='#eef4f0' if i % 2 == 0 else None, grid=True))
         left = [text(K(f's{i}-k'), f'<p>{D["title"]}</p>', 'tis-k'),
                 heading(K(f's{i}-h'), it['t'])] + item_btns(k, f's{i}-btn')

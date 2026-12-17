@@ -237,3 +237,7 @@
 @media (min-width:992px){.sp-page-builder .ts-age-s .sppb-row{align-items:flex-end!important}.sp-page-builder .ts-age-s .sppb-column-addons>.sppb-addon-wrapper:last-child,.sp-page-builder .ts-age-s .ts-tip-w{margin-bottom:0!important}}
 /* space between the lead paragraph and the first step box */
 .sp-page-builder .sppb-addon-text-block .ts-proc,.sp-page-builder .ts-proc{margin-top:28px!important}
+/* the forms box in the middle of the page */
+.sp-page-builder .sppb-section.ts-actbar-mid{margin-top:0!important}
+.sp-page-builder .ts-actbar-mid .tis-head{margin-bottom:26px}
+.sp-page-builder .ts-actbar-mid .ts-actbar-w{margin-top:24px!important}
