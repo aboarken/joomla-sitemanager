@@ -577,7 +577,7 @@ def design_h():
 
 # ------------------------------------------------------------------ I · SPLIT SCREEN: a label column with the right form button, the text beside it
 def design_i():
-    S.append(split_banner())
+    S.append(bg_banner() if TOPIC == 'transportation' else split_banner())   # Transportation: full-width photo banner under the see-through header, as on the About pages
     acts = ''.join(f'<li><a href="{u}"' + (' target="_blank" rel="noopener"' if nt(u) else '') + f'><span class="ts-fi"><i class="{ic}" aria-hidden="true"></i></span><strong>{t}</strong><em>{bt} →</em></a></li>' for ic, t, b, u, bt in ACTIONS)
     S.append(sec('quick-actions', '12', [col(K('ab-c'), W12, [text(K('ab-l'), f'<nav aria-label="Forms and quick links"><ul class="ts-actbar">{acts}</ul></nav>', 'ts-actbar-w', a=False)], 'col-md-12')],
                  'tis-r-ts ts-actbar-s', pad=P0, label='I · Action bar (links to the forms, new tab)'))
