@@ -605,7 +605,7 @@ def design_i():
         if more and it['k'] != 'admission-office': right = [text(K(f's{i}-l'), item_body(it, full=False)), text(K(f's{i}-tip'), tip(it['tip']), 'ts-tip-w'), anim(accordion(K(f's{i}-acc'), more, 'tr-acc ts-acc'))]
         S.append(sec(k, '4,8', [col(K(f's{i}-a'), W4, left, 'col-md-4', 'ts-split-a'), col(K(f's{i}-b'), W8, right, 'col-md-8', 'ts-split-b')],
                      'tis-r-ts ts-split' + (' tr-slant' if i % 2 else ''), bg='#eef4f0' if i % 2 else None, pad=P(100, 100), label=f'I · {it["t"]}'))
-    if TOPIC == 'registration': S.append(faq_sec('I · FAQ (Accordion addon, same design as sample H)', bg=None, cols2=True))
+    if TOPIC == 'registration': S.append(faq_sec('I · FAQ (Accordion addon)', bg=None, cols2=False))
     S.append(contact_sec('I · Contact'))
     S.append(cta_full())
 
