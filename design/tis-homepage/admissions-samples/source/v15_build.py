@@ -588,8 +588,8 @@ def design_i():
             S.extend(exam_cards_btn('I · Entrance exam', bg='#eef4f0' if i % 2 else None)); continue
         if TOPIC == 'registration' and k == 'fees-and-payment':
             S.append(age_sec('I · Age requirement', bg='#eef4f0' if i % 2 == 0 else None, grid=True))
-        left = [text(K(f's{i}-n'), f'<p class="ts-split-n">{i + 1:02d}</p>', 'ts-split-nw', a=False), text(K(f's{i}-k'), f'<p>{D["title"]}</p>', 'tis-k'),
-                text(K(f's{i}-ic'), f'<p class="ts-split-ic"><i class="{it["ic"]}" aria-hidden="true"></i></p>', 'ts-split-icw', a=False), heading(K(f's{i}-h'), it['t'])] + item_btns(k, f's{i}-btn')
+        left = [text(K(f's{i}-k'), f'<p>{D["title"]}</p>', 'tis-k'),
+                heading(K(f's{i}-h'), it['t'])] + item_btns(k, f's{i}-btn')
         right = [text(K(f's{i}-l'), item_body(it)), text(K(f's{i}-tip'), tip(it['tip']), 'ts-tip-w')]
         more = guide_more(it)
         if more and it['k'] != 'admission-office': right = [text(K(f's{i}-l'), item_body(it, full=False)), text(K(f's{i}-tip'), tip(it['tip']), 'ts-tip-w'), anim(accordion(K(f's{i}-acc'), more, 'tr-acc ts-acc'))]
