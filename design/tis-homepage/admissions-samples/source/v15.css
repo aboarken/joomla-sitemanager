@@ -351,15 +351,14 @@
 .sp-page-builder .ts-banner .ts-bn-c>.sppb-column-addons>:nth-child(4){animation-delay:.36s}
 .sp-page-builder .ts-banner .ts-bn-c>.sppb-column-addons>:nth-child(5){animation-delay:.48s}
 .sp-page-builder .ts-banner .ts-bn-c .sppb-wow,.sp-page-builder .sppb-section.ts-banner .ts-bn-c .sppb-wow.fadeInUp.sppb-animated{animation:none!important;animation-name:none!important;visibility:visible!important;opacity:1!important}
-/* photos unveil as they scroll into view, with the homepage's soft light sweep */
+/* photos unveil as they scroll into view */
 .sp-page-builder .ts-g-img .sppb-addon-single-image-container,.sp-page-builder .ts-ctaf-img .sppb-addon-single-image-container{position:relative;animation:tis-unveil linear both;animation-timeline:view();animation-range:entry 0% entry 90%}
-.sp-page-builder .ts-g-img .sppb-addon-single-image-container::after,.sp-page-builder .ts-ctaf-img .sppb-addon-single-image-container::after{content:"";position:absolute;top:0;bottom:0;left:0;width:45%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.22),transparent);translate:-130% 0;animation:tis-sheen 9s ease-in-out 2s infinite;pointer-events:none}
 /* navy Age requirement: the homepage's turning dashed gold ring */
 .sp-page-builder .sppb-section.ts-age-s{overflow:hidden}
 .sp-page-builder .sppb-section.ts-age-s::after{content:"";position:absolute;z-index:0;right:-90px;top:20px;width:300px;height:300px;border-radius:50%;border:2px dashed rgba(255,193,37,.55);box-shadow:0 0 0 28px rgba(255,193,37,.08),0 0 0 60px rgba(255,193,37,.05);animation:tis-spin 40s linear infinite;pointer-events:none}
 .sp-page-builder .sppb-section.ts-age-s>.sppb-row-container{position:relative;z-index:1}
 @media (max-width:767.98px){.sp-page-builder .sppb-section.ts-age-s::after{width:200px;height:200px;right:-70px}}
-@media (prefers-reduced-motion:reduce){.sp-page-builder .ts-banner .ts-bn-c>.sppb-column-addons>.sppb-addon-wrapper,.sp-page-builder .ts-g-img .sppb-addon-single-image-container,.sp-page-builder .ts-ctaf-img .sppb-addon-single-image-container,.sp-page-builder .ts-g-img .sppb-addon-single-image-container::after,.sp-page-builder .ts-ctaf-img .sppb-addon-single-image-container::after,.sp-page-builder .sppb-section.ts-age-s::after{animation:none!important}}
+@media (prefers-reduced-motion:reduce){.sp-page-builder .ts-banner .ts-bn-c>.sppb-column-addons>.sppb-addon-wrapper,.sp-page-builder .ts-g-img .sppb-addon-single-image-container,.sp-page-builder .ts-ctaf-img .sppb-addon-single-image-container,.sp-page-builder .sppb-section.ts-age-s::after{animation:none!important}}
 /* page 193 · spacing check */
 /* stacked columns (tablet/mobile): a clear gap between the two halves of a section */
 @media (max-width:991.98px){.sp-page-builder .sppb-section:is(.ts-jr-s,.ts-age-s,.ts-eq-s,.ts-contact-s)>.sppb-row-container>.sppb-row>[id^=column-wrap-id]+[id^=column-wrap-id]{margin-top:36px}}
@@ -374,3 +373,9 @@
 @media (max-width:767.98px){.sp-page-builder .sppb-section.ts-faq-s+.sppb-section.ts-contact-s{padding-top:16px!important}}
 /* Age requirement on small laptops (992–1199px): four cards a row so "3 years" stays on one line */
 @media (min-width:992px) and (max-width:1199.98px){.sp-page-builder .ts-age-s .ts-agegrid{grid-template-columns:repeat(4,minmax(0,1fr))!important}}
+/* photos: the homepage Contact Us dots (a green dot block behind the photo, showing past its right and bottom edges); the older dot blocks are removed */
+.sp-page-builder .ts-g-pic>.sppb-column-addons::before,.sp-page-builder .ts-bn-pic>.sppb-column-addons::before,.sp-page-builder .ts-cv-pic>.sppb-column-addons::before,.sp-page-builder .ts-ctaf-pic>.sppb-column-addons::before,.sp-page-builder .ts-ctaf-pic>.sppb-column-addons::after{content:none!important;display:none!important}
+.sp-page-builder .tis-img.ts-g-img,.sp-page-builder .tis-img.ts-bn-photo,.sp-page-builder .tis-img.ts-cv-img,.sp-page-builder .tis-img.ts-pr-img,.sp-page-builder .tis-img.ts-ctaf-img,.sp-page-builder .tis-img.ts-p1{position:relative;isolation:isolate}
+.sp-page-builder .tis-img.ts-g-img::before,.sp-page-builder .tis-img.ts-bn-photo::before,.sp-page-builder .tis-img.ts-cv-img::before,.sp-page-builder .tis-img.ts-pr-img::before,.sp-page-builder .tis-img.ts-ctaf-img::before,.sp-page-builder .tis-img.ts-p1::before{content:""!important;display:block!important;position:absolute;z-index:-1;left:auto!important;top:auto!important;right:-28px!important;bottom:-28px!important;width:62%!important;height:58%!important;border-radius:24px;background:radial-gradient(circle at 2px 2px,var(--tis-green) 2px,transparent 0) 0 0/16px 16px!important;opacity:.35!important;pointer-events:none}
+.sp-page-builder .tis-dark .tis-img.ts-bn-photo::before,.sp-page-builder .tis-dark .tis-img.ts-ctaf-img::before{background:radial-gradient(circle at 2px 2px,var(--tis-gold) 2px,transparent 0) 0 0/16px 16px!important;opacity:.55!important}
+@media (max-width:767.98px){.sp-page-builder .tis-img.ts-g-img::before,.sp-page-builder .tis-img.ts-bn-photo::before,.sp-page-builder .tis-img.ts-cv-img::before,.sp-page-builder .tis-img.ts-pr-img::before,.sp-page-builder .tis-img.ts-ctaf-img::before,.sp-page-builder .tis-img.ts-p1::before{right:-12px!important;bottom:-14px!important}}
