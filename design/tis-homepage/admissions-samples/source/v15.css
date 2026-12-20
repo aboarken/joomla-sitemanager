@@ -418,3 +418,7 @@
 .sp-page-builder .ts-tcard .tis-lead+.ts-ladder{margin-top:30px!important}
 /* page 190 · On the Bus photo as wide as the Disciplinary Procedures card on tablets too */
 @media (max-width:991.98px){.sp-page-builder .ts-g-hd .ts-g-pic .sppb-column-addons,.sp-page-builder .ts-g-hd .tis-img.ts-g-img,.sp-page-builder .ts-g-hd .tis-img.ts-g-img .sppb-addon-content,.sp-page-builder .ts-g-hd .tis-img.ts-g-img .sppb-addon-single-image-container{max-width:none!important;width:100%!important;margin-left:0!important;margin-right:0!important}}
+/* link bar under the banner: when the next section is tinted, fill the area under the banner's slant with the same tint (no white strip) */
+.sp-page-builder .sppb-section.ts-chap:has(+ .sppb-section.tr-slant:not(.ts-slant-white)){--chap-ov:34px}
+.sp-page-builder .sppb-section.ts-chap:has(+ .sppb-section.tr-slant:not(.ts-slant-white))::before{content:"";position:absolute;left:0;right:0;top:calc(-1 * var(--tis-slant));bottom:-2px;z-index:-1;background:#eef4f0;clip-path:polygon(0 calc(var(--chap-ov) + var(--tis-slant) - 1px),100% calc(var(--chap-ov) - 1px),100% 100%,0 100%);pointer-events:none}
+@media (max-width:767.98px){.sp-page-builder .sppb-section.ts-chap:has(+ .sppb-section.tr-slant:not(.ts-slant-white)){--chap-ov:18px}}

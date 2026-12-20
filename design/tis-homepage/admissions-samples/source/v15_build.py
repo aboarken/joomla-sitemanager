@@ -69,7 +69,7 @@ T = {}
 T['registration'] = dict(
     title='Registration', tag='Your journey to T.I.S. starts here',
     intro='Admission policy, entrance exams, fees and the application forms, together with the answers to the questions parents ask most.',
-    banner=(HM('admissions-info-campus.jpg'), 'The Thamer International Schools building with its school sign', 1668, 659),
+    banner=('images/admissions/admissions-banner.jpg', 'The Thamer International Schools building with its school sign', 1668, 659),
     figs=[(8, ':00', 'Admission Office opens, Sunday to Thursday'), (3, '', 'Entrance exam syllabi to download'), (4, '', 'Tuition instalments a year'), (2, '\u00a0weeks', 'Notice for a withdrawal')],
     items=[
      dict(k='admission-office', t='Admission Office', ic='fas fa-door-open', pic=(HM('slide-27.jpg'), 'Staff and students in white coats standing together behind a table', 1920, 900),
@@ -86,7 +86,7 @@ T['registration'] = dict(
                  ('Evaluation and Placement', 'After the entrance assessment, the Admission Committee reviews academic records, including transcripts and report cards, to determine eligibility and appropriate grade placement. Students must meet grade-level standards to be considered for enrolment.'),
                  ('Special Educational Needs', 'Parents are asked to inform the registrar of any special educational needs at the time of application. If further support is required, the school may request independent professional assessments before final admission or placement decisions.'),
                  ('Admission Priority', 'Priority is given to returning students and their siblings. Applications received after the general registration period are processed on a first-come, first-served basis. Once classes are full, applicants may be placed on a waiting list; placement on the list does not guarantee admission.')]),
-     dict(k='required-documents', t='Records and Required Documents', ic='fas fa-folder-open', pic=(HM('slide-22.jpg'), 'Girls in school uniform talking on benches in a shaded courtyard', 1920, 900),
+     dict(k='required-documents', t='Records and Required Documents', ic='fas fa-folder-open', pic=('images/admissions/registration-required-documents.jpg', 'Girls in school uniform talking on benches in a shaded courtyard', 1920, 900),
           lead='To ensure a smooth and accurate placement, applicants must submit official records from their previous schools prior to acceptance. This includes report cards, transcripts and standardised test results.',
           facts=['Thamer International Schools may also contact previous schools as part of the admission review process', 'We recommend that families begin the admission process in February each year', 'Entrance assessments are conducted regularly throughout the admission period'],
           tip='All application forms must be fully completed and submitted along with the necessary supporting documents. No admission steps will be initiated until all documentation has been received.',
@@ -107,7 +107,7 @@ T['registration'] = dict(
                  'Tuition fees cannot be transferred between student accounts, including between siblings or family members.', 'Purchased textbooks and educational materials are non-refundable and non-exchangeable.'],
           rules=['Only students with a zero outstanding balance are eligible for any school discounts.', 'Only students with a zero outstanding balance may re-enrol for the following academic year.', 'Any student who withdraws and later wishes to return will be treated as a new applicant.'],
           more=f'<p><img src="{OLD("payment-policy.png")}" alt="T.I.S. Payment Policy" width="328" height="150" class="ts-old-img"></p>'),
-     dict(k='withdrawal', t='Withdrawal and Late Admissions', ic='fas fa-person-walking-arrow-right', pic=(HM('slide-5.jpg'), 'Smiling pupils waving from the doorway of a colourful classroom', 1920, 900),
+     dict(k='withdrawal', t='Withdrawal and Late Admissions', ic='fas fa-person-walking-arrow-right', pic=('images/admissions/registration-withdrawal.jpg', 'Smiling pupils waving from the doorway of a colourful classroom', 1920, 900),
           lead='Parents are requested to notify the school during the pre-registration period if they intend to withdraw their child for the following academic year.',
           facts=['Complete the official Withdrawal Form, available from the Registrar’s Office, and submit it to the Head of School at least two weeks prior to the intended withdrawal date.',
                  'The Head of School will notify the Registrar’s Office of the student’s departure date to verify any outstanding financial obligations.',
@@ -119,15 +119,15 @@ T['registration'] = dict(
 T['transportation'] = dict(
     title='Transportation', tag='Safe and reliable, every school day',
     intro='Thamer International Schools is committed to providing safe and reliable transportation services for all students.',
-    banner=(HM('admissions-info-campus.jpg'), 'The Thamer International Schools building with its school sign', 1668, 659),
+    banner=('images/admissions/admissions-banner.jpg', 'The Thamer International Schools building with its school sign', 1668, 659),
     figs=[(1, '', 'Qualified bus attendant on every bus'), (5, '', 'Rules every rider follows'), (5, '', 'Steps in the discipline procedure'), (112, '', 'Transportation Office extension')],
     items=[
-     dict(k='safety', t='Safety Measures', ic='fas fa-shield-halved', pic=('images/admissions/transportation-buses.jpg', 'A row of white school buses parked at the school', 984, 738),
+     dict(k='safety', t='Safety Measures', ic='fas fa-shield-halved', pic=('images/admissions/bus-transport-service.jpg', 'A row of white school buses parked at the school', 984, 738),
           lead='Student safety is a top priority, and strict procedures are followed throughout the transportation process.',
           facts=['School buses are operated by trained and experienced drivers.', 'Each bus is supervised by a qualified bus attendant.', 'Buses are regularly inspected and maintained to meet safety standards.',
                  'Students are supervised during boarding and drop-off.', 'Emergency and safety procedures are in place.'],
           tip='Parents are encouraged to review and discuss bus rules with their children before the start of the school year.'),
-     dict(k='route-coverage', t='Route Coverage', ic='fas fa-route', pic=(OLD('route-covered.jpg'), 'Map of Jeddah showing the areas covered by the school bus routes', 2409, 2497),
+     dict(k='route-coverage', t='Route Coverage', ic='fas fa-route', pic=('images/admissions/bus-transport-route-map.jpg', 'Map of Jeddah showing the areas covered by the school bus routes', 2409, 2497),
           lead='School transportation services cover selected residential areas within Jeddah based on student demand and safety considerations.',
           facts=['Routes and pick-up points are organised to ensure efficiency and student safety.', 'For detailed route information, schedules and availability, contact the Transportation Office.'],
           tip='Transportation Office: +966-12-6392400 | +966-12-6986400, extension 112.'),
@@ -187,7 +187,7 @@ def cta_full():
     b = BTNS if TOPIC == 'transportation' else [('Register Now', '#apply' if DESIGN in 'abc' else PG['register'], 'primary', NEWTAB), ('Contact Us', URL['contact'], 'outline', False)]
     return sec('join-our-community', '7,5', [
         col(K('ct-a'), W7, [text(K('ct-k'), '<p>' + ('Join Our Community' if TOPIC == 'registration' else 'Transportation Office') + '</p>', 'tis-k'), heading(K('ct-h'), t, 'h2', 'tis-h ts-ctaf-h'), buttons(K('ct-b'), b)], 'col-md-7', 'ts-ctaf-text'),
-        col(K('ct-b2'), W5, [img('ct-i', (HM('slide-26.jpg'), 'Smiling young pupils in yellow school uniforms lined up in a colourful school corridor', 1920, 900), 'ts-ctaf-img')], 'col-md-5', 'ts-ctaf-pic')],
+        col(K('ct-b2'), W5, [img('ct-i', ('images/admissions/admissions-join-our-community.jpg', 'Smiling young pupils in yellow school uniforms lined up in a colourful school corridor', 1920, 900), 'ts-ctaf-img')], 'col-md-5', 'ts-ctaf-pic')],
         'tis-r-ts ts-cta-full tis-dark', bg='#17426f', pad=P(110, 70), label='Join our community', center=True)
 def figs(cls='ts-figs'):
     s = figbar(K('figs'), D['figs'], cls, 'Key figures'); NAMES[s['id']] = 'key-figures'; return s
