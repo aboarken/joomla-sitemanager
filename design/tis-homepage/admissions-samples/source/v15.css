@@ -306,3 +306,11 @@
 @media (min-width:992px){.sp-page-builder .ts-faq-full .ts-faq-2 .sppb-panel-heading{min-height:72px!important}}
 @media (max-width:991.98px){.sp-page-builder .ts-faq-full .ts-faq-2 .sppb-panel-heading{min-height:64px!important}.sp-page-builder .ts-faq-full .ts-faq-2 .sppb-panel-title{font-size:15.5px!important}}
 .sp-page-builder .ts-faq-full .ts-faq-2 .sppb-panel{margin-bottom:12px!important}
+/* large link buttons: the same size as the homepage buttons */
+.sp-page-builder .ts-doc{padding:11px 22px!important;font-size:15px!important;font-weight:500!important;line-height:24px!important;border-width:1px!important;min-height:48px;box-sizing:border-box}
+/* no "opens in a new tab" icon on the form buttons (they still open in a new tab) */
+.sp-page-builder a.sppb-btn[target="_blank"][href*="/admissions/registration/"]::after,.sp-page-builder .ts-doc[target="_blank"]::after{content:none!important;display:none!important}
+/* green link buttons: the homepage's right arrow (buttons that already have their own icon keep it) */
+.sp-page-builder .ts-doc.ts-doc-p:not(:has(i))::after,.sp-page-builder .ts-doc.ts-doc-p[target="_blank"]:not(:has(i))::after{content:"\f061"!important;display:inline-block!important;font:900 13px/1 "Font Awesome 6 Free","Font Awesome 5 Free"!important;margin-left:10px}
+/* a white slanted edge rising into the section above (the fees section gets an angled bottom) */
+.sp-page-builder .sppb-section.tr-slant.ts-slant-white{--tr-bg:#fff}
