@@ -270,7 +270,7 @@ def design_a_transport():
         left = i % 2 == 0
         its = [IX[x] for x in keys]
         bg = '#eef4f0' if i == 0 else None   # grey, white, then the grey Contact section
-        wp, wt, cp, ct, lay = (W5, W7, 'col-md-5', 'col-md-7', '5,7') if left else (W6, W6, 'col-md-6', 'col-md-6', '6,6')   # On the Bus: the photo as wide as the Disciplinary Procedures card below
+        wp, wt, cp, ct, lay = W6, W6, 'col-md-6', 'col-md-6', '6,6'   # both photos take half the row (as wide as the Disciplinary Procedures card)
         pic = col(K(f'g{i}-p'), wp, [img(f'g{i}-i', IT[i]['pic'], 'ts-g-img'), text(K(f'g{i}-n'), f'<p class="ts-g-num">{i + 1:02d}</p>', 'ts-g-numw', a=False)], cp, 'ts-g-pic')
         body = [text(K(f'g{i}-k'), f'<p>{D["title"]}</p>', 'tis-k'), heading(K(f'g{i}-h'), t), text(K(f'g{i}-l'), f'<p class="tis-lead">{its[0]["lead"]}</p>'),
                 text(K(f'g{i}-tip'), tips_merged([x['tip'] for x in its]), 'ts-tip-w')]

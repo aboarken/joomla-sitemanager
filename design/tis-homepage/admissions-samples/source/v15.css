@@ -417,4 +417,4 @@
 .sp-page-builder .ts-tcard .tis-lead+.ts-ladder,.sp-page-builder .ts-tcard .tis-lead+.ts-ticks{margin-top:22px!important}
 .sp-page-builder .ts-tcard .tis-lead+.ts-ladder{margin-top:30px!important}
 /* page 190 · On the Bus photo as wide as the Disciplinary Procedures card on tablets too */
-@media (max-width:991.98px){.sp-page-builder .ts-g-hd.ts-g-r .ts-g-pic .sppb-column-addons,.sp-page-builder .ts-g-hd.ts-g-r .tis-img.ts-g-img,.sp-page-builder .ts-g-hd.ts-g-r .tis-img.ts-g-img .sppb-addon-content,.sp-page-builder .ts-g-hd.ts-g-r .tis-img.ts-g-img .sppb-addon-single-image-container{max-width:none!important;width:100%!important;margin-left:0!important;margin-right:0!important}}
+@media (max-width:991.98px){.sp-page-builder .ts-g-hd .ts-g-pic .sppb-column-addons,.sp-page-builder .ts-g-hd .tis-img.ts-g-img,.sp-page-builder .ts-g-hd .tis-img.ts-g-img .sppb-addon-content,.sp-page-builder .ts-g-hd .tis-img.ts-g-img .sppb-addon-single-image-container{max-width:none!important;width:100%!important;margin-left:0!important;margin-right:0!important}}
