@@ -1,0 +1,21 @@
+/* Slide-in menu: full screen, navy with gold dots, large items, no icons (sample A); every screen size */
+body .offcanvas-menu{width:100%!important;max-width:100%!important;right:-100%!important;visibility:hidden;transition:right .4s ease,visibility 0s linear .4s}
+body.offcanvas-active .offcanvas-menu{right:0!important;visibility:visible;transition:right .4s ease,visibility 0s}
+body .offcanvas-menu .offcanvas-inner{padding:22px 24px 40px!important;min-height:100%;box-sizing:border-box}
+body .offcanvas-menu .offcanvas-inner .sp-module{margin-bottom:0!important}
+body .offcanvas-menu .offcanvas-inner ul.menu{margin:18px 0 0!important;padding:0!important}
+body .offcanvas-menu .offcanvas-inner ul.menu>li{position:relative;border:0!important;margin:0!important}
+body .offcanvas-menu .offcanvas-inner ul.menu>li>a{display:flex!important;align-items:center;gap:14px}
+body .offcanvas-menu .offcanvas-inner ul.menu>li>.menu-toggler{position:absolute!important;right:0;top:0;height:56px;width:56px}
+
+body .offcanvas-menu{background:radial-gradient(rgba(255,193,37,.07) 1.5px,transparent 2px) 0 0/72px 72px,linear-gradient(165deg,#10304f 0%,#17426f 60%,#1f4f80 100%)!important}
+body .offcanvas-menu .close-offcanvas{width:34px!important;height:34px!important;border-radius:50%!important;border:1.5px solid #ffc125!important;background:transparent!important;color:#ffc125!important;top:43px!important;right:24px!important;display:flex!important;align-items:center;justify-content:center}
+body .offcanvas-menu .close-offcanvas .fa{font-size:14px!important;line-height:1!important}
+body .offcanvas-menu .offcanvas-inner ul.menu>li>a{padding:13px 56px 13px 0!important;color:#fff!important;border-bottom:1px solid rgba(255,255,255,.1)}
+body .offcanvas-menu .offcanvas-inner ul.menu>li.active>a{color:#ffc125!important}
+body .offcanvas-menu .offcanvas-inner ul.menu ul.menu-child{margin:6px 0 10px 0!important;padding:6px 0 6px 16px!important;border-left:2px solid #ffc125}
+body .offcanvas-menu .offcanvas-inner ul.menu ul.menu-child a{display:block;padding:8px 0!important;color:rgba(255,255,255,.85)!important}
+body .offcanvas-menu .offcanvas-inner ul.menu>li>a::before{content:none!important;display:none!important} body .offcanvas-menu .close-offcanvas{z-index:50!important}
+ body .offcanvas-menu .offcanvas-inner{position:relative;z-index:1}
+/* wider screens: the menu keeps the width of a phone menu, centred */
+@media (min-width:768px){body .offcanvas-menu .offcanvas-inner{max-width:560px;margin-left:auto!important;margin-right:auto!important}}

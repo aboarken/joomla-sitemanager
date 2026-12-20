@@ -1,0 +1,54 @@
+/* Yearbook page: show the flipbook full width, without the article details */
+
+/* hide the author, date and category box */
+.thamerschools-blog-details .thamerschools-blog-details-info-wrapper {
+    display: none;
+}
+
+/* hide the separator line in the article */
+.thamerschools-blog-details hr {
+    display: none;
+}
+
+/* the article column uses the full width (the empty narrow column before it is hidden) */
+.thamerschools-blog-details .col-sm-1 {
+    display: none;
+}
+
+.thamerschools-blog-details .col-sm-11 {
+    width: 100%;
+}
+
+/* the template limits articles to 750px wide; let the flipbook use the whole page width */
+.thamerschools-blog-details .article-header,
+.thamerschools-blog-details div[itemprop=articleBody] {
+    max-width: 1320px;
+}
+
+/* 60px of space above and below the content */
+#sp-main-body {
+    padding: 60px 0 !important;
+}
+
+/* when the header sticks to the top while scrolling, keep the same space so the page does not jump
+   (70px header + 60px) */
+#sp-header.header-sticky ~ #sp-main-body {
+    padding-top: 130px !important;
+}
+
+/* on phones the header is 60px, so 60px + 60px */
+@media (max-width: 767px) {
+    #sp-header.header-sticky ~ #sp-main-body {
+        padding-top: 120px !important;
+    }
+}
+
+/* the editor adds empty paragraphs around the flipbook; they add 16px each, so remove them to keep exactly 60px */
+.thamerschools-blog-details div[itemprop=articleBody] > p:empty {
+    display: none;
+}
+
+/* the empty "edit" bar above the article adds 10px; hide it when it has no Edit button in it (editors still see theirs) */
+.thamerschools-blog-details .article-can-edit:not(:has(*)) {
+    display: none !important;
+}
