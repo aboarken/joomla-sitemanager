@@ -408,7 +408,7 @@ def design_d():
         ao = IX['admission-office']
         S.append(sec('admission-office', '5,7', [
             col(K('ao-a'), W5, [text(K('ao-k'), '<p>Visit us</p>', 'tis-k'), heading(K('ao-h'), ao['t']), text(K('ao-t'), f'<p class="tis-lead">{ao["lead"]}</p>' + tip('Planning to apply? Fill in the ' + lnk(PG['enquiry'], 'Make an Enquiry') + ' form, contact our Admission Office or visit us to find out more.'))], 'col-md-5'),
-            col(K('ao-b'), W7, [text(K('ao-l'), contact_list(CONTACT), 'ts-contact-w ts-contact-2')], 'col-md-7')], 'tis-r-ts ts-contact-s', pad=P(110, 110), label='D · Admission Office', center=True))
+            col(K('ao-b'), W7, [text(K('ao-l'), contact_list([c if c[1] != 'Fax' else ('fab fa-whatsapp', 'WhatsApp', '+966-12-6977033', 'https://wa.me/+966126977033') for c in CONTACT]), 'ts-contact-w ts-contact-2')], 'col-md-7')], 'tis-r-ts ts-contact-s', pad=P(110, 110), label='D · Admission Office', center=True))
     else:
         sm = IX['safety']
         cards = [col(K(f'sm{i}'), W4 if i < 3 else W6, [feature(K(f'smf{i}'), f, '', icon=ic, cls='ts-card ts-mini', pos='before', delay=70 * i)], 'col-md-4' if i < 3 else 'col-md-6')

@@ -314,3 +314,9 @@
 .sp-page-builder .ts-doc.ts-doc-p:not(:has(i))::after,.sp-page-builder .ts-doc.ts-doc-p[target="_blank"]:not(:has(i))::after{content:"\f061"!important;display:inline-block!important;font:900 13px/1 "Font Awesome 6 Free","Font Awesome 5 Free"!important;margin-left:10px}
 /* a white slanted edge rising into the section above (the fees section gets an angled bottom) */
 .sp-page-builder .sppb-section.tr-slant.ts-slant-white{--tr-bg:#fff}
+.sp-page-builder .ts-jr-a .ts-tip-w{margin-top:36px!important}
+/* WhatsApp contact card: dark green icon box with the white WhatsApp logo, like the site's WhatsApp button */
+.sp-page-builder .ts-contact a[href*="wa.me"] .ts-fi{background:var(--tis-green)!important;color:#fff!important}
+.sp-page-builder .ts-contact a[href*="wa.me"] .ts-fi i{color:#fff!important;font-size:22px}
+/* Visit us: space between the paragraph and the Good to know tip */
+.sp-page-builder .ts-contact-s .tis-lead + .ts-tip{margin-top:30px!important}
