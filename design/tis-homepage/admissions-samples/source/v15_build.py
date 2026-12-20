@@ -176,8 +176,9 @@ def split_banner():
                             text(K('bn-s'), f'<p class="ts-tag">{D["tag"]}</p><p>{D["intro"]}</p>', 'ts-bn-t'), buttons(K('bn-b'), BTNS)], 'col-md-6', 'ts-bn-text'),
         col(K('bn-b2'), W6, [image(K('bn-i'), src, alt, 'tis-img ts-bn-photo', w, h)], 'col-md-6', 'ts-bn-pic')],
         'tis-r-ts ts-banner-split tis-dark', bg='#17426f', pad=P(150, 120), label='Banner', center=True)
-def links(extra=()):
-    lis = ''.join(f'<li><a href="#{k}">{t}</a></li>' for k, t in [(it['k'], it['t'].split(' and ')[0]) for it in IT] + list(extra))
+def links(extra=(), items=None):
+    items = items if items is not None else [(it['k'], it['t'].split(' and ')[0]) for it in IT]
+    lis = ''.join(f'<li><a href="#{k}">{t}</a></li>' for k, t in list(items) + list(extra))
     return sec('page-links', '12', [col(K('ch-c'), W12, [text(K('ch-t'), f'<nav aria-label="On this page"><ul class="ts-chapters">{lis}</ul></nav>', 'ts-chap-w', a=False)], 'col-md-12')],
                'tis-r-ts ts-chap ts-chap-a', pad=P0, label='Page links')
 EXTRA_LINKS = {'registration': [('age-requirement', 'Age Requirement'), ('apply', 'Apply'), ('faq', 'FAQ')], 'transportation': [('contact', 'Contact')]}[TOPIC]
@@ -257,7 +258,26 @@ def guide_more(it, split_notes=False, original=True):
     return parts
 
 # ------------------------------------------------------------------ A · GUIDE: one calm scroll, a split section per topic
+T_GROUPS = [('bus-service', 'Bus Service', ['safety', 'route-coverage', 'fees']), ('on-the-bus', 'On the Bus', ['rules', 'discipline'])]
+def design_a_transport():
+    """page 190: the five topics merged into two sections, with the photos of topics 1 and 2"""
+    S.append(bg_banner()); S.append(links(EXTRA_LINKS, [(k, t) for k, t, _ in T_GROUPS]))
+    for i, (k, t, keys) in enumerate(T_GROUPS):
+        left = i % 2 == 0
+        pic = col(K(f'g{i}-p'), W5, [img(f'g{i}-i', IT[i]['pic'], 'ts-g-img'), text(K(f'g{i}-n'), f'<p class="ts-g-num">{i + 1:02d}</p>', 'ts-g-numw', a=False)], 'col-md-5', 'ts-g-pic')
+        body = [text(K(f'g{i}-k'), f'<p>{D["title"]}</p>', 'tis-k'), heading(K(f'g{i}-h'), t)]
+        for j, key in enumerate(keys):
+            it = IX[key]
+            body.append(text(K(f'g{i}-s{j}'), f'<h3 class="ts-g-sub">{it["t"]}</h3>' + item_body(it, full=False), 'ts-g-part'))
+            body.append(text(K(f'g{i}-tip{j}'), tip(it['tip']), 'ts-tip-w'))
+        txt = col(K(f'g{i}-t'), W7, body, 'col-md-7', 'ts-g-txt')
+        S.append(sec(k, '5,7' if left else '7,5', [pic, txt] if left else [txt, pic], 'tis-r-ts ts-guide ts-g-merged ' + ('ts-g-l' if left else 'ts-g-r') + (' tr-slant' if i % 2 else ''),
+                     bg='#eef4f0' if i % 2 else None, pad=P(110, 100), label=f'A · {t}'))
+    S.append(contact_sec('A · Contact'))
+    S.append(cta_full())
+
 def design_a():
+    if TOPIC == 'transportation': return design_a_transport()
     S.append(bg_banner()); S.append(links(EXTRA_LINKS))
     for i, it in enumerate(IT):
         if TOPIC == 'registration' and it['k'] == 'entrance-exam':

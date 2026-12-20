@@ -382,3 +382,10 @@
 /* photo dots: photos on the left show their dots past the left and bottom edges */
 .sp-page-builder .ts-g-l .tis-img.ts-g-img::before,.sp-page-builder .ts-cv .tis-img.ts-cv-img::before,.sp-page-builder .ts-principal .tis-img.ts-pr-img::before{right:auto!important;left:-28px!important}
 @media (max-width:767.98px){.sp-page-builder .ts-g-l .tis-img.ts-g-img::before,.sp-page-builder .ts-cv .tis-img.ts-cv-img::before,.sp-page-builder .ts-principal .tis-img.ts-pr-img::before{left:-12px!important}}
+/* page 190 · merged sections: a sub-heading per topic, the photo stays in view beside the long text */
+.sp-page-builder .ts-g-merged .ts-g-sub{margin:0 0 10px;font-size:22px;line-height:1.3;font-weight:700;color:var(--tis-navy)}
+.sp-page-builder .ts-g-merged .ts-g-part{margin-top:34px;padding-top:30px;border-top:1px solid rgba(23,66,111,.12)}
+.sp-page-builder .ts-g-merged .ts-g-txt .sppb-column-addons>.sppb-addon-wrapper:nth-child(3) .ts-g-part{margin-top:18px;padding-top:0;border-top:0}
+.sp-page-builder .ts-g-merged .ts-tip-w{margin-top:18px}
+@media (min-width:768px){.sp-page-builder .ts-g-merged .ts-g-pic{position:sticky;top:120px;align-self:flex-start}.sp-page-builder .ts-g-merged .sppb-row{align-items:flex-start}}
+@media (max-width:767.98px){.sp-page-builder .ts-g-merged .ts-g-sub{font-size:20px}.sp-page-builder .ts-g-merged .ts-g-part{margin-top:26px;padding-top:24px}}
