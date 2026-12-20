@@ -248,8 +248,8 @@ def guide_more(it, split_notes=False):
     parts = []
     if it.get('notes') and split_notes:   # the eight notes in two shorter items
         n = it['notes']
-        parts.append(('Notes on fees: refunds', tick([n[0], n[1], n[4], n[3], n[7]])))
-        parts.append(('Notes on fees: deadlines and accounts', tick([n[2], n[5], n[6]])))
+        parts.append(('Refunds', tick([n[0], n[1], n[4], n[3], n[7]])))
+        parts.append(('Deadlines and accounts', tick([n[2], n[5], n[6]])))
     elif it.get('notes'): parts.append(('Notes on fees', tick(it['notes'])))
     if it.get('rules'): parts.append(('Re-enrolment rules', tick(it['rules'])))
     if it.get('late'): parts.append(('Late admissions', '<p>Admission after the start of the academic year is considered only under specific conditions:</p>' + tick(it['late']) + f'<p>{it["late_note"]}</p>'))
@@ -365,7 +365,7 @@ def closed(acc):
 def design_d():
     S.append(bg_banner())
     if TOPIC == 'registration':   # the page-links box of sample A (page 187) in place of the action cards
-        pl = [('admission-process', 'Admission Process'), ('required-documents', 'Records'), ('entrance-exam-heading', 'Entrance Exam'), ('age-requirement', 'Age Requirement'),
+        pl = [('admission-process', 'Admission Process'), ('required-documents', 'Required Documents'), ('entrance-exam-heading', 'Entrance Exam'), ('age-requirement', 'Age Requirement'),
               ('fees-and-payment', 'Tuition Fees'), ('withdrawal', 'Withdrawal'), ('faq', 'FAQ'), ('admission-office', 'Admission Office')]
         lis = ''.join(f'<li><a href="#{a}">{t}</a></li>' for a, t in pl)
         S.append(sec('page-links', '12', [col(K('ch-c'), W12, [text(K('ch-t'), f'<nav aria-label="On this page"><ul class="ts-chapters">{lis}</ul></nav>', 'ts-chap-w', a=False)], 'col-md-12')],
@@ -377,11 +377,10 @@ def design_d():
         # right-hand side as in sample I (page 201): the paragraph, the five numbered step boxes and the Good to know tip
         S.append(sec('admission-process', '5,7', [
             col(K('pr-a'), W5, [text(K('pr-k'), '<p>How to apply</p>', 'tis-k'), heading(K('pr-h'), pr['t']), text(K('pr-t'), f'<p class="tis-lead">{pr["lead"]}</p>'),
-                                text(K('pr-enq'), '<div class="ts-enq-plain"><p class="ts-enq-k">First step</p><h3>Make an Enquiry</h3><p>Start by filling in the Make an Enquiry form. Based on the details you share, we will send you information to help you explore your child’s study options, usually within a day.</p>'
-                                     + '<p class="ts-enq-btn">' + lnk(PG['enquiry'], 'Make an Enquiry', 'ts-doc ts-doc-p') + '</p></div>'),
-                                text(K('pr-tip'), tip(pr['tip']), 'ts-tip-w'),
-                                buttons(K('pr-b'), form_buttons('register', 'exam'))], 'col-md-5', 'ts-jr-a'),
-            col(K('pr-b2'), W7, [text(K('pr-l'), '<ol class="ts-proc">' + ''.join(f'<li><strong>{t}</strong><span>{b}</span></li>' for t, b in pr['steps']) + '</ol>')], 'col-md-7', 'ts-split-b')],
+                                text(K('pr-enq'), '<div class="ts-enq-plain"><p class="ts-enq-k">First step</p><p>Start by filling in the Make an Enquiry form. Based on the details you share, we will send you information to help you explore your child’s study options, usually within a day.</p></div>'),
+                                text(K('pr-tip'), tip(pr['steps'][4][1]), 'ts-tip-w'),   # Admission Priority, in full, as the tip
+                                text(K('pr-b'), '<p class="ts-docs">' + lnk(PG['enquiry'], 'Make an Enquiry', 'ts-doc ts-doc-p') + lnk(PG['exam'], 'Entrance Exam', 'ts-doc') + '</p>', 'ts-pr-btns')], 'col-md-5', 'ts-jr-a'),   # same buttons as Admission Documents
+            col(K('pr-b2'), W7, [text(K('pr-l'), '<ol class="ts-proc">' + ''.join(f'<li><strong>{t}</strong><span>{b}</span></li>' for t, b in pr['steps'][:4]) + '</ol>')], 'col-md-7', 'ts-split-b')],
             'tis-r-ts ts-jr-s tr-slant', bg='#eef4f0', pad=P(110, 110), label='D · Admission process'))
         rd = IX['required-documents']
         S.append(sec('required-documents', '7,5', [
@@ -400,10 +399,15 @@ def design_d():
                                    text(K('wd-tip'), tip(wd['tip']), 'ts-tip-w'), anim(accordion(K('wd-acc'), guide_more(wd), 'tr-acc ts-acc ts-g-more'))], 'col-md-7', 'ts-g-txt')
         wpic = col(K('wd-p'), W5, [img('wd-i', wd['pic'], 'ts-g-img')], 'col-md-5', 'ts-g-pic')
         S.append(sec('withdrawal', '7,5', [wtxt, wpic], 'tis-r-ts ts-guide ts-g-r', pad=P(110, 100), label='D · Withdrawal and late admissions (as in sample A)', center=True))
-        S.append(faq_sec('D · FAQ (Accordion addon)', bg='#eef4f0', cols2=True))
+        fq = faq_sec('D · FAQ (Accordion addon)', bg='#eef4f0', cols2=False)   # no photo: the questions under the title and sentence, full width
+        fq['settings']['class'] += ' ts-faq-full'
+        for col_ in fq['columns']:
+            for a_ in col_['addons']:
+                if a_['name'] == 'accordion': a_['settings']['openitem'] = 'hide'   # all closed, so every card is the same size
+        S.append(fq)
         ao = IX['admission-office']
         S.append(sec('admission-office', '5,7', [
-            col(K('ao-a'), W5, [text(K('ao-k'), '<p>Visit us</p>', 'tis-k'), heading(K('ao-h'), ao['t']), text(K('ao-t'), f'<p class="tis-lead">{ao["lead"]}</p>' + tip(ao['tip']) + ao['more'])], 'col-md-5'),
+            col(K('ao-a'), W5, [text(K('ao-k'), '<p>Visit us</p>', 'tis-k'), heading(K('ao-h'), ao['t']), text(K('ao-t'), f'<p class="tis-lead">{ao["lead"]}</p>' + tip('Planning to apply? Bring your child’s latest report cards, transcripts and any assessment reports when you visit: they are part of the documents every application needs.'))], 'col-md-5'),
             col(K('ao-b'), W7, [text(K('ao-l'), contact_list(CONTACT), 'ts-contact-w ts-contact-2')], 'col-md-7')], 'tis-r-ts ts-contact-s', pad=P(110, 110), label='D · Admission Office', center=True))
     else:
         sm = IX['safety']

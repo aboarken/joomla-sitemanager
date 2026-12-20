@@ -289,3 +289,14 @@
 .sp-page-builder .ts-enq-plain p{margin:0!important;color:var(--tis-text);font-size:15.5px;line-height:1.65}
 .sp-page-builder .ts-enq-plain .ts-enq-btn{margin-top:14px!important}
 .sp-page-builder .ts-jr-a .ts-tip-w{margin-top:24px}
+.sp-page-builder .ts-faq-full .ts-dt>.sppb-column-addons{max-width:none!important;margin-left:0!important;margin-right:0!important}
+.sp-page-builder .ts-enq-plain .ts-enq-k{font-size:17px!important;letter-spacing:.06em;margin-bottom:6px!important}
+.sp-page-builder .ts-jr-a .ts-pr-btns{margin-top:24px}
+/* page 193 · Age requirement: the next section's slant covers part of the bottom, so the bottom gets that much more space to match the top */
+.sp-page-builder .sppb-section.tis-dark.ts-age-s{padding-bottom:calc(110px + var(--tis-slant))!important}
+@media (max-width:991.98px){.sp-page-builder .sppb-section.tis-dark.ts-age-s{padding-bottom:calc(84px + var(--tis-slant))!important}}
+@media (max-width:767.98px){.sp-page-builder .sppb-section.tis-dark.ts-age-s{padding-bottom:calc(70px + var(--tis-slant))!important}}
+/* page 193 · FAQ: two columns, every question card the same size */
+@media (min-width:992px){.sp-page-builder .ts-faq-full .ts-faq-2 .sppb-panel-group{grid-template-columns:1fr 1fr;align-items:start}
+.sp-page-builder .ts-faq-full .ts-faq-2 .sppb-panel-heading{min-height:120px;display:flex!important;align-items:center;box-sizing:border-box}}
+@media (max-width:991.98px){.sp-page-builder .ts-faq-full .ts-faq-2 .sppb-panel-heading{min-height:84px;display:flex!important;align-items:center;box-sizing:border-box}}
