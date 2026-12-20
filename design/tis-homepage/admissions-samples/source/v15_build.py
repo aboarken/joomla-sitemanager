@@ -13,8 +13,7 @@ def tick(items): return '<ul class="ts-ticks">' + ''.join(f'<li>{i}</li>' for i 
 def chips(items): return '<ul class="ts-chips">' + ''.join(f'<li>{c}</li>' for c in items) + '</ul>'
 def tip(t): return f'<p class="ts-tip"><span>Good to know</span>{t}</p>'
 NEWTAB = DESIGN not in 'abc'      # from sample D on, every form opens on its own page in a new tab
-FORM_PATHS = {'/admissions/registration/register-now', '/admissions/registration/make-an-enquiry', '/admissions/registration/tuition-fees',
-              '/admissions/registration/entrance-exam', '/admissions/registration/back-to-school'}
+FORM_PATHS = {'/admissions/register-now', '/admissions/make-an-enquiry', '/admissions/tuition-fees', '/admissions/back-to-school'}
 def nt(u): return NEWTAB and u in FORM_PATHS
 def lnk(u, t, cls=''):
     ext = u.startswith('http') or nt(u)
@@ -40,8 +39,8 @@ def form_html(k):
 def form_addon(key, k, cls='ts-form-w'):
     return raw(key, form_html(k), cls)
 
-PG = dict(register='/admissions/registration/register-now', enquiry='/admissions/registration/make-an-enquiry', fees='/admissions/registration/tuition-fees',
-          exam='/admissions/registration/entrance-exam', bts='/admissions/registration/back-to-school', faq='/admissions/faq')
+PG = dict(register='/admissions/register-now', enquiry='/admissions/make-an-enquiry', fees='/admissions/tuition-fees',
+          exam='/admissions/school-registration#entrance-exam', bts='/admissions/back-to-school', faq='/admissions/faq')
 SP = 'https://thamerinternationalschool.sharepoint.com/'
 DOC_EN = '/admissions/documents'
 DOC_AR = '/admissions/documents'
