@@ -41,7 +41,7 @@ def form_addon(key, k, cls='ts-form-w'):
     return raw(key, form_html(k), cls)
 
 PG = dict(register='/admissions/registration/register-now', enquiry='/admissions/registration/make-an-enquiry', fees='/admissions/registration/tuition-fees',
-          exam='/admissions/registration/entrance-exam', bts='/admissions/registration/back-to-school', faq='/admissions/information/faq')
+          exam='/admissions/registration/entrance-exam', bts='/admissions/registration/back-to-school', faq='/admissions/faq')
 SP = 'https://thamerinternationalschool.sharepoint.com/'
 DOC_EN = SP + 'sites/FL/Shared%20Documents/Forms/AllItems.aspx?id=%2Fsites%2FFL%2FShared%20Documents%2Fwww%2Etis%2Eedu%2Esa%2FPublic%2FAdmission%2FAdmission%20Requirements%20%2D%20English%2Epdf&amp;parent=%2Fsites%2FFL%2FShared%20Documents%2Fwww%2Etis%2Eedu%2Esa%2FPublic%2FAdmission&amp;p=true&amp;ga=1'
 DOC_AR = SP + 'sites/FL/Shared%20Documents/Forms/AllItems.aspx?id=%2Fsites%2FFL%2FShared%20Documents%2Fwww%2Etis%2Eedu%2Esa%2FPublic%2FAdmission%2FAdmission%20Requirements%20%2D%20Arabic%2Epdf&amp;parent=%2Fsites%2FFL%2FShared%20Documents%2Fwww%2Etis%2Eedu%2Esa%2FPublic%2FAdmission&amp;p=true&amp;ga=1'
