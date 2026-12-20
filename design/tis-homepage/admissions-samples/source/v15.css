@@ -241,3 +241,37 @@
 .sp-page-builder .sppb-section.ts-actbar-mid{margin-top:0!important}
 .sp-page-builder .ts-actbar-mid .tis-head{margin-bottom:26px}
 .sp-page-builder .ts-actbar-mid .ts-actbar-w{margin-top:24px!important}
+/* page 193 entrance exam cards: icon on top in a soft square, and a green pill Download button */
+.sp-page-builder .ts-syl-pill .sppb-addon-content{display:flex;flex-direction:column;height:100%}
+.sp-page-builder .ts-syl-pill .sppb-icon{order:-1}
+.sp-page-builder .ts-syl-pill .sppb-icon-container{width:58px;height:58px;border-radius:18px;background:var(--tis-tint);display:flex!important;align-items:center;justify-content:center;margin-bottom:16px!important}
+.sp-page-builder .ts-syl-pill .sppb-icon-container i{font-size:24px!important;color:var(--tis-green)!important}
+.sp-page-builder .ts-syl-pill .sppb-feature-box-title{font-weight:700!important}
+.sp-page-builder .ts-syl-pill .sppb-media-content{display:flex;flex-direction:column;flex:1}
+.sp-page-builder .ts-syl-pill .sppb-addon-text{margin-bottom:20px}
+.sp-page-builder .ts-syl-pill .sppb-btn{margin-top:auto!important;align-self:flex-start;display:inline-flex!important;align-items:center;gap:8px;padding:11px 24px!important;border-radius:999px!important;background:var(--tis-green)!important;border:0!important;color:#fff!important;font-weight:700!important;font-size:15px!important;text-decoration:none!important;box-shadow:0 8px 18px rgba(43,104,67,.25);transition:background .3s,transform .3s}
+.sp-page-builder .ts-syl-pill .sppb-btn::before{content:"\f019";font:900 13px/1 "Font Awesome 6 Free","Font Awesome 5 Free"}
+.sp-page-builder .ts-syl-pill .sppb-btn::after{content:none!important}
+.sp-page-builder .ts-syl-pill .sppb-btn:hover,.sp-page-builder .ts-syl-pill .sppb-btn:focus-visible{background:var(--tis-navy)!important;transform:translateY(-2px)}
+.sp-page-builder .ts-syl-s .sppb-addon-wrapper:has(.ts-syl-pill),.sp-page-builder .ts-syl-s .ts-syl-pill{height:100%}
+/* page 193 · How to apply: the step boxes start at the top of the right column */
+.sp-page-builder .ts-jr-s .ts-split-b .ts-proc{margin-top:0!important}
+/* page 193 · Tuition fees: the tip clear of the accordion, smaller accordion titles */
+@media (min-width:992px){.sp-page-builder .ts-eq-s .sppb-row{align-items:stretch!important}.sp-page-builder .ts-eq-s .ts-eqp{height:100%}}
+.sp-page-builder .ts-eq-s .ts-tip-w{margin-bottom:22px!important}
+.sp-page-builder .ts-eq-s .sppb-panel-title{font-size:17px!important}
+/* page 193 · How to apply: the first step, Make an Enquiry, with its button */
+.sp-page-builder .ts-proc li.ts-proc-first{border:2px solid var(--tis-gold)}
+.sp-page-builder .ts-proc .ts-proc-btn{display:block;margin-top:12px}
+.sp-page-builder .ts-proc .ts-proc-btn .ts-doc{padding:9px 18px;font-size:14px}
+/* page 193 · Entrance exam cards: icon and title side by side on the left; the icon stays visible on hover */
+.sp-page-builder .ts-syl-pill{text-align:left!important}
+.sp-page-builder .ts-syl-pill .sppb-addon-content{display:grid!important;grid-template-columns:auto 1fr;grid-template-rows:auto 1fr;column-gap:16px;align-items:center;text-align:left!important}
+.sp-page-builder .ts-syl-pill .sppb-icon{grid-column:1;grid-row:1;margin:0!important}
+.sp-page-builder .ts-syl-pill .sppb-icon-container{margin:0!important}
+.sp-page-builder .ts-syl-pill .sppb-feature-box-title{grid-column:2;grid-row:1;margin:0!important;text-align:left!important}
+.sp-page-builder .ts-syl-pill .sppb-media-content{grid-column:1/-1;grid-row:2;align-self:stretch;margin-top:18px;text-align:left!important}
+.sp-page-builder .ts-syl-pill:hover .sppb-icon-container i,.sp-page-builder .ts-syl-pill:focus-within .sppb-icon-container i{color:#fff!important}
+.sp-page-builder .ts-syl-pill:hover .sppb-icon-container{background:var(--tis-green)!important}
+.sp-page-builder .tis-dark.ts-age-s .ts-age-l>p,.sp-page-builder .tis-dark.ts-age-s .ts-age-a .sppb-addon-text-block p:not(.ts-tip){color:rgba(255,255,255,.88)!important}
+.sp-page-builder .tis-dark.ts-age-s .ts-age-b p{color:rgba(255,255,255,.88)!important}
