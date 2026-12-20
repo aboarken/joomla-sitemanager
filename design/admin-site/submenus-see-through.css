@@ -1,5 +1,5 @@
 /* submenus: see-through like the header while it is see-through (same as the main website's homepage), solid again once the header sticks */
-body #sp-header:not(.header-sticky) .sp-megamenu-parent .sp-dropdown .sp-dropdown-inner{background:rgba(16,48,79,.6)!important;-webkit-backdrop-filter:blur(14px) saturate(140%);backdrop-filter:blur(14px) saturate(140%);transition:background .3s}
+body #sp-header:not(.header-sticky) .sp-megamenu-parent .sp-dropdown .sp-dropdown-inner{background:rgba(16,48,79,.88)!important;-webkit-backdrop-filter:blur(14px) saturate(140%);backdrop-filter:blur(14px) saturate(140%);transition:background .3s}
 body #sp-header.header-sticky .sp-megamenu-parent .sp-dropdown .sp-dropdown-inner{background:rgba(23,66,111,.96)!important;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
-html[data-theme="dark"] body #sp-header:not(.header-sticky) .sp-megamenu-parent .sp-dropdown .sp-dropdown-inner{background:rgba(13,26,41,.6)!important}
+html[data-theme="dark"] body #sp-header:not(.header-sticky) .sp-megamenu-parent .sp-dropdown .sp-dropdown-inner{background:rgba(13,26,41,.9)!important}
 html[data-theme="dark"] body #sp-header.header-sticky .sp-megamenu-parent .sp-dropdown .sp-dropdown-inner{background:rgba(13,26,41,.96)!important}
