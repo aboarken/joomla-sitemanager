@@ -320,3 +320,5 @@
 .sp-page-builder .ts-contact a[href*="wa.me"] .ts-fi i{color:#fff!important;font-size:22px}
 /* Visit us: space between the paragraph and the Good to know tip */
 .sp-page-builder .ts-contact-s .tis-lead + .ts-tip{margin-top:30px!important}
+/* Admission Documents: space between the document buttons and the Good to know tip */
+.sp-page-builder .ts-docs + .ts-tip{margin-top:30px!important}
