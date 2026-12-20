@@ -352,8 +352,10 @@ def exam_cards_btn(label, bg=None, dark=False, icons=False, ids=('entrance-exam-
         sy = [col(K(f'xc{i}'), W4, [feature(K(f'xf{i}'), t, u, icon=SYL_ICONS[i], body=f'<p>{b}</p>', cls='ts-card ts-syl ts-syl-pill', pos='before', new_tab=True, btn='Download', delay=90 * i)], 'col-md-4') for i, (t, ic, b, u) in enumerate(SYL)]
     else:
         sy = [col(K(f'xc{i}'), W4, [feature(K(f'xf{i}'), t, u, img=ic, alt='', body=f'<p>{b}</p>', cls='ts-card ts-syl', pos='before', new_tab=True, btn='Download', delay=90 * i)], 'col-md-4') for i, (t, ic, b, u) in enumerate(SYL)]
-    return [sec(ids[0], '8,4', [col(K('xh-a'), W8, [text(K('xh-k'), '<p>Entrance Exam</p>', 'tis-k'), heading(K('xh-h'), it['t']), text(K('xh-t'), f'<p>{it["lead"]}</p>')], 'col-md-8'),
-                col(K('xh-b'), W4, [buttons(K('xh-btn'), form_buttons(*btn_keys), 'tis-bg ts-right')], 'col-md-4', 'ts-xh-b')],
+    head_cols = ([col(K('xh-a'), W8, [text(K('xh-k'), '<p>Entrance Exam</p>', 'tis-k'), heading(K('xh-h'), it['t']), text(K('xh-t'), f'<p>{it["lead"]}</p>')], 'col-md-8'),
+                  col(K('xh-b'), W4, [buttons(K('xh-btn'), form_buttons(*btn_keys), 'tis-bg ts-right')], 'col-md-4', 'ts-xh-b')] if btn_keys else
+                 [col(K('xh-a'), W12, [text(K('xh-k'), '<p>Entrance Exam</p>', 'tis-k'), heading(K('xh-h'), it['t']), text(K('xh-t'), f'<p>{it["lead"]}</p>')], 'col-md-12')])
+    return [sec(ids[0], '8,4' if btn_keys else '12', head_cols,
                 'tis-r-ts ts-values-h' + (' tis-dark' if dark else ''), bg=bg, pad=P(110, 36), label=label + ': heading', center=True),
             sec(ids[1], '4,4,4', sy, 'tis-r-ts ts-pillars ts-syl-s' + (' tis-dark' if dark else ''), bg=bg, pad=P(0, 110), label=label + ' (Feature addons)')]
 def policy_html(k):
@@ -386,7 +388,7 @@ def design_d():
         S.append(sec('required-documents', '7,5', [
             col(K('rd-a'), W7, [text(K('rd-k'), '<p>Admission Documents</p>', 'tis-k'), heading(K('rd-h'), rd['t']), text(K('rd-t'), item_body(rd) + tip(rd['tip']))], 'col-md-7', 'ts-g-txt'),
             col(K('rd-b'), W5, [img('rd-i', rd['pic'], 'ts-g-img')], 'col-md-5', 'ts-g-pic')], 'tis-r-ts ts-guide ts-g-r', pad=P(110, 100), label='D · Records and documents', center=True))
-        S.extend(exam_cards_btn('D · Entrance exam', bg='#eef4f0', icons=True, ids=('entrance-exam', 'entrance-exam-syllabi'), btn_keys=('register',)))
+        S.extend(exam_cards_btn('D · Entrance exam', bg='#eef4f0', icons=True, ids=('entrance-exam', 'entrance-exam-syllabi'), btn_keys=()))   # its Register Now button moved to Visit us
         S.append(age_sec('D · Age requirement', bg='#17426f', dark=True))
         fp = IX['fees-and-payment']
         S.append(sec('tuition-fees', '6,6', [
@@ -407,7 +409,7 @@ def design_d():
         S.append(fq)
         ao = IX['admission-office']
         S.append(sec('admission-office', '5,7', [
-            col(K('ao-a'), W5, [text(K('ao-k'), '<p>Visit us</p>', 'tis-k'), heading(K('ao-h'), ao['t']), text(K('ao-t'), f'<p class="tis-lead">{ao["lead"]}</p>' + tip('Planning to apply? Fill in the ' + lnk(PG['enquiry'], 'Make an Enquiry') + ' form, contact our Admission Office, chat with us on ' + lnk('https://wa.me/+966126977033', 'WhatsApp') + ' or visit us to find out more.'))], 'col-md-5'),
+            col(K('ao-a'), W5, [text(K('ao-k'), '<p>Visit us</p>', 'tis-k'), heading(K('ao-h'), ao['t']), text(K('ao-t'), f'<p class="tis-lead">{ao["lead"]}</p>' + tip('Planning to apply? Fill in the ' + lnk(PG['enquiry'], 'Make an Enquiry') + ' form, contact our Admission Office, chat with us on ' + lnk('https://wa.me/+966126977033', 'WhatsApp') + ' or visit us to find out more.')), buttons(K('ao-btn'), form_buttons('register'))], 'col-md-5', 'ts-ao-a'),
             col(K('ao-b'), W7, [text(K('ao-l'), contact_list([c if c[1] != 'Fax' else ('fab fa-whatsapp', 'WhatsApp', '+966-12-6977033', 'https://wa.me/+966126977033') for c in CONTACT]), 'ts-contact-w ts-contact-2')], 'col-md-7')], 'tis-r-ts ts-contact-s', pad=P(110, 110), label='D · Admission Office', center=True))
     else:
         sm = IX['safety']
