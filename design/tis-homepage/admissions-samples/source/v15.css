@@ -322,3 +322,5 @@
 .sp-page-builder .ts-contact-s .tis-lead + .ts-tip{margin-top:30px!important}
 /* Admission Documents: space between the document buttons and the Good to know tip */
 .sp-page-builder .ts-docs + .ts-tip{margin-top:30px!important}
+/* space under the Payment Schedule heading */
+.sp-page-builder .ts-sub + .ts-inst{margin-top:18px!important}
