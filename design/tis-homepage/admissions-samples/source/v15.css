@@ -300,3 +300,9 @@
 @media (min-width:992px){.sp-page-builder .ts-faq-full .ts-faq-2 .sppb-panel-group{grid-template-columns:1fr 1fr;align-items:start}
 .sp-page-builder .ts-faq-full .ts-faq-2 .sppb-panel-heading{min-height:120px;display:flex!important;align-items:center;box-sizing:border-box}}
 @media (max-width:991.98px){.sp-page-builder .ts-faq-full .ts-faq-2 .sppb-panel-heading{min-height:84px;display:flex!important;align-items:center;box-sizing:border-box}}
+/* page 193 · FAQ: smaller, tighter question cards */
+.sp-page-builder .ts-faq-full .ts-faq-2 .sppb-panel-heading{padding:12px 18px!important}
+.sp-page-builder .ts-faq-full .ts-faq-2 .sppb-panel-title{font-size:16.5px!important;line-height:22px!important}
+@media (min-width:992px){.sp-page-builder .ts-faq-full .ts-faq-2 .sppb-panel-heading{min-height:72px!important}}
+@media (max-width:991.98px){.sp-page-builder .ts-faq-full .ts-faq-2 .sppb-panel-heading{min-height:64px!important}.sp-page-builder .ts-faq-full .ts-faq-2 .sppb-panel-title{font-size:15.5px!important}}
+.sp-page-builder .ts-faq-full .ts-faq-2 .sppb-panel{margin-bottom:12px!important}

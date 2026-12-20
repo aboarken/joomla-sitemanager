@@ -407,7 +407,7 @@ def design_d():
         S.append(fq)
         ao = IX['admission-office']
         S.append(sec('admission-office', '5,7', [
-            col(K('ao-a'), W5, [text(K('ao-k'), '<p>Visit us</p>', 'tis-k'), heading(K('ao-h'), ao['t']), text(K('ao-t'), f'<p class="tis-lead">{ao["lead"]}</p>' + tip('Planning to apply? Bring your child’s latest report cards, transcripts and any assessment reports when you visit: they are part of the documents every application needs.'))], 'col-md-5'),
+            col(K('ao-a'), W5, [text(K('ao-k'), '<p>Visit us</p>', 'tis-k'), heading(K('ao-h'), ao['t']), text(K('ao-t'), f'<p class="tis-lead">{ao["lead"]}</p>' + tip('Planning to apply? Fill in the ' + lnk(PG['enquiry'], 'Make an Enquiry') + ' form, contact our Admission Office or visit us to find out more.'))], 'col-md-5'),
             col(K('ao-b'), W7, [text(K('ao-l'), contact_list(CONTACT), 'ts-contact-w ts-contact-2')], 'col-md-7')], 'tis-r-ts ts-contact-s', pad=P(110, 110), label='D · Admission Office', center=True))
     else:
         sm = IX['safety']
