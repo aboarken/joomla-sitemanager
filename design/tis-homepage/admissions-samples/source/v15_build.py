@@ -357,11 +357,12 @@ def design_d():
     S.append(sec('quick-actions', '3,3,3,3', action_cards('qa'), 'tis-r-ts ts-acts', pad=P(0, 70), label='D · Quick actions (Feature addons with buttons)'))
     if TOPIC == 'registration':
         pr = IX['admission-process']
-        steps = [anim(blocknumber(K(f'st{i}'), f'{i + 1:02d}', t, f'<p>{b}</p>', cls='ts-jstep'), 70 * i) for i, (t, b) in enumerate(pr['steps'])]
+        # right-hand side as in sample I (page 201): the paragraph, the five numbered step boxes and the Good to know tip
         S.append(sec('admission-process', '5,7', [
-            col(K('pr-a'), W5, [text(K('pr-k'), '<p>How to apply</p>', 'tis-k'), heading(K('pr-h'), pr['t']), text(K('pr-t'), f'<p class="tis-lead">{pr["lead"]}</p>' + tip(pr['tip'])),
+            col(K('pr-a'), W5, [text(K('pr-k'), '<p>How to apply</p>', 'tis-k'), heading(K('pr-h'), pr['t']),
                                 buttons(K('pr-b'), form_buttons('register', 'exam'))], 'col-md-5', 'ts-jr-a'),
-            col(K('pr-b2'), W7, steps, 'col-md-7', 'ts-journey')], 'tis-r-ts ts-jr-s tr-slant', bg='#eef4f0', pad=P(110, 110), label='D · Admission process (Block Number addons)'))
+            col(K('pr-b2'), W7, [text(K('pr-l'), item_body(pr)), text(K('pr-tip'), tip(pr['tip']), 'ts-tip-w')], 'col-md-7', 'ts-split-b')],
+            'tis-r-ts ts-jr-s tr-slant', bg='#eef4f0', pad=P(110, 110), label='D · Admission process'))
         rd = IX['required-documents']
         S.append(sec('required-documents', '7,5', [
             col(K('rd-a'), W7, [text(K('rd-k'), '<p>Before you apply</p>', 'tis-k'), heading(K('rd-h'), rd['t']), text(K('rd-t'), item_body(rd) + tip(rd['tip']))], 'col-md-7', 'ts-g-txt'),
