@@ -332,3 +332,5 @@
 .sp-page-builder .ts-agegrid{column-gap:20px!important}
 @media (max-width:991.98px){.sp-page-builder .ts-agegrid{column-gap:16px!important}}
 @media (max-width:575.98px){.sp-page-builder .ts-agegrid{column-gap:12px!important}}
+/* age requirement: space above the Good to know tip */
+.sp-page-builder .ts-age-a p + .ts-tip{margin-top:28px!important}
