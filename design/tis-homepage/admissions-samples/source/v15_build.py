@@ -13,7 +13,7 @@ def tick(items): return '<ul class="ts-ticks">' + ''.join(f'<li>{i}</li>' for i 
 def chips(items): return '<ul class="ts-chips">' + ''.join(f'<li>{c}</li>' for c in items) + '</ul>'
 def tip(t): return f'<p class="ts-tip"><span>Good to know</span>{t}</p>'
 NEWTAB = DESIGN not in 'abc'      # from sample D on, every form opens on its own page in a new tab
-FORM_PATHS = {'/admissions/register-now', '/admissions/make-an-enquiry', '/admissions/back-to-school'}
+FORM_PATHS = set()   # every form opens in the same tab
 def nt(u): return NEWTAB and u in FORM_PATHS
 def lnk(u, t, cls=''):
     ext = u.startswith('http') or nt(u)
@@ -158,7 +158,7 @@ def img(key, pic, cls, a=True):
     src, alt, w, h = pic; return image(TOPIC[0] + DESIGN + key, src, alt, 'tis-img ' + cls, w, h, a=a)
 def K(x): return TOPIC[0] + DESIGN + '-' + x
 BTNS = {'registration': ([('Apply Now', '#apply', 'primary', False), ('Make an Enquiry', '#apply', 'outline', False)] if DESIGN in 'abc' else
-                         [('Register Now', PG['register'], 'primary', True), ('Make an Enquiry', PG['enquiry'], 'outline', True)]),
+                         [('Register Now', PG['register'], 'primary', False), ('Make an Enquiry', PG['enquiry'], 'outline', False)]),
         'transportation': [('Call the Office', 'tel:+966126392400', 'primary', False), ('Make an Enquiry', PG['enquiry'], 'outline', NEWTAB)]}[TOPIC]
 
 # ------------------------------------------------------------------ shared blocks
@@ -183,7 +183,7 @@ def links(extra=(), items=None):
 EXTRA_LINKS = {'registration': [('age-requirement', 'Age Requirement'), ('apply', 'Apply'), ('faq', 'FAQ')], 'transportation': [('contact', 'Contact')]}[TOPIC]
 def cta_full():
     t = {'registration': 'Discover how Thamer International Schools can support your child’s journey', 'transportation': 'Questions about routes, schedules or availability?'}[TOPIC]
-    b = BTNS if TOPIC == 'transportation' else [('Register Now', '#apply' if DESIGN in 'abc' else PG['register'], 'primary', NEWTAB), ('Contact Us', URL['contact'], 'outline', False)]
+    b = BTNS if TOPIC == 'transportation' else [('Register Now', '#apply' if DESIGN in 'abc' else PG['register'], 'primary', False), ('Contact Us', URL['contact'], 'outline', False)]
     return sec('join-our-community', '7,5', [
         col(K('ct-a'), W7, [text(K('ct-k'), '<p>' + ('Join Our Community' if TOPIC == 'registration' else 'Transportation Office') + '</p>', 'tis-k'), heading(K('ct-h'), t, 'h2', 'tis-h ts-ctaf-h'), buttons(K('ct-b'), b)], 'col-md-7', 'ts-ctaf-text'),
         col(K('ct-b2'), W5, [img('ct-i', ('images/admissions/admissions-join-our-community.jpg', 'Smiling young pupils in yellow school uniforms lined up in a colourful school corridor', 1920, 900), 'ts-ctaf-img')], 'col-md-5', 'ts-ctaf-pic')],
@@ -549,7 +549,7 @@ FORM_FOR = {'registration': {'admission-office': ('enquiry',), 'admission-proces
 def item_btns(k, key):
     fb = FORM_FOR.get(k)
     if fb: return [buttons(K(key), form_buttons(*fb))]
-    if TOPIC == 'transportation': return [buttons(K(key), [('Make an Enquiry', PG['enquiry'], 'primary', True), ('Call the Office', 'tel:+966126392400', 'outline', False)])]
+    if TOPIC == 'transportation': return [buttons(K(key), [('Make an Enquiry', PG['enquiry'], 'primary', False), ('Call the Office', 'tel:+966126392400', 'outline', False)])]
     return []
 def big_cards(prefix, cls):
     return [col(K(f'{prefix}c{i}'), W3, [feature(K(f'{prefix}f{i}'), t, u, icon=ic, body=f'<p>{b}</p>', cls=cls, pos='before', btn=bt, new_tab=nt(u), delay=80 * i)], 'col-md-3')

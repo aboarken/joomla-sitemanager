@@ -9,7 +9,11 @@ R = [(NB + r'admissions?/registration/make-an-(?:en|in)quiry(?![\w.-])', 'admiss
      (NB + r'admissions?/school-registration/(make-an-enquiry|back-to-school|register-now|tuition-fees)(?![\w.-])', r'admissions/\1'),
      (NB + r'admissions?/information/faq(?![\w.-])', 'admissions/faq'),
      (NB + r'admissions?/transportation(?:/[a-z-]+)?(?![\w.-])', 'admissions/bus-transportation'),
-     (NB + r'admissions/bus-transport(?![\w.-])', 'admissions/bus-transportation')]
+     (NB + r'admissions/bus-transport(?![\w.-])', 'admissions/bus-transportation'),
+     (NB + r'about/information/who-we-are(?![\w.-])', 'about/thamer-schools#who-we-are'),
+     (NB + r'about/information/core-values(?![\w.-])', 'about/thamer-schools#core-values'),
+     (NB + r'about/information/message-from-(?:the-)?principal(?![\w.-])', 'about/thamer-schools#principal-message'),
+     (NB + r'about/information/accreditations?(?![\w.-])', 'about/thamer-schools#accreditations')]
 def call(t, a):
     for _ in range(6):
         time.sleep(0.6)
