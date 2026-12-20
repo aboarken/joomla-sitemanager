@@ -259,20 +259,26 @@ def guide_more(it, split_notes=False, original=True):
 
 # ------------------------------------------------------------------ A · GUIDE: one calm scroll, a split section per topic
 T_GROUPS = [('bus-service', 'Bus Service', ['safety', 'route-coverage', 'fees']), ('on-the-bus', 'On the Bus', ['rules', 'discipline'])]
+def tips_merged(tips): return '<div class="ts-tip ts-tip-m"><span>Good to know</span><ul>' + ''.join(f'<li>{t}</li>' for t in tips) + '</ul></div>'
+def tcard(it, with_lead=True):
+    body = item_body(it, full=False) if with_lead else tick(it['facts'])
+    return f'<div class="ts-tcard"><div class="ts-tc-h"><span class="ts-tc-i"><i class="{it["ic"]}" aria-hidden="true"></i></span><h3>{it["t"]}</h3></div>{body}</div>'
 def design_a_transport():
-    """page 190: the five topics merged into two sections, with the photos of topics 1 and 2"""
+    """page 190: the five topics in two sections; each opens with a photo, an introduction and one Good to know box, then the topics as cards"""
     S.append(bg_banner()); S.append(links(EXTRA_LINKS, [(k, t) for k, t, _ in T_GROUPS]))
     for i, (k, t, keys) in enumerate(T_GROUPS):
         left = i % 2 == 0
+        its = [IX[x] for x in keys]
+        bg = '#eef4f0' if i % 2 else None
         pic = col(K(f'g{i}-p'), W5, [img(f'g{i}-i', IT[i]['pic'], 'ts-g-img'), text(K(f'g{i}-n'), f'<p class="ts-g-num">{i + 1:02d}</p>', 'ts-g-numw', a=False)], 'col-md-5', 'ts-g-pic')
-        body = [text(K(f'g{i}-k'), f'<p>{D["title"]}</p>', 'tis-k'), heading(K(f'g{i}-h'), t)]
-        for j, key in enumerate(keys):
-            it = IX[key]
-            body.append(text(K(f'g{i}-s{j}'), f'<h3 class="ts-g-sub">{it["t"]}</h3>' + item_body(it, full=False), 'ts-g-part'))
-            body.append(text(K(f'g{i}-tip{j}'), tip(it['tip']), 'ts-tip-w'))
+        body = [text(K(f'g{i}-k'), f'<p>{D["title"]}</p>', 'tis-k'), heading(K(f'g{i}-h'), t), text(K(f'g{i}-l'), f'<p class="tis-lead">{its[0]["lead"]}</p>'),
+                text(K(f'g{i}-tip'), tips_merged([x['tip'] for x in its]), 'ts-tip-w')]
         txt = col(K(f'g{i}-t'), W7, body, 'col-md-7', 'ts-g-txt')
-        S.append(sec(k, '5,7' if left else '7,5', [pic, txt] if left else [txt, pic], 'tis-r-ts ts-guide ts-g-merged ' + ('ts-g-l' if left else 'ts-g-r') + (' tr-slant' if i % 2 else ''),
-                     bg='#eef4f0' if i % 2 else None, pad=P(110, 100), label=f'A · {t}'))
+        S.append(sec(k, '5,7' if left else '7,5', [pic, txt] if left else [txt, pic], 'tis-r-ts ts-guide ts-g-hd ' + ('ts-g-l' if left else 'ts-g-r') + (' tr-slant' if i % 2 else ''),
+                     bg=bg, pad=P(110, 56), label=f'A · {t}', center=True))
+        n = len(its); w, cls = (W4, 'col-md-4') if n == 3 else (W6, 'col-md-6')
+        cards = [col(K(f'g{i}-c{j}'), w, [anim(text(K(f'g{i}-cd{j}'), tcard(it, j > 0), 'ts-tcard-w', a=False), 90 * j)], cls) for j, it in enumerate(its)]
+        S.append(sec(f'{k}-topics', ','.join(['4'] * 3) if n == 3 else '6,6', cards, 'tis-r-ts ts-tcards', bg=bg, pad=P(0, 110), label=f'A · {t}: topics (cards)'))
     S.append(contact_sec('A · Contact'))
     S.append(cta_full())
 

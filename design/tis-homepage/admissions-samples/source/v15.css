@@ -389,3 +389,24 @@
 .sp-page-builder .ts-g-merged .ts-tip-w{margin-top:18px}
 @media (min-width:768px){.sp-page-builder .ts-g-merged .ts-g-pic{position:sticky;top:120px;align-self:flex-start}.sp-page-builder .ts-g-merged .sppb-row{align-items:flex-start}}
 @media (max-width:767.98px){.sp-page-builder .ts-g-merged .ts-g-sub{font-size:20px}.sp-page-builder .ts-g-merged .ts-g-part{margin-top:26px;padding-top:24px}}
+/* page 190 · two sections: photo + introduction + one Good to know box, then the topics as cards */
+.sp-page-builder .ts-g-hd .ts-g-img img{aspect-ratio:4/3!important}
+.sp-page-builder .ts-tip.ts-tip-m ul{margin:6px 0 0;padding:0 0 0 18px}
+.sp-page-builder .ts-tip.ts-tip-m li{margin:0 0 6px;font-size:15px;line-height:1.55;color:var(--tis-text)}
+.sp-page-builder .ts-tip.ts-tip-m li:last-child{margin-bottom:0}
+.sp-page-builder .ts-tcards .sppb-column>.sppb-column-addons,.sp-page-builder .ts-tcards .sppb-column-addons>.sppb-addon-wrapper,.sp-page-builder .ts-tcards .sppb-addon-wrapper>div,.sp-page-builder .ts-tcards .sppb-addon-wrapper .sppb-addon,.sp-page-builder .ts-tcards .sppb-addon-wrapper .sppb-addon-content{height:100%}
+.sp-page-builder .ts-tcard{height:100%;padding:28px 28px 26px;border-radius:20px;background:#fff;border:1px solid rgba(23,66,111,.08);box-shadow:0 10px 26px rgba(23,66,111,.08)}
+.sp-page-builder .ts-tc-h{display:flex;align-items:center;gap:14px;margin:0 0 16px}
+.sp-page-builder .ts-tc-h h3{margin:0;font-size:20px;line-height:1.3;font-weight:700;color:var(--tis-navy)}
+.sp-page-builder .ts-tc-i{flex:0 0 48px;width:48px;height:48px;border-radius:14px;display:grid;place-items:center;background:var(--tis-tint);color:var(--tis-green);font-size:19px}
+.sp-page-builder .sppb-section[style*="eef4f0"] .ts-tc-i,.sp-page-builder .ts-tcards.tis-tint .ts-tc-i{background:#eef4f0}
+.sp-page-builder .ts-tcard .tis-lead{margin:0 0 14px;font-size:15.5px;line-height:1.65;color:var(--tis-text)}
+.sp-page-builder .ts-tcard .ts-ticks{columns:1!important;display:block!important;margin:0}
+.sp-page-builder .ts-tcard .ts-ticks li{margin:0 0 10px}
+.sp-page-builder .ts-tcard .ts-ladder{margin:0}
+@media (max-width:991.98px){.sp-page-builder .ts-tcards>.sppb-row-container>.sppb-row>[id^=column-wrap-id]+[id^=column-wrap-id]{margin-top:24px}.sp-page-builder .ts-g-hd>.sppb-row-container>.sppb-row>[id^=column-wrap-id]+[id^=column-wrap-id]{margin-top:32px}}
+@media (max-width:767.98px){.sp-page-builder .ts-tcard{padding:22px 20px}.sp-page-builder .ts-tc-h h3{font-size:19px}}
+.sp-page-builder .ts-tip.ts-tip-m ul{list-style:disc!important;padding-left:18px!important}
+.sp-page-builder .ts-tip.ts-tip-m li{display:list-item!important;list-style:disc!important}
+.sp-page-builder .ts-tip.ts-tip-m li::marker{color:var(--tis-green)}
+.sp-page-builder .ts-tip.ts-tip-m li::before{content:none!important}
