@@ -13,7 +13,7 @@ def tick(items): return '<ul class="ts-ticks">' + ''.join(f'<li>{i}</li>' for i 
 def chips(items): return '<ul class="ts-chips">' + ''.join(f'<li>{c}</li>' for c in items) + '</ul>'
 def tip(t): return f'<p class="ts-tip"><span>Good to know</span>{t}</p>'
 NEWTAB = DESIGN not in 'abc'      # from sample D on, every form opens on its own page in a new tab
-FORM_PATHS = {'/admissions/register-now', '/admissions/make-an-enquiry', '/admissions/tuition-fees', '/admissions/back-to-school'}
+FORM_PATHS = {'/admissions/register-now', '/admissions/make-an-enquiry', '/admissions/back-to-school'}
 def nt(u): return NEWTAB and u in FORM_PATHS
 def lnk(u, t, cls=''):
     ext = u.startswith('http') or nt(u)
