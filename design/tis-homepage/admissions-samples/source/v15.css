@@ -324,3 +324,5 @@
 .sp-page-builder .ts-docs + .ts-tip{margin-top:30px!important}
 /* space under the Payment Schedule heading */
 .sp-page-builder .ts-sub + .ts-inst{margin-top:18px!important}
+/* Payment Schedule: a little more space between the instalments */
+.sp-page-builder .ts-inst li{margin-bottom:22px!important}.sp-page-builder .ts-inst li:last-child{margin-bottom:6px!important}

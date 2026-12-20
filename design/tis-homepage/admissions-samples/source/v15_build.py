@@ -392,7 +392,7 @@ def design_d():
         S.append(sec('tuition-fees', '6,6', [
             col(K('fp-a'), W6, [text(K('fp-k'), '<p>Fees</p>', 'tis-k'), heading(K('fp-h'), fp['t']), text(K('fp-t'), f'<p class="tis-lead">{fp["lead"]}</p><p class="ts-sub">Payment Schedule</p><ol class="ts-inst">' + ''.join(f'<li><span>{f.split(":")[0]}</span>{f.split(": ", 1)[1]}</li>' for f in fp['facts']) + '</ol>'),
                                 buttons(K('fp-b'), form_buttons('fees', 'bts'))], 'col-md-6', 'ts-eqp'),
-            col(K('fp-b2'), W6, [text(K('fp-tip'), tip(fp['tip']), 'ts-tip-w'), anim(accordion(K('fp-acc'), guide_more(fp, split_notes=True, original=False), 'tr-acc ts-acc'))   # Refunds open at first], 'col-md-6', 'ts-fp-b ts-eqp')],
+            col(K('fp-b2'), W6, [text(K('fp-tip'), tip(fp['tip']), 'ts-tip-w'), anim(accordion(K('fp-acc'), guide_more(fp, split_notes=True, original=False), 'tr-acc ts-acc'))], 'col-md-6', 'ts-fp-b ts-eqp')],
             'tis-r-ts ts-fp-s ts-eq-s tr-slant', bg='#eef4f0', pad=P(110, 110), label='D · Tuition fees and payment'))
         wd = IX['withdrawal']   # the same section as sample A (page 187): photo beside the text, the steps, the tip and the Late admissions accordion
         wtxt = col(K('wd-t'), W7, [text(K('wd-k'), f'<p>{D["title"]}</p>', 'tis-k'), heading(K('wd-h'), wd['t']), text(K('wd-l'), item_body(wd, full=False)),
