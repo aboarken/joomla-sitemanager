@@ -410,3 +410,9 @@
 .sp-page-builder .ts-tip.ts-tip-m li{display:list-item!important;list-style:disc!important}
 .sp-page-builder .ts-tip.ts-tip-m li::marker{color:var(--tis-green)}
 .sp-page-builder .ts-tip.ts-tip-m li::before{content:none!important}
+/* page 190 · space under "We are here to help" (as on the About pages) and under the Disciplinary Procedures text */
+.sp-page-builder .ts-contact-s .ts-contact-c .addon-root-heading{margin-bottom:40px!important}
+@media (max-width:767.98px){.sp-page-builder .ts-contact-s .ts-contact-c .addon-root-heading{margin-bottom:32px!important}}
+.sp-page-builder .ts-tcard .tis-lead{margin-bottom:0!important}
+.sp-page-builder .ts-tcard .tis-lead+.ts-ladder,.sp-page-builder .ts-tcard .tis-lead+.ts-ticks{margin-top:22px!important}
+.sp-page-builder .ts-tcard .tis-lead+.ts-ladder{margin-top:30px!important}
