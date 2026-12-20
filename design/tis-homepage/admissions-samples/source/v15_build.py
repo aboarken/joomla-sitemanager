@@ -45,9 +45,9 @@ PG = dict(register='/admissions/registration/register-now', enquiry='/admissions
 SP = 'https://thamerinternationalschool.sharepoint.com/'
 DOC_EN = '/admissions/documents'
 DOC_AR = '/admissions/documents'
-SYL = [('Primary School Syllabus', 'images/academics/icon-1.svg', 'For the Primary School Entrance Exam, students should focus on mastering foundational concepts. Emphasis will be on basic skills in subjects such as Mathematics, English, Arabic and General Knowledge. The exam aims to assess a broad understanding of fundamental principles and everyday knowledge.', SP + ':f:/s/FL/EsaOgTw0hhhDl1xs0A6fjssBeR_UPBT0doraH9HqrEU_jQ?e=1nWAKa'),
-       ('Middle School Syllabus', 'images/academics/icon-2.svg', 'The Middle School Entrance Exam requires a deeper understanding of various subjects. Students should prepare for more complex concepts in Mathematics, English and Arabic. The exam aims to evaluate students’ academic readiness for the challenges of the middle school curriculum.', SP + ':f:/s/FL/Ei5MI3GpwfRLt2loEJn1I2IBa65vMIy7Sw8SUkzyuJIIMA?e=Qj4R3l'),
-       ('Senior School Syllabus', 'images/academics/icon-3.svg', 'The Senior School Entrance Exam is designed to evaluate students’ knowledge and preparedness for advanced studies. Expectations include a solid grasp of advanced concepts. The exam may cover a range of topics, ensuring students are well equipped for the rigours of senior school academics.', SP + ':f:/s/FL/EhHkqmx0Wl9JiHe4lDp3efkBeocIJg7UI4MEus_7_hkYqQ?e=4CUgmT')]
+SYL = [('Primary School Syllabus', 'images/academics/icon-1.svg', 'For the Primary School Entrance Exam, students should focus on mastering foundational concepts. Emphasis will be on basic skills in subjects such as Mathematics, English, Arabic and General Knowledge. The exam aims to assess a broad understanding of fundamental principles and everyday knowledge.', '/admissions/entrance-exams/primary-school'),
+       ('Middle School Syllabus', 'images/academics/icon-2.svg', 'The Middle School Entrance Exam requires a deeper understanding of various subjects. Students should prepare for more complex concepts in Mathematics, English and Arabic. The exam aims to evaluate students’ academic readiness for the challenges of the middle school curriculum.', '/admissions/entrance-exams/middle-school'),
+       ('Senior School Syllabus', 'images/academics/icon-3.svg', 'The Senior School Entrance Exam is designed to evaluate students’ knowledge and preparedness for advanced studies. Expectations include a solid grasp of advanced concepts. The exam may cover a range of topics, ensuring students are well equipped for the rigours of senior school academics.', '/admissions/entrance-exams/senior-school')]
 AGES = [('Pre-K', 3), ('KG1', 4), ('KG2', 5), ('Grade 1', 6), ('Grade 2', 7), ('Grade 3', 8), ('Grade 4', 9), ('Grade 5', 10), ('Grade 6', 11), ('Grade 7', 12), ('Grade 8', 13), ('Grade 9', 14), ('Grade 10', 15), ('Grade 11', 16), ('Grade 12', 17)]
 def age_table():
     rows = ''.join(f'<tr><th scope="row">{g}</th><td>{a} years</td></tr>' for g, a in AGES)
@@ -376,7 +376,7 @@ SYL_ICONS = ['fas fa-shapes', 'fas fa-book-open', 'fas fa-graduation-cap']   # o
 def exam_cards_btn(label, bg=None, dark=False, icons=False, ids=('entrance-exam-heading', 'entrance-exam'), btn_keys=('exam', 'register')):
     it = IX['entrance-exam']
     if icons:   # Font Awesome icons and a green pill Download button
-        sy = [col(K(f'xc{i}'), W4, [feature(K(f'xf{i}'), t, u, icon=SYL_ICONS[i], body=f'<p>{b}</p>', cls='ts-card ts-syl ts-syl-pill', pos='before', new_tab=True, btn='Download', delay=90 * i)], 'col-md-4') for i, (t, ic, b, u) in enumerate(SYL)]
+        sy = [col(K(f'xc{i}'), W4, [feature(K(f'xf{i}'), t, u, icon=SYL_ICONS[i], body=f'<p>{b}</p>', cls='ts-card ts-syl ts-syl-pill', pos='before', new_tab=u.startswith('http'), btn='Download', delay=90 * i)], 'col-md-4') for i, (t, ic, b, u) in enumerate(SYL)]
     else:
         sy = [col(K(f'xc{i}'), W4, [feature(K(f'xf{i}'), t, u, img=ic, alt='', body=f'<p>{b}</p>', cls='ts-card ts-syl', pos='before', new_tab=True, btn='Download', delay=90 * i)], 'col-md-4') for i, (t, ic, b, u) in enumerate(SYL)]
     head_cols = ([col(K('xh-a'), W8, [text(K('xh-k'), '<p>Entrance Exam</p>', 'tis-k'), heading(K('xh-h'), it['t']), text(K('xh-t'), f'<p>{it["lead"]}</p>')], 'col-md-8'),

@@ -1,0 +1,13 @@
+
+/* Admissions dropdown: same design as the About dropdown (navy glass, short description under each item) */
+.sp-megamenu-parent > li > .sp-dropdown:has(a[href^="/admissions/"]){width:320px!important}
+.sp-megamenu-parent > li > .sp-dropdown:has(a[href^="/admissions/"]) .sp-dropdown-inner{background:rgba(16,48,79,.93)!important;-webkit-backdrop-filter:blur(14px) saturate(140%);backdrop-filter:blur(14px) saturate(140%);padding:10px 0!important;border-radius:0 0 18px 18px!important;transition:background .3s}
+#sp-header.header-sticky .sp-megamenu-parent > li > .sp-dropdown:has(a[href^="/admissions/"]) .sp-dropdown-inner{background:rgba(23,66,111,.96)!important;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+body.itemid-136 #sp-header:not(.header-sticky) .sp-megamenu-parent > li > .sp-dropdown:has(a[href^="/admissions/"]) .sp-dropdown-inner{background:rgba(16,48,79,.6)!important}
+.sp-megamenu-parent > li > .sp-dropdown:has(a[href^="/admissions/"]) .sp-dropdown-items>li+li{border-top:1px solid rgba(255,255,255,.08)}
+.sp-megamenu-parent > li > .sp-dropdown:has(a[href^="/admissions/"]) .sp-dropdown-items>li>a{position:relative;display:block!important;box-sizing:border-box;width:100%!important;margin:0!important;border-radius:0!important;padding:13px 26px!important;color:#fff!important;font-weight:700!important;font-size:14px!important;line-height:1.35!important;transition:background .3s,padding .3s}
+.sp-megamenu-parent > li > .sp-dropdown:has(a[href^="/admissions/"]) .sp-dropdown-items>li>a::after{display:block;margin-top:3px;font-size:12px;font-weight:400;line-height:1.4;color:rgba(255,255,255,.7)}
+.sp-megamenu-parent > li > .sp-dropdown:has(a[href^="/admissions/"]) .sp-dropdown-items>li>a:hover,.sp-megamenu-parent > li > .sp-dropdown:has(a[href^="/admissions/"]) .sp-dropdown-items>li>a:focus-visible{background:rgba(255,255,255,.07);margin:0!important;border-radius:0!important;padding-left:34px!important;color:#ffc125!important}
+.sp-megamenu-parent > li > .sp-dropdown:has(a[href^="/admissions/"]) a[href$="/admissions/school-registration"]::after{content:"Admission process, exams and fees"}
+.sp-megamenu-parent > li > .sp-dropdown:has(a[href^="/admissions/"]) a[href$="/admissions/bus-transport"]::after{content:"Bus service, routes, fees and rules"}
+.sp-megamenu-parent > li > .sp-dropdown:has(a[href^="/admissions/"]) a[href*="firstlight.tis.edu.sa"]::after{content:"Visit the nursery's website"}
