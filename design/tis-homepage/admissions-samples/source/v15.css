@@ -325,3 +325,6 @@
 .sp-page-builder .ts-sub + .ts-inst{margin-top:18px!important}
 /* Payment Schedule: a little more space between the instalments */
 .sp-page-builder .ts-inst li{margin-bottom:22px!important}.sp-page-builder .ts-inst li:last-child{margin-bottom:6px!important}
+/* age requirement: more space between the rows of age cards */
+.sp-page-builder .ts-agegrid{row-gap:20px!important}
+@media (max-width:575.98px){.sp-page-builder .ts-agegrid{row-gap:14px!important}}
