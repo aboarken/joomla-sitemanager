@@ -372,12 +372,12 @@ def design_d():
         pr = IX['admission-process']
         # right-hand side as in sample I (page 201): the paragraph, the five numbered step boxes and the Good to know tip
         S.append(sec('admission-process', '5,7', [
-            col(K('pr-a'), W5, [text(K('pr-k'), '<p>How to apply</p>', 'tis-k'), heading(K('pr-h'), pr['t']), text(K('pr-t'), f'<p class="tis-lead">{pr["lead"]}</p>' + tip(pr['tip'])),
+            col(K('pr-a'), W5, [text(K('pr-k'), '<p>How to apply</p>', 'tis-k'), heading(K('pr-h'), pr['t']), text(K('pr-t'), f'<p class="tis-lead">{pr["lead"]}</p>'),
+                                text(K('pr-enq'), '<div class="ts-enq-plain"><p class="ts-enq-k">First step</p><h3>Make an Enquiry</h3><p>Start by filling in the Make an Enquiry form. Based on the details you share, we will send you information to help you explore your child’s study options, usually within a day.</p>'
+                                     + '<p class="ts-enq-btn">' + lnk(PG['enquiry'], 'Make an Enquiry', 'ts-doc ts-doc-p') + '</p></div>'),
+                                text(K('pr-tip'), tip(pr['tip']), 'ts-tip-w'),
                                 buttons(K('pr-b'), form_buttons('register', 'exam'))], 'col-md-5', 'ts-jr-a'),
-            col(K('pr-b2'), W7, [text(K('pr-l'), '<ol class="ts-proc">'
-                + '<li class="ts-proc-first"><strong>Make an Enquiry</strong><span>Start by filling in the Make an Enquiry form. Based on the details you share, we will send you information to help you explore your child’s study options, usually within a day.</span>'
-                + '<span class="ts-proc-btn">' + lnk(PG['enquiry'], 'Make an Enquiry', 'ts-doc ts-doc-p') + '</span></li>'
-                + ''.join(f'<li><strong>{t}</strong><span>{b}</span></li>' for t, b in pr['steps']) + '</ol>')], 'col-md-7', 'ts-split-b')],
+            col(K('pr-b2'), W7, [text(K('pr-l'), '<ol class="ts-proc">' + ''.join(f'<li><strong>{t}</strong><span>{b}</span></li>' for t, b in pr['steps']) + '</ol>')], 'col-md-7', 'ts-split-b')],
             'tis-r-ts ts-jr-s tr-slant', bg='#eef4f0', pad=P(110, 110), label='D · Admission process'))
         rd = IX['required-documents']
         S.append(sec('required-documents', '7,5', [
@@ -391,11 +391,11 @@ def design_d():
                                 buttons(K('fp-b'), form_buttons('fees', 'enquiry'))], 'col-md-6', 'ts-eqp'),
             col(K('fp-b2'), W6, [text(K('fp-tip'), tip(fp['tip']), 'ts-tip-w'), anim(closed(accordion(K('fp-acc'), guide_more(fp), 'tr-acc ts-acc')))], 'col-md-6', 'ts-fp-b ts-eqp')],
             'tis-r-ts ts-fp-s ts-eq-s tr-slant', bg='#eef4f0', pad=P(110, 110), label='D · Tuition fees and payment'))
-        wd = IX['withdrawal']
-        S.append(sec('withdrawal', '6,6', [
-            col(K('wd-a'), W6, [text(K('wd-c1'), f'<div class="ts-panel"><p class="ts-bk">Withdrawal</p><h3>Leaving the school</h3><p>{wd["lead"]}</p>' + tick(wd['facts']) + tip(wd['tip']) + '</div>')], 'col-md-6'),
-            col(K('wd-b'), W6, [text(K('wd-c2'), '<div class="ts-panel ts-panel-navy"><p class="ts-bk">Late Admissions</p><h3>Joining after the year starts</h3><p>Admission after the start of the academic year is considered only under specific conditions:</p>' + tick(wd['late']) + f'<p>{wd["late_note"]}</p></div>')], 'col-md-6')],
-            'tis-r-ts ts-wd-s', pad=P(110, 110), label='D · Withdrawal and late admissions'))
+        wd = IX['withdrawal']   # the same section as sample A (page 187): photo beside the text, the steps, the tip and the Late admissions accordion
+        wtxt = col(K('wd-t'), W7, [text(K('wd-k'), f'<p>{D["title"]}</p>', 'tis-k'), heading(K('wd-h'), wd['t']), text(K('wd-l'), item_body(wd, full=False)),
+                                   text(K('wd-tip'), tip(wd['tip']), 'ts-tip-w'), anim(accordion(K('wd-acc'), guide_more(wd), 'tr-acc ts-acc ts-g-more'))], 'col-md-7', 'ts-g-txt')
+        wpic = col(K('wd-p'), W5, [img('wd-i', wd['pic'], 'ts-g-img')], 'col-md-5', 'ts-g-pic')
+        S.append(sec('withdrawal', '7,5', [wtxt, wpic], 'tis-r-ts ts-guide ts-g-r', pad=P(110, 100), label='D · Withdrawal and late admissions (as in sample A)', center=True))
         S.append(faq_sec('D · FAQ (Accordion addon)', bg='#eef4f0', cols2=True))
         ao = IX['admission-office']
         S.append(sec('admission-office', '5,7', [

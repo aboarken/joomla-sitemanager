@@ -275,3 +275,17 @@
 .sp-page-builder .ts-syl-pill:hover .sppb-icon-container{background:var(--tis-green)!important}
 .sp-page-builder .tis-dark.ts-age-s .ts-age-l>p,.sp-page-builder .tis-dark.ts-age-s .ts-age-a .sppb-addon-text-block p:not(.ts-tip){color:rgba(255,255,255,.88)!important}
 .sp-page-builder .tis-dark.ts-age-s .ts-age-b p{color:rgba(255,255,255,.88)!important}
+/* page 193 · How to apply: the Make an Enquiry box in the left column */
+.sp-page-builder .ts-enq-box{margin:22px 0 4px;padding:20px 22px;border-radius:18px;background:#fff;border:2px solid var(--tis-gold);box-shadow:0 10px 26px rgba(23,66,111,.08)}
+.sp-page-builder .ts-enq-box .ts-enq-k{margin:0!important;font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--tis-green)}
+.sp-page-builder .ts-enq-box h3{margin:4px 0 6px!important;font-size:19px;color:var(--tis-navy)}
+.sp-page-builder .ts-enq-box p{margin:0!important;color:var(--tis-text);font-size:15px;line-height:1.6}
+.sp-page-builder .ts-enq-box .ts-enq-btn{margin-top:14px!important}
+.sp-page-builder .ts-jr-a .sppb-addon-button-group{margin-top:22px}
+/* page 193 · How to apply: Make an Enquiry as plain text above the Good to know tip */
+.sp-page-builder .ts-enq-plain{margin:22px 0 0}
+.sp-page-builder .ts-enq-plain .ts-enq-k{margin:0!important;font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--tis-green)}
+.sp-page-builder .ts-enq-plain h3{margin:4px 0 6px!important;font-size:20px;color:var(--tis-navy)}
+.sp-page-builder .ts-enq-plain p{margin:0!important;color:var(--tis-text);font-size:15.5px;line-height:1.65}
+.sp-page-builder .ts-enq-plain .ts-enq-btn{margin-top:14px!important}
+.sp-page-builder .ts-jr-a .ts-tip-w{margin-top:24px}
