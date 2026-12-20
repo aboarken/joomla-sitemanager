@@ -316,8 +316,7 @@
 .sp-page-builder .sppb-section.tr-slant.ts-slant-white{--tr-bg:#fff}
 .sp-page-builder .ts-jr-a .ts-tip-w{margin-top:36px!important}
 /* WhatsApp contact card: dark green icon box with the white WhatsApp logo, like the site's WhatsApp button */
-.sp-page-builder .ts-contact a[href*="wa.me"] .ts-fi{background:var(--tis-green)!important;color:#fff!important}
-.sp-page-builder .ts-contact a[href*="wa.me"] .ts-fi i{color:#fff!important;font-size:22px}
+.sp-page-builder .ts-contact a[href*="wa.me"] .ts-fi i{font-size:21px}
 /* Visit us: space between the paragraph and the Good to know tip */
 .sp-page-builder .ts-contact-s .tis-lead + .ts-tip{margin-top:30px!important}
 /* Admission Documents: space between the document buttons and the Good to know tip */
