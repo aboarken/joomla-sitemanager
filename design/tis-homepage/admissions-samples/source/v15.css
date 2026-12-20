@@ -342,5 +342,5 @@
 .sp-page-builder .ts-contact-2 .ts-contact a .ts-fi{grid-column:1;grid-row:1;margin:0!important}
 .sp-page-builder .ts-contact-2 .ts-contact a strong{grid-column:2;grid-row:1;margin:0!important}
 .sp-page-builder .ts-contact-2 .ts-contact a em{grid-column:1/-1;grid-row:2;margin:0!important}
-/* page 193 · Age requirement: draw the angled top edge in the section's own navy */
-.sp-page-builder .sppb-section.ts-age-s.tr-slant.tis-dark{--tr-bg:#17426f}
+/* page 193 · Age requirement: straight top edge (no angle) */
+.sp-page-builder .sppb-section.ts-age-s.tr-slant::before{content:none!important;display:none!important}
