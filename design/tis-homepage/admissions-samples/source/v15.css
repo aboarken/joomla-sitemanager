@@ -360,3 +360,17 @@
 .sp-page-builder .sppb-section.ts-age-s>.sppb-row-container{position:relative;z-index:1}
 @media (max-width:767.98px){.sp-page-builder .sppb-section.ts-age-s::after{width:200px;height:200px;right:-70px}}
 @media (prefers-reduced-motion:reduce){.sp-page-builder .ts-banner .ts-bn-c>.sppb-column-addons>.sppb-addon-wrapper,.sp-page-builder .ts-g-img .sppb-addon-single-image-container,.sp-page-builder .ts-ctaf-img .sppb-addon-single-image-container,.sp-page-builder .ts-g-img .sppb-addon-single-image-container::after,.sp-page-builder .ts-ctaf-img .sppb-addon-single-image-container::after,.sp-page-builder .sppb-section.ts-age-s::after{animation:none!important}}
+/* page 193 · spacing check */
+/* stacked columns (tablet/mobile): a clear gap between the two halves of a section */
+@media (max-width:991.98px){.sp-page-builder .sppb-section:is(.ts-jr-s,.ts-age-s,.ts-eq-s,.ts-contact-s)>.sppb-row-container>.sppb-row>[id^=column-wrap-id]+[id^=column-wrap-id]{margin-top:36px}}
+@media (max-width:767.98px){.sp-page-builder .sppb-section:is(.ts-jr-s,.ts-age-s,.ts-eq-s,.ts-contact-s)>.sppb-row-container>.sppb-row>[id^=column-wrap-id]+[id^=column-wrap-id]{margin-top:32px}}
+/* Tuition fees: room for the Withdrawal section's angled top edge, as in the other angled sections */
+.sp-page-builder .sppb-section.ts-eq-s{padding-bottom:calc(110px + var(--tis-slant))!important}
+@media (max-width:991.98px){.sp-page-builder .sppb-section.ts-eq-s{padding-bottom:calc(84px + var(--tis-slant))!important}}
+@media (max-width:767.98px){.sp-page-builder .sppb-section.ts-eq-s{padding-bottom:calc(55px + var(--tis-slant))!important}}
+/* FAQ and Visit us share the same background: a smaller band between them */
+.sp-page-builder .sppb-section.ts-faq-s+.sppb-section.ts-contact-s{padding-top:40px!important}
+@media (max-width:991.98px){.sp-page-builder .sppb-section.ts-faq-s+.sppb-section.ts-contact-s{padding-top:30px!important}}
+@media (max-width:767.98px){.sp-page-builder .sppb-section.ts-faq-s+.sppb-section.ts-contact-s{padding-top:16px!important}}
+/* Age requirement on small laptops (992–1199px): four cards a row so "3 years" stays on one line */
+@media (min-width:992px) and (max-width:1199.98px){.sp-page-builder .ts-age-s .ts-agegrid{grid-template-columns:repeat(4,minmax(0,1fr))!important}}
