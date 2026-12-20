@@ -122,7 +122,7 @@ T['transportation'] = dict(
     banner=(HM('admissions-info-campus.jpg'), 'The Thamer International Schools building with its school sign', 1668, 659),
     figs=[(1, '', 'Qualified bus attendant on every bus'), (5, '', 'Rules every rider follows'), (5, '', 'Steps in the discipline procedure'), (112, '', 'Transportation Office extension')],
     items=[
-     dict(k='safety', t='Safety Measures', ic='fas fa-shield-halved', pic=(OLD('transportation.jpg'), 'A row of white school buses parked at the school', 328, 246),
+     dict(k='safety', t='Safety Measures', ic='fas fa-shield-halved', pic=('images/admissions/school-buses.jpg', 'A row of white school buses parked at the school', 1312, 984),
           lead='Student safety is a top priority, and strict procedures are followed throughout the transportation process.',
           facts=['School buses are operated by trained and experienced drivers.', 'Each bus is supervised by a qualified bus attendant.', 'Buses are regularly inspected and maintained to meet safety standards.',
                  'Students are supervised during boarding and drop-off.', 'Emergency and safety procedures are in place.'],
