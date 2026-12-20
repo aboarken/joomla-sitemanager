@@ -422,3 +422,6 @@
 .sp-page-builder .sppb-section.ts-chap:has(+ .sppb-section.tr-slant:not(.ts-slant-white)){--chap-ov:34px}
 .sp-page-builder .sppb-section.ts-chap:has(+ .sppb-section.tr-slant:not(.ts-slant-white))::before{content:"";position:absolute;left:0;right:0;top:calc(-1 * var(--tis-slant));bottom:-2px;z-index:-1;background:#eef4f0;clip-path:polygon(0 calc(var(--chap-ov) + var(--tis-slant) - 1px),100% calc(var(--chap-ov) - 1px),100% 100%,0 100%);pointer-events:none}
 @media (max-width:767.98px){.sp-page-builder .sppb-section.ts-chap:has(+ .sppb-section.tr-slant:not(.ts-slant-white)){--chap-ov:18px}}
+/* header: same as the About pages - see-through over the banner at the top, solid navy once it sticks on scroll */
+body #sp-header:not(.header-sticky){background-color:rgba(23,66,111,.15);background-image:linear-gradient(180deg,rgba(10,30,52,.62) 0%,rgba(10,30,52,.3) 70%,rgba(10,30,52,0) 100%);box-shadow:rgba(255,255,255,.18) 0 -1px 0 inset}
+body #sp-header.header-sticky{background:rgba(23,66,111,.96)}

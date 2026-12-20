@@ -9,5 +9,5 @@ body.itemid-136 #sp-header:not(.header-sticky) .sp-megamenu-parent > li > .sp-dr
 .sp-megamenu-parent > li > .sp-dropdown:has(a[href^="/admissions/"]) .sp-dropdown-items>li>a::after{display:block;margin-top:3px;font-size:12px;font-weight:400;line-height:1.4;color:rgba(255,255,255,.7)}
 .sp-megamenu-parent > li > .sp-dropdown:has(a[href^="/admissions/"]) .sp-dropdown-items>li>a:hover,.sp-megamenu-parent > li > .sp-dropdown:has(a[href^="/admissions/"]) .sp-dropdown-items>li>a:focus-visible{background:rgba(255,255,255,.07);margin:0!important;border-radius:0!important;padding-left:34px!important;color:#ffc125!important}
 .sp-megamenu-parent > li > .sp-dropdown:has(a[href^="/admissions/"]) a[href$="/admissions/school-registration"]::after{content:"Admission process, exams and fees"}
-.sp-megamenu-parent > li > .sp-dropdown:has(a[href^="/admissions/"]) a[href$="/admissions/bus-transport"]::after{content:"Bus service, routes, fees and rules"}
+.sp-megamenu-parent > li > .sp-dropdown:has(a[href^="/admissions/"]) a[href*="/admissions/bus-transport"]::after{content:"Bus service, routes, fees and rules"}
 .sp-megamenu-parent > li > .sp-dropdown:has(a[href^="/admissions/"]) a[href*="firstlight.tis.edu.sa"]::after{content:"Visit the nursery's website"}
