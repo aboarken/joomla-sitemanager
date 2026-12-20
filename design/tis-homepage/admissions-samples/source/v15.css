@@ -317,8 +317,8 @@
 .sp-page-builder .ts-jr-a .ts-tip-w{margin-top:36px!important}
 /* WhatsApp contact card: dark green icon box with the white WhatsApp logo, like the site's WhatsApp button */
 /* WhatsApp: white symbol, the inside of the bubble filled green, a thin green edge so the white ring shows on the light box */
-.sp-page-builder .ts-contact a[href*="wa.me"] .ts-fi i{position:relative;font-size:24px;line-height:1;color:var(--tis-green)!important;border-radius:50%;background:radial-gradient(circle at 52% 48%,var(--tis-green) 0 47%,transparent 49%)}
-.sp-page-builder .ts-contact a[href*="wa.me"] .ts-fi i::after{content:"\f095";position:absolute;left:52%;top:48%;transform:translate(-50%,-50%) scaleX(-1);font:900 10.5px/1 "Font Awesome 6 Free","Font Awesome 5 Free";color:#fff}
+.sp-page-builder .ts-contact a[href*="wa.me"] .ts-fi i{display:block;width:30px;height:30px;font-size:0!important;color:transparent!important;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16.6' cy='15.2' r='13.4' fill='%232b6843'/%3E%3Cpath d='M3.4 29.8L6.6 20.2 12.8 26.2z' fill='%232b6843'/%3E%3Cpath transform='translate%2810.4 9%29 scale%28.0245%29' fill='%23fff' d='M164.9 24.6c-7.7-18.6-28-28.5-47.4-23.2l-88 24C12.1 30.2 0 46 0 64C0 311.4 200.6 512 448 512c18 0 33.8-12.1 38.6-29.5l24-88c5.3-19.4-4.6-39.7-23.2-47.4l-96-40c-16.3-6.8-35.2-2.1-46.3 11.6L304.7 368C234.3 334.7 177.3 277.7 144 207.3L193.3 167c13.7-11.2 18.4-30 11.6-46.3l-40-96z'/%3E%3C/svg%3E") center/contain no-repeat!important;-webkit-text-stroke:0;border-radius:0}
+.sp-page-builder .ts-contact a[href*="wa.me"] .ts-fi i::before,.sp-page-builder .ts-contact a[href*="wa.me"] .ts-fi i::after{content:none!important}
 /* Visit us: space between the paragraph and the Good to know tip */
 .sp-page-builder .ts-contact-s .tis-lead + .ts-tip{margin-top:30px!important}
 /* Admission Documents: space between the document buttons and the Good to know tip */
@@ -342,3 +342,5 @@
 .sp-page-builder .ts-contact-2 .ts-contact a .ts-fi{grid-column:1;grid-row:1;margin:0!important}
 .sp-page-builder .ts-contact-2 .ts-contact a strong{grid-column:2;grid-row:1;margin:0!important}
 .sp-page-builder .ts-contact-2 .ts-contact a em{grid-column:1/-1;grid-row:2;margin:0!important}
+/* page 193 · Age requirement: draw the angled top edge in the section's own navy */
+.sp-page-builder .sppb-section.ts-age-s.tr-slant.tis-dark{--tr-bg:#17426f}
