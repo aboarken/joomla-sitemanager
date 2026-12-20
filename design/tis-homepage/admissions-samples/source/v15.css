@@ -344,3 +344,19 @@
 .sp-page-builder .ts-contact-2 .ts-contact a em{grid-column:1/-1;grid-row:2;margin:0!important}
 /* page 193 · Age requirement: straight top edge (no angle) */
 .sp-page-builder .sppb-section.ts-age-s.tr-slant::before{content:none!important;display:none!important}
+/* Registration · homepage motion: banner text rises in one after another (as the homepage hero) */
+.sp-page-builder .ts-banner .ts-bn-c>.sppb-column-addons>.sppb-addon-wrapper{animation:tis-up .9s var(--tis-ease) both}
+.sp-page-builder .ts-banner .ts-bn-c>.sppb-column-addons>:nth-child(2){animation-delay:.12s}
+.sp-page-builder .ts-banner .ts-bn-c>.sppb-column-addons>:nth-child(3){animation-delay:.24s}
+.sp-page-builder .ts-banner .ts-bn-c>.sppb-column-addons>:nth-child(4){animation-delay:.36s}
+.sp-page-builder .ts-banner .ts-bn-c>.sppb-column-addons>:nth-child(5){animation-delay:.48s}
+.sp-page-builder .ts-banner .ts-bn-c .sppb-wow,.sp-page-builder .sppb-section.ts-banner .ts-bn-c .sppb-wow.fadeInUp.sppb-animated{animation:none!important;animation-name:none!important;visibility:visible!important;opacity:1!important}
+/* photos unveil as they scroll into view, with the homepage's soft light sweep */
+.sp-page-builder .ts-g-img .sppb-addon-single-image-container,.sp-page-builder .ts-ctaf-img .sppb-addon-single-image-container{position:relative;animation:tis-unveil linear both;animation-timeline:view();animation-range:entry 0% entry 90%}
+.sp-page-builder .ts-g-img .sppb-addon-single-image-container::after,.sp-page-builder .ts-ctaf-img .sppb-addon-single-image-container::after{content:"";position:absolute;top:0;bottom:0;left:0;width:45%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.22),transparent);translate:-130% 0;animation:tis-sheen 9s ease-in-out 2s infinite;pointer-events:none}
+/* navy Age requirement: the homepage's turning dashed gold ring */
+.sp-page-builder .sppb-section.ts-age-s{overflow:hidden}
+.sp-page-builder .sppb-section.ts-age-s::after{content:"";position:absolute;z-index:0;right:-90px;top:20px;width:300px;height:300px;border-radius:50%;border:2px dashed rgba(255,193,37,.55);box-shadow:0 0 0 28px rgba(255,193,37,.08),0 0 0 60px rgba(255,193,37,.05);animation:tis-spin 40s linear infinite;pointer-events:none}
+.sp-page-builder .sppb-section.ts-age-s>.sppb-row-container{position:relative;z-index:1}
+@media (max-width:767.98px){.sp-page-builder .sppb-section.ts-age-s::after{width:200px;height:200px;right:-70px}}
+@media (prefers-reduced-motion:reduce){.sp-page-builder .ts-banner .ts-bn-c>.sppb-column-addons>.sppb-addon-wrapper,.sp-page-builder .ts-g-img .sppb-addon-single-image-container,.sp-page-builder .ts-ctaf-img .sppb-addon-single-image-container,.sp-page-builder .ts-g-img .sppb-addon-single-image-container::after,.sp-page-builder .ts-ctaf-img .sppb-addon-single-image-container::after,.sp-page-builder .sppb-section.ts-age-s::after{animation:none!important}}
