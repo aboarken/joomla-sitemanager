@@ -102,27 +102,26 @@ if ($top !== '' && $bottom !== '') {
 	?>
 <?php echo $top; ?>
 <style>
-	body.tis-error-page #sp-header,body.tis-error-page #sp-header.header-sticky{background:#17426f!important;background-image:none!important}
-	body.tis-error-page #sp-header:not(.header-sticky){position:relative}
-	section#sp-main-body.tis-error{position:relative;margin:0;padding:90px 0 100px;min-height:min(62vh,560px);display:flex;align-items:center;text-align:center;background:#fff;color:#4a5a6a}
+	body.tis-error-page #sp-header:not(.header-sticky){position:absolute;top:0;left:0;right:0;z-index:99;background-color:rgba(23,66,111,.15)}
+	section#sp-main-body.tis-error{position:relative;overflow:hidden;margin:0;padding:200px 0 130px;min-height:min(78vh,720px);display:flex;align-items:center;text-align:center;color:#fff;background:linear-gradient(135deg,#10304f 0%,#17426f 60%,#1d5287 100%)}
+	.tis-error::before{content:"";position:absolute;inset:0;background:radial-gradient(circle at 20% 20%,rgba(255,193,37,.12),transparent 45%),radial-gradient(circle at 85% 80%,rgba(43,104,67,.25),transparent 50%);pointer-events:none}
 	.tis-error .container{position:relative;width:100%}
-	.tis-error-code{display:block;margin:0 0 4px;font-size:clamp(56px,8vw,88px);font-weight:800;line-height:1;letter-spacing:2px;color:#17426f}
-	.tis-error-code::after{content:"";display:block;width:56px;height:4px;margin:14px auto 0;border-radius:2px;background:#ffc125}
-	.tis-error h1{margin:18px 0 12px;font-size:clamp(22px,2.6vw,28px);font-weight:700;color:#17426f}
-	.tis-error p{max-width:560px;margin:0 auto 26px;font-size:16px;line-height:1.6;color:#4a5a6a}
-	.tis-error-actions{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
-	.tis-error-actions a{display:inline-flex;align-items:center;gap:8px;padding:8px 20px;border-radius:999px;font-size:14px;font-weight:600;line-height:1.4;text-decoration:none;transition:background .2s,color .2s,border-color .2s}
-	.tis-error-actions .tis-e-primary{background:#17426f;color:#fff;border:2px solid #17426f}
-	.tis-error-actions .tis-e-primary:hover,.tis-error-actions .tis-e-primary:focus{background:#10304f;border-color:#10304f;color:#ffc125}
-	.tis-error-actions .tis-e-outline{background:#fff;color:#17426f;border:2px solid #17426f}
-	.tis-error-actions .tis-e-outline:hover,.tis-error-actions .tis-e-outline:focus{background:#17426f;color:#fff}
-	.tis-error-tech{margin-top:22px;font-size:13px;color:#8796a5}
-	@media (max-width:767.98px){section#sp-main-body.tis-error{padding:60px 0 70px;min-height:0}.tis-error p{font-size:15px}}
-	html[data-theme="dark"] section#sp-main-body.tis-error{background:#0f1c2b;color:#c4ced8}
-	html[data-theme="dark"] .tis-error-code,html[data-theme="dark"] .tis-error h1{color:#fff}
-	html[data-theme="dark"] .tis-error p{color:#c4ced8}
-	html[data-theme="dark"] .tis-error-actions .tis-e-outline{background:transparent;color:#fff;border-color:rgba(255,255,255,.7)}
-	html[data-theme="dark"] body.tis-error-page #sp-header{background:#0d1a29!important}
+	.tis-error-code{display:block;margin:0 0 6px;font-size:clamp(64px,9vw,100px);font-weight:800;line-height:1;letter-spacing:2px;color:#ffc125}
+	.tis-error h1{margin:0 0 14px;font-size:clamp(24px,3vw,32px);font-weight:700;color:#fff}
+	.tis-error p{max-width:600px;margin:0 auto 30px;font-size:17px;line-height:1.6;color:rgba(255,255,255,.88)}
+	/* buttons: the same as the home page buttons */
+	.tis-error-actions{display:flex;flex-wrap:wrap;gap:12px;justify-content:center}
+	.tis-error-actions a{display:inline-flex;align-items:center;justify-content:center;gap:10px;padding:11px 22px;border-radius:999px;font-family:Roboto,"Segoe UI",Arial,sans-serif;font-size:15px;font-weight:500;line-height:1.5;text-decoration:none;transition:background-color .25s,color .25s,border-color .25s,transform .25s}
+	.tis-error-actions a i{font-size:13px;transition:transform .25s}
+	.tis-error-actions a:hover,.tis-error-actions a:focus-visible{transform:translateY(-2px)}
+	.tis-error-actions a:hover i,.tis-error-actions a:focus-visible i{transform:translateX(4px)}
+	.tis-error-actions .tis-e-primary{background:#2b6843;color:#fff;border:1px solid #2b6843}
+	.tis-error-actions .tis-e-primary:hover,.tis-error-actions .tis-e-primary:focus-visible{background:#235638;border-color:#235638;color:#fff}
+	.tis-error-actions .tis-e-outline{background:transparent;color:#fff;border:1px solid rgba(255,255,255,.8)}
+	.tis-error-actions .tis-e-outline:hover,.tis-error-actions .tis-e-outline:focus-visible{background:#fff;border-color:#fff;color:#17426f}
+	.tis-error-tech{margin-top:26px;font-size:13px;color:rgba(255,255,255,.55)}
+	@media (max-width:767.98px){section#sp-main-body.tis-error{padding:150px 0 90px;min-height:0}.tis-error p{font-size:16px}}
+	html[data-theme="dark"] section#sp-main-body.tis-error{background:linear-gradient(135deg,#0a1420 0%,#0d1a29 60%,#132538 100%)}
 </style>
 <section id="sp-main-body" class="tis-error" role="main">
 	<div class="container">
@@ -130,8 +129,8 @@ if ($top !== '' && $bottom !== '') {
 		<h1><?php echo htmlspecialchars($heading, ENT_QUOTES, 'UTF-8'); ?></h1>
 		<p><?php echo htmlspecialchars($lead, ENT_QUOTES, 'UTF-8'); ?></p>
 		<div class="tis-error-actions">
-			<a class="tis-e-primary" href="<?php echo $home; ?>"><span class="fa fa-home" aria-hidden="true"></span> <?php echo Text::_('JERROR_LAYOUT_HOME_PAGE'); ?></a>
-			<a class="tis-e-outline" href="javascript:history.back()"><span class="fa fa-arrow-left" aria-hidden="true"></span> Go Back</a>
+			<a class="tis-e-primary" href="<?php echo $home; ?>"><?php echo Text::_('JERROR_LAYOUT_HOME_PAGE'); ?> <i class="fas fa-arrow-right" aria-hidden="true"></i></a>
+			<a class="tis-e-outline" href="javascript:history.back()">Go Back</a>
 		</div>
 		<?php if ($code >= 500 && $technical !== '') : ?>
 			<div class="tis-error-tech">Error <?php echo $code; ?>: <?php echo $technical; ?></div>
