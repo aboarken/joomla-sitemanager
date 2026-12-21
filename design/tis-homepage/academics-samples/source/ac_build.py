@@ -25,7 +25,7 @@ def alogo(key, l, cls='ac-logo'):
 def img_html(p, cls=''):
     src, alt = APH[p]; return f'<img src="/{src}" alt="{alt}" width="1500" height="1000" loading="lazy"' + (f' class="{cls}"' if cls else '') + '>'
 def logo_html(l):
-    src, alt, w, h = LOGO[l]; return f'<span class="ac-logo-chip' + (' ac-logo-photo' if l == 'sat' else '') + '"><img src="/{src}" alt="{alt}" width="{w}" height="{h}"></span>'
+    src, alt, w, h = LOGO[l]; return f'<span class="ac-logo-chip' + (' ac-logo-photo' if l == 'sat' else '') + f'"><img src="/{src}" alt="{alt}" width="{w}" height="{h}"></span>'
 def ticks(items, cls='ts-ticks'): return f'<ul class="{cls}">' + ''.join(f'<li>{i}</li>' for i in items) + '</ul>'
 def tipbox(t, label='Good to know'): return f'<p class="ts-tip"><span>{label}</span>{t}</p>'
 def paras(ps): return ''.join(f'<p>{p}</p>' for p in ps)
@@ -40,6 +40,7 @@ DESIGN_NAMES = {
     'exams': {'a': 'Guide', 'b': 'At a glance', 'c': 'By programme'},
     'life': {'a': 'Showcase', 'b': 'Tabs', 'c': 'Timeline'},
     'resources': {'a': 'Hub', 'b': 'Library', 'c': 'Toolkit'}}
+for _p in DESIGN_NAMES: DESIGN_NAMES[_p]['d'] = 'Policies style'
 
 # ------------------------------------------------------------------ sample switcher (test pages only)
 IDS = json.load(open(W + 'ac_ids.json')) if os.path.exists(W + 'ac_ids.json') else {}
@@ -49,7 +50,7 @@ def switcher():
     rows = ''
     for p in ('curriculum', 'exams', 'life', 'resources'):
         links = ''.join(f'<a href="{purl(p, d)}"' + (' aria-current="page" class="on"' if (p, d) == (PAGE, DESIGN) else '') +
-                        f'>{d.upper()}<span> · {DESIGN_NAMES[p][d]}</span></a>' for d in 'abc')
+                        f'>{d.upper()}<span> · {DESIGN_NAMES[p][d]}</span></a>' for d in 'abcd')
         rows += f'<li class="{"on" if p == PAGE else ""}"><strong>{TITLES[p]}</strong>{links}</li>'
     return sec('sample-switcher', '12', [col(K('sw-c'), W12, [text(K('sw-t'),
         f'<nav class="ac-switch" aria-label="Design samples"><p><i class="fas fa-flask" aria-hidden="true"></i> Design sample (test page, not in the menu)</p><ul>{rows}</ul></nav>', 'ac-switch-w', a=False)], 'col-md-12')],
@@ -461,12 +462,147 @@ def res_c():
     S.append(handbooks_band('C'))
     S.append(portal_band('C'))
 
+
+# ================================================================== D · POLICIES STYLE (as /about/school-policies)
+# photo banner, page links, four Feature cards, numbered photo-and-text guide sections (lead, ticks, chips, Good to know,
+# a "More details" Accordion), a quote band, numbered cards, and the Join Our Community band.
+def d_banner(photo, btns):
+    s = sec('banner', '12', [col(K('bn-c'), W12, [text(K('bn-k'), '<p>Academics</p>', 'tis-k'), heading(K('bn-h'), TITLES[PAGE], 'h1', 'tis-h ts-h1'),
+            text(K('bn-s'), f'<p class="ts-tag">{TAGS[PAGE]}</p><p>{INTROS[PAGE]}</p>', 'ts-bn-t'), buttons(K('bn-b'), btns)], 'col-md-12', 'ts-bn-c')],
+            'tis-r-ts ts-banner tis-dark ts-a', pad=P(170, 130), label='D · Banner (photo)')
+    return bgimg(s, APH[photo][0])
+def d_cards(key, cards, label, lay='3,3,3,3', w=None):
+    w = w or W3
+    return sec(key, lay, [col(K(f'pc{i}'), w, [feature(K(f'pf{i}'), t, u, icon=ic, body=f'<p>{b}</p>', cls='ts-card', pos='before', delay=90 * (i % 4))], 'col-md-' + lay.split(',')[i])
+                          for i, (ic, t, b, u) in enumerate(cards)], 'tis-r-ts ts-pillars', pad=P(90, 100), label=label)
+D_N = [0]
+def d_guide(key, kick, title, lead, facts=(), chips=(), tip=None, more_items=(), photo='kg', extra='', label=None, tip_label='Good to know', after=(), closed=False):
+    i = D_N[0]; D_N[0] += 1; left = i % 2 == 0
+    pic = col(K(f'g{i}-p'), W5, [apic(f'g{i}-i', photo, 'ts-g-img'), text(K(f'g{i}-n'), f'<p class="ts-g-num">{i + 1:02d}</p>', 'ts-g-numw', a=False)], 'col-md-5', 'ts-g-pic')
+    body = (f'<p class="tis-lead">{lead}</p>' if lead else '') + (ticks(facts) if facts else '') + \
+           (('<ul class="ts-chips">' + ''.join(f'<li>{c}</li>' for c in chips) + '</ul>') if chips else '') + extra
+    adds = [text(K(f'g{i}-k'), f'<p>{kick}</p>', 'tis-k'), heading(K(f'g{i}-h'), title), text(K(f'g{i}-l'), body)]
+    if tip: adds.append(text(K(f'g{i}-tip'), f'<p class="ts-tip"><span>{tip_label}</span>{tip}</p>', 'ts-tip-w'))
+    if more_items:
+        acc = accordion(K(f'g{i}-acc'), list(more_items), 'tr-acc ts-acc ts-g-more')
+        if closed: acc['settings']['openitem'] = 'hide'
+        adds.append(anim(acc))
+    adds += list(after)
+    txt = col(K(f'g{i}-t'), W7, adds, 'col-md-7', 'ts-g-txt')
+    return sec(key, '5,7' if left else '7,5', [pic, txt] if left else [txt, pic], 'tis-r-ts ts-guide ' + ('ts-g-l' if left else 'ts-g-r') + (' tr-slant' if i % 2 else ''),
+               bg='#eef4f0' if i % 2 else None, pad=P(110, 100), label=label or f'D · {title}', center=True)
+def d_quote(key, q, by, photo):
+    html = f'<blockquote class="ts-quote"><p>{q}</p><footer>{by}</footer></blockquote>'
+    return sec(key, '6,6', [col(K('qu-a'), W6, [text(K('qu-t'), html, 'ts-quote-w ts-quote-l')], 'col-md-6', 'ts-bn-text'),
+                            col(K('qu-b'), W6, [apic('qu-i', photo, 'ts-bn-photo')], 'col-md-6', 'ts-bn-pic')],
+               'tis-r-ts ts-banner-split ts-quote-split ts-q-after-tint tis-dark', bg='#17426f', pad=P(150, 140), label='D · Quote band', center=True)
+def d_steps(key, kick, title, items, cls='ts-steps-6'):
+    return sec(key, '12', [col(K('st-c'), W12, [text(K('st-k'), f'<p>{kick}</p>', 'tis-k'), heading(K('st-h'), title, 'h3', 'tis-h ts-cv-bh')] +
+        [anim(text(K(f'st{i}'), f'<div class="ts-step"><span class="ts-step-n" aria-hidden="true">{i + 1:02d}</span>{b}</div>', 'ts-step-w', a=False), 70 * (i % 5)) for i, b in enumerate(items)],
+        'col-md-12', 'ts-steps ' + cls)], 'tis-r-ts ts-cv ts-cv-bel tr-slant', bg='#eef4f0', pad=P(110, 110), label='D · Numbered cards')
+def d_cta(photo, title, btns):
+    return sec('join-our-community', '7,5', [
+        col(K('ct-a'), W7, [text(K('ct-k'), '<p>Join Our Community</p>', 'tis-k'), heading(K('ct-h'), title, 'h2', 'tis-h ts-ctaf-h'), buttons(K('ct-b'), btns)], 'col-md-7', 'ts-ctaf-text'),
+        col(K('ct-b2'), W5, [apic('ct-i', photo, 'ts-ctaf-img')], 'col-md-5', 'ts-ctaf-pic')],
+        'tis-r-ts ts-cta-full tis-dark', bg='#17426f', pad=P(110, 70), label='D · Join our community', center=True)
+D_JOIN = [('Make an Enquiry', AL['enquiry'], 'primary', False), ('Contact Us', AL['contact'], 'outline', False)]
+D_CTA_T = 'Discover how Thamer International Schools can support your child’s journey'
+def step_t(t, d=''): return f'<p><strong>{t}</strong>' + (f'<span class="ac-step-d">{d}</span>' if d else '') + '</p>'
+
+def cur_d():
+    S.append(d_banner('robotics', [('Explore the Stages', '#primary', 'primary', False), ('Senior Pathways', '#british-programme', 'outline', False)]))
+    S.append(chap([('primary', 'Primary KG1–5'), ('lower-secondary', 'Lower Secondary 6–8'), ('upper-secondary', 'Upper Secondary 9–12'),
+                   ('british-programme', 'British Programme'), ('american-programme', 'American Programme'), ('character', 'Character')]))
+    S.append(d_cards('our-stages', [(st['icon'], st['t'], st['sub'] + '. ' + st['lead'].split('. ')[0].rstrip('.') + '.', '#' + st['k']) for st in STAGES] +
+                     [('fas fa-star', 'The Thamer character', 'From the early years, our students grow into intelligent, dynamic, well-read and well-rounded individuals.', '#character')], 'D · Cards'))
+    for j, st in enumerate(STAGES):
+        if j == 2: S.append(d_quote('our-approach', 'Academic rigour, with engaging, age-appropriate learning at every stage', 'One carefully designed framework, from KG1 to Grade 12.', 'astro'))
+        if st['k'] == 'upper-secondary':
+            S.append(d_guide(st['k'], f'Stage {st["n"]} · Grades {st["grades"]}', st['t'], st['lead'], facts=[
+                'The <strong>British Programme</strong>: Cambridge IGCSE and GCE A Levels', 'The <strong>American Programme</strong>: a four-year, 32-credit curriculum'],
+                chips=st['assess'], tip='Families choose the pathway at the end of Grade 8, with guidance from our academic team.', photo=st['ph']))
+            continue
+        S.append(d_guide(st['k'], f'Stage {st["n"]} · Grades {st["grades"]}', st['t'], st['lead'], facts=st.get('subjects') and [', '.join(st['subjects'])] or [],
+                         chips=st['assess'], tip=f'Standards: {st["standards"]}.', more_items=[('More details', ''.join(st['body']))], photo=st['ph']))
+    S.append(d_guide('british-programme', 'Senior Pathway', BRITISH['t'], BRITISH['p'][0], facts=BRITISH['subjects'], chips=[BRITISH['sub']],
+                     more_items=[('More details', paras(BRITISH['p'][1:]) + f'<p>{BRITISH["close"]}</p>')], photo='library'))
+    S.append(d_guide('american-programme', 'Senior Pathway', AMERICAN['t'], AMERICAN['p'][0], facts=AMERICAN['goals'][:4], chips=[AMERICAN['sub']],
+                     more_items=[('More details', paras(AMERICAN['p'][1:]) + '<p class="ac-sub">More programme objectives</p>' + ticks(AMERICAN['goals'][4:]) + f'<p>{AMERICAN["close"]}</p>')], photo='ictlab'))
+    S.append(d_steps('character', 'Soft skills', 'From the early years, our students grow into individuals who are', [step_t(t) for ic, t in TRAITS], 'ac-steps-5'))
+    S.append(d_cta('kgline', D_CTA_T, D_JOIN))
+
+def ex_d():
+    S.append(d_banner('ictlab', [('Find an Exam', '#cambridge-checkpoint', 'primary', False), ('SAT School Code', '#sat', 'outline', False)]))
+    S.append(chap([(e['k'], e['t']) for e in EXAMS]))
+    S.append(d_cards('our-programmes', [
+        ('fas fa-landmark', 'British Programme', 'Cambridge Checkpoint in Grades 6 and 8, then Cambridge IGCSE and A Levels in Grades 9 to 12.', '#cambridge-checkpoint'),
+        ('fas fa-flag-usa', 'American Programme', 'The American Diploma Program prepares students for the SAT, and T.I.S. is a certified SAT test centre.', '#sat'),
+        ('fas fa-chart-line', 'MAP Growth', 'Computer-adaptive tests from NWEA, three times a year, show each student’s growth from Grades K to 8.', '#map'),
+        ('fas fa-language', 'DELF', 'Official French diplomas, with preparation workshops at school.', '#delf')], 'D · Cards'))
+    photos = {'cambridge-checkpoint': 'complab', 'igcse-and-a-levels': 'science', 'sat': 'library', 'map': 'vr', 'delf': 'reading'}
+    tips = {'sat': f'Our SAT school code is <strong>{SAT_CODE["code"]}</strong>.', 'map': 'Practise at home with the NWEA practice test (username: grow, password: grow).'}
+    for j, e in enumerate(EXAMS):
+        if j == 2: S.append(d_quote('our-promise', 'International exams that open doors to universities worldwide', 'From the early grades to graduation.', 'astro'))
+        S.append(d_guide(e['k'], e['prog'], e['t'], e['short'], facts=[f'<strong>Who:</strong> {e["who"]}', f'<strong>When:</strong> {e["when"]}', f'<strong>Good to know:</strong> {e["by"]}'],
+                         chips=[], tip=tips.get(e['k']), more_items=[('More details', exam_body(e))], photo=photos[e['k']], closed=True))
+    S.append(d_steps('at-a-glance', 'At a glance', 'Five exams every family should know', [step_t(e['t'], f'{e["who"]} · {e["when"]}') for e in EXAMS], 'ac-steps-5'))
+    S.append(d_cta('friends', D_CTA_T, D_JOIN))
+
+def life_d():
+    S.append(d_banner('team', [('Activities', '#co-curricular', 'primary', False), ('Student Council', '#student-council', 'outline', False)]))
+    S.append(chap([('co-curricular', 'Co-curricular'), ('extra-curricular', 'Clubs'), ('school-trips', 'School Trips'), ('student-council', 'Student Council'), ('activities', 'Activities')]))
+    S.append(d_cards('our-promise', [
+        ('fas fa-masks-theater', 'Co-curricular', 'A wide variety of activities that supplement formal learning, for every student.', '#co-curricular'),
+        ('fas fa-people-group', 'Clubs', 'The Thursday Activity Club and After School Activities, with places on a first-come basis.', '#extra-curricular'),
+        ('fas fa-bus', 'School Trips', 'Two recreational trips and one educational trip each term.', '#school-trips'),
+        ('fas fa-check-to-slot', 'Student Council', 'Student representatives in the Middle and Senior School, chosen fairly in three stages.', '#student-council')], 'D · Cards'))
+    S.append(d_guide('co-curricular', 'A. Co-curricular Activities', 'Something for every student', CO_INTRO, facts=CO_GOALS, chips=[t for ic, t, d in ACTS[:5]] + ['and more'],
+                     tip='See the full list of activities further down this page.', photo='act3'))
+    S.append(d_guide('extra-curricular', 'B. Extra-curricular Activities', 'Clubs and after-school activities', EXTRA_P[0],
+                     facts=[f'<strong>{t}</strong> ({w}): {d}' for ic, t, w, d in CLUBS], tip=CLUBS_NOTE, more_items=[('More details', paras(EXTRA_P[1:]))], photo='gym'))
+    S.append(d_quote('student-voice', 'Every student has a voice', 'Student representatives learn positive communication skills and represent their fellow students.', 'council'))
+    S.append(d_guide('school-trips', 'School Trips', 'Three trips every term', TRIPS[0], chips=['2 recreational trips', '1 educational trip', 'Every term'],
+                     tip=TRIPS_NOTE, tip_label='Please note', photo='astro'))
+    stages = ''.join(f'<h3 class="ac-part">{n}: {t}</h3><p>{d}</p>' + (f'<p class="ac-note">{note}</p>' if note else '') for n, t, d, note in COUNCIL_STAGES)
+    S.append(d_guide('student-council', 'Student Council', 'Elections in three stages', COUNCIL_P[0], facts=[f'<strong>{n}:</strong> {t}' for n, t, d, note in COUNCIL_STAGES],
+                     extra=f'<p><a class="ac-btn-link" href="{AL["council_video"]}" target="_blank" rel="noopener">Watch the Student Council Promo<span class="tis-sr"> (opens in a new tab)</span></a></p>',
+                     more_items=[('More details', paras(COUNCIL_P[1:]) + stages + f'<p>{COUNCIL_CLOSE}</p>')], photo='friends'))
+    S.append(d_steps('activities', 'Through the Year', 'Co-curricular activities include', [step_t(t, d) for ic, t, d in ACTS], 'ac-steps-5'))
+    S.append(d_cta('kgline', D_CTA_T, D_JOIN))
+
+def res_d():
+    S.append(d_banner('reading', [('Homework Policy', '#homework-policy', 'primary', False), ('Academic Calendars', '#academic-calendars', 'outline', False)]))
+    S.append(chap([('homework-policy', 'Homework Policy'), ('roles', 'Roles'), ('amount-of-homework', 'Amount of Homework'), ('reading', 'Reading'),
+                   ('academic-calendars', 'Academic Calendars'), ('online-resources', 'Handbooks &amp; Portal')]))
+    S.append(d_cards('our-resources', [
+        ('fas fa-house-laptop', 'Homework Policy', 'How homework works at T.I.S., and how parents, students and teachers each help.', '#homework-policy'),
+        ('fas fa-calendar-days', 'Academic Calendars', 'Term dates and holidays for every school year, ready to download (PDF).', '#academic-calendars'),
+        ('fas fa-book', 'Handbooks', 'School handbooks for the T.I.S. community. Sign in with your school account to view them.', '#online-resources'),
+        ('fas fa-laptop', 'T.I.S. Portal', 'Agendas and notifications, stories and software for learning.', '#online-resources')], 'D · Cards'))
+    S.append(d_guide('homework-policy', 'Homework Policy', 'Homework that helps learning', HW_INTRO[0], more_items=[('More details', paras(HW_INTRO[1:]))], photo='complab'))
+    par = HW_ROLES[0]
+    S.append(d_guide('roles', 'Homework Policy', 'A team effort', 'Parents, students and teachers each have a part to play.', facts=par[5][1],
+                     chips=['Parents', 'Students', 'Teachers'], tip='These are our tips for parents. Open each role below to read it in full.',
+                     more_items=[(r[3], role_html(r, with_title=False)) for r in HW_ROLES], photo='kg'))
+    S.append(d_quote('a-love-of-reading', 'Students who read regularly are more successful at school and communicate more effectively', 'From the Homework Policy', 'library'))
+    S.append(d_guide('amount-of-homework', 'Amount of Homework', 'How long each day?', HW_AMOUNT[0], extra=hw_time_html(), more_items=[('More details', paras(HW_AMOUNT[1:]))], photo='act1'))
+    S.append(d_guide('reading', 'Reading', 'An important activity alongside homework', HW_READING[0], more_items=[('More details', paras(HW_READING[1:]))], photo='act2'))
+    S.append(d_guide('academic-calendars', 'Academic Calendars', 'Plan the school year', 'Term dates and holidays for every school year. Select a calendar to download it (PDF).',
+                     extra=cal_rows(CALS[:2], 'mc-files ac-files-1'), more_items=[('Earlier calendars', cal_rows(CALS[2:], 'mc-files ac-files-1'))], photo='kgline'))
+    S.append(d_guide('online-resources', 'Handbooks & T.I.S. Portal', 'Online learning resources', 'Our handbooks are shared with the T.I.S. community only, and agendas and notifications, stories and software are on the T.I.S. Portal. Sign in with your school account.',
+                     extra='<p class="mc-lock ac-lock-d"><i class="fas fa-lock" aria-hidden="true"></i><span>Sign-in required</span></p>', photo='vr',
+                     after=[more('od-b', [('View Handbooks', AL['handbooks'], 'primary')] + [(t, u, 'outline') for k, t, ic, dd, u, nt, b in RES if nt])]))
+    S.append(d_steps('at-a-glance', 'At a glance', 'Six resources for students and parents',
+                     [step_t(f'<a href="{u}"' + (' target="_blank" rel="noopener"' if nt else '') + f'>{t}</a>', dd) for k, t, ic, dd, u, nt, b in RES]))
+    S.append(d_cta('friends', D_CTA_T, D_JOIN))
+
 # ------------------------------------------------------------------ build
 S.append(switcher())
 {('curriculum', 'a'): cur_a, ('curriculum', 'b'): cur_b, ('curriculum', 'c'): cur_c,
  ('exams', 'a'): ex_a, ('exams', 'b'): ex_b, ('exams', 'c'): ex_c,
  ('life', 'a'): life_a, ('life', 'b'): life_b, ('life', 'c'): life_c,
- ('resources', 'a'): res_a, ('resources', 'b'): res_b, ('resources', 'c'): res_c}[(PAGE, DESIGN)]()
+ ('resources', 'a'): res_a, ('resources', 'b'): res_b, ('resources', 'c'): res_c,
+ ('curriculum', 'd'): cur_d, ('exams', 'd'): ex_d, ('life', 'd'): life_d, ('resources', 'd'): res_d}[(PAGE, DESIGN)]()
 for s_ in S:
     if s_.get('id') in NAMES and not s_['settings'].get('id'): s_['settings']['id'] = NAMES[s_['id']]
 out = W + f'../out/ac{PAGE[0]}{DESIGN}'; os.makedirs(out, exist_ok=True)
