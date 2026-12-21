@@ -1,0 +1,29 @@
+# Academics – design samples
+
+Three SP Page Builder designs for each of the four planned Academics pages. These four pages replace the current Academics submenus:
+
+- **Curriculum**: Primary KG1–5, Lower Secondary 6–8 and Upper Secondary 9–12.
+- **Examinations**: British Programme, American Programme, MAP and DELF.
+- **Student Life**: Curricular Activities and Student Council.
+- **Academic Resources**: Homework Policy, Handbooks, Agendas & Notifications, Academic Calendars, Stories and Software.
+
+The samples use native addons only: Tabs, Accordion, Timeline, Feature, Button Group, Text, Heading, Image and Raw HTML. They are not in any menu, and the live Academics pages and menu are unchanged.
+
+| Page | A | B | C |
+|---|---|---|---|
+| Curriculum | 214 Journey | 215 Tabs | 216 Pathways |
+| Examinations | 217 Guide | 218 At a glance | 219 By programme |
+| Student Life | 220 Showcase | 221 Tabs | 222 Timeline |
+| Academic Resources | 223 Hub | 224 Library | 225 Toolkit |
+
+Preview: `https://www.tis.edu.sa/?option=com_sppagebuilder&view=page&id=<id>&preview=1`
+
+Each sample has a "Sample switcher" bar at the top. Remove it before a design goes live.
+
+## Files
+
+- `source/ac_data.py`: all the existing Academics text, links, files and photos (from articles 186–194, 220–222 and the menu).
+- `source/ac_build.py <curriculum|exams|life|resources> <a|b|c>`: builds `content.json` and `page.css`. It needs the v13 and Media Centre builders and the v6/vr/v13/v14/v15/mm CSS.
+- `source/ac_deploy.py`: creates or updates the sample page.
+- `source/ac.css`: the Academics styles.
+- `screenshots/`: the desktop (1536px) and phone (390px) views.
