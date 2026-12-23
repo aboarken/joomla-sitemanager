@@ -62,3 +62,4 @@ school-account links (Handbooks, Agendas & Notifications, Stories, Software). Th
 ## Student Life (page 232)
 
 `source/el232_build.py` + `source/el232.css` rebuild the Elections section as a vertical timeline (three stages, each with its result).
+Not in use: the user asked to reverse it, so the page has its earlier Elections section again.
