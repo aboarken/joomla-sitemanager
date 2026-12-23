@@ -159,6 +159,20 @@ final class Sitemanager extends CMSPlugin implements SubscriberInterface
         )->loadResult(), true) ?: [];
         $new      = json_decode((string) ($table->params ?? ''), true) ?: [];
         $defaults = self::optionDefaults();
+        $kept     = false;
+
+        // An option that the save leaves out would fall back to its default, which can be weaker than what is
+        // stored (an emptied IP list, the default file types): the stored value stays
+        foreach ([...self::SUPER_USER_OPTIONS, 'settings_saved'] as $key) {
+            if (!\array_key_exists($key, $new) && \array_key_exists($key, $old)) {
+                $new[$key] = $old[$key];
+                $kept      = true;
+            }
+        }
+
+        if ($kept) {
+            $table->params = json_encode($new);
+        }
 
         foreach (self::SUPER_USER_OPTIONS as $key) {
             // An option never saved has its default from config.xml; the site templates default to the site's
@@ -230,7 +244,7 @@ final class Sitemanager extends CMSPlugin implements SubscriberInterface
     private const SUPER_USER_OPTIONS = [
         'ip_allowlist', 'allow_http_localhost', 'rate_limit', 'area_images', 'area_templates', 'area_extra', 'file_types',
         'max_text_mb', 'max_large_mb', 'folder_delete', 'confirm_mode', 'approval_hours', 'console_commands', 'php_cli',
-        'db_row_limit', 'db_time_limit',
+        'db_row_limit', 'db_time_limit', 'email_alerts', 'log_days', 'backup_days', 'backup_copies',
     ];
 
     /**

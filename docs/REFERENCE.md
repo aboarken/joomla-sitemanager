@@ -53,7 +53,7 @@ Errors: `{"ok": false, "error": {"status": 403, "code": "feature_off", "message"
 | `describe_site` | `GET site` | Read | Describe this site and what Site Manager allows: your permissions and what they are limited to, allowed file areas, templates, page builders and limits. Call this first. |
 | `log_list` | `GET log` | Read | Read the activity log (newest first). The log cannot be changed or deleted through the API. |
 | `backups_list` | `GET backups` | Read | List the automatic backups made before changes (metadata only). |
-| `log_restore` | `POST log/:id/restore` | Write, confirmation in some cases | Undo a logged change: restores every backup made by that request. Needs Write on the permission that made the change. |
+| `log_restore` | `POST log/:id/restore` | Write, confirmation in some cases | Undo a logged change: restores every backup made by that request. Needs Write on the permission that made the change, and Modify when the Undo removes what that change created. |
 
 ### `describe_site`
 
@@ -118,7 +118,7 @@ MCP:
 
 ### `log_restore`
 
-Undo a logged change: restores every backup made by that request. Needs Write on the permission that made the change.
+Undo a logged change: restores every backup made by that request. Needs Write on the permission that made the change, and Modify when the Undo removes what that change created.
 
 | Parameter | Type | Required | Description |
 |---|---|---|---|

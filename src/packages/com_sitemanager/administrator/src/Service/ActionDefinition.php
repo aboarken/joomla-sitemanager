@@ -101,13 +101,40 @@ final class ActionDefinition
     {
         foreach ([$params, \is_array($params['data'] ?? null) ? $params['data'] : []] as $set) {
             foreach (['state', 'published'] as $key) {
-                if (isset($set[$key]) && \is_scalar($set[$key]) && \in_array(strtolower(trim((string) $set[$key])), ['-2', 'trashed', 'trash'], true)) {
+                if (isset($set[$key]) && self::isTrashValue($set[$key])) {
                     return true;
                 }
             }
         }
 
         return false;
+    }
+
+    /**
+     * Joomla's forms and models read a state loosely: "-2.0", "-02" and "-2e0" pass as -2, and an integer filter
+     * turns -2.5 or "x-2" into -2. So every spelling that can end as -2 counts as the trash, also inside a list.
+     */
+    private static function isTrashValue(mixed $value): bool
+    {
+        if (\is_array($value)) {
+            foreach ($value as $one) {
+                if (self::isTrashValue($one)) {
+                    return true;
+                }
+            }
+
+            return false;
+        }
+
+        if (!\is_scalar($value) || \is_bool($value)) {
+            return false;
+        }
+
+        $text = strtolower(trim((string) $value));
+
+        return \in_array($text, ['trashed', 'trash'], true)
+            || (is_numeric($text) && (int) (float) $text === -2)
+            || preg_match('/-\s*0*2(?![0-9])/', $text) === 1;
     }
 
     /**

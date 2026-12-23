@@ -33,6 +33,8 @@ return new class () implements InstallerScriptInterface {
 
     public function uninstall(InstallerAdapter $adapter): bool
     {
+        $this->closeAssistantAccount();
+
         try {
             $params = ComponentHelper::getParams('com_sitemanager');
             $keep   = (bool) $params->get('keep_backups_on_uninstall', 1);
@@ -85,6 +87,65 @@ return new class () implements InstallerScriptInterface {
         }
 
         return true;
+    }
+
+    /**
+     * The account that "Set up the AI assistant account" made keeps a working API token after the uninstall, and on
+     * Joomla versions that do not check a per-component permission on their web services, that token would then
+     * reach Joomla's own API: nothing of Site Manager is left to stop it. So the account is blocked, its token is
+     * removed and its group loses the web services login. The user and the group themselves are kept: an
+     * installation that follows takes them over again.
+     */
+    private function closeAssistantAccount(): void
+    {
+        try {
+            /** @var DatabaseInterface $db */
+            $db    = Factory::getContainer()->get(DatabaseInterface::class);
+            $state = $db->setQuery(
+                $db->createQuery()->select($db->quoteName(['name', 'value']))->from($db->quoteName('#__sitemanager_state'))
+                    ->where($db->quoteName('name') . ' IN (' . $db->quote('assistant_user') . ', ' . $db->quote('assistant_group') . ')')
+            )->loadAssocList('name', 'value');
+            $user  = (int) ($state['assistant_user'] ?? 0);
+            $group = (int) ($state['assistant_group'] ?? 0);
+
+            if ($user > 0) {
+                $name = (string) $db->setQuery(
+                    $db->createQuery()->select($db->quoteName('username'))->from($db->quoteName('#__users'))
+                        ->where($db->quoteName('id') . ' = ' . $user)
+                )->loadResult();
+
+                if ($name !== '') {
+                    $db->setQuery(
+                        $db->createQuery()->update($db->quoteName('#__users'))->set($db->quoteName('block') . ' = 1')
+                            ->where($db->quoteName('id') . ' = ' . $user)
+                    )->execute();
+                    $db->setQuery(
+                        $db->createQuery()->delete($db->quoteName('#__user_profiles'))
+                            ->where($db->quoteName('user_id') . ' = ' . $user)
+                            ->where($db->quoteName('profile_key') . ' LIKE ' . $db->quote('joomlatoken.%'))
+                    )->execute();
+                    Factory::getApplication()->enqueueMessage(Text::sprintf('COM_SITEMANAGER_UNINSTALL_ASSISTANT_CLOSED', $name), 'notice');
+                }
+            }
+
+            if ($group > 0) {
+                $rules = json_decode((string) $db->setQuery(
+                    $db->createQuery()->select($db->quoteName('rules'))->from($db->quoteName('#__assets'))
+                        ->where($db->quoteName('id') . ' = 1')
+                )->loadResult(), true);
+
+                if (\is_array($rules) && isset($rules['core.login.api'][(string) $group])) {
+                    unset($rules['core.login.api'][(string) $group]);
+                    $json = json_encode($rules);
+                    $db->setQuery(
+                        $db->createQuery()->update($db->quoteName('#__assets'))->set($db->quoteName('rules') . ' = :rules')
+                            ->where($db->quoteName('id') . ' = 1')->bind(':rules', $json)
+                    )->execute();
+                }
+            }
+        } catch (\Throwable) {
+            // No account was set up, or the tables are already gone
+        }
     }
 
     public function preflight(string $type, InstallerAdapter $adapter): bool

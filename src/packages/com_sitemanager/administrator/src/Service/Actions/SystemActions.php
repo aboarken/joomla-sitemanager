@@ -43,7 +43,7 @@ final class SystemActions extends AbstractActions
             $this->action('backups_list', 'system', false, 'GET', 'backups', 'List the automatic backups made before changes (metadata only).', [
                 'type' => S::enum('Only this backup type.', ['file', 'folder', 'rows', 'action', 'full']),
             ] + S::paging(), [], [$this, 'backupsList']),
-            $this->action('log_restore', 'system', true, 'POST', 'log/:id/restore', 'Undo a logged change: restores every backup made by that request. Needs Write on the permission that made the change.', [
+            $this->action('log_restore', 'system', true, 'POST', 'log/:id/restore', 'Undo a logged change: restores every backup made by that request. Needs Write on the permission that made the change, and Modify when the Undo removes what that change created.', [
                 'id' => S::int('ID of the activity log entry to undo.'),
             ], ['id'], [$this, 'restore'], [
                 'pathVars' => ['id' => '(\d+)'],
@@ -255,6 +255,19 @@ final class SystemActions extends AbstractActions
 
         if (!$backups) {
             throw new ApiException(409, 'not_restorable', Lang::t('COM_SITEMANAGER_ERR_NOT_RESTORABLE'));
+        }
+
+        // An Undo that takes something away (a file or folder the change made, rows it added) is a delete, whatever
+        // is there by now: it needs Modify. An administrator's Undo on the Logs screen is not held to it.
+        if (!$ctx->internal) {
+            foreach ($backups as $b) {
+                $meta    = (array) ($b->meta ?? []);
+                $removes = \in_array($b->type, ['file', 'folder'], true) ? empty($meta['existed']) : ($b->type === 'rows' && !empty($meta['created']));
+
+                if ($removes && Features::exists((string) $b->feature)) {
+                    $this->requireFeature($ctx, (string) $b->feature, Features::MODIFY);
+                }
+            }
         }
 
         // Rows put back by an Undo are not checked one by one against "Limited to": only a user whose permission is

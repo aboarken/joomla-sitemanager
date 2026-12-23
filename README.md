@@ -233,8 +233,9 @@ Always on, cannot be turned off (details in [SECURITY.md](SECURITY.md)):
   restoring backups and approving pending requests. The password check locks for 15 minutes after 5 wrong tries.
 * **Security options need a Super User.** Joomla lets anyone with *Configure Options* save a component's options. For
   the options that loosen Site Manager's protection (allowed folders and file types, console commands, the PHP
-  program, the IP allowlist, HTTP on localhost, the confirmation mode and the limits) the system plugin refuses the
-  save unless a Super User makes it. Other options save as before.
+  program, the IP allowlist, HTTP on localhost, the confirmation mode, the limits, email alerts, and how long the log
+  and the backups are kept) the system plugin refuses the save unless a Super User makes it. A save that leaves one
+  of them out keeps the stored value. Other options save as before.
 * **Two-step confirmation** for risky changes: everything a Critical permission changes, install and uninstall, the
   core update, and deleting a user, a user group or a folder. By default an administrator approves each request in
   *Approvals*; in the settings you can choose a confirmation code that the assistant repeats instead. Per user group
@@ -583,6 +584,11 @@ never lifted automatically). The API cannot create or delete this file.
 *System › Manage › Extensions*, select **Site Manager** (type *Package*) and click *Uninstall*. The package removes its
 files, its plugins and its database tables. The backups folder is **kept** unless you turned off
 *Settings › Backups › Keep backups when uninstalling*; the uninstaller tells you where it is so you can delete it by hand.
+
+The account made by *Set up the AI assistant account* is **closed**: the user "ai" is blocked, its API token is removed
+and its group loses the web services login, so nothing can connect with a token that is still stored in an AI app. The
+user and the group themselves are kept; delete them in *Users* when you no longer need them. If you install Site
+Manager again, *Complete the setup* unblocks the account and gives it a new token.
 
 ## Development
 

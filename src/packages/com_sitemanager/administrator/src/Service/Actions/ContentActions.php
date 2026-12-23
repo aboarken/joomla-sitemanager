@@ -45,6 +45,8 @@ final class ContentActions extends ContentCrudActions
                 ], ['id', 'transition_id'], [$this, 'transition'], [
                     'pathVars'  => ['id' => '(\d+)'],
                     'available' => fn () => $this->workflowsEnabled(),
+                    // A transition that moves the article to the trash needs Modify, like every other way to trash
+                    'deletes'   => fn (array $p): bool => $this->transitionTrashes((int) ($p['transition_id'] ?? 0)),
                 ]),
             ],
             $this->crud($this->categories()),
@@ -330,6 +332,26 @@ final class ContentActions extends ContentCrudActions
         $after = $this->getItem($this->model('com_content', 'Article'), $id);
 
         return ['id' => $id, 'transition_id' => $transition, 'state' => $after['state'] ?? null, 'done' => true];
+    }
+
+    /** Whether a workflow transition sets the publishing state to trashed (its option "publishing" is -2) */
+    private function transitionTrashes(int $transition): bool
+    {
+        if ($transition <= 0) {
+            return false;
+        }
+
+        try {
+            $db      = $this->services->db();
+            $options = json_decode((string) $db->setQuery(
+                $db->createQuery()->select($db->quoteName('options'))->from($db->quoteName('#__workflow_transitions'))
+                    ->where($db->quoteName('id') . ' = ' . $transition)
+            )->loadResult(), true);
+        } catch (\Throwable) {
+            return false;
+        }
+
+        return \is_array($options) && isset($options['publishing']) && (int) $options['publishing'] === -2;
     }
 
     /**
