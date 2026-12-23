@@ -46,3 +46,7 @@ The page-links bar, programme cards, quote band and repeated "Who / When" lists 
 `source/res2_build.py` + `source/res2.css` replace the alternating photo/text rows with full-width sections: six resource cards with
 buttons, the policy under one wide photo, three role cards with a tips strip, a reading band, and a five-column time chart.
 Page 229 keeps the first D layout.
+
+## Curriculum D (page 226)
+
+`source/swap226.py` replaces the numbered "character" cards with page 216's icon cards (light green background). Page 230 keeps the numbered cards.
