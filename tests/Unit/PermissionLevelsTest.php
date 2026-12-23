@@ -93,6 +93,16 @@ final class PermissionLevelsTest extends TestCase
         self::assertSame([403, 'feature_no_delete'], $this->call('content_remove'));
         self::assertSame([403, 'feature_no_delete'], $this->call('content_state', ['state' => 'trashed']));
         self::assertSame([403, 'feature_no_delete'], $this->call('content_change', ['data' => ['state' => -2]]));
+
+        // Joomla reads a state loosely, so every spelling that can end as -2 is the trash
+        foreach (['-2.0', '-02', '-2e0', -2.5, ' -2 ', '-2abc', 'x-2', [-2], 'TRASHED'] as $spelling) {
+            self::assertTrue(\Aboarken\Component\Sitemanager\Administrator\Service\ActionDefinition::trashes(['data' => ['published' => $spelling]]), var_export($spelling, true));
+            self::assertSame([403, 'feature_no_delete'], $this->call('content_change', ['data' => ['state' => $spelling]]), var_export($spelling, true));
+        }
+
+        foreach ([1, 0, '2', -1, '12', 'published', true, null, '-20', '-12'] as $other) {
+            self::assertFalse(\Aboarken\Component\Sitemanager\Administrator\Service\ActionDefinition::trashes(['state' => $other]), var_export($other, true));
+        }
         self::assertSame([403, 'feature_no_delete'], $this->call('content_purge', ['what' => 'all']));
         self::assertSame([403, 'feature_no_delete'], $this->call('content_remove', ['dry_run' => true]), 'Not even a dry run');
         self::assertNotContains('content_remove', $this->calls);

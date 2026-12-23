@@ -163,7 +163,13 @@ final class AssistantAccount
 
         $this->setRule($asset, 'core.api', $group, 1);
 
-        // 6. A new token (the one shown before stops working), unless only something else had to be completed
+        // 6. A new token (the one shown before stops working), unless only something else had to be completed.
+        // An account that was blocked (by hand, or when Site Manager was uninstalled) gets one too, and works again.
+        if ($this->isBlocked($user)) {
+            $newToken = true;
+            $this->unblock($user);
+        }
+
         $token = $newToken || !$this->hasActiveToken($user) ? $this->newToken($user, $siteSecret) : null;
 
         return ['group' => $group, 'user' => $user, 'token' => $token, 'created' => $created];
@@ -274,7 +280,28 @@ final class AssistantAccount
                 ->where($db->quoteName('profile_key') . ' LIKE ' . $db->quote('joomlatoken.%'))
         )->loadAssocList('profile_key', 'profile_value');
 
-        return !empty($rows['joomlatoken.token']) && !empty($rows['joomlatoken.enabled']);
+        // A blocked account cannot use its token: Joomla refuses it
+        return !empty($rows['joomlatoken.token']) && !empty($rows['joomlatoken.enabled']) && !$this->isBlocked($userId);
+    }
+
+    private function isBlocked(int $userId): bool
+    {
+        $db = $this->db;
+
+        return (int) $db->setQuery(
+            $db->createQuery()->select($db->quoteName('block'))->from($db->quoteName('#__users'))
+                ->where($db->quoteName('id') . ' = ' . $userId)
+        )->loadResult() !== 0;
+    }
+
+    private function unblock(int $userId): void
+    {
+        $db = $this->db;
+
+        $db->setQuery(
+            $db->createQuery()->update($db->quoteName('#__users'))->set($db->quoteName('block') . ' = 0')
+                ->where($db->quoteName('id') . ' = ' . $userId)
+        )->execute();
     }
 
     // ------------------------------------------------------------------ rules

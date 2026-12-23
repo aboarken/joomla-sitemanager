@@ -3,6 +3,35 @@
 All notable changes to Site Manager are listed here. The format follows [Keep a Changelog](https://keepachangelog.com/)
 and the project uses [Semantic Versioning](https://semver.org/).
 
+## [1.1.2] - 2026-12-23
+
+Fixes from a fresh audit and a live test on Joomla 4.4, 5.4 and 6.2 sites.
+
+### Security
+- **Uninstalling closes the AI assistant's account.** The user "ai" and its group used to stay as they were, with a
+  working API token. On Joomla 4, where Joomla's own web services have no per-component permission, that token
+  could then read the user list and the site configuration through Joomla's API (seen on a Joomla 4.4 test site).
+  The uninstaller now blocks the user, removes its token and takes the web services login from its group. The user
+  and the group are kept; a later installation takes them over, and *Complete the setup* unblocks the account
+  with a new token.
+- **Write could move things to the trash with an unusual spelling of the state.** Trashing needs Modify, but an
+  update with the state `"-2.0"`, `"-02"` or `"-2e0"` passed as an ordinary change and Joomla read it as -2
+  (seen on the test site). Every spelling that can end as -2 now needs Modify.
+- **A workflow transition that trashes needs Modify.** `content_articles_transition` with a transition whose
+  publishing state is "trashed" worked on Write.
+- **An Undo that deletes needs Modify.** Undoing a change that created a file, a folder or database rows removes
+  them, whatever is at that place by now: with Write, a file could be removed by writing a new file, moving another
+  one over it and undoing the write. Such an Undo now needs Modify through the API; an Undo that puts an earlier
+  version back still needs Write, and the Logs screen is unchanged.
+- **The Super User check on the security options could be passed by leaving options out.** A save by a user with
+  *Configure Options* that did not send an option at all made Joomla drop it, so it fell back to its default: an
+  emptied IP allowlist, the default file types. The stored value is now kept. Email alerts and the number of days
+  the log and the backups are kept are security options too now.
+
+### Fixed
+- The setup checklist on the Connect screen showed a blocked "ai" account as ready. A blocked account now shows as
+  not ready, and *Complete the setup* unblocks it and gives it a new token.
+
 ## [1.1.1] - 2026-12-16
 
 Fixes from an audit against the Joomla developer manual (manual.joomla.org): security, extension structure, and the
