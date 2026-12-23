@@ -1,0 +1,52 @@
+/* ===== Student Life: full-width sections, no alternating rows ===== */
+.sp-page-builder .r5 .r5-head .tis-k p{justify-content:center}
+.sp-page-builder .r5 .r5-head .tis-k,.sp-page-builder .r5 .r5-head .tis-h,.sp-page-builder .r5 .r5-head .tis-h .sppb-addon-header,.sp-page-builder .r5 .r5-head .tis-h .sppb-addon-title,.sp-page-builder .r5 .r5-head .r5-t{text-align:center!important}
+.sp-page-builder .r5 .r5-t{max-width:860px;margin:14px auto 0!important}
+.sp-page-builder .r5 .r5-t p{margin:0}
+.sp-page-builder .r5 .r5-head .tis-bg .sppb-addon-content{display:flex;justify-content:center}
+.sp-page-builder .r5 h3{margin:0 0 10px;font-size:21px;line-height:1.3;font-weight:700;color:var(--tis-navy)}
+.sp-page-builder .r5 .sppb-addon-wrapper.addon-root-image,.sp-page-builder .r5 .sppb-addon-wrapper.addon-root-image>.clearfix,.sp-page-builder .r5 .r5-ph,.sp-page-builder .r5 .r5-wide,.sp-page-builder .r5 .r5-wide .sppb-addon-single-image{display:block;height:auto!important}
+.sp-page-builder .r5 .tis-img .sppb-addon-single-image-container{display:block;overflow:hidden;height:auto!important;aspect-ratio:4/3;border-radius:24px!important}
+.sp-page-builder .r5 .tis-img img{display:block;width:100%!important;height:100%!important;max-height:none;object-fit:cover;border-radius:0!important;box-shadow:none!important}
+/* co-curricular: three photos, a goal under each */
+.sp-page-builder .r5-co .r5-gc{margin-top:44px}
+.sp-page-builder .r5 .r5-goal{margin-top:22px}
+.sp-page-builder .r5 .r5-goal p{margin:0;font-size:16px;line-height:1.7;color:var(--tis-text)}
+.sp-page-builder .r5-co .r5-end{margin-top:36px}
+/* clubs: wide photo, the two clubs overlap its lower edge */
+.sp-page-builder .sppb-section.r5-ex{padding-bottom:calc(var(--tis-slant) + 100px)!important}
+.sp-page-builder .r5 .r5-wide{margin-top:44px}
+.sp-page-builder .r5 .r5-wide .sppb-addon-single-image-container{aspect-ratio:21/9}
+.sp-page-builder .r5 .r5-cw{position:relative;z-index:2;margin:-84px 44px 0!important}
+.sp-page-builder .r5-clubs{display:grid;grid-template-columns:1fr 1fr;gap:24px}
+.sp-page-builder .r5-club{display:grid;grid-template-columns:56px minmax(0,1fr);column-gap:20px;padding:30px;border-radius:24px;background:#fff;box-shadow:var(--tis-shadow)}
+.sp-page-builder .r5-club>i{display:flex;align-items:center;justify-content:center;width:56px;height:56px;border-radius:16px;background:var(--tis-tint);color:var(--tis-green);font-size:23px}
+.sp-page-builder .r5 .r5-club h3{margin:0}
+.sp-page-builder .r5 .r5-club p{margin:8px 0 0;font-size:16px;line-height:1.65;color:var(--tis-text)}
+.sp-page-builder .r5 .r5-club .r5-who{margin:2px 0 0;font-size:14.5px;font-weight:600;color:var(--tis-green)}
+.sp-page-builder .r5 .r5-iw{margin:44px 44px 0!important}
+.sp-page-builder .r5-info{display:grid;grid-template-columns:2fr 1fr;gap:48px}
+.sp-page-builder .r5-info>div{padding-top:20px;border-top:2px solid var(--tis-green)}
+.sp-page-builder .r5 .r5-info p{margin:0;font-size:16px;line-height:1.7;color:var(--tis-text)}
+/* trips: photo under navy, slanted top edge like the other sections */
+.sp-page-builder .sppb-section.r5-tr{position:relative;z-index:1;margin-top:calc(var(--tis-slant) * -1)!important;padding-top:calc(var(--tis-slant) + 90px)!important;padding-bottom:calc(var(--tis-slant) + 90px)!important;clip-path:polygon(0 var(--tis-slant),100% 0,100% 100%,0 100%);background-position:50% 30%!important}
+.sp-page-builder #student-council{position:relative;z-index:2}
+.sp-page-builder .r5.r5-tr .tis-k p{color:var(--tis-gold)!important}
+.sp-page-builder .r5.r5-tr .r5-t p,.sp-page-builder .r5.r5-tr .r5-tw p{color:rgba(255,255,255,.9)}
+.sp-page-builder .r5.r5-tr strong,.sp-page-builder .r5.r5-tr h3{color:#fff}
+.sp-page-builder .r5-nums{display:flex;justify-content:center;gap:72px;margin:44px 0!important;padding:0!important;list-style:none!important}
+.sp-page-builder .r5-nums li{display:flex;align-items:center;gap:18px;margin:0;padding:0}
+.sp-page-builder .r5.r5-tr .r5-nums strong{font-size:76px;line-height:1;font-weight:800;color:var(--tis-gold)}
+.sp-page-builder .r5-nums span{max-width:130px;font-size:17px;font-weight:600;line-height:1.4;color:#fff}
+.sp-page-builder .r5-notes{display:grid;grid-template-columns:1fr 1fr;gap:48px;max-width:980px;margin:0 auto}
+.sp-page-builder .r5-notes>div{padding-top:20px;border-top:2px solid rgba(255,255,255,.35)}
+.sp-page-builder .r5 .r5-notes p{margin:0;font-size:16px;line-height:1.7}
+@media (max-width:991px){.sp-page-builder .r5 .r5-cw,.sp-page-builder .r5 .r5-iw{margin-left:20px!important;margin-right:20px!important}.sp-page-builder .r5-clubs{grid-template-columns:1fr}.sp-page-builder .r5-info{gap:32px}}
+@media (max-width:767px){.sp-page-builder .r5-co .r5-gc{margin-top:32px}
+.sp-page-builder .r5 .r5-wide{margin-top:30px}.sp-page-builder .r5 .r5-wide .sppb-addon-single-image-container{aspect-ratio:4/3}
+.sp-page-builder .r5 .r5-cw{margin:-48px 12px 0!important}.sp-page-builder .r5 .r5-iw{margin:32px 0 0!important}
+.sp-page-builder .r5-club{grid-template-columns:1fr;row-gap:14px;padding:24px 22px}
+.sp-page-builder .r5-info,.sp-page-builder .r5-notes{grid-template-columns:1fr;gap:26px}
+.sp-page-builder .sppb-section.r5-tr{padding-top:calc(var(--tis-slant) + 60px)!important;padding-bottom:calc(var(--tis-slant) + 60px)!important}
+.sp-page-builder .r5-nums{flex-direction:column;align-items:center;gap:20px;margin:32px 0!important}.sp-page-builder .r5-nums li{width:210px}.sp-page-builder .r5.r5-tr .r5-nums strong{min-width:44px;font-size:60px}}
+@media (max-width:991px){.sp-page-builder #student-council .mc-photo{margin-top:28px}}
