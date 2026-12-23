@@ -42,3 +42,4 @@
 .sp-page-builder #character .tis-head .tis-intro{margin:12px 0 0!important;max-width:760px;text-align:left}
 .sp-page-builder #character .tis-head .tis-intro p{margin:0;font-size:var(--r7-lead,18px);color:var(--tis-navy)}
 .sp-page-builder #character .tis-head .tis-intro,.sp-page-builder #character .tis-head .tis-intro p{width:auto!important;max-width:760px!important}
+.sp-page-builder #character .tis-head .sppb-addon-wrapper{max-width:none!important}
