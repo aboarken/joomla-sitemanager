@@ -56,5 +56,5 @@ the character section below it is white.
 
 ## Academic Resources links page (page 229)
 
-`source/lk229_build.py` + `source/lk229.css` turn page 229 into a links page: two photo cards (Homework Policy, Academic Calendars) and four
+`source/lk229_build.py` + `source/lk229.css` turn page 229 into a links page: Academic Calendars with a photo, a separate Homework Policy section with the daily times, and four
 school-account links (Handbooks, Agendas & Notifications, Stories, Software). The full homework text stays on the live policy page and page 233.
