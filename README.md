@@ -646,6 +646,10 @@ shows deprecations in the test output (on PHP 8.5 and 8.6 the only one comes fro
 Joomla 4.4 offer: no typed class constants, readonly classes or functions added in PHP 8.2 and later, and no Joomla
 classes that exist only in Joomla 5 or 6 without a fallback (see how `CacheActions` and the two plugins do it).
 
+Give `trim()`, `ltrim()` and `rtrim()` their characters explicitly (`" \f\n\r\t\v\0"`): PHP 8.6 added the form feed
+to the default, so a call without them reads a value differently on PHP 8.6 than on 8.1 to 8.5. The compatibility
+scan (`phpcs --standard=PHPCompatibility --runtime-set testVersion 8.1-8.6 src build`) reports any that are missing.
+
 **Releasing:** set the new version in `src/pkg_sitemanager.xml`, the three extension manifests,
 `McpServer::SERVER_VERSION` and `media/joomla.asset.json`, add `sql/*/updates/<version>.sql` and a `CHANGELOG.md`
 section (`build/version.sh` checks all of them), and merge it into `main`. The *Release* workflow then runs the tests,
