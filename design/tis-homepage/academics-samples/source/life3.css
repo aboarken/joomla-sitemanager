@@ -1,0 +1,45 @@
+/* ===== Student Life, compact layout ===== */
+.sp-page-builder .r6 .r6-t{max-width:780px;margin:12px 0 0!important}
+.sp-page-builder .r6 .r6-t p{margin:0}
+.sp-page-builder .r6 h3{margin:0;font-size:20px;line-height:1.3;font-weight:700;color:var(--tis-navy)}
+.sp-page-builder .r6 .sppb-addon-wrapper.addon-root-image,.sp-page-builder .r6 .sppb-addon-wrapper.addon-root-image>.clearfix,.sp-page-builder .r6 .r6-ph{display:block;height:auto!important}
+.sp-page-builder .r6 .r6-ph .sppb-addon-single-image-container{display:block;overflow:hidden;height:auto!important;aspect-ratio:3/2;border-radius:24px!important}
+.sp-page-builder .r6 .r6-ph img{display:block;width:100%!important;height:100%!important;max-height:none;object-fit:cover;border-radius:0!important;box-shadow:none!important}
+/* activities: tint runs up behind the banner's slanted edge */
+.sp-page-builder .sppb-section.ts-banner{position:relative!important;z-index:2!important}
+.sp-page-builder .sppb-section.r6-act{position:relative!important;z-index:0!important;margin-top:calc(var(--tis-slant) * -1)!important;padding-top:calc(var(--tis-slant) + 84px)!important;padding-bottom:calc(var(--tis-slant) + 80px)!important}
+.sp-page-builder .r6 .r6-acts{margin-top:40px}
+.sp-page-builder .r6 .ac-acts h3{margin:0 0 6px;font-size:17px}
+/* clubs and trips: three equal cards */
+.sp-page-builder .sppb-section.r6-ct-s{position:relative;z-index:1;padding-bottom:calc(var(--tis-slant) + 80px)!important}
+.sp-page-builder .r6 .r6-card{margin-top:40px}
+.sp-page-builder .r6 .r6-ct{margin-top:22px}
+.sp-page-builder .r6 .r6-who{margin:2px 0 0;font-size:15px;font-weight:600;color:var(--tis-green)}
+.sp-page-builder .r6 .r6-pts{margin:12px 0 0!important;padding:0!important;list-style:none!important}
+.sp-page-builder .r6 .r6-pts li{position:relative;margin:0 0 8px;padding-left:20px;font-size:16px;line-height:1.6;color:var(--tis-text)}
+.sp-page-builder .r6 .r6-pts li::before{content:"";position:absolute;left:2px;top:10px;width:7px;height:7px;border-radius:50%;background:var(--tis-gold)}
+.sp-page-builder .r6 .r6-nw{margin-top:32px}
+.sp-page-builder .r6-notes{display:grid;grid-template-columns:1fr 1fr;gap:40px;padding:24px 30px;border-radius:20px;background:var(--tis-tint)}
+.sp-page-builder .r6 .r6-notes p{margin:0;font-size:15.5px;line-height:1.65;color:var(--tis-text)}
+.sp-page-builder .r6 .r6-notes strong{color:var(--tis-navy)}
+/* council and elections */
+.sp-page-builder .sppb-section.r6-sc{position:relative;z-index:2}
+.sp-page-builder .r6 .r6-sl{align-self:center}
+.sp-page-builder .r6 .r6-sl .tis-bg{margin-top:26px!important}
+.sp-page-builder .r6 .r6-elw{margin-top:48px}
+.sp-page-builder .r6-el{padding:36px 40px;border-radius:28px;background:#fff;box-shadow:var(--tis-shadow)}
+.sp-page-builder .r6 .r6-elh{margin:0 0 26px;font-size:22px;font-weight:700;color:var(--tis-navy)}
+.sp-page-builder .r6-el ol{display:grid;grid-template-columns:repeat(3,1fr);gap:40px;margin:0;padding:0;list-style:none}
+.sp-page-builder .r6-el li{position:relative;margin:0;padding:0}
+.sp-page-builder .r6-el li:not(:last-child)::after{content:"";position:absolute;left:64px;right:-28px;top:25px;height:2px;background:rgba(43,104,67,.28)}
+.sp-page-builder .r6-n{display:flex;align-items:center;justify-content:center;width:52px;height:52px;margin-bottom:16px;border-radius:50%;background:var(--tis-green);color:#fff;font-size:18px;font-weight:800;line-height:1}
+.sp-page-builder .r6 .r6-el li p{margin:6px 0 0;font-size:16px;line-height:1.65;color:var(--tis-text)}
+@media (max-width:991px){.sp-page-builder .r6 .r6-sr{margin-top:32px}.sp-page-builder .r6-notes{gap:28px}.sp-page-builder .r6-el{padding:30px 28px}.sp-page-builder .r6-el ol{gap:26px}.sp-page-builder .r6-el li:not(:last-child)::after{right:-16px}}
+@media (max-width:767px){.sp-page-builder .sppb-section.r6-act{padding-top:calc(var(--tis-slant) + 56px)!important;padding-bottom:calc(var(--tis-slant) + 50px)!important}
+.sp-page-builder .r6 .ac-acts li{display:grid;grid-template-columns:48px minmax(0,1fr);column-gap:16px;padding:18px}.sp-page-builder .r6 .ac-act-i{grid-row:span 2;margin:0}
+.sp-page-builder .r6 .r6-card{margin-top:32px}.sp-page-builder .r6-notes{grid-template-columns:1fr;gap:16px;padding:22px 20px}
+.sp-page-builder .r6-el{padding:26px 22px}.sp-page-builder .r6-el ol{grid-template-columns:1fr;gap:24px}
+.sp-page-builder .r6-el li{padding-left:64px}.sp-page-builder .r6-n{position:absolute;left:0;top:0;width:46px;height:46px;font-size:16px}
+.sp-page-builder .r6-el li:not(:last-child)::after{left:22px;right:auto;top:50px;bottom:-20px;width:2px;height:auto}}
+.sp-page-builder .r6 .r6-el .r6-elh{margin:0 0 24px!important}
+@media (min-width:768px) and (max-width:991px){.sp-page-builder .r6 .ac-acts{grid-template-columns:repeat(2,1fr)}}

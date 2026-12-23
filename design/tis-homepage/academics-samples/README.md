@@ -68,3 +68,5 @@ Not in use: the user asked to reverse it, so the page has its earlier Elections 
 Co-curricular (three photos), Clubs (wide photo with two cards) and School Trips (navy photo band). The repeated quote band is removed.
 
 `source/short232.py` (not in use: undone at the user's request) shortens the Elections text on page 232; the design is unchanged.
+
+`source/life3_build.py` + `source/life3.css` (in use) give page 232 a compact layout: Activities, Clubs and Trips, Student Council with elections. Each topic appears once, with shorter text.
