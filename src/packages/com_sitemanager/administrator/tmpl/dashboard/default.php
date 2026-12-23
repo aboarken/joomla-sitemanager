@@ -12,6 +12,7 @@ use Aboarken\Component\Sitemanager\Administrator\Admin\AdminSupport;
 use Aboarken\Component\Sitemanager\Administrator\Service\Features;
 use Joomla\CMS\HTML\HTMLHelper;
 use Joomla\CMS\Language\Text;
+use Joomla\CMS\Plugin\PluginHelper;
 use Joomla\CMS\Router\Route;
 
 /** @var \Aboarken\Component\Sitemanager\Administrator\View\Dashboard\HtmlView $this */
@@ -58,6 +59,12 @@ $token  = HTMLHelper::_('form.token');
 					<input type="hidden" name="task" value="dashboard.clearStop"><?php echo $token; ?>
 				</form>
 			<?php endif; ?>
+		</div>
+	<?php endif; ?>
+
+	<?php if (!PluginHelper::isEnabled('system', 'sitemanager')) : ?>
+		<div class="alert alert-danger"><?php echo Text::_('COM_SITEMANAGER_WARN_SYSTEM_PLUGIN_OFF'); ?>
+			<a href="<?php echo Route::_('index.php?option=com_plugins&view=plugins&filter[folder]=system&filter[search]=sitemanager'); ?>"><?php echo Text::_('COM_SITEMANAGER_OPEN_PLUGINS'); ?></a>
 		</div>
 	<?php endif; ?>
 

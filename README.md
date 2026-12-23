@@ -231,6 +231,8 @@ Always on, cannot be turned off (details in [SECURITY.md](SECURITY.md)):
 * **Super Users only** in the admin: the changes that need the password (see
   [Permissions per user group](#permissions-per-user-group)), setting up the assistant's account, downloading or
   restoring backups and approving pending requests. The password check locks for 15 minutes after 5 wrong tries.
+* **The system plugin must be enabled.** The plugin *System - Site Manager* carries part of the protection. While it is
+  disabled the API answers `503 plugin_off` and the Dashboard shows a warning.
 * **Security options need a Super User.** Joomla lets anyone with *Configure Options* save a component's options. For
   the options that loosen Site Manager's protection (allowed folders and file types, console commands, the PHP
   program, the IP allowlist, HTTP on localhost, the confirmation mode, the limits, email alerts, and how long the log

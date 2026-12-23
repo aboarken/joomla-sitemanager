@@ -14,6 +14,7 @@ namespace Aboarken\Component\Sitemanager\Administrator\Service\Actions;
 use Aboarken\Component\Sitemanager\Administrator\Service\Actions\Support\ContentCrudActions;
 use Aboarken\Component\Sitemanager\Administrator\Service\ApiException;
 use Aboarken\Component\Sitemanager\Administrator\Service\Context;
+use Aboarken\Component\Sitemanager\Administrator\Service\Features;
 use Aboarken\Component\Sitemanager\Administrator\Service\Lang;
 use Aboarken\Component\Sitemanager\Administrator\Service\Schema as S;
 use Joomla\CMS\Component\ComponentHelper;
@@ -74,17 +75,30 @@ final class MenusActions extends ContentCrudActions
                         ->where($db->quoteName('menutype') . ' = ' . $db->quote((string) $before['menutype']))
                 )->loadAssocList();
 
-                if ($rows) {
-                    $this->services->backups()->backupAction($ctx, 'menu ' . $id . ' tree', 'menus_items_rebuild', []);
-                    $this->services->backups()->backupRows($ctx, '#__menu', 'id', $rows, 'menu ' . $id . ' items');
-                }
-
                 // Joomla also deletes the menu modules (mod_menu) that show this menu
                 $modules = $db->setQuery(
                     $db->createQuery()->select('*')->from($db->quoteName('#__modules'))
                         ->where($db->quoteName('module') . ' = ' . $db->quote('mod_menu'))
                         ->where($db->quoteName('params') . ' LIKE ' . $db->quote('%"menutype":' . json_encode((string) $before['menutype']) . '%'))
                 )->loadAssocList();
+
+                // Removing them is a delete in Modules: it needs Modify there, for each module's position
+                if ($modules && $op === 'delete' && !$ctx->internal) {
+                    foreach ($modules as $module) {
+                        $this->services->gateway()->requireItem(
+                            $ctx,
+                            'modules',
+                            Features::MODIFY,
+                            ModulesActions::positionKey((int) ($module['client_id'] ?? 0), (string) ($module['position'] ?? '')),
+                            (string) ($module['title'] ?? '')
+                        );
+                    }
+                }
+
+                if ($rows) {
+                    $this->services->backups()->backupAction($ctx, 'menu ' . $id . ' tree', 'menus_items_rebuild', []);
+                    $this->services->backups()->backupRows($ctx, '#__menu', 'id', $rows, 'menu ' . $id . ' items');
+                }
 
                 if ($modules) {
                     $this->services->backups()->backupRows($ctx, '#__modules', 'id', $modules, 'menu ' . $id . ' modules');

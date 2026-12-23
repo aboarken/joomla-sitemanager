@@ -24,6 +24,7 @@ use Aboarken\Component\Sitemanager\Administrator\Service\Security\AuthHeader;
 use Aboarken\Component\Sitemanager\Administrator\Service\Security\RequestInfo;
 use Aboarken\Component\Sitemanager\Administrator\Service\Services;
 use Joomla\CMS\MVC\Controller\BaseController;
+use Joomla\CMS\Plugin\PluginHelper;
 use Joomla\CMS\Uri\Uri;
 
 /**
@@ -177,6 +178,10 @@ class SitemanagerController extends BaseController
 
         // Joomla 4 and older Joomla 5 releases do not check "core.api" on a component themselves
         $ctx->apiAllowed = !$user || !$user->id || $user->authorise('core.admin') || $user->authorise('core.api', 'com_sitemanager');
+
+        // The system plugin refuses Joomla's own config route for Site Manager, guards the security options and, on
+        // Joomla versions without the "core.api" check, keeps the assistant's token off Joomla's own web services
+        $ctx->pluginOn = PluginHelper::isEnabled('system', 'sitemanager');
 
         return $ctx;
     }
