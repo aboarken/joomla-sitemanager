@@ -35,7 +35,7 @@ without a page builder. Nothing is hard-coded to a site, template or extension.
 * Apache, Nginx or IIS; Linux or Windows hosting
 * **HTTPS** for the API (Site Manager refuses plain HTTP requests)
 
-What each combination was tested with (versions 1.1.0 and 1.1.1):
+What each combination was tested with (versions 1.1.0 to 1.1.3):
 
 | | How it was tested |
 |---|---|
@@ -115,7 +115,20 @@ Maintenance mode, Extension updates, Joomla update and Console stop at *Write*.
 
 While a call that deletes runs, every check it makes needs Modify too: a limited category or folder, PHP files, and
 the other permissions it touches. A *Write* user is refused with `403 feature_no_delete` (or `item_no_delete` for a
-limited item), also on a dry run. Delete tools are listed only with *Modify*. Before 0.9.0 the highest position was
+limited item), also on a dry run. Delete tools are listed only with *Modify*.
+
+Everything that ends as a delete or the trash counts, whichever tool does it:
+
+* a state written in any spelling Joomla reads as trashed (`-2`, `"-2.0"`, `"trashed"`);
+* a workflow transition that trashes;
+* a database `UPDATE` that sets `state` or `published` to -2;
+* an Undo that removes what the change created (a new file, folder or rows);
+* deleting a menu, which also needs *Modify* on Modules for the menu modules Joomla removes with it.
+
+Updating, deleting, a workflow transition and assigning a module are refused with `409 checked_out` while someone else
+has the item open.
+
+ Before 0.9.0 the highest position was
 *Read and write*, which also deleted: installing 0.9.0 turns every saved *Read and write* into *Modify* once, so no one
 loses a right.
 
@@ -245,7 +258,8 @@ Always on, cannot be turned off (details in [SECURITY.md](SECURITY.md)):
   from where, never its parameters (passwords included); the administrator sees its masked summary.
 * **Protected list** and **lock-out protection**.
 * **Automatic backups** before every change and **Undo** (Restore button and `log_restore` tool). Through the API a
-  user undoes their own changes only; an administrator undoes anyone's on the *Logs* screen.
+  user undoes their own changes only, and an Undo that removes what the change created needs *Modify*; an
+  administrator undoes anyone's on the *Logs* screen.
 * **Activity log** of every request, refused ones too; CSV export; not changeable through the API.
 * **Dry run** on every write.
 * **Path, file-type, MIME, SVG, zip, PHP-syntax and SQL checks**.
