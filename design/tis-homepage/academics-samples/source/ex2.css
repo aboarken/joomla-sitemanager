@@ -63,3 +63,8 @@
 .sp-page-builder .tis-img.x2-photo img{box-shadow:none!important}
 /* At a Glance: space between the title and the cards (smaller screens already have it) */
 @media (min-width:992px){.sp-page-builder #at-a-glance .ac-ex-tiles{margin-top:34px!important}}
+/* At a Glance on light green, running up behind the banner's slanted edge */
+.sp-page-builder .sppb-section.ts-banner{position:relative!important;z-index:2!important}
+.sp-page-builder .sppb-section.x2-glance{margin-top:calc(var(--tis-slant) * -1)!important;padding-top:calc(var(--tis-slant) + 100px)!important;padding-bottom:calc(var(--tis-slant) + 80px)!important;position:relative!important;z-index:0!important}
+@media (max-width:767px){.sp-page-builder .sppb-section.x2-glance{padding-top:calc(var(--tis-slant) + 64px)!important;padding-bottom:calc(var(--tis-slant) + 56px)!important}}
+.sp-page-builder .sppb-section#cambridge-checkpoint{position:relative;z-index:1}

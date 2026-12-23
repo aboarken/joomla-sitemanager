@@ -79,7 +79,10 @@ N.append(exsec('delf', '7,5,12', [
         '<div><dt>Starting at DELF A1</dt><dd>The “discovery” stage: learners can speak about themselves and their immediate environment.</dd></div></dl>', 'x2-w')])], 'DELF', tint=True))
 for s_ in N: s_['settings']['id'] = NAMES[s_['id']]
 bn = json.loads(json.dumps(L['banner'], ensure_ascii=False).replace('#cambridge-checkpoint', '#at-a-glance'))
-c = [L['sample-switcher'], bn, L['at-a-glance']] + N + [L['join-our-community']]
+gl = L['at-a-glance']; gs = gl['settings']; gs['background_type'] = 'color'; gs['background_color'] = '#eef4f0'
+if 'x2-glance' not in gs['class']: gs['class'] += ' x2-glance'
+N[0]['settings']['class'] += ' tr-slant ts-slant-white'   # white slanted edge over the green
+c = [L['sample-switcher'], bn, gl] + N + [L['join-our-community']]
 base_css = open(W + '../out/aced/page.css').read()
 json.dump({"jsonrpc": "2.0", "id": 1, "method": "tools/call", "params": {"name": "pages_update", "arguments": {"builder": "sppagebuilder", "id": 227, "data": {"content": c, "css": base_css + '\n' + open(W + 'ex2.css').read()}}}}, open(W + 'req_227.json', 'w'), ensure_ascii=False)
 print([x['settings'].get('id') for x in c], 'chars', len(json.dumps(c)))
