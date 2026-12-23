@@ -70,3 +70,7 @@ Co-curricular (three photos), Clubs (wide photo with two cards) and School Trips
 `source/short232.py` (not in use: undone at the user's request) shortens the Elections text on page 232; the design is unchanged.
 
 `source/life3_build.py` + `source/life3.css` (in use) give page 232 a compact layout: Activities, Clubs and Trips, Student Council with elections. Each topic appears once, with shorter text.
+
+## Curriculum (page 226)
+
+`source/cur3_build.py` + `source/cur3.css` (in use) give page 226 a minimalist layout: Stages, Senior Pathways, Character. Each fact appears once.
