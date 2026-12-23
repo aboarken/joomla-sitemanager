@@ -16,8 +16,9 @@ Errors: `{"ok": false, "error": {"status": 403, "code": "feature_off", "message"
 * **Read**: lists and reads.
 * **Write**: adds and changes; nothing is deleted or trashed. An update that sets a record's state to trashed needs *Modify*, whichever tool sends it.
 * **Modify**: deletes or trashes. A user on *Write* gets `403 feature_no_delete` (or `item_no_delete` for a limited item).
-* **Write, or Modify to trash/delete**: *Write* for ordinary changes; *Modify* when the call trashes or deletes (a state change to trashed, an SQL `DELETE`).
+* **Write, or Modify to trash/delete**: *Write* for ordinary changes; *Modify* when the call trashes or deletes (a state change to trashed, a workflow transition that trashes, an SQL `DELETE`, an SQL `UPDATE` that sets `state` or `published` to -2).
 
+Two more rules: an Undo (`log_restore`) that removes what the change created needs *Modify* on that permission, and deleting a menu also needs *Modify* on Modules for the menu modules that show it. A change to an item that someone else has open is refused with `409 checked_out`.
 *Confirmation* means two-step confirmation or approval by default; per user group and permission this can be widened to every change or, except for the permissions that always need it, turned off.
 
 ## Contents
@@ -1022,7 +1023,7 @@ Risk: **Medium**.
 | `content_articles_state` | `PATCH content/articles/state` | Write, or Modify to trash/delete | Publish, unpublish, archive or trash article records. |
 | `content_articles_checkin` | `PATCH content/articles/checkin` | Write | Check in (unlock) article records left checked out. |
 | `content_articles_feature` | `PATCH content/articles/featured` | Write | Mark articles as featured or not featured. |
-| `content_articles_transition` | `POST content/articles/:id/transition` | Write | Run a workflow transition on an article (only when workflows are enabled in the Articles options). |
+| `content_articles_transition` | `POST content/articles/:id/transition` | Write, or Modify to trash/delete | Run a workflow transition on an article (only when workflows are enabled in the Articles options). |
 | `content_categories_list` | `GET content/categories` | Read | List category records with filters. |
 | `content_categories_get` | `GET content/categories/:id` | Read | Get one category with all its fields. |
 | `content_categories_create` | `POST content/categories` | Write | Create a category through Joomla's own model (validation, events and plugins run). |
