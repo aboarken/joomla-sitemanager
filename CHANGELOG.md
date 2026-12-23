@@ -3,6 +3,25 @@
 All notable changes to Site Manager are listed here. The format follows [Keep a Changelog](https://keepachangelog.com/)
 and the project uses [Semantic Versioning](https://semver.org/).
 
+## [1.1.3] - 2026-12-23
+
+The remaining findings of the 1.1.2 audit, and one bug found while testing them.
+
+### Security
+- **The API is closed while the plugin "System - Site Manager" is disabled.** The plugin guards the security
+  options, refuses Joomla's own config route for Site Manager and, on Joomla 4, keeps the assistant's token off
+  Joomla's own web services. With it disabled, requests are now answered with `503 plugin_off`, and the Dashboard
+  says so.
+- **A database UPDATE that sets `state` or `published` to -2 needs Modify,** like every other way to trash.
+- **Deleting a menu needs Modify on Modules for the menu modules it removes** (Joomla deletes the modules that show
+  the menu), for each module's position when Modules is limited.
+- **Deleting, a workflow transition and assigning a module respect a check-out by someone else,** as updating
+  already did (`409 checked_out`).
+
+### Fixed
+- **`menus_delete` failed with a server error** ("column published does not exist"): a menu has no state column.
+  Deleting a menu works again, with its items and menu modules backed up for Undo.
+
 ## [1.1.2] - 2026-12-23
 
 Fixes from a fresh audit and a live test on Joomla 4.4, 5.4 and 6.2 sites.

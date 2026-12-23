@@ -317,6 +317,7 @@ final class ContentActions extends ContentCrudActions
         $before = $this->getItem($model, $id);
         $this->requireArticles($ctx, [$id]);
         $this->requireLimit(['feature' => 'content', 'limit' => static fn () => ['workflows']], $ctx, Features::WRITE, []);
+        $this->assertNotCheckedOut($before, $ctx);
 
         if ($ctx->dryRun) {
             return ['id' => $id, 'title' => $before['title'] ?? '', 'transition_id' => $transition, 'would_run' => true];

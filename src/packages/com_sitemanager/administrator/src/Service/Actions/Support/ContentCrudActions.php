@@ -546,7 +546,8 @@ abstract class ContentCrudActions extends AbstractActions
      */
     protected function statesOf(array $spec, array $ids): array
     {
-        if (!$ids) {
+        // A record without a state (a menu) has nothing to put back
+        if (!$ids || ($spec['states'] ?? true) === false) {
             return [];
         }
 
@@ -704,6 +705,7 @@ abstract class ContentCrudActions extends AbstractActions
         $before = $this->getItem($model, $id);
         $this->assertScope($spec, $before, $p);
         $this->requireLimit($spec, $ctx, Features::WRITE, $before);
+        $this->assertNotCheckedOut($before, $ctx);
         $title  = (string) ($before['title'] ?? $before['name'] ?? '');
         $stateField = $spec['stateField'] ?? 'published';
 

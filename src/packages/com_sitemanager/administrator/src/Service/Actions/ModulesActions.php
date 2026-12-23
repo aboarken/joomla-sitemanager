@@ -178,6 +178,7 @@ final class ModulesActions extends ContentCrudActions
         $spec  = $this->spec();
         $model = $this->itemModel($spec, ['client_id' => 0], $id);
         $item  = $this->getItem($model, $id);
+        $this->assertNotCheckedOut($item, $ctx);
 
         if ((int) $item['client_id'] !== 0) {
             throw new ApiException(422, 'validation_failed', Lang::t('COM_SITEMANAGER_ERR_MODULE_ADMIN_ASSIGN'));

@@ -288,8 +288,12 @@ final class DatabaseActions extends AbstractActions
         $guard = $this->guard($ctx, Features::WRITE);
         $info  = $guard->analyse((string) $p['sql'], true);
 
-        // DELETE needs Modify, on the permission and on the table when the permission is limited to some tables
-        if ($info['type'] === 'delete' && $ctx->level < Features::MODIFY) {
+        // DELETE needs Modify, on the permission and on the table when the permission is limited to some tables.
+        // So does an UPDATE that sets a state to trashed (state or published = -2), like every other way to trash.
+        $trashes = $info['type'] === 'update'
+            && preg_match('/\b(?:state|published)[`"\]]?\s*=\s*[\'"(\s]*-\s*0*2(?![0-9])/i', (string) $info['sql']) === 1;
+
+        if (($info['type'] === 'delete' || $trashes) && $ctx->level < Features::MODIFY) {
             $ctx->level = Features::MODIFY;
             $this->services->gateway()->requireFeature($ctx, 'database', Features::WRITE);
             $guard = $this->guard($ctx, Features::MODIFY);
