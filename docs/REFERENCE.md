@@ -19,6 +19,7 @@ Errors: `{"ok": false, "error": {"status": 403, "code": "feature_off", "message"
 * **Write, or Modify to trash/delete**: *Write* for ordinary changes; *Modify* when the call trashes or deletes (a state change to trashed, a workflow transition that trashes, an SQL `DELETE`, an SQL `UPDATE` that sets `state` or `published` to -2).
 
 Two more rules: an Undo (`log_restore`) that removes what the change created needs *Modify* on that permission, and deleting a menu also needs *Modify* on Modules for the menu modules that show it. A change to an item that someone else has open is refused with `409 checked_out`.
+
 *Confirmation* means two-step confirmation or approval by default; per user group and permission this can be widened to every change or, except for the permissions that always need it, turned off.
 
 ## Contents
