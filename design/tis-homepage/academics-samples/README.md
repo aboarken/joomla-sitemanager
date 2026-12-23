@@ -64,5 +64,5 @@ school-account links (Handbooks, Agendas & Notifications, Stories, Software). Th
 `source/el232_build.py` + `source/el232.css` rebuild the Elections section as a vertical timeline (three stages, each with its result).
 Not in use: the user asked to reverse it, so the page has its earlier Elections section again.
 
-`source/life2_build.py` + `source/life2.css` (in use) replace the alternating photo/text rows on page 232 with full-width sections:
+`source/life2_build.py` + `source/life2.css` (not in use: undone at the user's request) replace the alternating photo/text rows on page 232 with full-width sections:
 Co-curricular (three photos), Clubs (wide photo with two cards) and School Trips (navy photo band). The repeated quote band is removed.
