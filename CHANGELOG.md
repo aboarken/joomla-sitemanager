@@ -3,6 +3,16 @@
 All notable changes to Site Manager are listed here. The format follows [Keep a Changelog](https://keepachangelog.com/)
 and the project uses [Semantic Versioning](https://semver.org/).
 
+## [1.1.4] - 2026-12-23
+
+### Changed
+- **PHP 8.6 is supported and tested.** The syntax check and the unit tests run on PHP 8.6 too (8.6.1), and a
+  compatibility scan for PHP 8.1 to 8.6 is clean.
+- **Trimming behaves the same on every PHP version.** PHP 8.6 makes `trim()` also strip the form-feed character
+  by default. Every `trim()`, `ltrim()` and `rtrim()` call now names its characters (the PHP 8.6 set), so a value
+  is read the same way on PHP 8.1 and on 8.6.
+- CI: the syntax check also fails on anything a PHP version deprecates at compile time.
+
 ## [1.1.3] - 2026-12-23
 
 The remaining findings of the 1.1.2 audit, and one bug found while testing them.

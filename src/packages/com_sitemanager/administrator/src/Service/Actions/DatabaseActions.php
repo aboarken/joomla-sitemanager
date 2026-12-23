@@ -246,7 +246,7 @@ final class DatabaseActions extends AbstractActions
         $limit    = max(1, min($max, (int) ($p['limit'] ?? $max)));
         $guard    = $this->guard($ctx, Features::READ);
         $info     = $guard->analyse((string) $p['sql'], false);
-        $sql      = rtrim(trim($info['sql']), ';');
+        $sql      = rtrim(trim($info['sql'], " \f\n\r\t\v\0"), ';');
         $this->checkSensitive($guard, $sql, false);
 
         // Add a LIMIT to SELECT statements that have none at the top level
@@ -300,7 +300,7 @@ final class DatabaseActions extends AbstractActions
             $info  = $guard->analyse((string) $p['sql'], true);
         }
 
-        $sql   = rtrim(trim($info['sql']), ';');
+        $sql   = rtrim(trim($info['sql'], " \f\n\r\t\v\0"), ';');
         $this->checkSensitive($guard, $sql, true);
         $type  = $info['type'];
 

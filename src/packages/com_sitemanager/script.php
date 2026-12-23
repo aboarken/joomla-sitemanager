@@ -44,7 +44,7 @@ return new class () implements InstallerScriptInterface {
             $name   = 'sitemanager-backups-' . $suffix;
             $dirs   = [\dirname($root) . '/sitemanager', \dirname($root) . '/' . $name, $root . '/administrator/' . $name];
             // The folder typed in the settings of earlier versions
-            $custom = rtrim(str_replace('\\', '/', trim((string) $params->get('backup_path', ''))), '/');
+            $custom = rtrim(str_replace('\\', '/', trim((string) $params->get('backup_path', ''), " \f\n\r\t\v\0")), '/');
 
             if ($custom !== '' && !preg_match('#(^|/)\.\.(/|$)#', $custom)) {
                 $custom = preg_match('#^(/|[A-Za-z]:/)#', $custom) ? $custom : $root . '/' . ltrim($custom, '/');

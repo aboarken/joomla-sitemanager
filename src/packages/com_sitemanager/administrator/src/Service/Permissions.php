@@ -386,7 +386,7 @@ class Permissions
 
     public static function itemKey(string $permission, string $item): string
     {
-        $item = trim($item);
+        $item = trim($item, " \f\n\r\t\v\0");
 
         if (self::kind($permission) === 'paths') {
             $item = trim(str_replace('\\', '/', $item), '/');

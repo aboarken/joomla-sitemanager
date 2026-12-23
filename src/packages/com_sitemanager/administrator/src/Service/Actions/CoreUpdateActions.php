@@ -114,7 +114,7 @@ final class CoreUpdateActions extends AbstractActions
         }
 
         $object = $info['object'] ?? null;
-        $url    = \is_object($object) && isset($object->downloadurl->_data) ? trim((string) $object->downloadurl->_data) : '';
+        $url    = \is_object($object) && isset($object->downloadurl->_data) ? trim((string) $object->downloadurl->_data, " \f\n\r\t\v\0") : '';
 
         if ($url === '') {
             throw new ApiException(502, 'no_download', Lang::t('COM_SITEMANAGER_ERR_COREUPDATE_CHECK'));

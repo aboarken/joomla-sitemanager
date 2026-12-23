@@ -101,7 +101,7 @@ final class MaintenanceActions extends AbstractActions
     private function offline(array $p, Context $ctx): array
     {
         $before  = $this->status();
-        $message = trim((string) ($p['message'] ?? ''));
+        $message = trim((string) ($p['message'] ?? ''), " \f\n\r\t\v\0");
         $minutes = isset($p['minutes']) && $p['minutes'] !== '' ? (int) $p['minutes'] : 0;
 
         if ($minutes < 0 || $minutes > self::MAX_MINUTES) {

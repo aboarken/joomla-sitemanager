@@ -33,7 +33,7 @@ final class RequestInfo
             return true;
         }
 
-        return $behindProxy && strtolower(trim((string) ($server['HTTP_X_FORWARDED_PROTO'] ?? ''))) === 'https';
+        return $behindProxy && strtolower(trim((string) ($server['HTTP_X_FORWARDED_PROTO'] ?? ''), " \f\n\r\t\v\0")) === 'https';
     }
 
     /**
@@ -67,7 +67,7 @@ final class RequestInfo
      */
     public static function validIp(string $ip): string
     {
-        $ip = trim($ip);
+        $ip = trim($ip, " \f\n\r\t\v\0");
 
         // "[::1]:1234" and "1.2.3.4:1234"
         if (preg_match('/^\[([0-9a-fA-F:.]+)\](:\d+)?$/', $ip, $m)) {

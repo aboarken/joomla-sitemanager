@@ -30,7 +30,7 @@ final class AuthHeader
             return $m[1];
         }
 
-        return trim((string) $server->get('HTTP_X_JOOMLA_TOKEN', '', 'string')) ?: self::header('x-joomla-token');
+        return trim((string) $server->get('HTTP_X_JOOMLA_TOKEN', '', 'string'), " \f\n\r\t\v\0") ?: self::header('x-joomla-token');
     }
 
     public static function present(Input $server): bool
@@ -41,7 +41,7 @@ final class AuthHeader
     private static function authorization(Input $server): string
     {
         foreach (['HTTP_AUTHORIZATION', 'REDIRECT_HTTP_AUTHORIZATION'] as $key) {
-            $value = trim((string) $server->get($key, '', 'string'));
+            $value = trim((string) $server->get($key, '', 'string'), " \f\n\r\t\v\0");
 
             if ($value !== '') {
                 return $value;
@@ -65,6 +65,6 @@ final class AuthHeader
 
         $headers = array_change_key_case($headers, CASE_LOWER);
 
-        return trim((string) ($headers[$name] ?? ''));
+        return trim((string) ($headers[$name] ?? ''), " \f\n\r\t\v\0");
     }
 }

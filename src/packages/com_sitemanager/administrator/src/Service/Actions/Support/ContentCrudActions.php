@@ -190,7 +190,7 @@ abstract class ContentCrudActions extends AbstractActions
 
         foreach (Factory::getApplication()->getMessageQueue(true) as $m) {
             if (\in_array($m['type'] ?? '', ['error', 'danger', 'warning'], true)) {
-                $out[] = trim(strip_tags((string) $m['message']));
+                $out[] = trim(strip_tags((string) $m['message']), " \f\n\r\t\v\0");
             }
         }
 

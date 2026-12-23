@@ -322,7 +322,7 @@ final class YoothemeAdapter implements PageBuilderAdapterInterface
             match ($field) {
                 'published' => $values->state = (int) $data[$field],
                 'access'    => $values->access = (int) $data[$field],
-                default     => $values->{$field} = trim((string) $data[$field]),
+                default     => $values->{$field} = trim((string) $data[$field], " \f\n\r\t\v\0"),
             };
         }
 
@@ -403,7 +403,7 @@ final class YoothemeAdapter implements PageBuilderAdapterInterface
             throw ApiException::badRequest('COM_SITEMANAGER_ERR_PAGE_YOOTHEME_CREATE');
         }
 
-        if (\array_key_exists('title', $data) && trim((string) $data['title']) === '') {
+        if (\array_key_exists('title', $data) && trim((string) $data['title'], " \f\n\r\t\v\0") === '') {
             throw ApiException::invalid('COM_SITEMANAGER_ERR_PAGE_TITLE');
         }
 
@@ -461,7 +461,7 @@ final class YoothemeAdapter implements PageBuilderAdapterInterface
         foreach ($node['children'] as $i => $child) {
             $at = $path . '.' . $i;
 
-            if (!\is_array($child) || !\is_string($child['type'] ?? null) || trim($child['type']) === '' || $child['type'] === 'layout') {
+            if (!\is_array($child) || !\is_string($child['type'] ?? null) || trim($child['type'], " \f\n\r\t\v\0") === '' || $child['type'] === 'layout') {
                 throw ApiException::invalid('COM_SITEMANAGER_ERR_PAGE_YOOTHEME_NODE', $at);
             }
 

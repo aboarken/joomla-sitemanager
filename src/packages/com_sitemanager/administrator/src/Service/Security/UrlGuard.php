@@ -25,7 +25,7 @@ final class UrlGuard
 
     public static function assertPublic(string $url): void
     {
-        $parts  = parse_url(trim($url));
+        $parts  = parse_url(trim($url, " \f\n\r\t\v\0"));
         $scheme = strtolower((string) ($parts['scheme'] ?? ''));
         $host   = strtolower(trim((string) ($parts['host'] ?? ''), '[]'));
 

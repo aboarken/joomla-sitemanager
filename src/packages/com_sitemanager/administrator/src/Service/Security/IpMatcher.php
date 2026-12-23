@@ -27,7 +27,7 @@ final class IpMatcher
         }
 
         foreach ($allowlist as $entry) {
-            if (self::matches($ip, trim($entry))) {
+            if (self::matches($ip, trim($entry, " \f\n\r\t\v\0"))) {
                 return true;
             }
         }

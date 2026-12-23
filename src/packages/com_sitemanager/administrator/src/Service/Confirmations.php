@@ -109,7 +109,7 @@ class Confirmations
      */
     public function consume(Context $ctx, string $action, array $params, string $code): int
     {
-        $hash  = hash('sha256', strtoupper(trim($code)));
+        $hash  = hash('sha256', strtoupper(trim($code, " \f\n\r\t\v\0")));
         $query = $this->db->createQuery()
             ->select('*')
             ->from($this->db->quoteName('#__sitemanager_confirmations'))

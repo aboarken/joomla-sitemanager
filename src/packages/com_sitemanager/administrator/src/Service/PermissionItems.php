@@ -192,7 +192,7 @@ final class PermissionItems
 
             if (is_file($xml) && ($doc = @simplexml_load_file($xml)) && isset($doc->positions)) {
                 foreach ($doc->positions->position as $p) {
-                    $found[$client][strtolower(trim((string) $p))] = true;
+                    $found[$client][strtolower(trim((string) $p, " \f\n\r\t\v\0"))] = true;
                 }
             }
         }
@@ -200,7 +200,7 @@ final class PermissionItems
         $db = $this->services->db();
 
         foreach ($db->setQuery($db->createQuery()->select('DISTINCT ' . $db->quoteName('client_id') . ', ' . $db->quoteName('position'))->from($db->quoteName('#__modules')))->loadAssocList() as $r) {
-            $found[(int) $r['client_id'] === 1 ? 'administrator' : 'site'][strtolower(trim((string) $r['position']))] = true;
+            $found[(int) $r['client_id'] === 1 ? 'administrator' : 'site'][strtolower(trim((string) $r['position'], " \f\n\r\t\v\0"))] = true;
         }
 
         $out = [];
@@ -431,7 +431,7 @@ final class PermissionItems
 
     private static function short(string $text): string
     {
-        $text = trim(preg_replace('/\s+/', ' ', $text) ?? '');
+        $text = trim(preg_replace('/\s+/', ' ', $text) ?? '', " \f\n\r\t\v\0");
         $cut  = strpos($text, '. ');
 
         return $cut !== false && $cut < 110 ? substr($text, 0, $cut + 1) : (mb_strlen($text) > 110 ? mb_substr($text, 0, 107) . '…' : $text);

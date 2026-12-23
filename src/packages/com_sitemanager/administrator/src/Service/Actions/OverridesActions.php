@@ -91,7 +91,7 @@ final class OverridesActions extends AbstractActions
 
     private static function checkKey(string $key): string
     {
-        $key = strtoupper(trim($key));
+        $key = strtoupper(trim($key, " \f\n\r\t\v\0"));
 
         if ($key === '' || !preg_match('/^[A-Z0-9_.\-]+$/', $key) || \in_array($key, ['YES', 'NO', 'NULL', 'FALSE', 'ON', 'OFF', 'NONE', 'TRUE'], true)) {
             throw ApiException::invalid('COM_SITEMANAGER_ERR_LANGUAGE_KEY');
@@ -126,7 +126,7 @@ final class OverridesActions extends AbstractActions
         self::readIni($file);
         $model = $this->overridesModel($client, $lang);
         $all             = $model->getOverrides(true);
-        $search          = trim((string) ($p['search'] ?? ''));
+        $search          = trim((string) ($p['search'] ?? ''), " \f\n\r\t\v\0");
 
         if ($search !== '') {
             $all = array_filter($all, static fn ($v, $k) => stripos((string) $k, $search) !== false || stripos((string) $v, $search) !== false, ARRAY_FILTER_USE_BOTH);
