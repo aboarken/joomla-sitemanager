@@ -58,3 +58,7 @@ the character section below it is white.
 
 `source/lk229_build.py` + `source/lk229.css` turn page 229 into a links page: Academic Calendars with a photo, a separate Homework Policy section with the daily times, and four
 school-account links (Handbooks, Agendas & Notifications, Stories, Software). The full homework text stays on the live policy page and page 233.
+
+## Student Life (page 232)
+
+`source/el232_build.py` + `source/el232.css` rebuild the Elections section as a vertical timeline (three stages, each with its result).
