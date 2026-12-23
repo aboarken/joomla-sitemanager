@@ -40,3 +40,9 @@ The page-links bar, programme cards, quote band and repeated "Who / When" lists 
 
 `source/cal233.py` removes the Academic Calendars section and links to `/academics/downloads/calendars` (which holds all
 14 calendars) instead, with a button in Online learning resources. That section takes the removed one's white background and number 05.
+
+### Second layout (page 233)
+
+`source/res2_build.py` + `source/res2.css` replace the alternating photo/text rows with full-width sections: six resource cards with
+buttons, the policy under one wide photo, three role cards with a tips strip, a reading band, and a five-column time chart.
+Page 229 keeps the first D layout.
