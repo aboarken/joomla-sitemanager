@@ -67,4 +67,4 @@ Not in use: the user asked to reverse it, so the page has its earlier Elections 
 `source/life2_build.py` + `source/life2.css` (not in use: undone at the user's request) replace the alternating photo/text rows on page 232 with full-width sections:
 Co-curricular (three photos), Clubs (wide photo with two cards) and School Trips (navy photo band). The repeated quote band is removed.
 
-`source/short232.py` (in use) shortens the Elections text on page 232; the design is unchanged.
+`source/short232.py` (not in use: undone at the user's request) shortens the Elections text on page 232; the design is unchanged.
