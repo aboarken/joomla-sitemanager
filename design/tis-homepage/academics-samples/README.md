@@ -50,3 +50,5 @@ Page 229 keeps the first D layout.
 ## Curriculum D (page 226)
 
 `source/rm226.py` removes the four stage cards under the banner. `source/swap226.py` replaces the numbered "character" cards with page 216's icon cards (light green background). Page 230 keeps the numbered cards.
+`source/path226.py` replaces page 226's separate British and American sections with page 214's side-by-side pathways (light green);
+the character section below it is white.
