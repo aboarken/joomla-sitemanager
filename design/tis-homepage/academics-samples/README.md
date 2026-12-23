@@ -53,3 +53,8 @@ Page 229 keeps the first D layout.
 `source/path226.py` replaces page 226's separate British and American sections with page 214's side-by-side pathways (light green);
 the character section below it is white.
 `source/sp226.py` tightens the space above and below the character section.
+
+## Academic Resources links page (page 229)
+
+`source/lk229_build.py` + `source/lk229.css` turn page 229 into a links page: two photo cards (Homework Policy, Academic Calendars) and four
+school-account links (Handbooks, Agendas & Notifications, Stories, Software). The full homework text stays on the live policy page and page 233.
