@@ -72,7 +72,8 @@ echo "**Positions.** Each permission is *Off*, *Read*, *Write* or *Modify* per u
 echo "* **Read**: lists and reads.\n";
 echo "* **Write**: adds and changes; nothing is deleted or trashed. An update that sets a record's state to trashed needs *Modify*, whichever tool sends it.\n";
 echo "* **Modify**: deletes or trashes. A user on *Write* gets `403 feature_no_delete` (or `item_no_delete` for a limited item).\n";
-echo "* **Write, or Modify to trash/delete**: *Write* for ordinary changes; *Modify* when the call trashes or deletes (a state change to trashed, an SQL `DELETE`).\n\n";
+echo "* **Write, or Modify to trash/delete**: *Write* for ordinary changes; *Modify* when the call trashes or deletes (a state change to trashed, a workflow transition that trashes, an SQL `DELETE`, an SQL `UPDATE` that sets `state` or `published` to -2).\n\n";
+echo "Two more rules: an Undo (`log_restore`) that removes what the change created needs *Modify* on that permission, and deleting a menu also needs *Modify* on Modules for the menu modules that show it. A change to an item that someone else has open is refused with `409 checked_out`.\n\n";
 echo "*Confirmation* means two-step confirmation or approval by default; per user group and permission this can be widened to every change or, except for the permissions that always need it, turned off.\n\n";
 echo "## Contents\n\n";
 
