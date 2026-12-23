@@ -32,8 +32,7 @@ N.append(exsec('igcse-and-a-levels', '7,5,12', [
     intro('i', 'British Programme', 'IGCSEs and A Levels',
           '<p class="tis-lead">International qualifications, widely accepted as prestigious entrance qualifications for university.</p>'
           '<p>The examinations are conducted by the Cambridge Local Examination Syndicate in the United Kingdom, and Thamer International Schools is authorised to hold them.</p>'),
-    col(K('xi-b'), W5, [text(K('xi-s'), '<dl class="x2-strip"><div><i class="fas fa-calendar-check" aria-hidden="true"></i><div><dt>Examination sessions</dt><dd>May/June and October/November</dd></div></div>'
-        '<div><i class="fas fa-envelope-open-text" aria-hidden="true"></i><div><dt>Results</dt><dd>August and January</dd></div></div></dl>', 'x2-w')], F5),
+    col(K('xi-b'), W5, [apic('xi-i', 'science', 'x2-photo')], F5),
     wide('i', [text(K('xi-c'), '<div class="x2-cards">'
         f'<div class="x2-card x2-card-l">{logo("igcse")}<h3>Cambridge IGCSE</h3>' +
         facts([('Grade 9', 'Students take all the subjects below'), ('Grade 10', 'Students choose six to nine of them, with assessment at the end of the course')]) +
@@ -50,13 +49,11 @@ N.append(exsec('igcse-and-a-levels', '7,5,12', [
         '<li><strong>Staged</strong>Take the AS Level in one examination series and complete the final A Level in a later series.</li>'
         '<li><strong>All in one session</strong>Take all the A Level papers in the same session, usually at the end of Grade 12.</li></ol></div>', 'x2-w')])], 'IGCSEs and A Levels', tint=True))
 # 3 SAT: navy band with the school code
-lead, rows = SAT_DATES
-acc = accordion(K('xs-acc'), [('Test dates for 2019–2020', sat_dates_html())], 'tr-acc ts-acc ts-g-more'); acc['settings']['openitem'] = 'hide'
 N.append(sec('sat', '7,5', [
     intro('s', 'American Programme', 'SAT',
           '<p class="tis-lead">The American Diploma Program prepares students in Grades 9 to 12 for the SAT 1 and SAT 2. Thamer International Schools has been an officially certified SAT test centre since May 2017.</p>'
           '<p>Students register on the College Board website only, using our school code. The code allows the school to receive students’ SAT scores and SAT publications. If the correct code is not used, copies of the student’s score report will not be sent to them.</p>',
-          extra=[more('xs-m', [('Register on College Board', AL['collegeboard'], 'primary')]), anim(acc)]),
+          extra=[more('xs-m', [('Register on College Board', AL['collegeboard'], 'primary')])]),
     col(K('xs-b'), W5, [text(K('xs-c'), f'<div class="x2-codecard"><p>College Board school code</p><p class="x2-code-n">{SAT_CODE["code"]}</p><address>Thamer International Schools<br>PO Box 52799<br>Jeddah, Saudi Arabia 21573</address>'
         '<p>As entered in the National Secondary School List.</p></div>', 'x2-w')], F5)], 'tis-r-ts mc-s mc-navy tis-dark', bg='#17426f', pad=P(110, 110), label='SAT', center=True))
 # 4 MAP
