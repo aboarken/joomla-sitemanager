@@ -29,3 +29,9 @@ Each sample has a "Sample switcher" bar at the top. Remove it before a design go
 - `source/ac_deploy.py`: creates or updates the sample page.
 - `source/ac.css`: the Academics styles.
 - `screenshots/`: the desktop (1536px) and phone (390px) views.
+
+## Examinations D, second layout (page 227)
+
+`source/ex2_build.py` + `source/ex2.css` rebuild the exam sections of page 227 with each fact stated once: At a Glance
+cards at the top, then Cambridge Checkpoint, IGCSEs and A Levels, SAT, MAP Growth and DELF, each with its own layout.
+The page-links bar, programme cards, quote band and repeated "Who / When" lists are gone. Page 231 keeps the first D layout.
