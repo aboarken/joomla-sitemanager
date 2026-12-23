@@ -42,7 +42,10 @@ jobs:
         run: php -v
 
       - name: Syntax check
-        run: find src build tests -name '*.php' -print0 | xargs -0 -n1 -P4 php -l > /dev/null
+        run: |
+          # php -l also prints what this PHP version deprecates at compile time: that fails the check too
+          find src build tests -name '*.php' -print0 | xargs -0 -n1 php -d error_reporting=E_ALL -d display_errors=1 -l > lint.log 2>&1 || { cat lint.log; exit 1; }
+          if grep -v '^No syntax errors detected' lint.log | grep -v '^$'; then exit 1; fi
 
       - name: Unit tests
         run: vendor/bin/phpunit --display-deprecations
