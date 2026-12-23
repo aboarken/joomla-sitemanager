@@ -35,3 +35,8 @@ Each sample has a "Sample switcher" bar at the top. Remove it before a design go
 `source/ex2_build.py` + `source/ex2.css` rebuild the exam sections of page 227 with each fact stated once: At a Glance
 cards at the top, then Cambridge Checkpoint, IGCSEs and A Levels, SAT, MAP Growth and DELF, each with its own layout.
 The page-links bar, programme cards, quote band and repeated "Who / When" lists are gone. Page 231 keeps the first D layout.
+
+## Academic Resources D copy (page 233)
+
+`source/cal233.py` removes the Academic Calendars section and links to `/academics/downloads/calendars` (which holds all
+14 calendars) instead, with a button in Online learning resources. That section takes the removed one's white background and number 05.
