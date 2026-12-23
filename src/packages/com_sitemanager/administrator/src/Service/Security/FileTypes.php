@@ -179,7 +179,7 @@ final class FileTypes
 
     public static function iniBytes(string $value): int
     {
-        $value = trim($value);
+        $value = trim($value, " \f\n\r\t\v\0");
 
         if ($value === '' || $value === '-1') {
             return 0;

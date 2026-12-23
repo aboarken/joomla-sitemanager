@@ -120,7 +120,7 @@ final class PhpLinter
             }
 
             $line = preg_match('/on line (\d+)/', $out, $m) ? (int) $m[1] : null;
-            $msg  = trim((string) preg_replace('/\s+in\s+\S+\s+on line \d+/', '', strtok(trim($out), "\n") ?: $out));
+            $msg  = trim((string) preg_replace('/\s+in\s+\S+\s+on line \d+/', '', strtok(trim($out, " \f\n\r\t\v\0"), "\n") ?: $out), " \f\n\r\t\v\0");
             $msg  = str_replace($file, 'file', $msg);
 
             return ['ok' => false, 'error' => $msg, 'line' => $line, 'method' => 'php -l'];

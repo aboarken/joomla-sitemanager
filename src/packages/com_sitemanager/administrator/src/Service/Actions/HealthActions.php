@@ -294,7 +294,7 @@ final class HealthActions extends AbstractActions
 
         fclose($fh);
 
-        $out = \array_slice(array_values(array_filter(explode("\n", $data), static fn ($l) => trim($l) !== '' && !str_starts_with(ltrim($l), '#<?php'))), -$lines);
+        $out = \array_slice(array_values(array_filter(explode("\n", $data), static fn ($l) => trim($l, " \f\n\r\t\v\0") !== '' && !str_starts_with(ltrim($l, " \f\n\r\t\v\0"), '#<?php'))), -$lines);
         $app = Factory::getApplication();
         $secrets = [];
 

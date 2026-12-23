@@ -90,7 +90,7 @@ class HtmlView extends SitemanagerView
             $this->groupTitles[$g['id']] = $g['title'];
         }
 
-        $this->check = trim((string) Factory::getApplication()->getInput()->getString('check', ''));
+        $this->check = trim((string) Factory::getApplication()->getInput()->getString('check', ''), " \f\n\r\t\v\0");
 
         if ($this->check !== '' && $this->canSeeUsers) {
             $this->checked = $this->checkUser($this->check);

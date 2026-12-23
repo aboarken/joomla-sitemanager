@@ -213,10 +213,10 @@ final class SpPageBuilderAdapter implements PageBuilderAdapterInterface
             return 'text';
         }
 
-        $content = trim((string) ($row['content'] ?? ''));
+        $content = trim((string) ($row['content'] ?? ''), " \f\n\r\t\v\0");
 
         if (($content === '' || $content === '[]' || $content === 'null') && $this->has('text')) {
-            $text = trim((string) ($row['text'] ?? ''));
+            $text = trim((string) ($row['text'] ?? ''), " \f\n\r\t\v\0");
 
             if ($text !== '' && $text !== '[]') {
                 return 'text';
@@ -272,11 +272,11 @@ final class SpPageBuilderAdapter implements PageBuilderAdapterInterface
 
     public function validate(array $data, bool $create): void
     {
-        if ($create && trim((string) ($data['title'] ?? '')) === '') {
+        if ($create && trim((string) ($data['title'] ?? ''), " \f\n\r\t\v\0") === '') {
             throw ApiException::invalid('COM_SITEMANAGER_ERR_PAGE_TITLE');
         }
 
-        if (\array_key_exists('title', $data) && trim((string) $data['title']) === '') {
+        if (\array_key_exists('title', $data) && trim((string) $data['title'], " \f\n\r\t\v\0") === '') {
             throw ApiException::invalid('COM_SITEMANAGER_ERR_PAGE_TITLE');
         }
 
@@ -403,7 +403,7 @@ final class SpPageBuilderAdapter implements PageBuilderAdapterInterface
             $values[$column] = $json;
 
             // Keep the legacy column in step so SPPB never shows an older layout
-            if ($column === 'content' && $this->has('text') && $current !== null && trim((string) ($current['text'] ?? '')) !== '' && trim((string) $current['text']) !== '[]') {
+            if ($column === 'content' && $this->has('text') && $current !== null && trim((string) ($current['text'] ?? ''), " \f\n\r\t\v\0") !== '' && trim((string) $current['text'], " \f\n\r\t\v\0") !== '[]') {
                 $values['text'] = $json;
             }
 

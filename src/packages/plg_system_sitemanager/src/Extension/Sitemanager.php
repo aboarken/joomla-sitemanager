@@ -219,7 +219,7 @@ final class Sitemanager extends CMSPlugin implements SubscriberInterface
             return implode("\n", $value);
         }
 
-        return trim(str_replace("\r\n", "\n", (string) $value));
+        return trim(str_replace("\r\n", "\n", (string) $value), " \f\n\r\t\v\0");
     }
 
     /**

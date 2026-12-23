@@ -92,7 +92,7 @@ final class SqlGuard
 
         if ($last['t'] === 'sym' && $last['v'] === ';') {
             array_pop($tokens);
-            $clean = rtrim(rtrim($clean), ';');
+            $clean = rtrim(rtrim($clean, " \f\n\r\t\v\0"), ';');
         }
 
         foreach ($tokens as $t) {
@@ -499,7 +499,7 @@ final class SqlGuard
         }
 
         if ($whereStart !== null) {
-            $where = trim(substr($clean, $whereStart, $end - $whereStart));
+            $where = trim(substr($clean, $whereStart, $end - $whereStart), " \f\n\r\t\v\0");
         }
 
         if ($type === 'UPDATE') {
@@ -508,7 +508,7 @@ final class SqlGuard
             }
 
             $setEnd = $whereStart !== null ? $whereStart - 5 : $end;
-            $set    = trim(substr($clean, (int) $set + 3, $setEnd - (int) $set - 3));
+            $set    = trim(substr($clean, (int) $set + 3, $setEnd - (int) $set - 3), " \f\n\r\t\v\0");
         } else {
             $set = null;
         }
@@ -733,7 +733,7 @@ final class SqlGuard
             || ($a === 'TABLE' && $b === 'STATUS');
 
         if (!$ok) {
-            throw $this->reject('COM_SITEMANAGER_ERR_SQL_FORBIDDEN', trim('SHOW ' . $a));
+            throw $this->reject('COM_SITEMANAGER_ERR_SQL_FORBIDDEN', trim('SHOW ' . $a, " \f\n\r\t\v\0"));
         }
 
         // "SHOW COLUMNS IN table IN database": IN names a table or database like FROM does, unchecked

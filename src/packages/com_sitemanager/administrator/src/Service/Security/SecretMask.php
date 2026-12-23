@@ -128,7 +128,7 @@ final class SecretMask
                 $data[$key] = self::hide($value);
             } elseif (\is_array($value) || $value instanceof \stdClass) {
                 $data[$key] = self::mask($value, $settings);
-            } elseif (\is_string($value) && $name === 'params' && str_starts_with(ltrim($value), '{')) {
+            } elseif (\is_string($value) && $name === 'params' && str_starts_with(ltrim($value, " \f\n\r\t\v\0"), '{')) {
                 // Settings stored as JSON text (for example a database row)
                 $decoded = json_decode($value, true);
 

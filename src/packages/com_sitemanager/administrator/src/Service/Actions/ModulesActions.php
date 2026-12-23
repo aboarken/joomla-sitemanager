@@ -107,7 +107,7 @@ final class ModulesActions extends ContentCrudActions
      */
     public static function positionKey(int $clientId, string $position): string
     {
-        return ($clientId === 1 ? 'administrator' : 'site') . ':' . strtolower(trim($position));
+        return ($clientId === 1 ? 'administrator' : 'site') . ':' . strtolower(trim($position, " \f\n\r\t\v\0"));
     }
 
     /**

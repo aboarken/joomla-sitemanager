@@ -86,7 +86,7 @@ final class InstallerActions extends AbstractActions
      */
     private function install(array $p, Context $ctx): array
     {
-        $url    = trim((string) ($p['url'] ?? ''));
+        $url    = trim((string) ($p['url'] ?? ''), " \f\n\r\t\v\0");
         $base64 = (string) ($p['package'] ?? '');
 
         if (($url === '') === ($base64 === '')) {
@@ -242,7 +242,7 @@ final class InstallerActions extends AbstractActions
             $download = $update->get('downloadurl', false);
 
             if ($download && !empty($download->_data)) {
-                $url = trim((string) $download->_data);
+                $url = trim((string) $download->_data, " \f\n\r\t\v\0");
                 \Aboarken\Component\Sitemanager\Administrator\Service\Security\UrlGuard::assertPublic($url);
             }
         }
@@ -525,10 +525,10 @@ final class InstallerActions extends AbstractActions
         }
 
         $type    = strtolower((string) $xml['type']);
-        $element = strtolower(trim((string) ($xml->element ?? '')));
+        $element = strtolower(trim((string) ($xml->element ?? ''), " \f\n\r\t\v\0"));
 
         if ($element === '' && $type === 'package') {
-            $element = 'pkg_' . strtolower(trim((string) $xml->packagename));
+            $element = 'pkg_' . strtolower(trim((string) $xml->packagename, " \f\n\r\t\v\0"));
         }
 
         if ($element === '' && $type === 'plugin' && isset($xml->files)) {
@@ -544,11 +544,11 @@ final class InstallerActions extends AbstractActions
         }
 
         return [
-            'name'    => trim((string) $xml->name),
+            'name'    => trim((string) $xml->name, " \f\n\r\t\v\0"),
             'type'    => $type,
             'element' => $element,
             'group'   => strtolower((string) $xml['group']),
-            'version' => trim((string) $xml->version),
+            'version' => trim((string) $xml->version, " \f\n\r\t\v\0"),
         ];
     }
 

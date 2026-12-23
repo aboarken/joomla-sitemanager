@@ -29,19 +29,19 @@ without a page builder. Nothing is hard-coded to a site, template or extension.
 ## Requirements
 
 * Joomla **4.4**, **5** or **6** (Joomla 4.0 to 4.3 are not supported)
-* PHP **8.1**, **8.2**, **8.3**, **8.4** or **8.5**, with the `zip`, `fileinfo`, `json` and `mbstring` extensions (all
+* PHP **8.1**, **8.2**, **8.3**, **8.4**, **8.5** or **8.6**, with the `zip`, `fileinfo`, `json` and `mbstring` extensions (all
   standard). Your Joomla version must support the PHP version too: check Joomla's own requirements.
 * MySQL/MariaDB or PostgreSQL (whatever Joomla runs on)
 * Apache, Nginx or IIS; Linux or Windows hosting
 * **HTTPS** for the API (Site Manager refuses plain HTTP requests)
 
-What each combination was tested with (versions 1.1.0 to 1.1.3):
+What each combination was tested with (versions 1.1.0 to 1.1.4):
 
 | | How it was tested |
 |---|---|
 | Joomla 4.4 (4.4.14), 5 (5.4.12), 6 (6.2.2) | A real site of each on PHP 8.3 and MariaDB: every permission's tools through the API, the admin screens, the one-click account setup and Joomla's update check. Joomla 6 also on PostgreSQL. |
 | Joomla 5.0 to 5.3 | Not run; the code paths are the same as on 5.4 and 4.4. |
-| PHP 8.1, 8.2, 8.4 and 8.5 | The syntax check and the 520 unit tests pass on each for every change (as on 8.3; 8.5 was run on 8.5.13), and a compatibility scan for PHP 8.1 to 8.5 finds nothing removed or deprecated in the code. No Joomla site was run on them: try the first one on a test copy. |
+| PHP 8.1, 8.2, 8.4, 8.5 and 8.6 | The syntax check and the 520 unit tests pass on each for every change (as on 8.3; 8.5 was run on 8.5.13 and 8.6 on 8.6.1), and a compatibility scan for PHP 8.1 to 8.6 finds nothing removed or deprecated in the code. No Joomla site was run on them: try the first one on a test copy. |
 
 Notes for some servers:
 
@@ -77,7 +77,7 @@ of any other extension, and are installed from there. Joomla reads
 `https://github.com/aboarken/joomla-sitemanager/releases/latest/download/update.xml`, a file every GitHub release
 publishes with the version, the download address and the SHA-256 and SHA-512 checksums of the package, which Joomla
 checks before installing. A site on an older version needs 0.3.7 (or newer) installed by hand once. The update is
-offered to sites on Joomla 4.4, 5 and 6 with PHP 8.1 or newer (8.1 to 8.5 are tested).
+offered to sites on Joomla 4.4, 5 and 6 with PHP 8.1 or newer (8.1 to 8.6 are tested).
 
 ## Quick start
 
@@ -641,8 +641,8 @@ quotes in language strings as `\"`, use `Text::plural` with `_1` strings for cou
 (`%1$s`) when a string has more than one, keep text contrast at 4.5:1 or more and say states in words (not only by
 colour or an icon), and read request data through Joomla's `Input`.
 
-CI runs the syntax check and the unit tests on PHP 8.1, 8.2, 8.3, 8.4 and 8.5, and shows deprecations in the test
-output (on PHP 8.5 the only one comes from `joomla/database`'s SQLite driver, which only the tests use). Code must stay within what PHP 8.1 and
+CI runs the syntax check and the unit tests on PHP 8.1 to 8.6, fails on anything PHP deprecates at compile time, and
+shows deprecations in the test output (on PHP 8.5 and 8.6 the only one comes from `joomla/database`'s SQLite driver, which only the tests use). Code must stay within what PHP 8.1 and
 Joomla 4.4 offer: no typed class constants, readonly classes or functions added in PHP 8.2 and later, and no Joomla
 classes that exist only in Joomla 5 or 6 without a fallback (see how `CacheActions` and the two plugins do it).
 

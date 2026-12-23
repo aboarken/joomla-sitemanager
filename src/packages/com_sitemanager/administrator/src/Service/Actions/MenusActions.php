@@ -282,7 +282,7 @@ final class MenusActions extends ContentCrudActions
                 $out[]   = [
                     'component'   => (string) $component,
                     'title'       => Text::_((string) ($o->title ?? '')),
-                    'description' => trim(strip_tags(Text::_((string) ($o->description ?? '')))),
+                    'description' => trim(strip_tags(Text::_((string) ($o->description ?? ''))), " \f\n\r\t\v\0"),
                     'type'        => 'component',
                     'link'        => $request ? 'index.php?' . http_build_query($request) : '',
                 ];

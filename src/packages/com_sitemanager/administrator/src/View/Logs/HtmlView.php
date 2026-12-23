@@ -48,7 +48,7 @@ class HtmlView extends SitemanagerView
 
         // Only plain text values: an array here would break the page for the rest of the session
         foreach ($filters as $name => $value) {
-            $filters[$name] = \is_scalar($value) ? mb_substr(trim((string) $value), 0, 200) : '';
+            $filters[$name] = \is_scalar($value) ? mb_substr(trim((string) $value, " \f\n\r\t\v\0"), 0, 200) : '';
         }
 
         foreach (['from', 'to'] as $d) {

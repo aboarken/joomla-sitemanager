@@ -104,7 +104,7 @@ final class SvgSanitizer
         foreach (iterator_to_array($el->attributes) as $attr) {
             /** @var \DOMAttr $attr */
             $name  = strtolower($attr->localName);
-            $value = trim((string) $attr->value);
+            $value = trim((string) $attr->value, " \f\n\r\t\v\0");
 
             if (str_starts_with($name, 'on')) {
                 $el->removeAttributeNode($attr);
@@ -158,7 +158,7 @@ final class SvgSanitizer
 
         // url() only with local references
         return (string) preg_replace_callback('/url\(\s*([\'"]?)([^)\'"]*)\1\s*\)/i', static function (array $m): string {
-            return str_starts_with(trim($m[2]), '#') ? $m[0] : 'none';
+            return str_starts_with(trim($m[2], " \f\n\r\t\v\0"), '#') ? $m[0] : 'none';
         }, $css);
     }
 }

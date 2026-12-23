@@ -67,7 +67,7 @@ final class PathGuard
             throw ApiException::badRequest('COM_SITEMANAGER_ERR_PATH_INVALID');
         }
 
-        $path = str_replace('\\', '/', trim($path));
+        $path = str_replace('\\', '/', trim($path, " \f\n\r\t\v\0"));
 
         // Absolute paths, Windows drives, UNC paths and stream wrappers are never accepted.
         if (preg_match('#^([a-zA-Z]:|//|[a-zA-Z][a-zA-Z0-9+.-]*://)#', $path)) {

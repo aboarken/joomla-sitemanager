@@ -217,7 +217,7 @@ abstract class AbstractActions implements ActionProviderInterface
      */
     public static function safeOrdering(object $model, string $ordering): string
     {
-        $ordering = trim($ordering);
+        $ordering = trim($ordering, " \f\n\r\t\v\0");
 
         if (!preg_match('/^[A-Za-z_][A-Za-z0-9_]*(\.[A-Za-z_][A-Za-z0-9_]*)?$/', $ordering)) {
             throw ApiException::badRequest('COM_SITEMANAGER_ERR_ORDERING', mb_substr($ordering, 0, 60));
@@ -467,12 +467,12 @@ abstract class AbstractActions implements ActionProviderInterface
      */
     public static function utcDate(mixed $value): ?string
     {
-        if (!\is_string($value) || trim($value) === '' || str_starts_with($value, '0000-00-00')) {
+        if (!\is_string($value) || trim($value, " \f\n\r\t\v\0") === '' || str_starts_with($value, '0000-00-00')) {
             return null;
         }
 
         try {
-            return (new \DateTimeImmutable(trim($value), new \DateTimeZone('UTC')))->setTimezone(new \DateTimeZone('UTC'))->format('Y-m-d H:i:s');
+            return (new \DateTimeImmutable(trim($value, " \f\n\r\t\v\0"), new \DateTimeZone('UTC')))->setTimezone(new \DateTimeZone('UTC'))->format('Y-m-d H:i:s');
         } catch (\Throwable) {
             return null;
         }

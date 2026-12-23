@@ -252,7 +252,7 @@ final class ConsoleActions extends AbstractActions
             }
         }
 
-        return trim($text);
+        return trim($text, " \f\n\r\t\v\0");
     }
 
     /**

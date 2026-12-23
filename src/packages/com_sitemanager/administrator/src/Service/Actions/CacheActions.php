@@ -113,7 +113,7 @@ final class CacheActions extends AbstractActions
      */
     public function clear(array $p, Context $ctx): array
     {
-        $group    = trim((string) ($p['group'] ?? ''));
+        $group    = trim((string) ($p['group'] ?? ''), " \f\n\r\t\v\0");
         $expired  = (bool) ($p['expired_only'] ?? false);
         $builders = (bool) ($p['page_builders'] ?? true);
 

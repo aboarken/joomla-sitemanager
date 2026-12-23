@@ -111,7 +111,7 @@ class Settings
         $raw   = (string) $this->params->get('file_types', self::DEFAULT_FILE_TYPES);
         $types = preg_split('/[\s,;]+/', strtolower($raw)) ?: [];
 
-        return array_values(array_unique(array_filter(array_map(static fn ($t) => ltrim(trim($t), '.'), $types))));
+        return array_values(array_unique(array_filter(array_map(static fn ($t) => ltrim(trim($t, " \f\n\r\t\v\0"), '.'), $types))));
     }
 
     public function maxTextBytes(): int
@@ -177,7 +177,7 @@ class Settings
 
     public function phpCli(): string
     {
-        return trim((string) $this->params->get('php_cli', ''));
+        return trim((string) $this->params->get('php_cli', ''), " \f\n\r\t\v\0");
     }
 
     public function dbRowLimit(): int

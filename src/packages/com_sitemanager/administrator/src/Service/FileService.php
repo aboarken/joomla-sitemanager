@@ -636,7 +636,7 @@ class FileService
      */
     private function isLogFile(string $abs, string $data): bool
     {
-        if (str_starts_with(ltrim($data), '#') && stripos(substr($data, 0, 300), '<?php die(') !== false) {
+        if (str_starts_with(ltrim($data, " \f\n\r\t\v\0"), '#') && stripos(substr($data, 0, 300), '<?php die(') !== false) {
             return true;
         }
 
@@ -1447,7 +1447,7 @@ class FileService
                 $hit = $pattern !== null ? preg_match($pattern, $line) === 1 : ($caseSensitive ? str_contains($line, $text) : stripos($line, $text) !== false);
 
                 if ($hit) {
-                    $results[] = ['path' => $rel, 'line' => $n + 1, 'text' => mb_substr(trim($line), 0, 300)];
+                    $results[] = ['path' => $rel, 'line' => $n + 1, 'text' => mb_substr(trim($line, " \f\n\r\t\v\0"), 0, 300)];
 
                     if (\count($results) >= self::MAX_SEARCH_RESULTS) {
                         break 2;

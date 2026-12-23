@@ -64,7 +64,7 @@ class FeaturesController extends BaseController
 
             if (Permissions::isScoped($key) && ($p['limit'] ?? 'all') === 'some') {
                 $scope = \array_slice(array_values(array_filter(array_map(
-                    static fn ($i) => \is_scalar($i) ? mb_substr(trim((string) $i), 0, 255) : '',
+                    static fn ($i) => \is_scalar($i) ? mb_substr(trim((string) $i, " \f\n\r\t\v\0"), 0, 255) : '',
                     (array) ($p['items'] ?? [])
                 ), static fn ($i) => $i !== '')), 0, self::MAX_ITEMS);
             }

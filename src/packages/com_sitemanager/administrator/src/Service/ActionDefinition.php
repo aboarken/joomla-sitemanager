@@ -130,7 +130,7 @@ final class ActionDefinition
             return false;
         }
 
-        $text = strtolower(trim((string) $value));
+        $text = strtolower(trim((string) $value, " \f\n\r\t\v\0"));
 
         return \in_array($text, ['trashed', 'trash'], true)
             || (is_numeric($text) && (int) (float) $text === -2)
