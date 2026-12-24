@@ -18,5 +18,5 @@ Request 48 is live (backup 2054).
 
 ## Version 3 (chosen sample 3, three leading stories)
 
-`tisnews.php` and `tis-news.css` here are the new version. It waits for approval in Site Manager. Go-live order: `tisnews.php`, `tis-news.css`,
+`tisnews.php` and `tis-news.css` here are the new version. Live since 24 December 2026 (backups 2059-2062). Go-live order: `tisnews.php`, `tis-news.css`,
 then News menu item 315 `num_leading_articles` = 3 (the site-wide value stays), then clear the cache groups `page` and `com_content`.
