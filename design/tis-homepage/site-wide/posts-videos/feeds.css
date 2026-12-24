@@ -122,3 +122,23 @@
 @media (max-width:767px){.tis-feed-h{margin-bottom:24px;font-size:27px}.tis-posts .ingallery-items{grid-template-columns:1fr 1fr;gap:14px}.tis-posts .ingallery-item-img,.tis-posts .ingallery-item-link{border-radius:18px!important}.tis-posts.is-b .ingallery-items{grid-template-columns:1fr;gap:36px}.tis-posts.is-c .ingallery-items{columns:2;column-gap:14px}.tis-posts.is-c .ingallery-cell{margin-bottom:14px!important}.tis-posts .ingallery-item-video::after{top:10px;right:10px;width:34px;height:34px;font-size:12px}
 .tis-videos .mxyt-playlist,.tis-videos.is-c .mxyt-playlist{grid-template-columns:minmax(0,1fr);gap:34px}.tis-videos .mxyt-videolink{border-radius:20px}.tis-videos .mxyt-channel-playlist-chooser{position:static;margin:0 0 24px}.tis-videos.is-b .mxyt-brow:first-child .mxyt-playlist-item{display:flex!important}.tis-videos.is-b .mxyt-brow:first-child .mxyt-title h3,.tis-videos.is-c .mxyt-brow:first-child .mxyt-title h3{font-size:23px}.tis-videos.is-b .mxyt-brow:first-child .mxyt-date{padding-top:22px!important;align-self:start}.tis-videos .mxyt-playlist-select ul{right:auto;left:0}.tis-videos.is-c .mxyt-playlist{gap:24px}}
 @media (prefers-reduced-motion:reduce){.tis-posts *,.tis-videos *{transition:none!important}}
+/* D: the newest post large with its text beside it, the others below, four in a row */
+.tis-posts.is-d .ingallery-items{grid-template-columns:repeat(4,minmax(0,1fr));gap:30px}
+.tis-posts.is-d .ingallery-item-link{overflow:hidden;box-shadow:var(--f-shadow)}
+.tis-posts.is-d .ingallery-item-overlay{display:flex;align-items:flex-end;background:linear-gradient(to top,rgba(16,48,79,.94),rgba(16,48,79,.35))!important}
+.tis-posts.is-d .ingallery-item-stats{position:static;transform:none;margin:0!important;padding:22px;text-align:start}
+.tis-posts.is-d .ingallery-item-stats>span{margin:0 0 8px;font-size:15px;font-weight:700}
+.tis-posts.is-d .ingallery-item-stats-caption{-webkit-line-clamp:4}
+.tis-posts.is-d .ingallery-cell:first-child{grid-column:1/-1;margin-bottom:18px!important}
+.tis-posts.is-d .ingallery-cell:first-child .ingallery-item-link{display:grid;grid-template-columns:minmax(0,400px) minmax(0,1fr);align-items:center;border-radius:28px;background:var(--f-tint);box-shadow:none}
+.tis-posts.is-d .ingallery-cell:first-child .ingallery-item-img{border-radius:28px}
+.tis-posts.is-d .ingallery-cell:first-child .ingallery-item-overlay{position:static;display:block;background:none!important;opacity:1}
+.tis-posts.is-d .ingallery-cell:first-child .ingallery-item-stats{padding:40px 52px;color:var(--f-navy)!important}
+.tis-posts.is-d .ingallery-cell:first-child .ingallery-item-stats>span{margin-bottom:14px;color:var(--f-green);font-size:16px}
+.tis-posts.is-d .ingallery-cell:first-child .ingallery-item-stats-caption{-webkit-line-clamp:3;color:var(--f-navy);font-size:21px;font-weight:500;line-height:1.65}
+@media (max-width:991px){.tis-posts.is-d .ingallery-items{grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}.tis-posts.is-d .ingallery-cell:first-child .ingallery-item-link{grid-template-columns:minmax(0,300px) minmax(0,1fr)}.tis-posts.is-d .ingallery-cell:first-child .ingallery-item-stats{padding:24px 30px}.tis-posts.is-d .ingallery-cell:first-child .ingallery-item-stats-caption{font-size:18px}}
+@media (max-width:767px){.tis-posts.is-d .ingallery-items{grid-template-columns:1fr 1fr;gap:14px}.tis-posts.is-d .ingallery-cell:first-child .ingallery-item-link{grid-template-columns:minmax(0,1fr)}.tis-posts.is-d .ingallery-cell:first-child .ingallery-item-stats{padding:22px 20px 26px}.tis-posts.is-d .ingallery-cell:first-child .ingallery-item-stats-caption{-webkit-line-clamp:4;font-size:17px}}
+:is(.tis-posts,.tis-videos)>.sppb-row-container{--w:1140px;max-width:var(--w)}
+@media (max-width:1199px){:is(.tis-posts,.tis-videos)>.sppb-row-container{--w:960px}}
+@media (max-width:991px){:is(.tis-posts,.tis-videos)>.sppb-row-container{--w:720px}}
+@media (max-width:767px){:is(.tis-posts,.tis-videos)>.sppb-row-container{--w:540px}}

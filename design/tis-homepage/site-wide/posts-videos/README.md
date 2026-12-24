@@ -5,3 +5,11 @@ Posts = SP Page Builder page 6, shortcode `[ingallery id="1"]` (inGallery). Vide
 Planned home of the CSS: `templates/thamerschools/css/custom.css`. The pages themselves only need the class, the small title and the heading.
 Video pictures in the samples are school photos: YouTube pictures could not be loaded in the test environment.
 Settings to change with the design: YouTubeR `cols`, `rows`, `size`; inGallery number of posts (sample 2 shows 12).
+
+## Videos page: live since 24 December 2026 (sample 2)
+
+- `videos.css` is in the Custom CSS of template styles 20 and 23 (backups 2078-2081, 2083-2086), not in `custom.css`: browsers keep that file for 7 days.
+- Page 3 (backup 2082): section class `tis-videos`, a text block with the small title and the H1, and `size="standard"` in the shortcode (sharp pictures; `maxres` is missing for some videos).
+- To use the design elsewhere: add the shortcode to a page builder section and give that section the CSS class `tis-videos`. Keep `cols` at its default (1).
+
+Posts, sample 4 (`is-d`): newest post large, others four in a row; 17 posts per page fill the rows. Not live.
