@@ -16,8 +16,8 @@ use Joomla\CMS\HTML\HTMLHelper;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\Layout\FileLayout;
 
-// News (category 96) has its own design
-if ((int) $this->category->id === 96 && is_file(__DIR__ . '/tisnews.php')) {
+// News (96), Blog (118) and Achievements (93) have their own design
+if (in_array((int) $this->category->id, [96, 118, 93], true) && is_file(__DIR__ . '/tisnews.php')) {
 	include __DIR__ . '/tisnews.php';
 
 	return;

@@ -1,8 +1,8 @@
 <?php
 
 /**
- * News list in the style of the new website pages.
- * Loaded by blog.php for the News category only; the other blog pages keep the standard list.
+ * News, Blog and Achievements lists in the style of the new website pages.
+ * Loaded by blog.php for these three categories only; the other blog pages keep the standard list.
  */
 
 defined('_JEXEC') or die();
@@ -23,6 +23,14 @@ $app->getDocument()->getWebAssetManager()->registerAndUseStyle('tis.news', $css,
 // Later pages show older stories, so the first heading changes there
 $firstPage = empty($this->pagination->limitstart);
 
+// The words of each page: small title and title of the sections, and the button of the leading stories
+$words = [
+	96  => ['Latest News', 'Leading Stories', 'News', 'Earlier News', 'From Our Schools', 'More News', 'News Archive', 'Earlier Stories', 'Read the Full Story'],
+	118 => ['Latest Posts', 'Leading Posts', 'Blog', 'Previous Posts', 'From Our Blog', 'More Posts', 'Blog Archive', 'Earlier Posts', 'Read the Full Post'],
+	93  => ['Latest Achievements', 'Leading Achievements', 'Achievements', 'Previous Achievements', 'From Our Schools', 'More Achievements', 'Achievements Archive', 'Earlier Achievements', 'Read the Full Story'],
+];
+$words = $words[(int) $this->category->id] ?? $words[96];
+
 $link = static function ($item) {
 	$url = RouteHelper::getArticleRoute($item->slug, $item->catid, $item->language);
 
@@ -33,7 +41,7 @@ $link = static function ($item) {
 	return Route::_('index.php?option=com_users&view=login&return=' . base64_encode($url));
 };
 
-$card = static function ($item, $lead = false) use ($esc, $link) {
+$card = static function ($item, $lead = false) use ($esc, $link, $words) {
 	$images = json_decode((string) $item->images);
 	$image  = !empty($images->image_intro) ? HTMLHelper::_('cleanImageURL', $images->image_intro) : null;
 	$date   = $item->publish_up ?: $item->created;
@@ -52,9 +60,7 @@ $card = static function ($item, $lead = false) use ($esc, $link) {
 			<?php echo $item->event->beforeDisplayContent ?? ''; ?>
 			<?php if ($lead) : ?>
 				<div class="tis-news-in"><?php echo $item->introtext; ?></div>
-				<span class="tis-news-btn" aria-hidden="true">Read the Full Story <i class="fas fa-arrow-right"></i></span>
-			<?php else : ?>
-				<span class="tis-news-more" aria-hidden="true">Read More <i class="fas fa-arrow-right"></i></span>
+				<span class="tis-news-btn" aria-hidden="true"><?php echo $words[8]; ?> <i class="fas fa-arrow-right"></i></span>
 			<?php endif; ?>
 			<?php echo $item->event->afterDisplayContent ?? ''; ?>
 		</div>
@@ -71,8 +77,8 @@ $card = static function ($item, $lead = false) use ($esc, $link) {
 
 	<?php if (!empty($this->lead_items)) : ?>
 		<section class="tis-news-top">
-			<p class="tis-news-kick"><?php echo $firstPage ? 'Latest News' : 'News'; ?></p>
-			<h2 class="tis-news-h"><?php echo $firstPage ? 'Leading Stories' : 'Earlier News'; ?></h2>
+			<p class="tis-news-kick"><?php echo $words[$firstPage ? 0 : 2]; ?></p>
+			<h2 class="tis-news-h"><?php echo $words[$firstPage ? 1 : 3]; ?></h2>
 			<div class="tis-news-leads">
 				<?php foreach ($this->lead_items as $item) : ?>
 					<?php $card($item, true); ?>
@@ -83,8 +89,8 @@ $card = static function ($item, $lead = false) use ($esc, $link) {
 
 	<?php if (!empty($this->intro_items)) : ?>
 		<section class="tis-news-band">
-			<p class="tis-news-kick">From Our Schools</p>
-			<h2 class="tis-news-h">More News</h2>
+			<p class="tis-news-kick"><?php echo $words[4]; ?></p>
+			<h2 class="tis-news-h"><?php echo $words[5]; ?></h2>
 			<div class="tis-news-grid">
 				<?php foreach ($this->intro_items as $item) : ?>
 					<?php $card($item); ?>
@@ -95,7 +101,8 @@ $card = static function ($item, $lead = false) use ($esc, $link) {
 
 	<?php if (!empty($this->link_items)) : ?>
 		<section class="tis-news-early">
-			<h2 class="tis-news-h">Earlier Stories</h2>
+			<p class="tis-news-kick"><?php echo $words[6]; ?></p>
+			<h2 class="tis-news-h"><?php echo $words[7]; ?></h2>
 			<ul class="tis-news-list">
 				<?php foreach ($this->link_items as $item) : ?>
 					<li><a href="<?php echo $link($item); ?>"><span><?php echo $esc($item->title); ?></span><i class="fas fa-arrow-right" aria-hidden="true"></i></a></li>
