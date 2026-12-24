@@ -52,8 +52,8 @@
 .tis-posts .ingallery-cell:nth-child(n+10) .ingallery-item-stats{padding-top:16px}
 .tis-posts .ingallery-cell:nth-child(n+10) .ingallery-item-stats-caption{font-size:16px;line-height:1.45}
 .tis-posts .ingallery-loadmore,.tis-videos .mxyt-playlist~div:last-child{padding-top:20px}
-/* archive: 4 posts at first, then full rows only while "Load More" has more (20 posts per page in inGallery) */
-.tis-posts .ingallery[data-page="1"]:has(.ingallery-loadmore) .ingallery-cell:nth-child(n+14),.tis-posts .ingallery[data-page="2"]:has(.ingallery-loadmore) .ingallery-cell:nth-child(n+38),.tis-posts .ingallery[data-page="3"]:has(.ingallery-loadmore) .ingallery-cell:nth-child(n+58){display:none}
+/* archive: 8 posts at first, then full rows only while "Load More" has more (20 posts per page in inGallery) */
+.tis-posts .ingallery[data-page="1"]:has(.ingallery-loadmore) .ingallery-cell:nth-child(n+18),.tis-posts .ingallery[data-page="2"]:has(.ingallery-loadmore) .ingallery-cell:nth-child(n+38),.tis-posts .ingallery[data-page="3"]:has(.ingallery-loadmore) .ingallery-cell:nth-child(n+58){display:none}
 /* ---- videos ---- */
 .tis-videos .mxyt-channel-head,.tis-videos .mxyt-channel-playlist-chooser,.tis-videos .mxyt-meta,.tis-videos .mxyt-description,.tis-videos .mxyt-text-description-btn,.tis-videos .mxyt-text-description::after{display:none!important}
 .tis-videos .mxyt-playlist .mxyt-brow .mxyt-playlist-item{container-type:inline-size;position:relative;display:flex;flex-direction:column;height:100%;margin:0!important;background:none;box-shadow:none}

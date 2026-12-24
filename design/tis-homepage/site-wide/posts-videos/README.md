@@ -34,3 +34,5 @@ Posts archive as cards (picture and title, four in a row, two on phones) since 2
 Posts archive shows 4 posts at first, the rest after "Load More" (24 December 2026, styles 20 and 23, backups 2103-2106). It uses inGallery's `data-page` mark: 4, then 28, 48 and all, so rows stay full while more can be loaded. Keep inGallery at 20 posts per page (this replaces the advice of 21).
 
 Videos archive as cards (picture and title, four in a row, two on phones), 8 at first, the rest after "Load more" (24 December 2026; styles 20 and 23, backups 2107-2110; page 3, backup 2111). `rows="20"` in the shortcode; the last three loaded videos wait until the next click, so rows stay full.
+
+Posts archive: 8 posts at first (4 and 4) instead of 4, then 28, 48 and all (24 December 2026; styles 20 and 23, backups 2112-2115).
