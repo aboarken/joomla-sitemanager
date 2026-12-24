@@ -8,3 +8,6 @@ Template override for https://www.tis.edu.sa/multimedia/news (category 96 only).
 - `test-run.php`, `mock.js`: local checks
 
 Live since 24 December 2026. Backups: 2045 (`tisnews.php`), 2046 (`blog.php`, restores the old list). After a change, clear the cache groups `page` and `com_content`.
+
+Second version (24 December 2026): no News/Blog/Events/Achievements bar, and the standard page title banner. CSS uploaded (backup 2047); `tisnews.php` waits for approval (request 47).
+The web server caches CSS files for 7 days: raise the `version` in `tisnews.php` whenever `tis-news.css` changes.

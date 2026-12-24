@@ -1,19 +1,8 @@
 /* News list (com_content category, layout "tisnews"): same look as the new About / Admissions pages */
 body.itemid-315.view-category{--n-navy:#17426f;--n-navy-d:#10304f;--n-gold:#ffc125;--n-green:#2b6843;--n-tint:#eef4f0;--n-line:rgba(16,48,79,.12);--n-shadow:0 18px 44px rgba(16,48,79,.1)}
-body.itemid-315.view-category #sp-page-title .sp-page-title{position:relative;min-height:440px;display:flex;align-items:center;padding:130px 0 100px!important;border:0!important;background-size:cover!important;background-position:center 40%!important;clip-path:polygon(0 0,100% 0,100% calc(100% - 44px),0 100%)}
-body.itemid-315.view-category #sp-page-title .sp-page-title::before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(16,48,79,.92),rgba(16,48,79,.7) 50%,rgba(16,48,79,.35))}
-body.itemid-315.view-category #sp-page-title .container{position:relative;z-index:1}
-body.itemid-315.view-category .sp-page-title .sp-page-title-heading{margin:0!important;padding:0!important;color:#fff;font-size:54px;font-weight:700;line-height:1.15}
-body.itemid-315.view-category .sp-page-title .sp-page-title-heading::before{content:"Multimedia";display:block;position:static;width:auto;height:auto;background:none;margin:0 0 14px;color:var(--n-gold);font-size:16px;font-weight:600;line-height:1.5}
-body.itemid-315.view-category .sp-page-title .sp-page-title-heading{position:relative}
-body.itemid-315.view-category .sp-page-title .sp-page-title-heading::after{display:none!important}
-body.itemid-315.view-category .sp-page-title .sp-page-title-sub-heading{margin:16px 0 0!important;max-width:560px;color:#fff;font-size:18px;font-weight:400;line-height:1.7}
-body.itemid-315.view-category #sp-main-body{padding:0 0 90px}
+body.itemid-315.view-category #sp-main-body{padding:80px 0 90px}
 .tis-news a{text-decoration:none}
-.tis-news-tabs{position:relative;z-index:3;display:flex;flex-wrap:wrap;justify-content:center;gap:4px;width:max-content;max-width:100%;margin:-52px auto 64px;padding:9px;background:#fff;border-radius:999px;box-shadow:var(--n-shadow)}
-.tis-news-tabs a{padding:9px 24px;border-radius:999px;color:var(--n-navy);font-size:15px;font-weight:700;line-height:1.6;transition:background .3s,color .3s}
-.tis-news-tabs a:hover,.tis-news-tabs a:focus-visible{background:var(--n-tint);color:var(--n-green)}
-.tis-news-tabs a[aria-current]{background:var(--n-navy);color:#fff}
+.tis-news-tabs{display:none}
 .tis-news-date{display:block;margin:0 0 10px;color:var(--n-green);font-size:14px;font-weight:700;line-height:1.5}
 .tis-news-ph{display:block;overflow:hidden;background:var(--n-tint)}
 .tis-news-ph img{display:block;width:100%;height:100%;object-fit:cover;transition:transform .6s}
@@ -58,5 +47,5 @@ body.itemid-315.view-category #sp-main-body{padding:0 0 90px}
 .tis-news-pages .active .page-link{background:var(--n-navy)!important;color:#fff!important}
 .tis-news-pages .disabled{display:none}
 @media (max-width:991px){.tis-news-grid{grid-template-columns:1fr 1fr;gap:24px}.tis-news-lead{grid-template-columns:minmax(0,1fr)}.tis-news-lead .tis-news-ph{min-height:0;aspect-ratio:950/595}.tis-news-lead .tis-news-tx{padding:30px 32px 34px}.tis-news-lead h2{font-size:27px}.tis-news-h{margin-top:60px;font-size:31px}.tis-news-list{padding:8px 28px}}
-@media (max-width:767px){body.itemid-315.view-category #sp-page-title .sp-page-title{min-height:380px;padding:110px 0 90px!important}body.itemid-315.view-category .sp-page-title .sp-page-title-heading{font-size:40px}.tis-news-tabs{border-radius:24px;width:auto;margin:-46px 0 40px}.tis-news-tabs a{flex:1 0 40%;padding:9px 12px;text-align:center}.tis-news-grid,.tis-news-list{grid-template-columns:1fr}.tis-news-list li:nth-child(2){border-top:1px solid var(--n-line)}.tis-news-lead .tis-news-tx,.tis-news-card .tis-news-tx{padding:24px}.tis-news-lead h2{font-size:24px}.tis-news-h{font-size:27px;margin:48px 0 22px}}
+@media (max-width:767px){body.itemid-315.view-category #sp-main-body{padding:48px 0 70px}.tis-news-grid,.tis-news-list{grid-template-columns:1fr}.tis-news-list li:nth-child(2){border-top:1px solid var(--n-line)}.tis-news-lead .tis-news-tx,.tis-news-card .tis-news-tx{padding:24px}.tis-news-lead h2{font-size:24px}.tis-news-h{font-size:27px;margin:48px 0 22px}}
 @media (prefers-reduced-motion:reduce){.tis-news *{transition:none!important}}

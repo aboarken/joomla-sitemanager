@@ -13,11 +13,10 @@ use Joomla\CMS\Language\Text;
 use Joomla\CMS\Router\Route;
 use Joomla\Component\Content\Site\Helper\RouteHelper;
 
-$app  = Factory::getApplication();
-$menu = $app->getMenu();
-$esc  = static fn ($text) => htmlspecialchars((string) $text, ENT_QUOTES, 'UTF-8');
+$app = Factory::getApplication();
+$esc = static fn ($text) => htmlspecialchars((string) $text, ENT_QUOTES, 'UTF-8');
 
-$app->getDocument()->getWebAssetManager()->registerAndUseStyle('tis.news', 'templates/thamerschools/css/tis-news.css', ['version' => '1.0']);
+$app->getDocument()->getWebAssetManager()->registerAndUseStyle('tis.news', 'templates/thamerschools/css/tis-news.css', ['version' => '1.1']);
 
 $link = static function ($item) {
 	$url = RouteHelper::getArticleRoute($item->slug, $item->catid, $item->language);
@@ -57,26 +56,9 @@ $card = static function ($item, $lead = false) use ($esc, $link) {
 	</article>
 	<?php
 };
-
-$active = $menu->getActive();
-$tabs   = [];
-
-foreach (['multimedia/news', 'multimedia/blog', 'multimedia/events', 'multimedia/achievements'] as $path) {
-	if ($tab = $menu->getItems('route', $path, true)) {
-		$tabs[] = $tab;
-	}
-}
 ?>
 <div class="tis-news<?php echo $this->pageclass_sfx; ?>">
 	<h1 class="visually-hidden"><?php echo $esc($this->category->title . ' - ' . $app->get('sitename')); ?></h1>
-
-	<?php if ($tabs) : ?>
-		<nav class="tis-news-tabs" aria-label="Multimedia">
-			<?php foreach ($tabs as $tab) : ?>
-				<a href="<?php echo Route::_('index.php?Itemid=' . (int) $tab->id); ?>"<?php echo $active && (int) $active->id === (int) $tab->id ? ' aria-current="page"' : ''; ?>><?php echo $esc($tab->title); ?></a>
-			<?php endforeach; ?>
-		</nav>
-	<?php endif; ?>
 
 	<?php if (empty($this->lead_items) && empty($this->intro_items) && empty($this->link_items)) : ?>
 		<p><?php echo Text::_('COM_CONTENT_NO_ARTICLES'); ?></p>
