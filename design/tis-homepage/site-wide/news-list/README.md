@@ -22,3 +22,5 @@ Request 48 is live (backup 2054).
 then News menu item 315 `num_leading_articles` = 3 (the site-wide value stays), then clear the cache groups `page` and `com_content`.
 
 More News: sample 1 of `samples/more-news` is live (CSS only, backup id in Site Manager: [2063]).
+
+The small title "News Archive" above Earlier Stories is in `tis-news.css` (backup 2064).
