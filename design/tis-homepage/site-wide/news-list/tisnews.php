@@ -44,13 +44,30 @@ $link = static function ($item) {
 $card = static function ($item, $lead = false) use ($esc, $link, $words) {
 	$images = json_decode((string) $item->images);
 	$image  = !empty($images->image_intro) ? HTMLHelper::_('cleanImageURL', $images->image_intro) : null;
+	$alt    = $images->image_intro_alt ?? '';
+	$intro  = (string) $item->introtext;
+
+	// Old stories have no intro image: use the first photo of their text
+	if (!$image && preg_match('/<img\b[^>]*>/i', $intro, $img) && preg_match('/\ssrc="([^"]+)"/i', $img[0], $src)) {
+		$image = (object) ['url' => html_entity_decode($src[1], ENT_QUOTES, 'UTF-8'), 'attributes' => []];
+		$alt   = preg_match('/\salt="([^"]*)"/i', $img[0], $text) ? html_entity_decode($text[1], ENT_QUOTES, 'UTF-8') : '';
+		$intro = str_replace($img[0], '', $intro);
+	}
+
+	// Long introductions are shortened to whole words
+	$plain = trim(preg_replace('/[\s\x{00A0}]+/u', ' ', html_entity_decode(strip_tags(str_replace('<', ' <', $intro)), ENT_QUOTES, 'UTF-8')));
+
+	if (mb_strlen($plain) > 320) {
+		$intro = '<p>' . $esc(preg_replace('/\s+\S*$/u', '', mb_substr($plain, 0, 280))) . '&hellip;</p>';
+	}
+
 	$date   = $item->publish_up ?: $item->created;
 	$tag    = $lead ? 'h2' : 'h3';
 	?>
 	<article class="<?php echo $lead ? 'tis-news-lead' : 'tis-news-card'; ?><?php echo (int) $item->state === 1 ? '' : ' system-unpublished'; ?>" itemprop="blogPost" itemscope itemtype="https://schema.org/BlogPosting">
 		<div class="tis-news-ph">
 			<?php if ($image) : ?>
-				<img src="<?php echo $esc($image->url); ?>" alt="<?php echo $esc($images->image_intro_alt ?? ''); ?>" itemprop="thumbnailUrl"<?php if (!empty($image->attributes['width']) && !empty($image->attributes['height'])) : ?> width="<?php echo (int) $image->attributes['width']; ?>" height="<?php echo (int) $image->attributes['height']; ?>"<?php endif; ?><?php echo $lead ? '' : ' loading="lazy"'; ?>>
+				<img src="<?php echo $esc($image->url); ?>" alt="<?php echo $esc($alt); ?>" itemprop="thumbnailUrl"<?php if (!empty($image->attributes['width']) && !empty($image->attributes['height'])) : ?> width="<?php echo (int) $image->attributes['width']; ?>" height="<?php echo (int) $image->attributes['height']; ?>"<?php endif; ?><?php echo $lead ? '' : ' loading="lazy"'; ?>>
 			<?php endif; ?>
 		</div>
 		<div class="tis-news-tx">
@@ -59,7 +76,7 @@ $card = static function ($item, $lead = false) use ($esc, $link, $words) {
 			<?php echo $item->event->afterDisplayTitle ?? ''; ?>
 			<?php echo $item->event->beforeDisplayContent ?? ''; ?>
 			<?php if ($lead) : ?>
-				<div class="tis-news-in"><?php echo $item->introtext; ?></div>
+				<div class="tis-news-in"><?php echo $intro; ?></div>
 				<span class="tis-news-btn" aria-hidden="true"><?php echo $words[8]; ?> <i class="fas fa-arrow-right"></i></span>
 			<?php endif; ?>
 			<?php echo $item->event->afterDisplayContent ?? ''; ?>

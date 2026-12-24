@@ -32,3 +32,6 @@ Go-live order after approval: `tisnews.php`, `blog.php`, `tis-news.css` (scoped 
 on menu items 282 and 281, then clear the cache groups `page` and `com_content`.
 
 Blog and Achievements are live since 24 December 2026 (backups 2066-2072).
+
+Old achievements (2010-2017, pages 4 and 5) have no intro image: `tisnews.php` takes the first photo of their text and shortens
+introductions over 320 characters. Waiting for approval; until then `tis-news.css` (backup 2073) hides the empty photo boxes.

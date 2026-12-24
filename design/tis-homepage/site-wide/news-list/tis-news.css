@@ -9,6 +9,7 @@ body:is(.itemid-315,.itemid-282,.itemid-281).view-category #sp-main-body{padding
 /* every story: the link covers the whole story */
 .tis-news article{position:relative}
 .tis-news-ph{overflow:hidden;aspect-ratio:950/595;background:var(--n-tint)}
+.tis-news-ph:not(:has(img)){display:none}
 .tis-news-ph img{display:block;width:100%;height:100%;object-fit:cover;transition:transform .6s}
 .tis-news article:hover .tis-news-ph img{transform:scale(1.04)}
 .tis-news-date{display:block;margin:0 0 10px;color:var(--n-green);font-size:14px;font-weight:700;line-height:1.5}
