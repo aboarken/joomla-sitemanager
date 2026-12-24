@@ -30,3 +30,5 @@ The small title "News Archive" above Earlier Stories is in `tis-news.css` (backu
 `tisnews.php` now serves News (96), Blog (118) and Achievements (93), with its own words for each; `blog.php` includes it for these three.
 Go-live order after approval: `tisnews.php`, `blog.php`, `tis-news.css` (scoped to menu items 315, 282 and 281), then `num_leading_articles` = 3
 on menu items 282 and 281, then clear the cache groups `page` and `com_content`.
+
+Blog and Achievements are live since 24 December 2026 (backups 2066-2072).
