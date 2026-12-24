@@ -1,0 +1,8 @@
+/* ===== Curriculum: four schools, with a line between them ===== */
+@media (min-width:768px){
+.sp-page-builder .r7-st .r7-c{margin-top:44px}
+.sp-page-builder .r7-st .r7-c1::before{content:"";position:absolute;left:0;top:-23px;width:calc(300% + 60px);height:1px;background:rgba(23,66,111,.13)}
+.sp-page-builder .r7-st .r7-c1{position:relative}
+}
+@media (max-width:767px){.sp-page-builder .r7-st .r7-c1{padding-top:32px;border-top:1px solid rgba(23,66,111,.13)}}
+@media (min-width:768px) and (max-width:991px){.sp-page-builder .ts-chapters{gap:2px}.sp-page-builder .ts-chapters a{padding:9px 10px;font-size:13px}}

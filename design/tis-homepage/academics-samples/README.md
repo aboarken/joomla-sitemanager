@@ -82,3 +82,5 @@ Co-curricular (three photos), Clubs (wide photo with two cards) and School Trips
 `source/ig227.py` (in use) changes the IGCSEs and A Levels photo on page 227 to `images/academics/exams-cambridge-achievers.jpg`.
 
 `source/cur4_build.py` + `source/cur4.css` (in use, on top of `cur3_build.py`) add the links bar and fuller sections to page 226.
+
+`source/cur5_build.py` + `source/cur5.css` (in use, on top of `cur4_build.py`) split page 226 into Lower Primary, Upper Primary, Middle and Senior School.
