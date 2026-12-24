@@ -7,4 +7,4 @@ Template override for https://www.tis.edu.sa/multimedia/news (category 96 only).
 - `tis-news.css` -> `templates/thamerschools/css/` (uploaded, backup 2044)
 - `test-run.php`, `mock.js`: local checks
 
-The two PHP files wait for approval in Site Manager (requests 45 and 46). After they are saved, clear the cache groups `page` and `com_content`.
+Live since 24 December 2026. Backups: 2045 (`tisnews.php`), 2046 (`blog.php`, restores the old list). After a change, clear the cache groups `page` and `com_content`.
