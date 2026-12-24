@@ -19,3 +19,5 @@ Posts, sample 4 (`is-d`): newest post large, others four in a row; 17 posts per 
 - `posts.css` is in the Custom CSS of template styles 20 and 23 (backups 2087-2090); page 6 (backup 2091): section class `tis-posts`, text block with small title and H1, shortcode unchanged.
 - Number of posts per page is set in inGallery (gallery 1, not reachable through Site Manager): 20 now, 17 fills the rows on the first view.
 - Reuse: add an `[ingallery id="..."]` shortcode to a page builder section and give that section the CSS class `tis-posts`.
+
+Videos: playlist button ("Uploads") removed on 24 December 2026 with `display="header,title,date,channel,description,meta,duration"` in the shortcode (backup 2092); add `playlists` to bring it back.
