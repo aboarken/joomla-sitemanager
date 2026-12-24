@@ -1,0 +1,110 @@
+<?php
+
+/**
+ * News list in the style of the new website pages.
+ * Loaded by blog.php for the News category only; the other blog pages keep the standard list.
+ */
+
+defined('_JEXEC') or die();
+
+use Joomla\CMS\Factory;
+use Joomla\CMS\HTML\HTMLHelper;
+use Joomla\CMS\Language\Text;
+use Joomla\CMS\Router\Route;
+use Joomla\Component\Content\Site\Helper\RouteHelper;
+
+$app  = Factory::getApplication();
+$menu = $app->getMenu();
+$esc  = static fn ($text) => htmlspecialchars((string) $text, ENT_QUOTES, 'UTF-8');
+
+$app->getDocument()->getWebAssetManager()->registerAndUseStyle('tis.news', 'templates/thamerschools/css/tis-news.css', ['version' => '1.0']);
+
+$link = static function ($item) {
+	$url = RouteHelper::getArticleRoute($item->slug, $item->catid, $item->language);
+
+	if ($item->params->get('access-view')) {
+		return Route::_($url);
+	}
+
+	return Route::_('index.php?option=com_users&view=login&return=' . base64_encode($url));
+};
+
+$card = static function ($item, $lead = false) use ($esc, $link) {
+	$images = json_decode((string) $item->images);
+	$image  = !empty($images->image_intro) ? HTMLHelper::_('cleanImageURL', $images->image_intro) : null;
+	$date   = $item->publish_up ?: $item->created;
+	$tag    = $lead ? 'h2' : 'h3';
+	?>
+	<article class="<?php echo $lead ? 'tis-news-lead' : 'tis-news-card'; ?><?php echo (int) $item->state === 1 ? '' : ' system-unpublished'; ?>" itemprop="blogPost" itemscope itemtype="https://schema.org/BlogPosting">
+		<div class="tis-news-ph">
+			<?php if ($image) : ?>
+				<img src="<?php echo $esc($image->url); ?>" alt="<?php echo $esc($images->image_intro_alt ?? ''); ?>" itemprop="thumbnailUrl"<?php if (!empty($image->attributes['width']) && !empty($image->attributes['height'])) : ?> width="<?php echo (int) $image->attributes['width']; ?>" height="<?php echo (int) $image->attributes['height']; ?>"<?php endif; ?><?php echo $lead ? '' : ' loading="lazy"'; ?>>
+			<?php endif; ?>
+		</div>
+		<div class="tis-news-tx">
+			<time class="tis-news-date" datetime="<?php echo HTMLHelper::_('date', $date, 'c'); ?>" itemprop="datePublished"><?php echo HTMLHelper::_('date', $date, 'j F Y'); ?></time>
+			<<?php echo $tag; ?> itemprop="headline"><a href="<?php echo $link($item); ?>" itemprop="url"><?php echo $esc($item->title); ?></a></<?php echo $tag; ?>>
+			<?php echo $item->event->afterDisplayTitle ?? ''; ?>
+			<?php echo $item->event->beforeDisplayContent ?? ''; ?>
+			<div class="tis-news-in"><?php echo $item->introtext; ?></div>
+			<?php if ($lead) : ?>
+				<span class="tis-news-btn" aria-hidden="true">Read the Full Story</span>
+			<?php else : ?>
+				<span class="tis-news-more" aria-hidden="true">Read More <i class="fas fa-arrow-right"></i></span>
+			<?php endif; ?>
+			<?php echo $item->event->afterDisplayContent ?? ''; ?>
+		</div>
+	</article>
+	<?php
+};
+
+$active = $menu->getActive();
+$tabs   = [];
+
+foreach (['multimedia/news', 'multimedia/blog', 'multimedia/events', 'multimedia/achievements'] as $path) {
+	if ($tab = $menu->getItems('route', $path, true)) {
+		$tabs[] = $tab;
+	}
+}
+?>
+<div class="tis-news<?php echo $this->pageclass_sfx; ?>">
+	<h1 class="visually-hidden"><?php echo $esc($this->category->title . ' - ' . $app->get('sitename')); ?></h1>
+
+	<?php if ($tabs) : ?>
+		<nav class="tis-news-tabs" aria-label="Multimedia">
+			<?php foreach ($tabs as $tab) : ?>
+				<a href="<?php echo Route::_('index.php?Itemid=' . (int) $tab->id); ?>"<?php echo $active && (int) $active->id === (int) $tab->id ? ' aria-current="page"' : ''; ?>><?php echo $esc($tab->title); ?></a>
+			<?php endforeach; ?>
+		</nav>
+	<?php endif; ?>
+
+	<?php if (empty($this->lead_items) && empty($this->intro_items) && empty($this->link_items)) : ?>
+		<p><?php echo Text::_('COM_CONTENT_NO_ARTICLES'); ?></p>
+	<?php endif; ?>
+
+	<?php foreach ($this->lead_items as $item) : ?>
+		<?php $card($item, true); ?>
+	<?php endforeach; ?>
+
+	<?php if (!empty($this->intro_items)) : ?>
+		<h2 class="tis-news-h">More News</h2>
+		<div class="tis-news-grid">
+			<?php foreach ($this->intro_items as $item) : ?>
+				<?php $card($item); ?>
+			<?php endforeach; ?>
+		</div>
+	<?php endif; ?>
+
+	<?php if (!empty($this->link_items)) : ?>
+		<h2 class="tis-news-h">Earlier Stories</h2>
+		<ul class="tis-news-list">
+			<?php foreach ($this->link_items as $item) : ?>
+				<li><a href="<?php echo $link($item); ?>"><span><?php echo $esc($item->title); ?></span><i class="fas fa-arrow-right" aria-hidden="true"></i></a></li>
+			<?php endforeach; ?>
+		</ul>
+	<?php endif; ?>
+
+	<?php if ($this->params->def('show_pagination', 1) && $this->pagination->pagesTotal > 1) : ?>
+		<div class="tis-news-pages"><?php echo $this->pagination->getPagesLinks(); ?></div>
+	<?php endif; ?>
+</div>
