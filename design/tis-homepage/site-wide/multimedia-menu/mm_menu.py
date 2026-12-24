@@ -10,5 +10,5 @@ o += [S + ' .sp-dropdown-items{display:grid!important;grid-template-columns:1fr 
 for k, t in (('news', 'The latest news from our schools'), ('blog', 'Articles on learning and growth'), ('events', 'Exams, breaks and other school dates'), ('achievements', 'Awards and successes of our students'),
              ('newsletters', 'School newsletters in Arabic and English'), ('yearbooks', 'Memories from each school year'), ('posts', 'Our latest social media posts'), ('videos', 'Watch our school videos')):
     o.append(f'{S} a[href$="/multimedia/{k}"]::after{{content:"{t}"}}')
-o.append('@media (max-width:1199px){' + S + '{left:auto!important;right:-160px!important}}')
+o.append(S + '{left:50%!important;right:auto!important;margin-left:-300px!important}')   # centred under the menu title
 open(W + 'mm_menu.css', 'w').write('\n'.join(o) + '\n'); print(len(o), 'rules')

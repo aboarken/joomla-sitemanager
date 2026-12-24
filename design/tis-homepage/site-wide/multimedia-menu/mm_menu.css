@@ -18,4 +18,4 @@ body.itemid-136 #sp-header:not(.header-sticky) .sp-megamenu-parent > li > .sp-dr
 .sp-megamenu-parent > li > .sp-dropdown:has(a[href^="/multimedia/"]) a[href$="/multimedia/yearbooks"]::after{content:"Memories from each school year"}
 .sp-megamenu-parent > li > .sp-dropdown:has(a[href^="/multimedia/"]) a[href$="/multimedia/posts"]::after{content:"Our latest social media posts"}
 .sp-megamenu-parent > li > .sp-dropdown:has(a[href^="/multimedia/"]) a[href$="/multimedia/videos"]::after{content:"Watch our school videos"}
-@media (max-width:1199px){.sp-megamenu-parent > li > .sp-dropdown:has(a[href^="/multimedia/"]){left:auto!important;right:-160px!important}}
+.sp-megamenu-parent > li > .sp-dropdown:has(a[href^="/multimedia/"]){left:50%!important;right:auto!important;margin-left:-300px!important}
