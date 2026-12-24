@@ -1,0 +1,16 @@
+/* ===== Our Schools: four cards, two in a row ===== */
+.sp-page-builder .r8 .r8-card{margin-top:34px;background:#fff;border:1px solid rgba(23,66,111,.1);border-radius:28px!important;box-shadow:var(--tis-shadow);overflow:hidden;height:calc(100% - 34px);padding:0!important}
+.sp-page-builder .r8 .r8-card>.sppb-column-addons{display:flex;flex-direction:column;height:100%;padding:0 0 34px!important;margin:0!important}
+.sp-page-builder .r8 .r8-card>.sppb-column-addons>*{flex:0 0 auto;width:100%;margin-top:0!important}
+.sp-page-builder .r8 .r7-hd{padding-bottom:14px}
+.sp-page-builder .r8 .r8-card .r7-ph .sppb-addon-single-image-container{aspect-ratio:2/1;border-radius:0!important}
+.sp-page-builder .r8 .r8-card .r7-sm{padding:0 36px}
+.sp-page-builder .r8 .r8-card .r7-sm p.r7-gr{position:relative;z-index:2;display:inline-block;margin:-20px 0 18px;padding:8px 20px;border-radius:999px;background:var(--tis-green);color:#fff;font-size:15px;font-weight:700;line-height:1.6;box-shadow:0 8px 20px rgba(16,48,79,.18)}
+.sp-page-builder .r8 .r8-card .r7-sm h3{font-size:27px}
+.sp-page-builder .r8 .r8-card .r7-f{margin:24px 36px 0}
+.sp-page-builder .r8 .r8-card .r7-dl{display:grid;grid-template-columns:1fr 1fr;gap:0 32px}
+.sp-page-builder .r8 .r8-card .r7-dl>div,.sp-page-builder .r8 .r8-card .r7-dl>div:first-child{padding:16px 0;border:0;border-top:1px solid rgba(16,48,79,.14)}
+.sp-page-builder .r8 .r8-card .r7-dl>div:last-child:nth-child(odd){grid-column:1/-1}
+.sp-page-builder .r8 .r8-card .tis-bg{margin:10px 36px 0!important}
+@media (max-width:991px){.sp-page-builder .r8 .r8-card{margin-top:26px;height:calc(100% - 26px)}.sp-page-builder .r8 .r8-card .r7-sm{padding:0 24px}.sp-page-builder .r8 .r8-card .r7-f{margin:20px 24px 0}.sp-page-builder .r8 .r8-card .tis-bg{margin:10px 24px 0!important}.sp-page-builder .r8 .r8-card .r7-dl{grid-template-columns:1fr}.sp-page-builder .r8 .r8-card .r7-sm h3{font-size:23px}.sp-page-builder .r8 .r8-card>.sppb-column-addons{padding-bottom:26px}}
+@media (max-width:767px){.sp-page-builder .r8 .r8-card{height:auto}}

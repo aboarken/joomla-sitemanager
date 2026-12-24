@@ -94,3 +94,5 @@ Co-curricular (three photos), Clubs (wide photo with two cards) and School Trips
 `source/photos226.py` + `source/photos226.css` (not in use: undone at the user's request) add photos to the pathway cards and the character section of page 226.
 
 After saving a page, clear only the page cache (`cache_clear` with `group: page`). Clearing every group also deletes the cached language files, and a visitor who opens a page while Joomla rewrites them can get a 500 error.
+
+`source/cards226.py` + `source/cards226.css` (draft, not on the website yet) show Our Schools on page 226 as four photo cards.
