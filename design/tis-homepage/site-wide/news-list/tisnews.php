@@ -16,7 +16,9 @@ use Joomla\Component\Content\Site\Helper\RouteHelper;
 $app = Factory::getApplication();
 $esc = static fn ($text) => htmlspecialchars((string) $text, ENT_QUOTES, 'UTF-8');
 
-$app->getDocument()->getWebAssetManager()->registerAndUseStyle('tis.news', 'templates/thamerschools/css/tis-news.css', ['version' => '1.1']);
+// The version follows the file date, so browsers load a changed CSS file at once
+$css = 'templates/thamerschools/css/tis-news.css';
+$app->getDocument()->getWebAssetManager()->registerAndUseStyle('tis.news', $css, ['version' => (string) @filemtime(JPATH_ROOT . '/' . $css)]);
 
 $link = static function ($item) {
 	$url = RouteHelper::getArticleRoute($item->slug, $item->catid, $item->language);
