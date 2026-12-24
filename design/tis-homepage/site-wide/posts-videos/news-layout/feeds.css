@@ -1,0 +1,94 @@
+/* Posts (inGallery, class tis-posts) and Videos (YouTubeR, class tis-videos) in the News layout: add the class to the SP Page Builder section.
+   Items 1-3 = latest, 4-9 = more (green band), 10 and later = archive list. Headings are text blocks; h2.is-more and h2.is-archive mark their place. */
+:is(.tis-posts,.tis-videos){--f-navy:#17426f;--f-gold:#ffc125;--f-green:#2b6843;--f-tint:#eef4f0;--f-line:rgba(16,48,79,.12);--f-shadow:0 18px 44px rgba(16,48,79,.1);--f-space:56px;--f-row:44px;position:relative;isolation:isolate;padding:56px 0 80px!important}
+#sp-main-body:has(.tis-posts,.tis-videos){padding:0;overflow-x:clip}
+:is(.tis-posts,.tis-videos)>.sppb-row-container{width:100%;max-width:1140px;margin-inline:auto}
+/* one grid for headings and items: the wrappers in between take no part in the layout */
+:is(.tis-posts,.tis-videos) .sppb-column-addons{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));column-gap:30px}
+:is(.tis-posts,.tis-videos) .sppb-addon-wrapper:has(.ingallery-container,.youtuber-widget),:is(.tis-posts,.tis-videos) .sppb-addon-wrapper:has(.ingallery-container,.youtuber-widget)>div,:is(.tis-posts,.tis-videos) .sppb-addon-raw-html,:is(.tis-posts,.tis-videos) .sppb-addon-raw-html>.sppb-addon-content,.tis-posts :is(.ingallery-container,.ingallery,.ingallery-items),.tis-videos :is(.youtuber-widget,.mxYouTubeR,.mxyt-channel-videos,.mxyt-playlist,.mxyt-brow){display:contents}
+:is(.tis-posts,.tis-videos) .sppb-addon-wrapper:has(.ingallery-container,.youtuber-widget)>div::before,:is(.tis-posts,.tis-videos) .sppb-addon-wrapper:has(.ingallery-container,.youtuber-widget)>div::after,.tis-posts .ingallery-items::before,.tis-posts .ingallery-items::after,.tis-videos .mxyt-playlist .mxyt-brow::before,.tis-videos .mxyt-playlist .mxyt-brow::after{content:none!important;display:none!important}
+/* headings */
+:is(.tis-posts,.tis-videos) .sppb-addon-wrapper:has(.tis-feed-h){order:1;grid-column:1/-1;position:relative;margin:0!important}
+:is(.tis-posts,.tis-videos) .sppb-addon-wrapper:has(.is-more){order:3;padding-top:var(--f-space)}
+:is(.tis-posts,.tis-videos) .sppb-addon-wrapper:has(.is-archive){order:5;padding-top:80px}
+.tis-feed-kick{display:flex;align-items:center;gap:10px;margin:0 0 10px;color:#2b6843;font-size:15px;font-weight:600;line-height:1.5}
+.tis-feed-kick::before{content:"";width:24px;height:24px;border:2px dotted currentColor;border-radius:50%}
+.tis-feed-h{margin:0 0 34px;color:#17426f;font-size:36px;font-weight:700;letter-spacing:0;line-height:1.25}
+.tis-feed-h.is-archive{margin-bottom:11px}
+/* items: place, width and the green band behind heading and items 4-9 */
+:is(.tis-posts .ingallery-cell,.tis-videos .mxyt-brow>div){order:2;grid-column:span 2;float:none;position:relative;width:auto!important;margin:0!important;padding:0 0 var(--f-space)!important}
+:is(.tis-posts .ingallery-cell,.tis-videos .mxyt-brow):nth-child(n+4){order:4}
+.tis-videos .mxyt-brow:nth-child(n+4)>div{order:4}
+:is(.tis-posts .ingallery-cell:nth-child(n+4):nth-child(-n+6),.tis-videos .mxyt-brow:nth-child(n+4):nth-child(-n+6)>div){padding-bottom:var(--f-row)!important}
+:is(.tis-posts,.tis-videos) .sppb-addon-wrapper:has(.is-more)::before,:is(.tis-posts .ingallery-cell:nth-child(n+4):nth-child(-n+9),.tis-videos .mxyt-brow:nth-child(n+4):nth-child(-n+9)>div)::before{content:"";position:absolute;z-index:-1;inset:0 -100vw -1px;background:var(--f-tint)}
+:is(.tis-posts .ingallery-cell:nth-child(n+10),.tis-videos .mxyt-brow:nth-child(n+10)>div){order:6;grid-column:span 3;padding:0!important;border-top:1px solid var(--f-line)}
+:is(.tis-posts .ingallery-cell:nth-child(n+10):nth-child(-n+11),.tis-videos .mxyt-brow:nth-child(n+10):nth-child(-n+11)>div){border-top:0}
+/* buttons */
+.tis-posts .ingallery-loadmore,.tis-videos .mxyt-playlist~div:last-child{order:7;grid-column:1/-1;margin:0;padding:56px 0 0;border:0;text-align:center}
+.tis-posts .ingallery-loadmore-btn,.tis-videos .mxyt-playlist~div:last-child span,.tis-posts .ingallery-cell:nth-child(-n+3) .ingallery-item-link::after,.tis-videos .mxyt-brow:nth-child(-n+3) .mxyt-playlist-item::after{display:inline-block;padding:11px 28px;border:1.5px solid var(--f-green)!important;border-radius:999px;background:transparent!important;color:var(--f-green)!important;font-family:inherit;font-size:15px;font-weight:700;line-height:1.6;cursor:pointer;transition:background .3s,color .3s}
+.tis-posts .ingallery-loadmore-btn:hover,.tis-videos .mxyt-playlist~div:last-child span:hover,.tis-posts .ingallery-cell:nth-child(-n+3) .ingallery-item-link:hover::after,.tis-videos .mxyt-brow:nth-child(-n+3) .mxyt-playlist-item:hover::after{background:var(--f-green)!important;color:#fff!important}
+.tis-posts .ingallery-cell:nth-child(-n+3) .ingallery-item-link::after{content:"View the Post";align-self:flex-start;margin:auto 4px 0}
+.tis-videos .mxyt-brow:nth-child(-n+3) .mxyt-playlist-item::after{content:"Watch the Video";order:4;align-self:flex-start;margin:auto 4px 0;clear:none}
+/* ---- posts ---- */
+.tis-posts .ingallery-item{height:100%}
+.tis-posts .ingallery-item-link{display:flex!important;flex-direction:column;height:100%;border-radius:28px}
+.tis-posts .ingallery-item-link:focus-visible{outline:3px solid var(--f-gold)!important;outline-offset:4px}
+.tis-posts .ingallery-item-img{flex:none;padding-top:0;aspect-ratio:4/5;border-radius:28px;background-color:var(--f-tint);box-shadow:var(--f-shadow)}
+.tis-posts .ingallery-item-img img{inset:0;width:100%;height:100%;min-width:100%;min-height:100%;max-width:100%;max-height:101%;object-fit:cover;transform:none;transition:transform .6s}
+.tis-posts .ingallery-item:hover .ingallery-item-img img{transform:scale(1.04)}
+.tis-posts .ingallery-item-video::after{content:"\f04b";top:14px;right:14px;display:grid;place-items:center;width:40px;height:40px;padding-left:3px;border-radius:50%;background:rgba(16,48,79,.78);color:#fff;font:900 14px/1 "Font Awesome 6 Free";opacity:1}
+.tis-posts .ingallery-item-overlay{position:static;background:none!important;opacity:1}
+.tis-posts .ingallery-item-stats{position:static;transform:none;margin:0!important;padding:22px 4px 0;color:var(--f-navy)!important;text-align:start}
+.tis-posts .ingallery-item-stats>span{margin:0 14px 8px 0;color:var(--f-green);font-size:14px;font-weight:700}
+.tis-posts .ingallery-item-stats-caption{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;font-family:inherit!important;font-size:19px;font-weight:700;line-height:1.4;transition:color .3s}
+.tis-posts .ingallery-item:hover .ingallery-item-stats-caption{color:var(--f-green)}
+.tis-posts .ingallery-cell:nth-child(-n+3) .ingallery-item-stats{padding-bottom:20px}
+.tis-posts .ingallery-cell:nth-child(-n+3) .ingallery-item-stats-caption{-webkit-line-clamp:4;color:#4a5f75;font-size:16px;font-weight:400;line-height:1.75}
+.tis-posts .ingallery-cell:nth-child(n+10) :is(.ingallery-item-img,.ingallery-item-stats>span,.ingallery-item-subgallery-icon){display:none}
+.tis-posts .ingallery-cell:nth-child(n+10) .ingallery-item-link{flex-direction:row;align-items:center;justify-content:space-between;gap:20px;padding:20px 0;border-radius:0}
+.tis-posts .ingallery-cell:nth-child(n+10) .ingallery-item-stats{padding:0}
+.tis-posts .ingallery-cell:nth-child(n+10) .ingallery-item-stats-caption{-webkit-line-clamp:1;font-size:17px;line-height:1.5}
+.tis-posts .ingallery-cell:nth-child(n+10) .ingallery-item-link::after,.tis-videos .mxyt-brow:nth-child(n+10) .mxyt-playlist-item::after{content:"\f061"!important;display:block!important;flex:none;color:var(--f-green);font:900 17px/1 "Font Awesome 6 Free";transition:transform .3s}
+.tis-posts .ingallery-cell:nth-child(n+10) .ingallery-item-link:hover::after,.tis-videos .mxyt-brow:nth-child(n+10) .mxyt-playlist-item:hover::after{transform:translateX(5px)}
+/* ---- videos ---- */
+.tis-videos .mxyt-channel-head,.tis-videos .mxyt-channel-playlist-chooser,.tis-videos .mxyt-meta,.tis-videos .mxyt-description,.tis-videos .mxyt-text-description-btn,.tis-videos .mxyt-text-description::after{display:none!important}
+.tis-videos .mxyt-playlist .mxyt-brow .mxyt-playlist-item{container-type:inline-size;position:relative;display:flex;flex-direction:column;height:100%;margin:0!important;background:none;box-shadow:none}
+.tis-videos .mxyt-playlist .mxyt-brow:nth-child(n+4) .mxyt-playlist-item::after{content:none}
+.tis-videos .mxyt-playlist .mxyt-brow .mxyt-playlist-item .mxyt-video{position:static;float:none;width:auto}
+/* the link covers the whole card */
+.tis-videos .mxyt-videolink{position:static;overflow:hidden;aspect-ratio:16/9;border-radius:28px;background:var(--f-tint);box-shadow:var(--f-shadow)}
+.tis-videos .mxyt-videolink::before{display:none!important}
+.tis-videos .mxyt-videolink::after{content:""!important;display:block!important;position:absolute;inset:0;z-index:2;width:auto;height:auto;margin:0;background:none;border:0}
+.tis-videos .mxyt-videolink:focus-visible{outline:3px solid var(--f-gold)!important;outline-offset:4px}
+.tis-videos .mxyt-videolink img{display:block;width:100%!important;height:100%!important;margin:0!important;object-fit:cover;transition:transform .6s}
+.tis-videos .mxyt-playlist-item:hover .mxyt-videolink img{transform:scale(1.04)}
+.tis-videos .mxyt-videolink .mxyt-play{top:calc(50cqw*9/16);display:grid;place-items:center;width:62px;height:62px;border-radius:50%;background:rgba(255,255,255,.95);color:var(--f-navy);font-size:0;text-shadow:none;opacity:1;transition:background .3s,color .3s}
+.tis-videos .mxyt-videolink .mxyt-play i{display:none}
+.tis-videos .mxyt-videolink .mxyt-play::before{content:"\f04b";padding-left:4px;font:900 20px/1 "Font Awesome 6 Free"}
+.tis-videos .mxyt-playlist-item:hover .mxyt-play{background:var(--f-green);color:#fff}
+.tis-videos .mxyt-videolink .mxyt-time{top:calc(100cqw*9/16 - 42px);right:14px;bottom:auto;padding:7px 11px;border-radius:999px;background:rgba(16,48,79,.88);font-size:13px;font-weight:700;opacity:1}
+.tis-videos .mxyt-playlist .mxyt-brow .mxyt-playlist-item .mxyt-date{order:1;margin:0;padding:22px 4px 8px;color:var(--f-green);font-size:14px;font-weight:700;line-height:1.5}
+.tis-videos .mxyt-playlist .mxyt-brow .mxyt-playlist-item .mxyt-title{order:2;margin:0;padding:0 4px}
+.tis-videos .mxyt-playlist .mxyt-title h3{unicode-bidi:plaintext;color:var(--f-navy);font-size:21px;font-weight:700;line-height:1.35;letter-spacing:0;text-align:start;transition:color .3s}
+.tis-videos .mxyt-playlist .mxyt-playlist-item:hover .mxyt-title h3{color:var(--f-green)}
+.tis-videos .mxyt-playlist .mxyt-brow:nth-child(-n+3) .mxyt-title h3{font-size:23px}
+.tis-videos .mxyt-playlist .mxyt-brow:nth-child(-n+3) .mxyt-playlist-item .mxyt-description{order:3;display:block!important;margin:0;padding:12px 4px 20px;color:#4a5f75;font-size:16px;line-height:1.75}
+.tis-videos .mxyt-brow .mxyt-text-description{max-height:none!important;height:auto!important;overflow:visible}
+.tis-videos .mxyt-brow .mxyt-text-description-full{white-space:normal;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:4;overflow:hidden}
+.tis-videos .mxyt-playlist .mxyt-brow:nth-child(n+10) .mxyt-playlist-item{flex-direction:row;align-items:center;justify-content:space-between;gap:20px;padding:20px 0}
+.tis-videos .mxyt-playlist .mxyt-brow:nth-child(n+10) .mxyt-playlist-item .mxyt-date,.tis-videos .mxyt-brow:nth-child(n+10) .mxyt-videolink :is(img,span){display:none!important}
+.tis-videos .mxyt-playlist .mxyt-brow:nth-child(n+10) .mxyt-playlist-item .mxyt-title{flex:1;order:0;padding:0}
+.tis-videos .mxyt-playlist .mxyt-brow:nth-child(n+10) .mxyt-title h3{font-size:17px;line-height:1.5}
+.tis-videos .mxyt-playlist .mxyt-brow:nth-child(n+10) .mxyt-playlist-item .mxyt-video{display:contents}
+.tis-videos .mxyt-playlist .mxyt-brow:nth-child(n+10) .mxyt-videolink{position:absolute;inset:0;z-index:2;width:auto;height:auto;aspect-ratio:auto;border-radius:0;background:none;box-shadow:none}
+/* no heading without items (still loading, or a short feed) */
+.tis-posts:not(:has(.ingallery-cell:nth-child(4))) .sppb-addon-wrapper:has(.is-more),.tis-posts:not(:has(.ingallery-cell:nth-child(10))) .sppb-addon-wrapper:has(.is-archive),.tis-videos:not(:has(.mxyt-brow:nth-child(4))) .sppb-addon-wrapper:has(.is-more),.tis-videos:not(:has(.mxyt-brow:nth-child(10))) .sppb-addon-wrapper:has(.is-archive){display:none}
+@media (max-width:1199px){:is(.tis-posts,.tis-videos)>.sppb-row-container{max-width:960px}}
+@media (max-width:991px){:is(.tis-posts,.tis-videos){--f-row:34px}:is(.tis-posts,.tis-videos)>.sppb-row-container{max-width:720px}:is(.tis-posts,.tis-videos) .sppb-column-addons{column-gap:24px}.tis-feed-h{font-size:31px}
+.tis-videos .mxyt-brow:nth-child(-n+9)>div{grid-column:span 3}.tis-videos .mxyt-brow:first-child>div{grid-column:1/-1;padding-bottom:34px!important}.tis-videos .mxyt-playlist .mxyt-brow:first-child .mxyt-title h3{font-size:27px}.tis-videos .mxyt-brow:nth-child(7)>div{padding-bottom:var(--f-row)!important}}
+@media (min-width:768px) and (max-width:991px){.tis-videos .mxyt-brow:nth-child(9)>div,.tis-videos .mxyt-brow:nth-child(8)>div{padding-bottom:var(--f-space)!important}}
+@media (max-width:767px){:is(.tis-posts,.tis-videos){--f-space:40px;--f-row:36px;padding:40px 0 56px!important}:is(.tis-posts,.tis-videos)>.sppb-row-container{max-width:540px}:is(.tis-posts,.tis-videos) .sppb-column-addons{column-gap:14px}.tis-feed-h{margin-bottom:24px;font-size:27px}.tis-feed-h.is-archive{margin-bottom:1px}:is(.tis-posts,.tis-videos) .sppb-addon-wrapper:has(.is-archive){padding-top:56px}
+:is(.tis-posts .ingallery-cell,.tis-videos .mxyt-brow:nth-child(n)>div){grid-column:1/-1!important}.tis-posts .ingallery-cell:nth-child(n+4):nth-child(-n+9){grid-column:span 3!important}.tis-videos .mxyt-brow:nth-child(-n+8)>div{padding-bottom:var(--f-row)!important}.tis-videos .mxyt-brow:nth-child(3)>div{padding-bottom:var(--f-space)!important}
+.tis-posts .ingallery-cell:nth-child(7){padding-bottom:var(--f-row)!important}.tis-posts .ingallery-item-img,.tis-posts .ingallery-item-link,.tis-videos .mxyt-videolink{border-radius:20px}.tis-posts .ingallery-cell:nth-child(n+4) .ingallery-item-stats{padding-top:14px}.tis-posts .ingallery-cell:nth-child(n+4):nth-child(-n+9) .ingallery-item-stats-caption{-webkit-line-clamp:3;font-size:15px}.tis-posts .ingallery-cell:nth-child(n+10) .ingallery-item-stats{padding:0}.tis-posts .ingallery-item-video::after{top:10px;right:10px;width:34px;height:34px;font-size:12px}
+.tis-videos .mxyt-playlist .mxyt-brow:nth-child(-n+3) .mxyt-title h3{font-size:23px}:is(.tis-posts .ingallery-cell:nth-child(11),.tis-videos .mxyt-brow:nth-child(11)>div){border-top:1px solid var(--f-line)}}
+@media (prefers-reduced-motion:reduce){:is(.tis-posts,.tis-videos) *{transition:none!important}}

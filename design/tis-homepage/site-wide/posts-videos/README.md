@@ -21,3 +21,10 @@ Posts, sample 4 (`is-d`): newest post large, others four in a row; 17 posts per 
 - Reuse: add an `[ingallery id="..."]` shortcode to a page builder section and give that section the CSS class `tis-posts`.
 
 Videos: playlist button ("Uploads") removed on 24 December 2026 with `display="header,title,date,channel,description,meta,duration"` in the shortcode (backup 2092); add `playlists` to bring it back.
+
+## Posts and Videos in the News layout: live since 24 December 2026 (replaces the two designs above)
+
+- `news-layout/feeds.css` replaced `videos.css` and `posts.css` in the Custom CSS of styles 20 and 23 (backups 2093-2096); pages 3 and 6 (backups 2097, 2098).
+- Items 1-3 = Latest, 4-9 = More (green band), 10 and later = archive list; new items move everything down by themselves.
+- Section: class `tis-posts` or `tis-videos`; first text block = small title + H1 `tis-feed-h`, then the shortcode, then two text blocks with `h2.tis-feed-h.is-more` and `h2.tis-feed-h.is-archive`. These headings stay hidden until there are enough items.
+- Videos shortcode: `rows="19"` = number of videos at first (3 + 6 + 10); keep `cols` at 1.
