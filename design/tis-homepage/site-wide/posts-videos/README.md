@@ -30,3 +30,5 @@ Videos: playlist button ("Uploads") removed on 24 December 2026 with `display="h
 - Videos shortcode: `rows="19"` = number of videos at first (3 + 6 + 10); keep `cols` at 1.
 
 Posts archive as cards (picture and title, four in a row, two on phones) since 24 December 2026: `news-layout/feeds.css` updated in styles 20 and 23 (backups 2099-2102). The Videos archive is still a list. 21 posts per page in inGallery fill three archive rows (20 now).
+
+Posts archive shows 4 posts at first, the rest after "Load More" (24 December 2026, styles 20 and 23, backups 2103-2106). It uses inGallery's `data-page` mark: 4, then 28, 48 and all, so rows stay full while more can be loaded. Keep inGallery at 20 posts per page (this replaces the advice of 21).

@@ -54,6 +54,8 @@
 .tis-posts .ingallery-cell:nth-child(n+10) .ingallery-item-stats-caption{font-size:16px;line-height:1.45}
 .tis-posts .tis-feed-h.is-archive{margin-bottom:34px}
 .tis-posts .ingallery-loadmore{padding-top:20px}
+/* archive: 4 posts at first, then full rows only while "Load More" has more (20 posts per page in inGallery) */
+.tis-posts .ingallery[data-page="1"]:has(.ingallery-loadmore) .ingallery-cell:nth-child(n+14),.tis-posts .ingallery[data-page="2"]:has(.ingallery-loadmore) .ingallery-cell:nth-child(n+38),.tis-posts .ingallery[data-page="3"]:has(.ingallery-loadmore) .ingallery-cell:nth-child(n+58){display:none}
 .tis-videos .mxyt-brow:nth-child(n+10) .mxyt-playlist-item::after{content:"\f061"!important;display:block!important;flex:none;color:var(--f-green);font:900 17px/1 "Font Awesome 6 Free";transition:transform .3s}
 .tis-videos .mxyt-brow:nth-child(n+10) .mxyt-playlist-item:hover::after{transform:translateX(5px)}
 /* ---- videos ---- */
