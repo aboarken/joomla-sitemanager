@@ -1,6 +1,6 @@
 /* News list of www.tis.edu.sa/multimedia/news: loaded by html/com_content/category/tisnews.php */
 body.itemid-315.view-category{--n-navy:#17426f;--n-navy-d:#10304f;--n-gold:#ffc125;--n-green:#2b6843;--n-tint:#eef4f0;--n-line:rgba(16,48,79,.12);--n-shadow:0 18px 44px rgba(16,48,79,.1)}
-body.itemid-315.view-category #sp-main-body{padding:80px 0 90px;overflow-x:clip}
+body.itemid-315.view-category #sp-main-body{padding:80px 0;overflow-x:clip}
 .tis-news section{position:relative;isolation:isolate}
 .tis-news a{text-decoration:none}
 .tis-news-kick{display:flex;align-items:center;gap:10px;margin:0 0 10px;color:var(--n-green);font-size:15px;font-weight:600;line-height:1.5}
@@ -57,5 +57,5 @@ body.itemid-315.view-category #sp-main-body{padding:80px 0 90px;overflow-x:clip}
 .tis-news-pages .disabled{display:none}
 @media (min-width:768px){.tis-news-lead:only-child{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);align-items:center;gap:44px}.tis-news-lead:only-child .tis-news-btn{margin-top:0}.tis-news-leads:has(>:nth-child(2):last-child){grid-template-columns:1fr 1fr}}
 @media (max-width:991px){.tis-news-leads{grid-template-columns:1fr 1fr;gap:34px 24px}.tis-news-lead:first-child:nth-last-child(n+3){grid-column:1/-1}.tis-news-lead:first-child:nth-last-child(n+3) h2{font-size:27px}.tis-news-h{font-size:31px}.tis-news-grid{grid-template-columns:1fr 1fr;gap:34px 24px}}
-@media (max-width:767px){body.itemid-315.view-category #sp-main-body{padding:48px 0 70px}.tis-news-leads,.tis-news-leads:has(>:nth-child(2):last-child),.tis-news-list{grid-template-columns:1fr}.tis-news-leads{gap:40px}.tis-news-lead:first-child:nth-last-child(n+3) h2{font-size:23px}.tis-news-lead .tis-news-ph{border-radius:20px}.tis-news-h{margin-bottom:24px;font-size:27px}.tis-news-band{margin-top:52px;padding:52px 0 56px}.tis-news-grid{grid-template-columns:1fr;gap:36px}.tis-news-card .tis-news-ph{border-radius:20px}.tis-news-card .tis-news-tx{padding-top:20px}.tis-news-early{--top:56px}.tis-news-list li:nth-child(2){border-top:1px solid var(--n-line)}}
+@media (max-width:767px){body.itemid-315.view-category #sp-main-body{padding:48px 0 56px}.tis-news-leads,.tis-news-leads:has(>:nth-child(2):last-child),.tis-news-list{grid-template-columns:1fr}.tis-news-leads{gap:40px}.tis-news-lead:first-child:nth-last-child(n+3) h2{font-size:23px}.tis-news-lead .tis-news-ph{border-radius:20px}.tis-news-h{margin-bottom:24px;font-size:27px}.tis-news-band{margin-top:52px;padding:52px 0 56px}.tis-news-grid{grid-template-columns:1fr;gap:36px}.tis-news-card .tis-news-ph{border-radius:20px}.tis-news-card .tis-news-tx{padding-top:20px}.tis-news-early{--top:56px}.tis-news-list li:nth-child(2){border-top:1px solid var(--n-line)}}
 @media (prefers-reduced-motion:reduce){.tis-news *{transition:none!important}}
