@@ -28,3 +28,5 @@ Videos: playlist button ("Uploads") removed on 24 December 2026 with `display="h
 - Items 1-3 = Latest, 4-9 = More (green band), 10 and later = archive list; new items move everything down by themselves.
 - Section: class `tis-posts` or `tis-videos`; first text block = small title + H1 `tis-feed-h`, then the shortcode, then two text blocks with `h2.tis-feed-h.is-more` and `h2.tis-feed-h.is-archive`. These headings stay hidden until there are enough items.
 - Videos shortcode: `rows="19"` = number of videos at first (3 + 6 + 10); keep `cols` at 1.
+
+Posts archive as cards (picture and title, four in a row, two on phones) since 24 December 2026: `news-layout/feeds.css` updated in styles 20 and 23 (backups 2099-2102). The Videos archive is still a list. 21 posts per page in inGallery fill three archive rows (20 now).

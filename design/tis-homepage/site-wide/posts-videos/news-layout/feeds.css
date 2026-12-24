@@ -1,5 +1,5 @@
 /* Posts (inGallery, class tis-posts) and Videos (YouTubeR, class tis-videos) in the News layout: add the class to the SP Page Builder section.
-   Items 1-3 = latest, 4-9 = more (green band), 10 and later = archive list. Headings are text blocks; h2.is-more and h2.is-archive mark their place. */
+   Items 1-3 = latest, 4-9 = more (green band), 10 and later = archive (posts: cards, four in a row; videos: list). Headings are text blocks; h2.is-more and h2.is-archive mark their place. */
 :is(.tis-posts,.tis-videos){--f-navy:#17426f;--f-gold:#ffc125;--f-green:#2b6843;--f-tint:#eef4f0;--f-line:rgba(16,48,79,.12);--f-shadow:0 18px 44px rgba(16,48,79,.1);--f-space:56px;--f-row:44px;position:relative;isolation:isolate;padding:56px 0 80px!important}
 #sp-main-body:has(.tis-posts,.tis-videos){padding:0;overflow-x:clip}
 :is(.tis-posts,.tis-videos)>.sppb-row-container{width:100%;max-width:1140px;margin-inline:auto}
@@ -21,8 +21,12 @@
 .tis-videos .mxyt-brow:nth-child(n+4)>div{order:4}
 :is(.tis-posts .ingallery-cell:nth-child(n+4):nth-child(-n+6),.tis-videos .mxyt-brow:nth-child(n+4):nth-child(-n+6)>div){padding-bottom:var(--f-row)!important}
 :is(.tis-posts,.tis-videos) .sppb-addon-wrapper:has(.is-more)::before,:is(.tis-posts .ingallery-cell:nth-child(n+4):nth-child(-n+9),.tis-videos .mxyt-brow:nth-child(n+4):nth-child(-n+9)>div)::before{content:"";position:absolute;z-index:-1;inset:0 -100vw -1px;background:var(--f-tint)}
-:is(.tis-posts .ingallery-cell:nth-child(n+10),.tis-videos .mxyt-brow:nth-child(n+10)>div){order:6;grid-column:span 3;padding:0!important;border-top:1px solid var(--f-line)}
-:is(.tis-posts .ingallery-cell:nth-child(n+10):nth-child(-n+11),.tis-videos .mxyt-brow:nth-child(n+10):nth-child(-n+11)>div){border-top:0}
+.tis-videos .mxyt-brow:nth-child(n+10)>div{order:6;grid-column:span 3;padding:0!important;border-top:1px solid var(--f-line)}
+.tis-videos .mxyt-brow:nth-child(n+10):nth-child(-n+11)>div{border-top:0}
+/* posts: twelve columns, so three or four cards fit in a row */
+.tis-posts .sppb-column-addons{grid-template-columns:repeat(12,minmax(0,1fr))}
+.tis-posts .ingallery-items .ingallery-cell:nth-child(n){grid-column:span 4}
+.tis-posts .ingallery-items .ingallery-cell:nth-child(n+10){order:6;grid-column:span 3;padding-bottom:36px!important}
 /* buttons */
 .tis-posts .ingallery-loadmore,.tis-videos .mxyt-playlist~div:last-child{order:7;grid-column:1/-1;margin:0;padding:56px 0 0;border:0;text-align:center}
 .tis-posts .ingallery-loadmore-btn,.tis-videos .mxyt-playlist~div:last-child span,.tis-posts .ingallery-cell:nth-child(-n+3) .ingallery-item-link::after,.tis-videos .mxyt-brow:nth-child(-n+3) .mxyt-playlist-item::after{display:inline-block;padding:11px 28px;border:1.5px solid var(--f-green)!important;border-radius:999px;background:transparent!important;color:var(--f-green)!important;font-family:inherit;font-size:15px;font-weight:700;line-height:1.6;cursor:pointer;transition:background .3s,color .3s}
@@ -44,12 +48,14 @@
 .tis-posts .ingallery-item:hover .ingallery-item-stats-caption{color:var(--f-green)}
 .tis-posts .ingallery-cell:nth-child(-n+3) .ingallery-item-stats{padding-bottom:20px}
 .tis-posts .ingallery-cell:nth-child(-n+3) .ingallery-item-stats-caption{-webkit-line-clamp:4;color:#4a5f75;font-size:16px;font-weight:400;line-height:1.75}
-.tis-posts .ingallery-cell:nth-child(n+10) :is(.ingallery-item-img,.ingallery-item-stats>span,.ingallery-item-subgallery-icon){display:none}
-.tis-posts .ingallery-cell:nth-child(n+10) .ingallery-item-link{flex-direction:row;align-items:center;justify-content:space-between;gap:20px;padding:20px 0;border-radius:0}
-.tis-posts .ingallery-cell:nth-child(n+10) .ingallery-item-stats{padding:0}
-.tis-posts .ingallery-cell:nth-child(n+10) .ingallery-item-stats-caption{-webkit-line-clamp:1;font-size:17px;line-height:1.5}
-.tis-posts .ingallery-cell:nth-child(n+10) .ingallery-item-link::after,.tis-videos .mxyt-brow:nth-child(n+10) .mxyt-playlist-item::after{content:"\f061"!important;display:block!important;flex:none;color:var(--f-green);font:900 17px/1 "Font Awesome 6 Free";transition:transform .3s}
-.tis-posts .ingallery-cell:nth-child(n+10) .ingallery-item-link:hover::after,.tis-videos .mxyt-brow:nth-child(n+10) .mxyt-playlist-item:hover::after{transform:translateX(5px)}
+.tis-posts .ingallery-cell:nth-child(n+10) :is(.ingallery-item-stats>span,.ingallery-item-subgallery-icon){display:none}
+.tis-posts .ingallery-cell:nth-child(n+10) :is(.ingallery-item-link,.ingallery-item-img){border-radius:22px}
+.tis-posts .ingallery-cell:nth-child(n+10) .ingallery-item-stats{padding-top:16px}
+.tis-posts .ingallery-cell:nth-child(n+10) .ingallery-item-stats-caption{font-size:16px;line-height:1.45}
+.tis-posts .tis-feed-h.is-archive{margin-bottom:34px}
+.tis-posts .ingallery-loadmore{padding-top:20px}
+.tis-videos .mxyt-brow:nth-child(n+10) .mxyt-playlist-item::after{content:"\f061"!important;display:block!important;flex:none;color:var(--f-green);font:900 17px/1 "Font Awesome 6 Free";transition:transform .3s}
+.tis-videos .mxyt-brow:nth-child(n+10) .mxyt-playlist-item:hover::after{transform:translateX(5px)}
 /* ---- videos ---- */
 .tis-videos .mxyt-channel-head,.tis-videos .mxyt-channel-playlist-chooser,.tis-videos .mxyt-meta,.tis-videos .mxyt-description,.tis-videos .mxyt-text-description-btn,.tis-videos .mxyt-text-description::after{display:none!important}
 .tis-videos .mxyt-playlist .mxyt-brow .mxyt-playlist-item{container-type:inline-size;position:relative;display:flex;flex-direction:column;height:100%;margin:0!important;background:none;box-shadow:none}
@@ -84,11 +90,11 @@
 /* no heading without items (still loading, or a short feed) */
 .tis-posts:not(:has(.ingallery-cell:nth-child(4))) .sppb-addon-wrapper:has(.is-more),.tis-posts:not(:has(.ingallery-cell:nth-child(10))) .sppb-addon-wrapper:has(.is-archive),.tis-videos:not(:has(.mxyt-brow:nth-child(4))) .sppb-addon-wrapper:has(.is-more),.tis-videos:not(:has(.mxyt-brow:nth-child(10))) .sppb-addon-wrapper:has(.is-archive){display:none}
 @media (max-width:1199px){:is(.tis-posts,.tis-videos)>.sppb-row-container{max-width:960px}}
-@media (max-width:991px){:is(.tis-posts,.tis-videos){--f-row:34px}:is(.tis-posts,.tis-videos)>.sppb-row-container{max-width:720px}:is(.tis-posts,.tis-videos) .sppb-column-addons{column-gap:24px}.tis-feed-h{font-size:31px}
+@media (max-width:991px){:is(.tis-posts,.tis-videos){--f-row:34px}:is(.tis-posts,.tis-videos)>.sppb-row-container{max-width:720px}:is(.tis-posts,.tis-videos) .sppb-column-addons{column-gap:24px}.tis-feed-h{font-size:31px}.tis-posts .ingallery-cell:nth-child(n+10) :is(.ingallery-item-link,.ingallery-item-img){border-radius:18px}.tis-posts .ingallery-cell:nth-child(n+10) .ingallery-item-stats-caption{font-size:15px}
 .tis-videos .mxyt-brow:nth-child(-n+9)>div{grid-column:span 3}.tis-videos .mxyt-brow:first-child>div{grid-column:1/-1;padding-bottom:34px!important}.tis-videos .mxyt-playlist .mxyt-brow:first-child .mxyt-title h3{font-size:27px}.tis-videos .mxyt-brow:nth-child(7)>div{padding-bottom:var(--f-row)!important}}
 @media (min-width:768px) and (max-width:991px){.tis-videos .mxyt-brow:nth-child(9)>div,.tis-videos .mxyt-brow:nth-child(8)>div{padding-bottom:var(--f-space)!important}}
 @media (max-width:767px){:is(.tis-posts,.tis-videos){--f-space:40px;--f-row:36px;padding:40px 0 56px!important}:is(.tis-posts,.tis-videos)>.sppb-row-container{max-width:540px}:is(.tis-posts,.tis-videos) .sppb-column-addons{column-gap:14px}.tis-feed-h{margin-bottom:24px;font-size:27px}.tis-feed-h.is-archive{margin-bottom:1px}:is(.tis-posts,.tis-videos) .sppb-addon-wrapper:has(.is-archive){padding-top:56px}
-:is(.tis-posts .ingallery-cell,.tis-videos .mxyt-brow:nth-child(n)>div){grid-column:1/-1!important}.tis-posts .ingallery-cell:nth-child(n+4):nth-child(-n+9){grid-column:span 3!important}.tis-videos .mxyt-brow:nth-child(-n+8)>div{padding-bottom:var(--f-row)!important}.tis-videos .mxyt-brow:nth-child(3)>div{padding-bottom:var(--f-space)!important}
-.tis-posts .ingallery-cell:nth-child(7){padding-bottom:var(--f-row)!important}.tis-posts .ingallery-item-img,.tis-posts .ingallery-item-link,.tis-videos .mxyt-videolink{border-radius:20px}.tis-posts .ingallery-cell:nth-child(n+4) .ingallery-item-stats{padding-top:14px}.tis-posts .ingallery-cell:nth-child(n+4):nth-child(-n+9) .ingallery-item-stats-caption{-webkit-line-clamp:3;font-size:15px}.tis-posts .ingallery-cell:nth-child(n+10) .ingallery-item-stats{padding:0}.tis-posts .ingallery-item-video::after{top:10px;right:10px;width:34px;height:34px;font-size:12px}
-.tis-videos .mxyt-playlist .mxyt-brow:nth-child(-n+3) .mxyt-title h3{font-size:23px}:is(.tis-posts .ingallery-cell:nth-child(11),.tis-videos .mxyt-brow:nth-child(11)>div){border-top:1px solid var(--f-line)}}
+:is(.tis-posts .ingallery-cell,.tis-videos .mxyt-brow:nth-child(n)>div){grid-column:1/-1!important}.tis-posts .ingallery-items .ingallery-cell:nth-child(n+4){grid-column:span 6!important}.tis-posts .ingallery-items .ingallery-cell:nth-child(n+10){padding-bottom:28px!important}.tis-posts .tis-feed-h.is-archive{margin-bottom:24px}.tis-posts .ingallery-loadmore{padding-top:16px}.tis-videos .mxyt-brow:nth-child(-n+8)>div{padding-bottom:var(--f-row)!important}.tis-videos .mxyt-brow:nth-child(3)>div{padding-bottom:var(--f-space)!important}
+.tis-posts .ingallery-cell:nth-child(7){padding-bottom:var(--f-row)!important}.tis-posts .ingallery-item-img,.tis-posts .ingallery-item-link,.tis-videos .mxyt-videolink{border-radius:20px}.tis-posts .ingallery-cell:nth-child(n+4) .ingallery-item-stats{padding-top:14px}.tis-posts .ingallery-cell:nth-child(n+4) .ingallery-item-stats-caption{-webkit-line-clamp:3;font-size:15px}.tis-posts .ingallery-item-video::after{top:10px;right:10px;width:34px;height:34px;font-size:12px}
+.tis-videos .mxyt-playlist .mxyt-brow:nth-child(-n+3) .mxyt-title h3{font-size:23px}.tis-videos .mxyt-brow:nth-child(11)>div{border-top:1px solid var(--f-line)}}
 @media (prefers-reduced-motion:reduce){:is(.tis-posts,.tis-videos) *{transition:none!important}}
