@@ -20,6 +20,9 @@ $esc = static fn ($text) => htmlspecialchars((string) $text, ENT_QUOTES, 'UTF-8'
 $css = 'templates/thamerschools/css/tis-news.css';
 $app->getDocument()->getWebAssetManager()->registerAndUseStyle('tis.news', $css, ['version' => (string) @filemtime(JPATH_ROOT . '/' . $css)]);
 
+// Later pages show older stories, so the first heading changes there
+$firstPage = empty($this->pagination->limitstart);
+
 $link = static function ($item) {
 	$url = RouteHelper::getArticleRoute($item->slug, $item->catid, $item->language);
 
@@ -47,9 +50,9 @@ $card = static function ($item, $lead = false) use ($esc, $link) {
 			<<?php echo $tag; ?> itemprop="headline"><a href="<?php echo $link($item); ?>" itemprop="url"><?php echo $esc($item->title); ?></a></<?php echo $tag; ?>>
 			<?php echo $item->event->afterDisplayTitle ?? ''; ?>
 			<?php echo $item->event->beforeDisplayContent ?? ''; ?>
-			<div class="tis-news-in"><?php echo $item->introtext; ?></div>
 			<?php if ($lead) : ?>
-				<span class="tis-news-btn" aria-hidden="true">Read the Full Story</span>
+				<div class="tis-news-in"><?php echo $item->introtext; ?></div>
+				<span class="tis-news-btn" aria-hidden="true">Read the Full Story <i class="fas fa-arrow-right"></i></span>
 			<?php else : ?>
 				<span class="tis-news-more" aria-hidden="true">Read More <i class="fas fa-arrow-right"></i></span>
 			<?php endif; ?>
@@ -66,26 +69,39 @@ $card = static function ($item, $lead = false) use ($esc, $link) {
 		<p><?php echo Text::_('COM_CONTENT_NO_ARTICLES'); ?></p>
 	<?php endif; ?>
 
-	<?php foreach ($this->lead_items as $item) : ?>
-		<?php $card($item, true); ?>
-	<?php endforeach; ?>
+	<?php if (!empty($this->lead_items)) : ?>
+		<section class="tis-news-top">
+			<p class="tis-news-kick"><?php echo $firstPage ? 'Latest News' : 'News'; ?></p>
+			<h2 class="tis-news-h"><?php echo $firstPage ? 'Leading Stories' : 'Earlier News'; ?></h2>
+			<div class="tis-news-leads">
+				<?php foreach ($this->lead_items as $item) : ?>
+					<?php $card($item, true); ?>
+				<?php endforeach; ?>
+			</div>
+		</section>
+	<?php endif; ?>
 
 	<?php if (!empty($this->intro_items)) : ?>
-		<h2 class="tis-news-h">More News</h2>
-		<div class="tis-news-grid">
-			<?php foreach ($this->intro_items as $item) : ?>
-				<?php $card($item); ?>
-			<?php endforeach; ?>
-		</div>
+		<section class="tis-news-band">
+			<p class="tis-news-kick">From Our Schools</p>
+			<h2 class="tis-news-h">More News</h2>
+			<div class="tis-news-grid">
+				<?php foreach ($this->intro_items as $item) : ?>
+					<?php $card($item); ?>
+				<?php endforeach; ?>
+			</div>
+		</section>
 	<?php endif; ?>
 
 	<?php if (!empty($this->link_items)) : ?>
-		<h2 class="tis-news-h">Earlier Stories</h2>
-		<ul class="tis-news-list">
-			<?php foreach ($this->link_items as $item) : ?>
-				<li><a href="<?php echo $link($item); ?>"><span><?php echo $esc($item->title); ?></span><i class="fas fa-arrow-right" aria-hidden="true"></i></a></li>
-			<?php endforeach; ?>
-		</ul>
+		<section class="tis-news-early">
+			<h2 class="tis-news-h">Earlier Stories</h2>
+			<ul class="tis-news-list">
+				<?php foreach ($this->link_items as $item) : ?>
+					<li><a href="<?php echo $link($item); ?>"><span><?php echo $esc($item->title); ?></span><i class="fas fa-arrow-right" aria-hidden="true"></i></a></li>
+				<?php endforeach; ?>
+			</ul>
+		</section>
 	<?php endif; ?>
 
 	<?php if ($this->params->def('show_pagination', 1) && $this->pagination->pagesTotal > 1) : ?>

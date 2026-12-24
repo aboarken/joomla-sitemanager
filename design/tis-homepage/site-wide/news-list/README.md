@@ -15,3 +15,8 @@ The web server caches CSS files for 7 days: raise the `version` in `tisnews.php`
 Request 47 is live (backup 2048). Third version: leading stories side by side (a single one takes the full width), and the CSS version follows the file date. CSS uploaded (backup 2049); `tisnews.php` waits for approval (request 48).
 
 Request 48 is live (backup 2054).
+
+## Version 3 (chosen sample 3, three leading stories)
+
+`tisnews.php` and `tis-news.css` here are the new version. It waits for approval in Site Manager. Go-live order: `tisnews.php`, `tis-news.css`,
+then News menu item 315 `num_leading_articles` = 3 (the site-wide value stays), then clear the cache groups `page` and `com_content`.
