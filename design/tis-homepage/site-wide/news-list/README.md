@@ -37,3 +37,5 @@ Old achievements (2010-2017, pages 4 and 5) have no intro image: `tisnews.php` t
 introductions over 320 characters. Waiting for approval; until then `tis-news.css` (backup 2073) hides the empty photo boxes.
 
 Spaces above and below the leading stories and the green band: 56px, phones 40px (was 80/88 and 48/52/56). backup_ids: [2074]
+
+Space under the archive heading matches the other headings: 34px, phones 24px (was 57 and 47). Backup 2075.

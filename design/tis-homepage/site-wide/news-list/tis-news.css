@@ -39,7 +39,8 @@ body:is(.itemid-315,.itemid-282,.itemid-281).view-category #sp-main-body{padding
 .tis-news article.tis-news-card h3{margin:0;font-size:21px}
 /* earlier stories: titles only */
 .tis-news-early{padding-top:80px}
-.tis-news-list{display:grid;grid-template-columns:1fr 1fr;gap:0 48px;margin:0;padding:0;list-style:none}
+/* -23px: the space above the first titles, so the heading has the same space under it as the other headings */
+.tis-news-list{display:grid;grid-template-columns:1fr 1fr;gap:0 48px;margin:-23px 0 0;padding:0;list-style:none}
 .tis-news-list li{border-top:1px solid var(--n-line)}
 .tis-news-list li:nth-child(-n+2){border-top:0}
 .tis-news-list a{display:flex;align-items:center;justify-content:space-between;gap:20px;height:100%;padding:20px 0;color:var(--n-navy);font-size:17px;font-weight:700;line-height:1.5}
