@@ -86,3 +86,5 @@ Co-curricular (three photos), Clubs (wide photo with two cards) and School Trips
 `source/cur5_build.py` + `source/cur5.css` (in use, on top of `cur4_build.py`) split page 226 into Lower Primary, Upper Primary, Middle and Senior School.
 
 `source/dots.py` + `source/dots.css` (in use on pages 227, 229 and 232; removed from 226 at the user's request) add gold dots behind the photos.
+
+`source/nochar226.py` (in use, after `cur5_build.py`) takes Character out of the links bar on page 226.
