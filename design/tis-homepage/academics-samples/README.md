@@ -88,3 +88,5 @@ Co-curricular (three photos), Clubs (wide photo with two cards) and School Trips
 `source/dots.py` + `source/dots.css` (in use on pages 227, 229 and 232; removed from 226 at the user's request) add gold dots behind the photos.
 
 `source/nochar226.py` (in use, after `cur5_build.py`) takes Character out of the links bar on page 226.
+
+`source/nobar226.py` (in use, after `nochar226.py`) takes the whole links bar out of page 226.
