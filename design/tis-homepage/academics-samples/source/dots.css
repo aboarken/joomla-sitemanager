@@ -1,0 +1,18 @@
+/* ===== gold dots behind the photos, as on the Join Our Community photo ===== */
+.sp-page-builder .tis-img:is(.r7-ph,.x2-photo,.r3-photo,.r6-ph){position:relative;isolation:isolate;overflow:visible!important}
+.sp-page-builder .tis-img:is(.r7-ph,.x2-photo,.r3-photo,.r6-ph)::before{content:""!important;display:block!important;position:absolute;z-index:-1;left:auto!important;top:auto!important;right:-26px!important;bottom:-26px!important;width:62%!important;height:58%!important;border-radius:0;background:radial-gradient(circle at 14px 14px,var(--tis-gold) 2px,transparent 2.4px) 100% 100%/16px 16px!important;opacity:.9!important;pointer-events:none}
+.sp-page-builder .tis-img.x2-photo-r::before{right:auto!important;left:-26px!important;background-position:0 100%!important}
+.sp-page-builder .r7-st .r7-c1{padding-bottom:26px}
+.sp-page-builder .r6 .r6-card .r6-ph{margin-bottom:18px}
+.sp-page-builder .r6 .r6-card .r6-ph::before{right:-20px!important;bottom:-20px!important}
+@media (max-width:991px){
+.sp-page-builder .tis-img:is(.r7-ph,.x2-photo,.r3-photo,.r6-ph)::before{right:-20px!important;bottom:-20px!important}
+.sp-page-builder .tis-img.x2-photo-r::before{right:auto!important;left:-20px!important}
+.sp-page-builder .sppb-addon-wrapper.addon-root-image:has(.x2-photo),.sp-page-builder .sppb-addon-wrapper.addon-root-image:has(.x2-photo)>.clearfix,.sp-page-builder .tis-img.x2-photo,.sp-page-builder .x2-photo .sppb-addon-single-image-container{height:auto!important}
+.sp-page-builder .sppb-section:has(.x2-photo) .x2-photo{margin-bottom:14px}
+}
+@media (max-width:767px){
+.sp-page-builder .tis-img:is(.r7-ph,.x2-photo,.r3-photo,.r6-ph)::before,.sp-page-builder .r6 .r6-card .r6-ph::before{right:-9px!important;bottom:-20px!important}
+.sp-page-builder .tis-img.x2-photo-r::before{right:auto!important;left:-9px!important}
+.sp-page-builder .r7-st .r7-c1{padding-bottom:14px}
+}
