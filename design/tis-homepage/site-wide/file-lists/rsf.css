@@ -1,0 +1,53 @@
+/* RSFiles lists (Newsletters, Back to School, Yearbooks): same design as Handbooks on admin.tis.edu.sa */
+body:is(.itemid-830,.itemid-121,.itemid-10284) .rsfiles-layout .breadcrumb{display:flex;flex-wrap:wrap;align-items:center;gap:4px;margin:0 0 18px;padding:10px 16px;border-radius:8px;background:#f1f5f9;font-size:14px;list-style:none}
+body:is(.itemid-830,.itemid-121,.itemid-10284) .rsfiles-layout .breadcrumb > li::before{content:none}
+body:is(.itemid-830,.itemid-121,.itemid-10284) .rsfiles-layout .breadcrumb .divider{margin-inline:4px;color:#94a3b8}
+body:is(.itemid-830,.itemid-121,.itemid-10284) .rsfiles-layout .breadcrumb a{color:#17426f;font-weight:500;text-decoration:none}
+body:is(.itemid-830,.itemid-121,.itemid-10284) .rsfiles-layout .breadcrumb a:hover,body:is(.itemid-830,.itemid-121,.itemid-10284) .rsfiles-layout .breadcrumb a:focus-visible{text-decoration:underline}
+body:is(.itemid-830,.itemid-121,.itemid-10284) .rsfiles-layout .breadcrumb > .active{color:#475569}
+body:is(.itemid-830,.itemid-121,.itemid-10284) .rsfiles-layout > .card{border:0;border-inline-start:4px solid #ffc125;border-radius:8px;background:#f1f5f9}
+body:is(.itemid-830,.itemid-121,.itemid-10284) .rsfiles-layout table.rsf_files{width:100%;margin:0;border:1px solid #e2e8f0;border-collapse:separate;border-spacing:0;border-radius:12px;overflow:hidden;background:#fff;box-shadow:0 6px 20px rgba(23,66,111,.08);--bs-table-striped-bg:transparent;--bs-table-bg:transparent}
+body:is(.itemid-830,.itemid-121,.itemid-10284) .rsfiles-layout table.rsf_files > thead,body:is(.itemid-830,.itemid-121,.itemid-10284) .rsfiles-layout table.rsf_files > thead > tr{border-color:#dfe3e8}
+body:is(.itemid-830,.itemid-121,.itemid-10284) .rsfiles-layout table.rsf_files > thead > tr > th{padding:14px 20px;border:0;border-block-end:1px solid #dfe3e8 !important;background:#eef0f3;color:#17426f;font-size:15px;font-weight:600;letter-spacing:0;text-transform:none;white-space:nowrap}
+body:is(.itemid-830,.itemid-121,.itemid-10284) .rsfiles-layout table.rsf_files > thead > tr > th:first-child{width:auto}
+body:is(.itemid-830,.itemid-121,.itemid-10284) .rsfiles-layout table.rsf_files > thead > tr > th a{color:#17426f;text-decoration:none}
+body:is(.itemid-830,.itemid-121,.itemid-10284) .rsfiles-layout table.rsf_files > thead > tr > th a:hover,body:is(.itemid-830,.itemid-121,.itemid-10284) .rsfiles-layout table.rsf_files > thead > tr > th a:focus-visible{color:#0f2e4f;text-decoration:underline}
+body:is(.itemid-830,.itemid-121,.itemid-10284) .rsfiles-layout table.rsf_files > tbody > tr > td{padding:16px 20px;border:0;border-block-start:1px solid #e2e8f0;background:transparent;box-shadow:none;color:#475569;font-size:14px;vertical-align:middle}
+body:is(.itemid-830,.itemid-121,.itemid-10284) .rsfiles-layout table.rsf_files > tbody > tr:first-child > td{border-block-start:0}
+body:is(.itemid-830,.itemid-121,.itemid-10284) .rsfiles-layout table.rsf_files > tbody > tr{transition:background-color .15s ease}
+body:is(.itemid-830,.itemid-121,.itemid-10284) .rsfiles-layout table.rsf_files > tbody > tr:hover{background:#f6f9fc}
+body:is(.itemid-830,.itemid-121,.itemid-10284) .rsfiles-layout table.rsf_files td.rsfiles-download-info > a{display:inline-flex;align-items:center;gap:12px;color:#17426f;font-size:16px;font-weight:500;line-height:1.35;text-decoration:none;overflow-wrap:break-word;word-break:normal}
+body:is(.itemid-830,.itemid-121,.itemid-10284) .rsfiles-layout table.rsf_files td.rsfiles-download-info > a:hover,body:is(.itemid-830,.itemid-121,.itemid-10284) .rsfiles-layout table.rsf_files td.rsfiles-download-info > a:focus-visible{color:#0f2e4f;text-decoration:underline}
+body:is(.itemid-830,.itemid-121,.itemid-10284) .rsfiles-layout table.rsf_files .rsfiles-file-icon{display:inline-flex;flex:0 0 40px;align-items:center;justify-content:center;width:40px;height:40px;border-radius:10px;background:rgba(23,66,111,.08);color:#17426f;font-size:18px}
+body:is(.itemid-830,.itemid-121,.itemid-10284) .rsfiles-layout table.rsf_files .rsfiles-file-icon.fa-folder{background:rgba(255,193,37,.22);color:#b77f00}
+body:is(.itemid-830,.itemid-121,.itemid-10284) .rsfiles-layout table.rsf_files td.rsfiles-download-info > br{display:block;margin-block-start:6px;content:""}
+body:is(.itemid-830,.itemid-121,.itemid-10284) .rsfiles-layout .badge{margin-inline-end:4px;padding:4px 10px;border-radius:999px;background:#eef2f7 !important;color:#475569 !important;font-size:12px;font-weight:500}
+body:is(.itemid-830,.itemid-121,.itemid-10284) .rsfiles-layout .badge.bg-info{background:#17426f !important;color:#fff !important}
+body:is(.itemid-830,.itemid-121,.itemid-10284) .rsfiles-layout .badge.bg-success{background:#ffc125 !important;color:#17426f !important}
+body:is(.itemid-830,.itemid-121,.itemid-10284) .rsfiles-layout table.rsf_files > tbody > tr > td:last-child{text-align:end;white-space:nowrap}
+body:is(.itemid-830,.itemid-121,.itemid-10284) .rsfiles-layout table.rsf_files > tbody > tr > td:last-child > a,body:is(.itemid-830,.itemid-121,.itemid-10284) .rsfiles-layout .rsfiles-block-item .card-footer > a{display:inline-flex;align-items:center;justify-content:center;width:40px;height:40px;margin-inline-start:4px;border:1px solid #cbd5e1;border-radius:50%;background:#fff;color:#17426f;text-decoration:none;transition:background-color .15s ease,color .15s ease,border-color .15s ease}
+body:is(.itemid-830,.itemid-121,.itemid-10284) .rsfiles-layout table.rsf_files > tbody > tr > td:last-child > a:hover,body:is(.itemid-830,.itemid-121,.itemid-10284) .rsfiles-layout table.rsf_files > tbody > tr > td:last-child > a:focus-visible,body:is(.itemid-830,.itemid-121,.itemid-10284) .rsfiles-layout .rsfiles-block-item .card-footer > a:hover,body:is(.itemid-830,.itemid-121,.itemid-10284) .rsfiles-layout .rsfiles-block-item .card-footer > a:focus-visible{border-color:#17426f;background:#17426f;color:#ffc125}
+body:is(.itemid-830,.itemid-121,.itemid-10284) .rsfiles-layout table.rsf_files > tbody > tr > td:last-child > a:first-child,body:is(.itemid-830,.itemid-121,.itemid-10284) .rsfiles-layout .rsfiles-block-item .card-footer > a:first-child{border-color:#17426f;background:#17426f;color:#fff}
+body:is(.itemid-830,.itemid-121,.itemid-10284) .rsfiles-layout table.rsf_files > tbody > tr > td:last-child > a:first-child:hover,body:is(.itemid-830,.itemid-121,.itemid-10284) .rsfiles-layout table.rsf_files > tbody > tr > td:last-child > a:first-child:focus-visible,body:is(.itemid-830,.itemid-121,.itemid-10284) .rsfiles-layout .rsfiles-block-item .card-footer > a:first-child:hover,body:is(.itemid-830,.itemid-121,.itemid-10284) .rsfiles-layout .rsfiles-block-item .card-footer > a:first-child:focus-visible{border-color:#ffc125;background:#ffc125;color:#17426f}
+body:is(.itemid-830,.itemid-121,.itemid-10284) .rsfiles-layout a:focus-visible{outline:2px solid #ffc125;outline-offset:2px}
+body:is(.itemid-830,.itemid-121,.itemid-10284) .rsfiles-layout .rsfiles-block-item .card{border:1px solid #e2e8f0;border-radius:12px;overflow:hidden;box-shadow:0 6px 20px rgba(23,66,111,.08)}
+body:is(.itemid-830,.itemid-121,.itemid-10284) .rsfiles-layout .rsfiles-block-item .card-image{padding-block:24px 8px;color:#17426f}
+body:is(.itemid-830,.itemid-121,.itemid-10284) .rsfiles-layout .rsfiles-block-item .card-title{color:#17426f;font-size:16px;font-weight:500;overflow-wrap:break-word}
+body:is(.itemid-830,.itemid-121,.itemid-10284) .rsfiles-layout .rsfiles-block-item .card-footer{border-block-start:1px solid #e2e8f0;background:#f8fafc}
+body:is(.itemid-830,.itemid-121,.itemid-10284) .rsfiles-layout .com-rsfiles-files_navigation{margin-block:18px}
+body:is(.itemid-830,.itemid-121,.itemid-10284) .rsfiles-layout .pagination .page-link{border-color:#e2e8f0;color:#17426f}
+body:is(.itemid-830,.itemid-121,.itemid-10284) .rsfiles-layout .pagination .active > .page-link,body:is(.itemid-830,.itemid-121,.itemid-10284) .rsfiles-layout .pagination .page-link:hover{border-color:#17426f;background:#17426f;color:#fff}
+@media screen and (max-width:767px){body:is(.itemid-830,.itemid-121,.itemid-10284) .rsfiles-layout table.rsf_files,body:is(.itemid-830,.itemid-121,.itemid-10284) .rsfiles-layout table.rsf_files > tbody,body:is(.itemid-830,.itemid-121,.itemid-10284) .rsfiles-layout table.rsf_files > tbody > tr,body:is(.itemid-830,.itemid-121,.itemid-10284) .rsfiles-layout table.rsf_files > tbody > tr > td{display:block;width:auto}
+body:is(.itemid-830,.itemid-121,.itemid-10284) .rsfiles-layout table.rsf_files > thead{display:none}
+body:is(.itemid-830,.itemid-121,.itemid-10284) .rsfiles-layout table.rsf_files{border:0;border-radius:0;overflow:visible;background:transparent;box-shadow:none}
+body:is(.itemid-830,.itemid-121,.itemid-10284) .rsfiles-layout table.rsf_files > tbody > tr{margin-block-end:12px;padding:14px 16px;border:1px solid #e2e8f0;border-radius:12px;background:#fff;box-shadow:0 4px 14px rgba(23,66,111,.08)}
+body:is(.itemid-830,.itemid-121,.itemid-10284) .rsfiles-layout table.rsf_files > tbody > tr > td{padding:0;border:0}
+body:is(.itemid-830,.itemid-121,.itemid-10284) .rsfiles-layout table.rsf_files > tbody > tr > td:empty{display:none}
+body:is(.itemid-830,.itemid-121,.itemid-10284) .rsfiles-layout table.rsf_files > tbody > tr > td + td{margin-block-start:10px}
+body:is(.itemid-830,.itemid-121,.itemid-10284) .rsfiles-layout table.rsf_files > tbody > tr > td:last-child{text-align:start;white-space:normal}
+body:is(.itemid-830,.itemid-121,.itemid-10284) .rsfiles-layout table.rsf_files > tbody > tr > td:last-child > a{width:44px;height:44px;margin-inline:0 6px}}
+@media (prefers-reduced-motion:reduce){body:is(.itemid-830,.itemid-121,.itemid-10284) .rsfiles-layout table.rsf_files > tbody > tr,body:is(.itemid-830,.itemid-121,.itemid-10284) .rsfiles-layout table.rsf_files > tbody > tr > td:last-child > a{transition:none}}
+body:is(.itemid-830,.itemid-121,.itemid-10284) .rsfiles-layout .pagination{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin:24px 0 0!important}
+body:is(.itemid-830,.itemid-121,.itemid-10284) .rsfiles-layout .pagination .page-item{flex:0 0 auto!important;width:auto!important;margin:0!important}
+body:is(.itemid-830,.itemid-121,.itemid-10284) .rsfiles-layout .pagination .page-link{display:grid;place-items:center;min-width:44px;height:44px;margin:0!important;padding:0 10px;border-radius:999px!important}
+body:is(.itemid-830,.itemid-121,.itemid-10284) .rsfiles-layout .pagination .disabled{display:none}

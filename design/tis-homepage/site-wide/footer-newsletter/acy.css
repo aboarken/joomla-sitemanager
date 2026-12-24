@@ -1,0 +1,16 @@
+/* Newsletter Program (AcyMailing form in the footer): same fields and buttons as the new pages */
+#sp-bottom4 .acym_module .acym_module_form{display:flex;flex-direction:column;gap:12px;max-width:420px}
+#sp-bottom4 .acym_module .acym_form,#sp-bottom4 .acym_module .onefield,#sp-bottom4 .acym_module .acysubbuttons{width:100%;margin:0!important;padding:0!important}
+#sp-bottom4 .acym_module .acyfield_text{position:relative}
+#sp-bottom4 .acym_module .acyfield_text::before{content:"\f0e0";position:absolute;inset-inline-start:20px;top:0;z-index:1;height:48px;line-height:48px;font-family:"Font Awesome 6 Free","Font Awesome 5 Free";font-weight:900;font-size:15px;color:#2b6843;pointer-events:none}
+#sp-bottom4 .acym_module input[type="email"]{display:block;box-sizing:border-box;width:100%!important;max-width:none!important;height:48px;margin:0!important;padding:0 20px 0 48px!important;border:1px solid rgba(23,66,111,.18)!important;border-radius:999px!important;background:#fff!important;box-shadow:0 6px 18px rgba(16,48,79,.06);color:#17426f;font-family:inherit;font-size:15px;transition:border-color .3s,box-shadow .3s}
+#sp-bottom4 .acym_module input[type="email"]::placeholder{color:#5b6f84;opacity:1}
+#sp-bottom4 .acym_module input[type="email"]:focus{outline:0;border-color:#2b6843!important;box-shadow:0 0 0 3px rgba(43,104,67,.18)}
+#sp-bottom4 .acym_module .acym__field__error__block:not(:empty){margin:8px 0 0;padding:0 20px;color:#b42318;font-size:13px;line-height:1.5}
+#sp-bottom4 .acym_module .fieldacycaptcha .cf-turnstile>*{margin-top:12px}
+#sp-bottom4 .acym_module .subbutton{display:inline-flex;align-items:center;justify-content:center;gap:10px;width:100%;height:48px;margin:0!important;padding:0 28px!important;border:0!important;border-radius:999px!important;background:#2b6843!important;color:#fff!important;font-family:inherit;font-size:15px;font-weight:700;line-height:1;transition:background .3s}
+#sp-bottom4 .acym_module .subbutton::after{content:"\f061";font-family:"Font Awesome 6 Free","Font Awesome 5 Free";font-weight:900;font-size:13px;transition:transform .3s}
+#sp-bottom4 .acym_module .subbutton:hover,#sp-bottom4 .acym_module .subbutton:focus-visible{background:#17426f!important}
+#sp-bottom4 .acym_module .subbutton:hover::after{transform:translateX(4px)}
+#sp-bottom4 .acym_module .subbutton:focus-visible{outline:3px solid #ffc125;outline-offset:2px}
+@media (prefers-reduced-motion:reduce){#sp-bottom4 .acym_module *{transition:none!important}}
