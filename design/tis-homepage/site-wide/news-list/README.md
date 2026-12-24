@@ -39,3 +39,5 @@ introductions over 320 characters. Waiting for approval; until then `tis-news.cs
 Spaces above and below the leading stories and the green band: 56px, phones 40px (was 80/88 and 48/52/56). backup_ids: [2074]
 
 Space under the archive heading matches the other headings: 34px, phones 24px (was 57 and 47). Backup 2075.
+
+Photos and short introductions of the old achievements: live since 24 December 2026 (request 52, backup 2076).
