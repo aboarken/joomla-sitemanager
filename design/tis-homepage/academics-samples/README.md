@@ -78,3 +78,5 @@ Co-curricular (three photos), Clubs (wide photo with two cards) and School Trips
 `source/pics227.py` + `source/pics227.css` (not in use: undone at the user's request) replace the Cambridge logos and section photos on page 227 with one school photo per exam (`images/academics/exams-*.jpg` on www).
 
 `source/bar227.py` (in use) replaces the At a Glance squares on page 227 with the page-links bar from School Policies.
+
+`source/ig227.py` (in use) changes the IGCSEs and A Levels photo on page 227 to `images/academics/exams-cambridge-achievers.jpg`.
