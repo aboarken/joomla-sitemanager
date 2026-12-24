@@ -1,0 +1,17 @@
+/* ===== Curriculum: photos for the pathways and the character section ===== */
+.sp-page-builder .r7-pws{grid-template-rows:repeat(6,auto)}
+.sp-page-builder .r7-pw{grid-row:span 6;overflow:hidden}
+.sp-page-builder .r7-pwi{margin:-38px -40px 30px;aspect-ratio:21/10;overflow:hidden}
+.sp-page-builder .r7-pwi img{display:block;width:100%!important;height:100%!important;max-width:none;object-fit:cover;border-radius:0!important}
+.sp-page-builder .r7-chs .sppb-addon-wrapper.addon-root-image,.sp-page-builder .r7-chs .sppb-addon-wrapper.addon-root-image>.clearfix,.sp-page-builder .r7-chs .r7-chp{display:block;height:auto!important}
+.sp-page-builder .r7-chs .r7-chc{margin-top:40px}
+.sp-page-builder .r7-chs .r7-chp .sppb-addon-single-image-container{display:block;overflow:hidden;height:auto!important;aspect-ratio:3/2;border-radius:24px!important}
+.sp-page-builder .r7-chs .r7-chp img{display:block;width:100%!important;height:100%!important;max-height:none;object-fit:cover;border-radius:0!important;box-shadow:none!important}
+@media (max-width:991px){.sp-page-builder .r7-pwi{margin:-30px -28px 24px}}
+@media (max-width:767px){.sp-page-builder .r7-pwi{margin:-26px -22px 22px}.sp-page-builder .r7-chs .r7-chp .sppb-addon-single-image-container{border-radius:20px!important}}
+@media (max-width:767px){
+.sp-page-builder .r7-chs .r7-chw1{margin-top:28px}
+.sp-page-builder .r7-chs :is(.r7-chw2,.r7-chw3){margin-top:14px}
+.sp-page-builder .r7-chs :is(.sppb-row-column,.sppb-col-md-4,div):has(>.r7-chw2){flex:0 0 50%!important;max-width:50%!important;width:50%!important;padding-right:7px}
+.sp-page-builder .r7-chs :is(.sppb-row-column,.sppb-col-md-4,div):has(>.r7-chw3){flex:0 0 50%!important;max-width:50%!important;width:50%!important;padding-left:7px}
+}

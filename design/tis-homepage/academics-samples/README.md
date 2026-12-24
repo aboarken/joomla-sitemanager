@@ -90,3 +90,7 @@ Co-curricular (three photos), Clubs (wide photo with two cards) and School Trips
 `source/nochar226.py` (in use, after `cur5_build.py`) takes Character out of the links bar on page 226.
 
 `source/nobar226.py` (in use, after `nochar226.py`) takes the whole links bar out of page 226.
+
+`source/photos226.py` + `source/photos226.css` (in use, after `nobar226.py`) add photos to the pathway cards and the character section of page 226.
+
+After saving a page, clear only the page cache (`cache_clear` with `group: page`). Clearing every group also deletes the cached language files, and a visitor who opens a page while Joomla rewrites them can get a 500 error.
