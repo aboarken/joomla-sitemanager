@@ -1,0 +1,32 @@
+/* B: title beside the photo on a soft green panel */
+.v-b{max-width:1140px}
+.v-b .tis-story-top{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.08fr);gap:48px;align-items:center;margin-bottom:52px;padding:40px 40px 40px 52px;border-radius:32px;background:var(--n-tint)}
+.v-b .tis-story-top h1{font-size:38px}
+.v-b .tis-story-meta{flex-direction:column;align-items:flex-start;gap:24px;margin-top:24px}
+.v-b .tis-story-meta time{background:#fff}
+.v-b .tis-story-share a{background:#fff}
+.v-b .tis-story-photo{margin:0}
+.v-b .tis-story-photo img{border-radius:24px}
+.v-b .tis-story-main,.v-b .tis-story-nav{max-width:880px;margin-inline:auto}
+/* C: wide photo with the title card over its lower edge */
+.v-c{max-width:1140px}
+.v-c .tis-story-photo{margin:0}
+.v-c .tis-story-top{position:relative;z-index:1;max-width:940px;margin:-76px auto 48px;padding:40px 52px 36px;border-radius:28px;background:#fff;box-shadow:var(--n-shadow);text-align:center}
+.v-c .tis-story-kick{justify-content:center}
+.v-c .tis-story-top h1{margin-inline:auto;font-size:38px}
+.v-c .tis-story-meta{margin-top:26px;padding-top:24px;border-top:1px solid var(--n-line)}
+.v-c .tis-story-main,.v-c .tis-story-nav{max-width:836px;margin-inline:auto}
+/* D: the story's own details in a slim column on the left */
+.v-d{max-width:1140px}
+.v-d .tis-story-cols{display:grid;grid-template-columns:220px minmax(0,1fr);gap:0 64px;align-items:start}
+.v-d .tis-story-top{margin-bottom:40px;padding-bottom:34px;border-bottom:1px solid var(--n-line)}
+.v-d .tis-story-top h1{max-width:none;font-size:44px}
+.v-d .tis-story-info{position:sticky;top:120px;display:grid;gap:26px}
+.v-d .tis-story-info>div{padding-inline-start:18px;border-inline-start:3px solid var(--n-gold)}
+.v-d .tis-story-info b{display:block;margin-bottom:8px;color:var(--n-navy);font-size:15px;line-height:1.5}
+.v-d .tis-story-info time{color:#4a5f75;font-size:16px}
+.v-d .tis-story-share span{display:none}
+.v-d .tis-story-tags{gap:8px;margin:0;padding:0;border:0}
+.v-d .tis-story-tags a{padding:4px 14px;font-size:13px}
+@media (max-width:991px){.v-b .tis-story-top{grid-template-columns:1fr;gap:30px;padding:32px}.v-b .tis-story-top h1,.v-c .tis-story-top h1,.v-d .tis-story-top h1{font-size:32px}.v-c .tis-story-top{margin:-48px 24px 40px;padding:32px 30px}.v-d .tis-story-cols{grid-template-columns:1fr;gap:32px}.v-d .tis-story-info{position:static;grid-template-columns:1fr 1fr}.v-d .tis-story-info>div:last-child:nth-child(3){grid-column:1/-1}}
+@media (max-width:767px){.v-b .tis-story-top{padding:26px 20px 20px;border-radius:24px;margin-bottom:32px}.v-b .tis-story-top h1,.v-c .tis-story-top h1,.v-d .tis-story-top h1{font-size:26px}.v-b .tis-story-photo img{border-radius:18px}.v-c .tis-story-top{margin:-28px 12px 32px;padding:26px 20px 22px;border-radius:22px}.v-c .tis-story-meta{justify-content:center}.v-d .tis-story-top{margin-bottom:26px;padding-bottom:22px}}
