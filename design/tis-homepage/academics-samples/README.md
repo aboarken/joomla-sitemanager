@@ -74,3 +74,5 @@ Co-curricular (three photos), Clubs (wide photo with two cards) and School Trips
 ## Curriculum (page 226)
 
 `source/cur3_build.py` + `source/cur3.css` (in use) give page 226 a minimalist layout: Stages, Senior Pathways, Character. Each fact appears once.
+
+`source/pics227.py` + `source/pics227.css` (in use) replace the Cambridge logos and section photos on page 227 with one school photo per exam (`images/academics/exams-*.jpg` on www).
