@@ -35,7 +35,7 @@ without a page builder. Nothing is hard-coded to a site, template or extension.
 * Apache, Nginx or IIS; Linux or Windows hosting
 * **HTTPS** for the API (Site Manager refuses plain HTTP requests)
 
-What each combination was tested with (versions 1.1.0 to 1.3.1):
+What each combination was tested with (versions 1.1.0 to 1.3.2):
 
 | | How it was tested |
 |---|---|
