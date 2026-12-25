@@ -25,32 +25,32 @@ $current  = array_values(array_filter($this->groups, fn ($g) => $g['id'] === $th
 	<div class="row">
 		<div class="col-xl-3 mb-3 sm-groups-col">
 			<div class="card">
+				<?php echo AdminSupport::cardHeader('users', Text::_('COM_SITEMANAGER_USER_GROUPS')); ?>
 				<div class="card-body">
-					<?php echo AdminSupport::cardTitle('users', Text::_('COM_SITEMANAGER_USER_GROUPS')); ?>
 					<?php echo AdminSupport::help(Text::_('COM_SITEMANAGER_HELP_HOW_GROUPS'), '<p class="small mb-0">' . Text::_('COM_SITEMANAGER_USER_GROUPS_DESC') . '</p>', 'mb-3 small'); ?>
-					<nav class="list-group sm-group-list" aria-label="<?php echo $this->escape(Text::_('COM_SITEMANAGER_USER_GROUPS')); ?>">
-						<?php foreach ($this->groups as $g) : ?>
-							<a class="list-group-item list-group-item-action d-flex justify-content-between align-items-center<?php echo $g['id'] === $this->group ? ' active' : ''; ?>"
-								<?php echo $g['id'] === $this->group ? 'aria-current="true"' : ''; ?>
-								href="<?php echo Route::_('index.php?option=com_sitemanager&view=features&group=' . $g['id']); ?>">
-								<span style="padding-left: <?php echo $g['level']; ?>rem"><?php echo $this->escape($g['title']); ?></span>
-								<?php if ($g['on'] > 0) : ?>
-									<span class="badge <?php echo $g['critical'] ? 'bg-danger' : 'bg-success'; ?>" title="<?php echo $this->escape(Text::plural('COM_SITEMANAGER_GROUP_PERMISSIONS_ON', $g['on'])); ?>" aria-hidden="true"><?php echo $g['on']; ?></span>
-									<span class="visually-hidden"><?php echo $this->escape(Text::plural('COM_SITEMANAGER_GROUP_PERMISSIONS_ON', $g['on'])); ?><?php echo $g['critical'] ? ', ' . $this->escape(Text::_('COM_SITEMANAGER_PERMS_CRITICAL_ON')) : ''; ?></span>
-								<?php else : ?>
-									<span class="badge bg-secondary" title="<?php echo $this->escape(Text::_('COM_SITEMANAGER_GROUP_NO_ACCESS')); ?>" aria-hidden="true">0</span>
-									<span class="visually-hidden"><?php echo $this->escape(Text::_('COM_SITEMANAGER_GROUP_NO_ACCESS')); ?></span>
-								<?php endif; ?>
-							</a>
-						<?php endforeach; ?>
-					</nav>
 				</div>
+				<nav class="list-group list-group-flush sm-group-list" aria-label="<?php echo $this->escape(Text::_('COM_SITEMANAGER_USER_GROUPS')); ?>">
+					<?php foreach ($this->groups as $g) : ?>
+						<a class="list-group-item list-group-item-action d-flex justify-content-between align-items-center<?php echo $g['id'] === $this->group ? ' active' : ''; ?>"
+							<?php echo $g['id'] === $this->group ? 'aria-current="true"' : ''; ?>
+							href="<?php echo Route::_('index.php?option=com_sitemanager&view=features&group=' . $g['id']); ?>">
+							<span style="padding-left: <?php echo $g['level']; ?>rem"><?php echo $this->escape($g['title']); ?></span>
+							<?php if ($g['on'] > 0) : ?>
+								<span class="badge <?php echo $g['critical'] ? 'bg-danger' : 'bg-success'; ?>" title="<?php echo $this->escape(Text::plural('COM_SITEMANAGER_GROUP_PERMISSIONS_ON', $g['on'])); ?>" aria-hidden="true"><?php echo $g['on']; ?></span>
+								<span class="visually-hidden"><?php echo $this->escape(Text::plural('COM_SITEMANAGER_GROUP_PERMISSIONS_ON', $g['on'])); ?><?php echo $g['critical'] ? ', ' . $this->escape(Text::_('COM_SITEMANAGER_PERMS_CRITICAL_ON')) : ''; ?></span>
+							<?php else : ?>
+								<span class="badge bg-secondary" title="<?php echo $this->escape(Text::_('COM_SITEMANAGER_GROUP_NO_ACCESS')); ?>" aria-hidden="true">0</span>
+								<span class="visually-hidden"><?php echo $this->escape(Text::_('COM_SITEMANAGER_GROUP_NO_ACCESS')); ?></span>
+							<?php endif; ?>
+						</a>
+					<?php endforeach; ?>
+				</nav>
 			</div>
 
 			<?php if ($this->canSeeUsers) : ?>
 			<div class="card mt-3 sm-check-user" id="sm-check-user">
+				<?php echo AdminSupport::cardHeader('search', Text::_('COM_SITEMANAGER_CHECK_USER')); ?>
 				<div class="card-body">
-					<?php echo AdminSupport::cardTitle('search', Text::_('COM_SITEMANAGER_CHECK_USER')); ?>
 					<p class="small text-muted"><?php echo Text::_('COM_SITEMANAGER_CHECK_USER_DESC'); ?></p>
 					<form action="<?php echo Route::_('index.php?option=com_sitemanager&view=features'); ?>#sm-check-user" method="get" class="mb-3">
 						<input type="hidden" name="option" value="com_sitemanager">
@@ -134,16 +134,14 @@ $current  = array_values(array_filter($this->groups, fn ($g) => $g['id'] === $th
 		<div class="col-xl-9 sm-perms-col">
 			<form action="<?php echo Route::_('index.php?option=com_sitemanager&view=features&group=' . $this->group); ?>" method="post" name="adminForm" id="adminForm" class="sm-features-form">
 			<div class="card mb-3">
+				<?php echo AdminSupport::cardHeader('lock', Text::sprintf('COM_SITEMANAGER_PERMISSIONS_OF', $this->escape($current['title']))); ?>
 				<div class="card-body">
-					<div class="d-flex flex-wrap justify-content-between align-items-start gap-2">
-						<div>
-							<?php echo AdminSupport::cardTitle('lock', Text::sprintf('COM_SITEMANAGER_PERMISSIONS_OF', $this->escape($current['title']))); ?>
-							<div class="d-flex flex-wrap align-items-center gap-2 small">
-								<?php echo AdminSupport::modeCounts(array_column($this->permissions, 'mode')); ?>
-								<?php if (!empty($current['critical'])) : ?>
-									<span class="badge bg-danger"><span class="icon-exclamation-triangle" aria-hidden="true"></span> <?php echo Text::_('COM_SITEMANAGER_PERMS_CRITICAL_ON'); ?></span>
-								<?php endif; ?>
-							</div>
+					<div class="d-flex flex-wrap justify-content-between align-items-center gap-2">
+						<div class="d-flex flex-wrap align-items-center gap-2 small">
+							<?php echo AdminSupport::modeCounts(array_column($this->permissions, 'mode')); ?>
+							<?php if (!empty($current['critical'])) : ?>
+								<span class="badge bg-danger"><span class="icon-exclamation-triangle" aria-hidden="true"></span> <?php echo Text::_('COM_SITEMANAGER_PERMS_CRITICAL_ON'); ?></span>
+							<?php endif; ?>
 						</div>
 						<div class="form-check form-switch mb-0">
 							<input class="form-check-input" type="checkbox" role="switch" id="sm-only-on">
@@ -161,15 +159,14 @@ $current  = array_values(array_filter($this->groups, fn ($g) => $g['id'] === $th
 					continue;
 				} ?>
 				<section class="card mb-3 sm-perm-section" aria-labelledby="sm-level-<?php echo $level; ?>">
-					<div class="card-header d-flex flex-wrap align-items-center gap-2 sm-risk-<?php echo $level; ?>">
-						<h2 class="h6 mb-0" id="sm-level-<?php echo $level; ?>"><span class="badge bg-<?php echo AdminSupport::riskClass($level); ?>"><?php echo Text::_('COM_SITEMANAGER_RISK_' . strtoupper($level)); ?><span class="visually-hidden"> <?php echo Text::_('COM_SITEMANAGER_RISK_LABEL'); ?></span></span></h2>
-						<span class="small text-muted"><?php echo Text::_('COM_SITEMANAGER_PERMS_LEVEL_' . strtoupper($level)); ?></span>
+					<div class="card-header flex-wrap align-items-center gap-2">
+						<h2 id="sm-level-<?php echo $level; ?>"><span class="badge bg-<?php echo AdminSupport::riskClass($level); ?>"><?php echo Text::_('COM_SITEMANAGER_RISK_' . strtoupper($level)); ?><span class="visually-hidden"> <?php echo Text::_('COM_SITEMANAGER_RISK_LABEL'); ?></span></span></h2>
+						<span class="small text-muted fw-normal"><?php echo Text::_('COM_SITEMANAGER_PERMS_LEVEL_' . strtoupper($level)); ?></span>
 					</div>
 					<div class="sm-perm-list">
 					<?php foreach ($keys as $key) : ?>
 						<?php
 						$f        = $this->permissions[$key];
-						$risk     = $level;
 						$max      = Features::maxMode($key);
 						$critical = Features::isCritical($key);
 						$name     = 'permissions[' . $key . ']';
@@ -177,7 +174,7 @@ $current  = array_values(array_filter($this->groups, fn ($g) => $g['id'] === $th
 						$items    = $this->items[$key] ?? [];
 						$chosen   = $f['scope'] ?? [];
 						?>
-						<div class="sm-perm sm-risk-<?php echo $risk; ?>" data-critical="<?php echo Features::needsPassword($key) ? 1 : 0; ?>" data-initial="<?php echo (int) $f['mode']; ?>">
+						<div class="sm-perm" data-critical="<?php echo Features::needsPassword($key) ? 1 : 0; ?>" data-initial="<?php echo (int) $f['mode']; ?>">
 							<div class="sm-perm-name">
 								<h3 class="h6 mb-1 sm-feature-name"><?php echo Text::_('COM_SITEMANAGER_FEATURE_' . strtoupper($key)); ?></h3>
 								<div class="small text-muted"><?php echo Text::_('COM_SITEMANAGER_FEATURE_' . strtoupper($key) . '_DESC'); ?></div>

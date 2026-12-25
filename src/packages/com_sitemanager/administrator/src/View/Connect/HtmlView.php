@@ -25,6 +25,8 @@ class HtmlView extends SitemanagerView
 {
     protected string $titleKey = 'CONNECT';
 
+    protected string $icon = 'link';
+
     public array $urls = [];
 
     public array $plugins = [];

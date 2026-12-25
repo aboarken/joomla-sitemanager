@@ -11,6 +11,7 @@
 use Aboarken\Component\Sitemanager\Administrator\Admin\AdminSupport;
 use Joomla\CMS\HTML\HTMLHelper;
 use Joomla\CMS\Language\Text;
+use Joomla\CMS\Layout\LayoutHelper;
 use Joomla\CMS\Router\Route;
 use Joomla\CMS\Session\Session;
 
@@ -21,60 +22,38 @@ $token   = Session::getFormToken();
 <div class="sitemanager">
 	<?php echo AdminSupport::intro(Text::_('COM_SITEMANAGER_BACKUPS_INTRO')); ?>
 	<form action="<?php echo Route::_('index.php?option=com_sitemanager&view=backups'); ?>" method="post" name="adminForm" id="adminForm">
-		<div class="row g-3 mb-3">
-			<div class="col-lg-8">
-				<div class="card h-100">
-					<div class="card-body">
-						<?php echo AdminSupport::cardTitle('folder', Text::_('COM_SITEMANAGER_DASH_BACKUP_FOLDER')); ?>
-						<div><?php echo AdminSupport::backupLocationHtml(); ?></div>
-						<?php echo AdminSupport::help(Text::_('COM_SITEMANAGER_HELP_BACKUPS'), '<p class="small mb-0">' . Text::_('COM_SITEMANAGER_BACKUPS_HELP') . '</p>', 'mt-2 small'); ?>
-					</div>
-				</div>
-			</div>
-			<div class="col-lg-4">
-				<div class="card h-100">
-					<div class="card-body">
-				<?php echo AdminSupport::cardTitle('filter', Text::_('COM_SITEMANAGER_FILTERS')); ?>
-				<label for="sm-type" class="form-label"><?php echo Text::_('COM_SITEMANAGER_BACKUP_TYPE'); ?></label>
-				<select id="sm-type" name="type" class="form-select" onchange="this.form.submit()">
-					<option value=""><?php echo Text::_('JALL'); ?></option>
-					<?php foreach (['file', 'folder', 'rows', 'action', 'full'] as $t) : ?>
-						<option value="<?php echo $t; ?>" <?php echo $this->type === $t ? 'selected' : ''; ?>><?php echo Text::_('COM_SITEMANAGER_BACKUP_TYPE_' . strtoupper($t)); ?></option>
-					<?php endforeach; ?>
-				</select>
-					</div>
-				</div>
+		<div class="card mb-3">
+			<?php echo AdminSupport::cardHeader('folder', Text::_('COM_SITEMANAGER_DASH_BACKUP_FOLDER')); ?>
+			<div class="card-body">
+				<div><?php echo AdminSupport::backupLocationHtml(); ?></div>
+				<?php echo AdminSupport::help(Text::_('COM_SITEMANAGER_HELP_BACKUPS'), '<p class="small mb-0">' . Text::_('COM_SITEMANAGER_BACKUPS_HELP') . '</p>', 'mt-2 small'); ?>
 			</div>
 		</div>
-		<div class="card mb-3">
-			<div class="card-body">
-		<?php echo AdminSupport::cardTitle('archive', Text::_('COM_SITEMANAGER_TITLE_BACKUPS'), $this->pagination && $this->pagination->total ? '<span class="badge bg-secondary">' . (int) $this->pagination->total . '</span>' : ''); ?>
+		<div id="j-main-container" class="j-main-container">
+			<?php echo LayoutHelper::render('joomla.searchtools.default', ['view' => $this]); ?>
 		<?php if (!$this->items) : ?>
-			<?php echo AdminSupport::emptyState('archive', Text::_('COM_SITEMANAGER_BACKUPS_EMPTY')); ?>
+			<?php echo AdminSupport::noItems(Text::_($this->activeFilters ? 'JGLOBAL_NO_MATCHING_RESULTS' : 'COM_SITEMANAGER_BACKUPS_EMPTY')); ?>
 		<?php else : ?>
 			<div class="table-responsive">
-				<table class="table table-striped table-sm align-middle">
+				<table class="table align-middle">
 					<caption class="visually-hidden"><?php echo Text::_('COM_SITEMANAGER_TITLE_BACKUPS'); ?></caption>
 					<thead><tr>
 						<td class="w-1 text-center"><?php echo HTMLHelper::_('grid.checkall'); ?></td>
-						<th scope="col">#</th>
 						<th scope="col"><?php echo Text::_('COM_SITEMANAGER_LOG_DATE'); ?></th>
 						<th scope="col"><?php echo Text::_('COM_SITEMANAGER_BACKUP_TYPE'); ?></th>
-						<th scope="col"><?php echo Text::_('COM_SITEMANAGER_FEATURE'); ?></th>
 						<th scope="col"><?php echo Text::_('COM_SITEMANAGER_LOG_ACTION'); ?></th>
 						<th scope="col"><?php echo Text::_('COM_SITEMANAGER_LOG_TARGET'); ?></th>
 						<th scope="col"><?php echo Text::_('COM_SITEMANAGER_BACKUP_SIZE'); ?></th>
 						<th scope="col"><?php echo Text::_('COM_SITEMANAGER_BACKUP_ACTIONS'); ?></th>
+						<th scope="col"><?php echo Text::_('JGRID_HEADING_ID'); ?></th>
 					</tr></thead>
 					<tbody>
 					<?php foreach ($this->items as $i => $b) : ?>
 						<tr>
 							<td class="text-center"><?php echo HTMLHelper::_('grid.id', $i, (int) $b->id); ?></td>
-							<td><?php echo (int) $b->id; ?></td>
 							<td class="text-nowrap"><?php echo AdminSupport::date($b->created); ?></td>
 							<td><span class="badge bg-<?php echo $b->type === 'full' ? 'dark' : 'secondary'; ?>"><?php echo Text::_('COM_SITEMANAGER_BACKUP_TYPE_' . strtoupper($b->type)); ?></span></td>
-							<td><?php echo $this->escape(AdminSupport::featureLabel((string) $b->feature)); ?></td>
-							<td><code><?php echo $this->escape($b->action); ?></code></td>
+							<td><code><?php echo str_replace('_', '_<wbr>', $this->escape($b->action)); ?></code><div class="small text-muted"><?php echo $this->escape(AdminSupport::featureLabel((string) $b->feature)); ?></div></td>
 							<td class="sm-target"><?php echo $this->escape($b->target); ?></td>
 							<td class="text-nowrap"><?php echo $b->size ? HTMLHelper::_('number.bytes', (int) $b->size) : '—'; ?></td>
 							<td class="text-nowrap">
@@ -90,6 +69,7 @@ $token   = Session::getFormToken();
 									<small class="text-muted"><?php echo Text::_('COM_SITEMANAGER_BACKUP_FULL_MANUAL'); ?></small>
 								<?php endif; ?>
 							</td>
+							<td><?php echo (int) $b->id; ?></td>
 						</tr>
 					<?php endforeach; ?>
 					</tbody>
@@ -97,7 +77,6 @@ $token   = Session::getFormToken();
 			</div>
 			<?php echo $this->pagination->getListFooter(); ?>
 		<?php endif; ?>
-			</div>
 		</div>
 		<input type="hidden" name="task" value="">
 		<input type="hidden" name="id" value="">

@@ -23,6 +23,8 @@ class HtmlView extends SitemanagerView
 {
     protected string $titleKey = 'APPROVALS';
 
+    protected string $icon = 'clock';
+
     public array $pending = [];
 
     public array $recent = [];

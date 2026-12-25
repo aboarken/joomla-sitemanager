@@ -293,5 +293,7 @@ final class BackupManagerTest extends TestCase
         self::assertNull($this->bm->get($ids[0]));
         self::assertFileDoesNotExist((string) $path);
         self::assertSame(3, $this->bm->list(50)['total']);
+        // The search of the Backups screen: nothing found for a text no target or action has
+        self::assertSame(0, $this->bm->list(50, 0, '', null, 'no-such-target')['total']);
     }
 }

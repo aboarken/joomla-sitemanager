@@ -30,6 +30,8 @@ class HtmlView extends SitemanagerView
 {
     protected string $titleKey = 'FEATURES';
 
+    protected string $icon = 'lock';
+
     /** @var list<array{id: int, title: string, level: int, on: int, critical: bool}> */
     public array $groups = [];
 

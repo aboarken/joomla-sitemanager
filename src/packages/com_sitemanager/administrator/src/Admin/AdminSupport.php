@@ -507,14 +507,31 @@ final class AdminSupport
     }
 
     /**
-     * The heading of a card: an icon and a title, with optional extra HTML on the right (a button, a count).
+     * The header of a card, as Joomla's own dashboard modules have it: an icon and a title, with optional extra HTML on
+     * the right (a button, a count). Comes before the card's body, table or list.
      */
-    public static function cardTitle(string $icon, string $title, string $right = '', string $tag = 'h2'): string
+    public static function cardHeader(string $icon, string $title, string $right = '', string $class = ''): string
     {
-        $heading = '<' . $tag . ' class="h5 mb-0"><span class="icon-' . self::e($icon) . ' sm-card-icon" aria-hidden="true"></span> ' . $title . '</' . $tag . '>';
+        return '<div class="card-header flex-wrap align-items-center gap-2' . ($class !== '' ? ' ' . self::e($class) : '') . '"><h2><span class="icon-' . self::e($icon) . '" aria-hidden="true"></span> '
+            . $title . '</h2>' . ($right !== '' ? '<div class="sm-card-actions">' . $right . '</div>' : '') . '</div>';
+    }
 
-        return '<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3 sm-card-title">' . $heading
-            . ($right !== '' ? '<div class="d-flex flex-wrap gap-2 align-items-center">' . $right . '</div>' : '') . '</div>';
+    /**
+     * One tile of Joomla's quick icons: an icon, a value and a name, all one link.
+     */
+    public static function quickIcon(string $icon, string $value, string $label, string $link, string $class = ''): string
+    {
+        return '<li class="quickicon quickicon-single"><a href="' . $link . '"><div class="quickicon-info"><div class="quickicon-icon"><span class="icon-' . self::e($icon) . '" aria-hidden="true"></span></div>'
+            . '<div class="quickicon-amount' . ($class !== '' ? ' ' . self::e($class) : '') . '">' . self::e($value) . '</div></div>'
+            . '<div class="quickicon-name d-flex align-items-end">' . $label . '</div></a></li>';
+    }
+
+    /**
+     * What a list screen shows when it is empty, as Joomla's own lists do.
+     */
+    public static function noItems(string $text): string
+    {
+        return '<div class="alert alert-info"><span class="icon-info-circle" aria-hidden="true"></span><span class="visually-hidden">' . Text::_('INFO') . '</span> ' . $text . '</div>';
     }
 
     /**
@@ -522,7 +539,7 @@ final class AdminSupport
      */
     public static function intro(string $text): string
     {
-        return '<p class="lead sm-intro">' . $text . '</p>';
+        return '<p class="sm-intro">' . $text . '</p>';
     }
 
     /**
@@ -530,7 +547,7 @@ final class AdminSupport
      */
     public static function emptyState(string $icon, string $text): string
     {
-        return '<div class="sm-empty text-center text-muted py-4"><span class="icon-' . self::e($icon) . ' sm-empty-icon" aria-hidden="true"></span><p class="mb-0 mt-2">' . $text . '</p></div>';
+        return '<p class="sm-empty text-center text-muted fw-bold mb-0 py-2"><span class="icon-' . self::e($icon) . '" aria-hidden="true"></span> ' . $text . '</p>';
     }
 
     /**

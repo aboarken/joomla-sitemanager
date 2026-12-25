@@ -14,6 +14,8 @@ namespace Aboarken\Component\Sitemanager\Administrator\View;
 
 use Aboarken\Component\Sitemanager\Administrator\Service\Services;
 use Joomla\CMS\Factory;
+use Joomla\CMS\Form\Form;
+use Joomla\CMS\Form\FormFactoryInterface;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\MVC\View\HtmlView;
 use Joomla\CMS\Toolbar\ToolbarHelper;
@@ -36,7 +38,12 @@ abstract class SitemanagerView extends HtmlView
     /** Title language key suffix, e.g. DASHBOARD */
     protected string $titleKey = 'DASHBOARD';
 
-    protected string $icon = 'robot';
+    protected string $icon = 'tachometer-alt';
+
+    /** The filters of a list screen, for Joomla's search tools */
+    public ?Form $filterForm = null;
+
+    public array $activeFilters = [];
 
     public function display($tpl = null)
     {
@@ -78,5 +85,34 @@ abstract class SitemanagerView extends HtmlView
 
     protected function toolbar(): void
     {
+    }
+
+    /**
+     * The filters of a list screen, kept for the session: plain text values only, because an array in one of them
+     * would break the page for the rest of the session.
+     */
+    protected function readFilters(string $screen, array $defaults): array
+    {
+        $app     = Factory::getApplication();
+        $filters = (array) $app->getUserStateFromRequest('com_sitemanager.' . $screen . '.filter', 'filter', $defaults, 'array');
+        $filters = array_intersect_key(array_merge($defaults, $filters), $defaults);
+
+        foreach ($filters as $name => $value) {
+            $filters[$name] = \is_scalar($value) ? mb_substr(trim((string) $value, " \f\n\r\t\v\0"), 0, 200) : '';
+        }
+
+        return $filters;
+    }
+
+    /**
+     * Load forms/filter_<screen>.xml with the current values, for Joomla's own search bar and filter options.
+     */
+    protected function loadFilterForm(string $screen, array $filters): void
+    {
+        $form = Factory::getContainer()->get(FormFactoryInterface::class)->createForm('com_sitemanager.filter_' . $screen, ['control' => '']);
+        $form->loadFile(JPATH_ADMINISTRATOR . '/components/com_sitemanager/forms/filter_' . $screen . '.xml');
+        $form->bind(['filter' => $filters]);
+        $this->filterForm    = $form;
+        $this->activeFilters = array_filter($filters);
     }
 }

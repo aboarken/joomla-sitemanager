@@ -23,9 +23,9 @@ $action = Route::_('index.php?option=com_sitemanager&view=approvals');
 		<div class="alert alert-info"><?php echo Text::_('COM_SITEMANAGER_APPROVALS_MODE_CODE'); ?></div>
 	<?php endif; ?>
 
-	<div class="card mb-4">
+	<div class="card mb-3">
+		<?php echo AdminSupport::cardHeader('clock', Text::_('COM_SITEMANAGER_APPROVALS_PENDING'), '<span class="badge bg-' . ($this->pending ? 'warning text-dark' : 'secondary') . '">' . \count($this->pending) . '</span>'); ?>
 		<div class="card-body">
-	<?php echo AdminSupport::cardTitle('clock', Text::_('COM_SITEMANAGER_APPROVALS_PENDING'), '<span class="badge bg-' . ($this->pending ? 'warning text-dark' : 'secondary') . '">' . \count($this->pending) . '</span>'); ?>
 	<?php if (!$this->pending) : ?>
 		<?php echo AdminSupport::emptyState('check', Text::_('COM_SITEMANAGER_APPROVALS_NONE')); ?>
 	<?php endif; ?>
@@ -41,8 +41,7 @@ $action = Route::_('index.php?option=com_sitemanager&view=approvals');
 	<?php endif; ?>
 	<?php foreach ($this->pending as $p) : ?>
 		<?php $req = json_decode((string) $p->request, true) ?: []; ?>
-		<div class="card mb-3 border-warning">
-			<div class="card-body">
+		<div class="border rounded p-3 mb-3 sm-request">
 				<h3 class="h6"><code><?php echo $this->escape($p->action); ?></code> <small class="text-muted">#<?php echo (int) $p->id; ?></small></h3>
 				<p class="mb-1">
 					<?php echo Text::_('COM_SITEMANAGER_LOG_USER'); ?>: <strong><?php echo $this->escape($req['username'] ?? ''); ?></strong> ·
@@ -62,15 +61,14 @@ $action = Route::_('index.php?option=com_sitemanager&view=approvals');
 						<?php echo HTMLHelper::_('form.token'); ?>
 					</form>
 				<?php endif; ?>
-			</div>
 		</div>
 	<?php endforeach; ?>
 		</div>
 	</div>
 
-	<div class="card mb-4">
+	<div class="card mb-3">
+		<?php echo AdminSupport::cardHeader('list', Text::_('COM_SITEMANAGER_APPROVALS_RECENT')); ?>
 		<div class="card-body">
-	<?php echo AdminSupport::cardTitle('list', Text::_('COM_SITEMANAGER_APPROVALS_RECENT')); ?>
 	<?php if (!$this->recent) : ?>
 		<?php echo AdminSupport::emptyState('list', Text::_('COM_SITEMANAGER_APPROVALS_NONE_RECENT')); ?>
 	<?php else : ?>
@@ -79,7 +77,7 @@ $action = Route::_('index.php?option=com_sitemanager&view=approvals');
 		$appliedBadge  = ['applied' => 'bg-success', 'failed' => 'bg-danger', 'waiting' => 'bg-info', 'not_applied' => 'bg-secondary'];
 		?>
 		<div class="table-responsive">
-			<table class="table table-sm align-middle">
+			<table class="table align-middle">
 				<thead><tr>
 					<th scope="col">#</th>
 					<th scope="col"><?php echo Text::_('COM_SITEMANAGER_LOG_ACTION'); ?></th>

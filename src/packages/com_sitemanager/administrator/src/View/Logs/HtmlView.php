@@ -14,6 +14,7 @@ namespace Aboarken\Component\Sitemanager\Administrator\View\Logs;
 
 use Aboarken\Component\Sitemanager\Administrator\Admin\AdminSupport;
 use Aboarken\Component\Sitemanager\Administrator\View\SitemanagerView;
+use Aboarken\Component\Sitemanager\Administrator\Service\Features;
 use Joomla\CMS\Factory;
 use Joomla\CMS\Pagination\Pagination;
 use Joomla\CMS\Session\Session;
@@ -26,6 +27,8 @@ use Joomla\CMS\Language\Text;
 class HtmlView extends SitemanagerView
 {
     protected string $titleKey = 'LOG';
+
+    protected string $icon = 'list';
 
     public array $items = [];
 
@@ -43,13 +46,7 @@ class HtmlView extends SitemanagerView
         $input = $app->getInput();
 
         $defaults = ['feature' => '', 'action' => '', 'result' => '', 'user_id' => 0, 'search' => '', 'from' => '', 'to' => ''];
-        $filters  = (array) $app->getUserStateFromRequest('com_sitemanager.logs.filter', 'filter', $defaults, 'array');
-        $filters  = array_intersect_key(array_merge($defaults, $filters), $defaults);
-
-        // Only plain text values: an array here would break the page for the rest of the session
-        foreach ($filters as $name => $value) {
-            $filters[$name] = \is_scalar($value) ? mb_substr(trim((string) $value, " \f\n\r\t\v\0"), 0, 200) : '';
-        }
+        $filters  = $this->readFilters('logs', $defaults);
 
         foreach (['from', 'to'] as $d) {
             $filters[$d] = AdminSupport::filterDate((string) $filters[$d]);
@@ -75,6 +72,18 @@ class HtmlView extends SitemanagerView
                 ->where($db->quoteName('user_id') . ' > 0')
                 ->order($db->quoteName('username'))
         )->loadObjectList();
+
+        $this->loadFilterForm('logs', $filters);
+        $permission = $this->filterForm->getField('feature', 'filter');
+        $user       = $this->filterForm->getField('user_id', 'filter');
+
+        foreach (Features::keys() as $key) {
+            $permission->addOption('COM_SITEMANAGER_FEATURE_' . strtoupper($key), ['value' => $key]);
+        }
+
+        foreach ($this->users as $u) {
+            $user->addOption(htmlspecialchars((string) $u->username, ENT_QUOTES, 'UTF-8'), ['value' => (string) (int) $u->user_id]);
+        }
     }
 
     protected function toolbar(): void

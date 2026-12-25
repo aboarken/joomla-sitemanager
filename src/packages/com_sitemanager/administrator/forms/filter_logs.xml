@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<form>
+	<fields name="filter">
+		<field name="search" type="text" inputmode="search" label="COM_SITEMANAGER_FILTER_SEARCH" description="COM_SITEMANAGER_LOG_SEARCH_HINT" hint="JSEARCH_FILTER" maxlength="200" />
+		<field name="feature" type="list" label="COM_SITEMANAGER_FEATURE" class="js-select-submit-on-change">
+			<option value="">COM_SITEMANAGER_SELECT_PERMISSION</option>
+			<option value="system">COM_SITEMANAGER_FEATURE_SYSTEM</option>
+		</field>
+		<field name="action" type="text" label="COM_SITEMANAGER_LOG_ACTION" hint="COM_SITEMANAGER_LOG_ACTION" maxlength="200" />
+		<field name="result" type="list" label="COM_SITEMANAGER_LOG_RESULT" class="js-select-submit-on-change">
+			<option value="">COM_SITEMANAGER_SELECT_RESULT</option>
+			<option value="ok">COM_SITEMANAGER_RESULT_OK</option>
+			<option value="dry_run">COM_SITEMANAGER_RESULT_DRY_RUN</option>
+			<option value="confirm">COM_SITEMANAGER_RESULT_CONFIRM</option>
+			<option value="refused">COM_SITEMANAGER_RESULT_REFUSED</option>
+			<option value="error">COM_SITEMANAGER_RESULT_ERROR</option>
+		</field>
+		<field name="user_id" type="list" label="COM_SITEMANAGER_LOG_USER" class="js-select-submit-on-change">
+			<option value="">COM_SITEMANAGER_SELECT_USER</option>
+		</field>
+		<field name="from" type="calendar" label="COM_SITEMANAGER_LOG_FROM" hint="COM_SITEMANAGER_LOG_FROM" format="%d-%m-%Y" todaybutton="true" weeknumbers="false" class="js-select-submit-on-change" />
+		<field name="to" type="calendar" label="COM_SITEMANAGER_LOG_TO" hint="COM_SITEMANAGER_LOG_TO" format="%d-%m-%Y" todaybutton="true" weeknumbers="false" class="js-select-submit-on-change" />
+	</fields>
+</form>
