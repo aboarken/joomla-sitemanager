@@ -153,7 +153,6 @@ class Permissions
         }
 
         $all   = $this->all();
-        $rank  = [Features::APPROVAL_NONE => 0, Features::APPROVAL_DEFAULT => 1, Features::APPROVAL_ALWAYS => 2];
         $found = null;
 
         foreach (array_unique(array_map('intval', $groups)) as $g) {
@@ -164,7 +163,7 @@ class Permissions
             }
 
             $a     = Features::clampApproval($permission, (string) ($p['approval'] ?? ''));
-            $found = $found === null || $rank[$a] > $rank[$found] ? $a : $found;
+            $found = $found === null || Features::approvalRank($a) > Features::approvalRank($found) ? $a : $found;
         }
 
         return $found ?? Features::APPROVAL_DEFAULT;
@@ -316,8 +315,47 @@ class Permissions
     // ------------------------------------------------------------------ helpers
 
     /**
-     * Item keys are compared case-insensitively for tables (MySQL table names) and templates.
+     * The first permission that gives these groups something the other groups do not have: a higher position, items
+     * outside their limit, or fewer changes that need approval. Null when there is none.
+     *
+     * @param  list<int>  $groups  Parent groups included
+     * @param  list<int>  $own     Parent groups included
      */
+    public function beyond(array $groups, array $own): ?string
+    {
+        foreach (Features::keys() as $permission) {
+            $mode = $this->mode($groups, $permission);
+
+            if ($mode === Features::OFF) {
+                continue;
+            }
+
+            if ($mode > $this->mode($own, $permission)) {
+                return $permission;
+            }
+
+            for ($m = Features::READ; $m <= $mode; $m++) {
+                $mine = $this->items($own, $permission, $m);
+
+                if ($mine === null) {
+                    continue;
+                }
+
+                $theirs = $this->items($groups, $permission, $m);
+
+                if ($theirs === null || array_filter($theirs, static fn (string $i) => !self::matches($permission, $i, $mine))) {
+                    return $permission;
+                }
+            }
+
+            if ($mode >= Features::WRITE && Features::approvalRank($this->approval($groups, $permission)) < Features::approvalRank($this->approval($own, $permission))) {
+                return $permission;
+            }
+        }
+
+        return null;
+    }
+
     /**
      * What a user with these groups can reach: for every permission that is not Off, the highest position, the
      * groups that give it, and the items reached with Read, Write and Modify (null: every item).

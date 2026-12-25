@@ -35,7 +35,7 @@ without a page builder. Nothing is hard-coded to a site, template or extension.
 * Apache, Nginx or IIS; Linux or Windows hosting
 * **HTTPS** for the API (Site Manager refuses plain HTTP requests)
 
-What each combination was tested with (versions 1.1.0 to 1.1.4):
+What each combination was tested with (versions 1.1.0 to 1.2.0):
 
 | | How it was tested |
 |---|---|
@@ -135,11 +135,17 @@ loses a right.
 * A user gets, for each permission, the **highest position of all their groups**.
 * A group with every permission *Off* has **no access** to the API; a user none of whose groups has a permission gets
   `403 group_not_allowed`.
-* The **Dashboard** shows **who has access**: every user (not blocked) whose groups, parent groups included, give at
-  least one permission, with how many permissions they have on *Off*, *Read*, *Write* and *Modify*, whether Joomla
-  accepts their API token now (token plugins on, an active token, a group allowed to have a token, the Joomla
-  permissions to log in to web services and to use the API) and when they last used the REST API or the MCP server.
-  Click a name for the full check on the *Permissions* screen.
+* The **Dashboard** shows **who has access**: the users who can connect now, because their groups (parent groups
+  included) give them at least one permission and Joomla accepts their API token. Each is shown with the four counts
+  and the last use of the API. Users who have permissions but cannot connect are folded below, with the reason: no
+  active token, a group the *User - Joomla API Token* plugin does not allow, a missing Joomla permission, or an account
+  that is not activated or must reset its password.
+* The **Users** screen lists **every user with an active API token**: whether the token works now, what it reaches in
+  Site Manager, and when it was last used there. *Disable token* switches a token off at once, for one user or for all
+  ticked users; a Super User's token can be disabled only by a Super User. The user can switch the same token on again
+  in their profile, so reset a leaked token there. The screen also shows which groups Joomla accepts tokens from. Two
+  things to know about Joomla's *User - Joomla API Token* plugin: removing its **last** group does not work (Joomla
+  says *Plugin saved* and keeps the group), and disabling the plugin does **not** stop the tokens of Super Users.
 * When a permission is *Off* for the user, its REST endpoints answer `403 feature_off` and its MCP tools are not listed.
   When it is *Read*, only its read endpoints work and only its read tools are listed.
 * **Every permission can be limited** (*Limited to*: *All …* or *Chosen … only*), per user group:
@@ -209,8 +215,12 @@ and for *Users and groups*, *Global configuration*, *Install and uninstall* and 
 
 * log in to the Joomla administrator or the site with the account the setup button makes, or use Joomla's own Web
   Services API with it;
-* put anyone into a user group that can log in to the administrator, move a group under such a group, or change the
-  email address, username or password of an account that can log in there, or of its own account;
+* put anyone into a user group that can log in to the administrator, move a group under such a group, move or delete
+  such a group, or change the email address, username, password or user groups of an account in one, or of its own
+  account;
+* do any of that with a user group that has more Site Manager permissions than the assistant itself
+  (`403 more_permissions`);
+* enable a sign-in plugin;
 * change who may register and which group new users join, where Joomla's updates come from, the upload rules of the
   Media component, or the settings of sign-in plugins (with *Extension settings*);
 * change the database, mail, session or cache servers, the secret, the log and temporary folders or the proxy, or
@@ -225,7 +235,7 @@ Always on, cannot be turned off (details in [SECURITY.md](SECURITY.md)):
 
 * **Master switch**, off after installation, with a **time limit**; it turns itself off when the time runs out.
 * **Emergency stop**: the big *Stop now* button, or a file named `sitemanager.stop` in the site root.
-* **Authentication**: Joomla API token, permissions per user group, HTTPS only, optional IP allowlist, rate limit
+* **Authentication**: Joomla API token only (never a username and password), permissions per user group, HTTPS only, optional IP allowlist, rate limit
   (default 120 requests a minute per user). Users who are not Super Users also need three Joomla permissions to
   connect: *Web Services Login* (`core.login.api`) in the Global Configuration, *Use the Site Manager API and MCP
   server* (`core.api`) on the component, and a group the *User - Joomla API Token* plugin allows. Site Manager checks

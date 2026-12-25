@@ -196,6 +196,10 @@ class Gateway
             throw new ApiException(403, 'ip_not_allowed', Lang::t('COM_SITEMANAGER_ERR_IP'));
         }
 
+        if (!$ctx->byToken) {
+            throw new ApiException(401, 'unauthorized', Lang::t('COM_SITEMANAGER_ERR_TOKEN_ONLY'));
+        }
+
         if (!$ctx->pluginOn) {
             throw new ApiException(503, 'plugin_off', Lang::t('COM_SITEMANAGER_ERR_PLUGIN_OFF'));
         }

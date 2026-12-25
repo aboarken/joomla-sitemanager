@@ -412,6 +412,32 @@ abstract class ContentCrudActions extends AbstractActions
     }
 
     /**
+     * Joomla rewrites the language associations of every record that is linked, and of those no longer linked: the
+     * user's groups must reach all of them.
+     *
+     * @param  array<string, mixed>       $spec
+     * @param  array<string, mixed>       $data     The new values
+     * @param  array<string, mixed>|null  $current  The record before the change
+     */
+    private function requireAssociations(array $spec, array $p, Context $ctx, array $data, ?array $current = null): void
+    {
+        if ($ctx->internal || !isset($data['associations']) || !isset($spec['limit'])
+            || $this->services->permissions()->items($ctx->groups, $spec['feature'], Features::WRITE) === null) {
+            return;
+        }
+
+        $ids = static fn (mixed $list): array => array_filter(array_map(static fn ($id) => \is_scalar($id) ? (int) $id : 0, (array) $list));
+        $new = $ids($data['associations']);
+        $old = $ids($current['associations'] ?? []);
+
+        foreach (array_unique(array_merge(array_diff($new, $old), array_diff($old, $new))) as $id) {
+            if ($id !== (int) ($current['id'] ?? 0)) {
+                $this->requireLimit($spec, $ctx, Features::WRITE, $this->getItem($this->itemModel($spec, $p, $id), $id));
+            }
+        }
+    }
+
+    /**
      * Joomla creates a tag for every tag given as text ("#new#Name") when an article, contact or category is saved:
      * creating tags needs "Tags" in "Limited to".
      *
@@ -617,6 +643,7 @@ abstract class ContentCrudActions extends AbstractActions
 
         $this->requireLimit($spec, $ctx, Features::WRITE, $data, $this->limitOfNew($spec, $data, $p));
         $this->requireNewTags($spec, $ctx, $data);
+        $this->requireAssociations($spec, $p, $ctx, $data);
         $this->requireSaveAcl($this->aclComponent($spec, $p), null, $data);
         $model = $this->itemModel($spec, $p, null);
         $prep  = $this->saveItem($model, null, $data, $this->formPath($spec), $this->preparer($spec, $p));
@@ -671,6 +698,7 @@ abstract class ContentCrudActions extends AbstractActions
         }
 
         $this->requireNewTags($spec, $ctx, $changes);
+        $this->requireAssociations($spec, $p, $ctx, $changes, $current);
         $this->requireSaveAcl($this->aclComponent($spec, $p), $current, $changes);
         $this->assertNotCheckedOut($current, $ctx);
         $prep = $this->saveItem($model, $id, $changes, $this->formPath($spec), $this->preparer($spec, $p, $changes));

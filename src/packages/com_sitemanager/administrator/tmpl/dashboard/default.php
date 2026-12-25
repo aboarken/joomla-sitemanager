@@ -70,7 +70,7 @@ $token  = HTMLHelper::_('form.token');
 
 	<?php foreach ($d['plugins'] as $p) : ?>
 		<?php if (!$p['enabled']) : ?>
-			<div class="alert alert-warning"><?php echo Text::sprintf('COM_SITEMANAGER_WARN_PLUGIN_OFF', Text::_($p['name'])); ?>
+			<div class="alert alert-warning"><?php echo $p['folder'] === 'user' ? Text::_('COM_SITEMANAGER_WARN_USER_PLUGIN_OFF') : Text::sprintf('COM_SITEMANAGER_WARN_PLUGIN_OFF', Text::_($p['name'])); ?>
 				<a href="<?php echo Route::_('index.php?option=com_plugins&view=plugins&filter[folder]=' . $p['folder'] . '&filter[search]=' . $p['element']); ?>"><?php echo Text::_('COM_SITEMANAGER_OPEN_PLUGINS'); ?></a>
 			</div>
 		<?php endif; ?>
@@ -83,6 +83,7 @@ $token  = HTMLHelper::_('form.token');
 			<span class="icon-exclamation-triangle" aria-hidden="true"></span>
 			<?php echo Text::plural('COM_SITEMANAGER_WARN_SUPER_TOKEN', count($d['superTokens']), $this->escape(implode(', ', $d['superTokens']))); ?>
 			<a class="alert-link" href="<?php echo Route::_('index.php?option=com_sitemanager&view=connect'); ?>#sm-account"><?php echo Text::_('COM_SITEMANAGER_WARN_SUPER_TOKEN_LINK'); ?></a>
+			· <a class="alert-link" href="<?php echo Route::_('index.php?option=com_sitemanager&view=users'); ?>"><?php echo Text::_('COM_SITEMANAGER_DASH_WHO_MANAGE'); ?></a>
 		</div>
 	<?php endif; ?>
 
@@ -161,11 +162,9 @@ $token  = HTMLHelper::_('form.token');
 					<?php else : ?>
 					<h3 class="h6" id="sm-who"><?php echo Text::_('COM_SITEMANAGER_DASH_WHO'); ?>
 						<span class="badge bg-secondary"><?php echo (int) $people['total']; ?></span>
+						<a class="small fw-normal ms-1" href="<?php echo Route::_('index.php?option=com_sitemanager&view=users'); ?>"><?php echo Text::_('COM_SITEMANAGER_DASH_WHO_MANAGE'); ?></a>
 					</h3>
-					<?php if (!$people['users']) : ?>
-						<p class="small text-muted"><?php echo Text::_('COM_SITEMANAGER_DASH_WHO_NONE'); ?></p>
-					<?php else : ?>
-						<p class="small text-muted mb-2"><?php echo Text::_('COM_SITEMANAGER_DASH_WHO_DESC'); ?></p>
+					<?php $table = function (array $list) use ($d): void { ?>
 						<div class="table-responsive">
 							<table class="table table-sm align-middle sm-who">
 								<thead>
@@ -176,7 +175,7 @@ $token  = HTMLHelper::_('form.token');
 									</tr>
 								</thead>
 								<tbody>
-								<?php foreach ($people['users'] as $u) : ?>
+								<?php foreach ($list as $u) : ?>
 									<?php $missing = array_keys(array_filter($u['connect'], static fn ($fine) => !$fine)); ?>
 									<tr>
 										<td>
@@ -204,9 +203,25 @@ $token  = HTMLHelper::_('form.token');
 								</tbody>
 							</table>
 						</div>
+					<?php }; ?>
+					<?php if (!$people['users']) : ?>
+						<p class="small text-muted"><?php echo Text::_($people['waiting'] ? 'COM_SITEMANAGER_DASH_WHO_NOBODY' : 'COM_SITEMANAGER_DASH_WHO_NONE'); ?></p>
+					<?php else : ?>
+						<p class="small text-muted mb-2"><?php echo Text::_('COM_SITEMANAGER_DASH_WHO_DESC'); ?></p>
+						<?php $table($people['users']); ?>
 						<?php if ($people['total'] > count($people['users'])) : ?>
 							<p class="small"><?php echo Text::sprintf('COM_SITEMANAGER_DASH_WHO_MORE', $people['total'] - count($people['users'])); ?></p>
 						<?php endif; ?>
+					<?php endif; ?>
+					<?php if ($people['waiting']) : ?>
+						<details class="mb-2" id="sm-who-waiting">
+							<summary><?php echo Text::plural('COM_SITEMANAGER_DASH_WHO_N_WAITING', $people['waitingTotal']); ?></summary>
+							<p class="small text-muted mt-2 mb-2"><?php echo Text::_('COM_SITEMANAGER_DASH_WHO_WAITING_DESC'); ?></p>
+							<?php $table($people['waiting']); ?>
+							<?php if ($people['waitingTotal'] > count($people['waiting'])) : ?>
+								<p class="small"><?php echo Text::sprintf('COM_SITEMANAGER_DASH_WHO_MORE', $people['waitingTotal'] - count($people['waiting'])); ?></p>
+							<?php endif; ?>
+						</details>
 					<?php endif; ?>
 					<?php if ($people['blocked']) : ?>
 						<p class="small text-muted"><?php echo Text::plural('COM_SITEMANAGER_DASH_WHO_N_BLOCKED', $people['blocked']); ?></p>

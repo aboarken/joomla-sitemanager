@@ -186,6 +186,8 @@ final class TemplatesActions extends FilesActions
             $prep['data']['assigned'] = \array_key_exists('assigned', $changes) ? array_map('intval', (array) $changes['assigned']) : $assigned;
         }
 
+        $this->requireMenuItems($ctx, $assigned, array_map('intval', (array) ($prep['data']['assigned'] ?? [])));
+
         if ($ctx->dryRun) {
             return ['id' => $id] + self::styleChanges($prep['before'], $prep['data']);
         }
@@ -200,6 +202,31 @@ final class TemplatesActions extends FilesActions
         $this->writeGuardedSettings($id, $changes, $prep);
 
         return ['id' => $id] + self::styleChanges($prep['before'], $this->getItem($this->styleModel(), $id));
+    }
+
+    /**
+     * Giving a style to a menu item, or taking it away, changes that menu item: it needs Menus on Write for its menu.
+     *
+     * @param  list<int>  $before
+     * @param  list<int>  $after
+     */
+    private function requireMenuItems(Context $ctx, array $before, array $after): void
+    {
+        $changed = array_values(array_filter(array_unique(array_merge(array_diff($before, $after), array_diff($after, $before)))));
+
+        if ($ctx->internal || !$changed) {
+            return;
+        }
+
+        $this->requireFeature($ctx, 'menus', Features::WRITE);
+        $db = $this->services->db();
+
+        foreach ($db->setQuery(
+            $db->createQuery()->select('DISTINCT ' . $db->quoteName('menutype'))->from($db->quoteName('#__menu'))
+                ->where($db->quoteName('id') . ' IN (' . implode(',', array_map('intval', $changed)) . ')')
+        )->loadColumn() as $menu) {
+            $this->services->gateway()->requireItem($ctx, 'menus', Features::WRITE, strtolower((string) $menu), (string) $menu);
+        }
     }
 
     /**

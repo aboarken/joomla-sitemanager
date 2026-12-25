@@ -86,4 +86,21 @@ final class RequestInfoTest extends TestCase
             }
         }
     }
+
+    public function testOnlyTheUsersOwnTokenCounts(): void
+    {
+        $seed  = base64_encode('a-random-seed-of-the-user');
+        $token = static fn (string $algo, int $user, string $secret = 'site-secret') => base64_encode($algo . ':' . $user . ':' . hash_hmac($algo, 'a-random-seed-of-the-user', $secret));
+        $check = static fn (string $t, int $user = 42, ?string $s = null) => \Aboarken\Component\Sitemanager\Administrator\Service\Security\AuthHeader::belongsTo($t, $user, $s ?? $seed, 'site-secret');
+
+        self::assertTrue($check($token('sha256', 42)));
+        self::assertTrue($check($token('sha512', 42)));
+        self::assertFalse($check($token('sha256', 42), 43), 'the token of another user');
+        self::assertFalse($check($token('sha256', 42, 'other-site')), 'the token of another site');
+        self::assertFalse($check($token('md5', 42)), 'an algorithm Joomla does not accept');
+        self::assertFalse($check($token('sha256', 42), 42, ''), 'no token stored');
+        self::assertFalse($check('junk'));
+        self::assertFalse($check(''));
+    }
+
 }

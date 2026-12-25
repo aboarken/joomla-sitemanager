@@ -234,7 +234,22 @@ final class MenusActions extends ContentCrudActions
      */
     private function prepareItem(array $data, ?array $before): array
     {
-        $type = (string) ($data['type'] ?? 'component');
+        $type   = (string) ($data['type'] ?? 'component');
+        $parent = (int) ($data['parent_id'] ?? 1);
+        $menu   = (string) ($data['menutype'] ?? '');
+        $moved  = $before === null || (string) ($before['menutype'] ?? '') !== $menu || (int) ($before['parent_id'] ?? 1) !== $parent;
+
+        // The parent decides the item's place and address: it must be in the same menu
+        if ($parent > 1 && $moved) {
+            $db    = $this->services->db();
+            $other = $db->setQuery(
+                $db->createQuery()->select($db->quoteName('menutype'))->from($db->quoteName('#__menu'))->where($db->quoteName('id') . ' = ' . $parent)
+            )->loadResult();
+
+            if ($other === null || strtolower((string) $other) !== strtolower($menu)) {
+                throw new ApiException(422, 'validation_failed', Lang::t('COM_SITEMANAGER_ERR_MENU_PARENT'));
+            }
+        }
 
         if ($type === 'component' && !empty($data['link'])) {
             parse_str((string) parse_url(htmlspecialchars_decode((string) $data['link']), PHP_URL_QUERY), $args);

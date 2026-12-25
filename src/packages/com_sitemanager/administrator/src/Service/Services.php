@@ -96,6 +96,7 @@ class Services
     {
         return $this->once('backups', function () {
             $b = new BackupManager($this->db, $this->root, $this->secret);
+            $b->setRowGuard(fn (Context $ctx, string $table, array $rows) => (new Security\AccountGuard($this->permissions()))->requireRestorable($ctx, $this->db, $table, $rows));
             $b->setActionRunner(function (string $action, array $params, object $backup, Context $ctx) {
                 $inner           = clone $ctx;
                 $inner->internal = true;

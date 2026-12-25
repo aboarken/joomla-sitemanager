@@ -33,6 +33,27 @@ final class AuthHeader
         return trim((string) $server->get('HTTP_X_JOOMLA_TOKEN', '', 'string'), " \f\n\r\t\v\0") ?: self::header('x-joomla-token');
     }
 
+    /**
+     * Whether a token is the API token of this user, checked as Joomla's token plugin does.
+     *
+     * Joomla tries every "API Authentication" plugin. With "Basic Auth" enabled it would also accept a username and
+     * password, next to a token that means nothing: this tells the two apart.
+     *
+     * @param  string  $seed    The user's stored token seed (joomlatoken.token)
+     * @param  string  $secret  The site's secret
+     */
+    public static function belongsTo(string $token, int $userId, string $seed, string $secret): bool
+    {
+        $parts = explode(':', (string) base64_decode($token), 3);
+        $seed  = (string) base64_decode($seed);
+
+        if (\count($parts) !== 3 || !\in_array($parts[0], ['sha256', 'sha512'], true) || (int) $parts[1] !== $userId || $userId < 1 || $seed === '' || $secret === '') {
+            return false;
+        }
+
+        return hash_equals(hash_hmac($parts[0], $seed, $secret), $parts[2]);
+    }
+
     public static function present(Input $server): bool
     {
         return self::token($server) !== '' || self::authorization($server) !== '';

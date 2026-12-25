@@ -39,6 +39,9 @@ final class Context
      */
     public bool $apiAllowed = true;
 
+    /** The request carries this user's own API token (Joomla could also have accepted a username and password) */
+    public bool $byToken = true;
+
     /** Site Manager's system plugin is enabled (it carries part of the protection, so the API is closed without it) */
     public bool $pluginOn = true;
 

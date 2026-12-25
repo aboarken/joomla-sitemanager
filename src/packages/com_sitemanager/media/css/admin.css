@@ -93,3 +93,4 @@
 .sitemanager .text-warning { color: #8a5300 !important; }
 .sitemanager .btn-outline-warning:not(:hover):not(:focus):not(:active):not(.active) { color: #8a5300; }
 .sitemanager .btn-check:checked + .btn-outline-warning { color: #1c1c1c; }
+.sitemanager .sm-user-search { max-width: 32rem; }

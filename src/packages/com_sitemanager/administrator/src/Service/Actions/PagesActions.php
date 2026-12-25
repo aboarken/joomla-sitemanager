@@ -97,7 +97,7 @@ final class PagesActions extends AbstractActions
         $this->services->gateway()->requireItem($ctx, 'pages', Features::READ, $b->id(), $b->name());
         $limit  = max(1, min(100, (int) ($p['limit'] ?? 20)));
         $offset = max(0, (int) ($p['offset'] ?? 0));
-        $r      = $b->list(['search' => $p['search'] ?? '', 'published' => $p['published'] ?? '', 'language' => $p['language'] ?? ''], $limit, $offset);
+        $r      = $b->list(['search' => $p['search'] ?? '', 'published' => $p['published'] ?? '', 'language' => $p['language'] ?? '', 'categories' => $this->readableCategories($ctx, $b)], $limit, $offset);
 
         return ['builder' => $b->id(), 'items' => $r['items'], 'total' => $r['total'], 'limit' => $limit, 'offset' => $offset];
     }
@@ -212,17 +212,77 @@ final class PagesActions extends AbstractActions
     }
 
     /**
+     * The article categories whose pages may be listed, for a builder that keeps its pages in Joomla articles, when
+     * Content is limited for this user (subcategories included). Null: no limit.
+     *
+     * @return list<int>|null
+     */
+    private function readableCategories(Context $ctx, PageBuilderAdapterInterface $b): ?array
+    {
+        $perms = $this->services->permissions();
+
+        if ($ctx->internal || ($b->storage()['table'] ?? '') !== '#__content' || $perms->mode($ctx->groups, 'content') === Features::OFF) {
+            return null;
+        }
+
+        $items = $perms->items($ctx->groups, 'content', Features::READ);
+
+        if ($items === null) {
+            return null;
+        }
+
+        $ids = [];
+
+        foreach ($items as $item) {
+            if (preg_match('/^cat:(\d+)$/', $item, $m)) {
+                $ids[] = (int) $m[1];
+            }
+        }
+
+        if (!$ids) {
+            return [];
+        }
+
+        $db = $this->services->db();
+
+        return array_values(array_unique(array_map('intval', $db->setQuery(
+            'SELECT ' . $db->quoteName('n.id') . ' FROM ' . $db->quoteName('#__categories') . ' AS ' . $db->quoteName('n')
+            . ' INNER JOIN ' . $db->quoteName('#__categories') . ' AS ' . $db->quoteName('p')
+            . ' ON ' . $db->quoteName('n.lft') . ' >= ' . $db->quoteName('p.lft') . ' AND ' . $db->quoteName('n.rgt') . ' <= ' . $db->quoteName('p.rgt')
+            . ' WHERE ' . $db->quoteName('p.id') . ' IN (' . implode(',', $ids) . ')'
+        )->loadColumn())));
+    }
+
+    /**
      * A builder that keeps its pages in Joomla articles (YOOtheme) works on the Content permission's ground: when
      * Content is limited to chosen categories for this user, the page's article must be in one of them, and an
      * article someone has open in the editor is left alone.
      */
     private function requireArticleCategory(Context $ctx, PageBuilderAdapterInterface $b, int $id, int $mode): void
     {
-        if ($ctx->internal || ($b->storage()['table'] ?? '') !== '#__content') {
+        if ($ctx->internal) {
             return;
         }
 
-        $db  = $this->services->db();
+        $db = $this->services->db();
+
+        // SP Page Builder keeps its own pages: only the check-out applies to them
+        if (($b->storage()['table'] ?? '') !== '#__content') {
+            $s = $b->storage();
+
+            if ($mode >= Features::WRITE && \array_key_exists('checked_out', (array) $db->getTableColumns($s['table']))) {
+                $by = (int) $db->setQuery(
+                    $db->createQuery()->select($db->quoteName('checked_out'))->from($db->quoteName($s['table']))->where($db->quoteName($s['key']) . ' = ' . $id)
+                )->loadResult();
+
+                if ($by > 0 && $by !== $ctx->userId) {
+                    throw new ApiException(423, 'checked_out', Lang::t('COM_SITEMANAGER_ERR_CHECKED_OUT', (string) $by));
+                }
+            }
+
+            return;
+        }
+
         $row = $db->setQuery(
             $db->createQuery()->select($db->quoteName(['catid', 'checked_out']))->from($db->quoteName('#__content'))->where($db->quoteName('id') . ' = ' . $id)
         )->loadAssoc();

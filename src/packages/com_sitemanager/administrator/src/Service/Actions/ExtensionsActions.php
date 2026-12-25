@@ -364,6 +364,9 @@ final class ExtensionsActions extends AbstractActions
             if ($out['protected']) {
                 throw new ApiException(403, 'protected', Lang::t('COM_SITEMANAGER_ERR_PROTECTED_EXTENSION', $out['name']), ['reason' => $out['protected_reason']]);
             }
+        } elseif (!$ctx->internal && $row['type'] === 'plugin' && (int) $row['enabled'] !== 1 && \in_array((string) $row['folder'], self::SENSITIVE_PLUGIN_FOLDERS, true)) {
+            // Another way to sign in (e.g. "API Authentication - Basic": username and password) is not the assistant's to open
+            throw ApiException::forbidden('protected', 'COM_SITEMANAGER_ERR_SENSITIVE_PLUGIN_ENABLE');
         }
 
         $out['enabled_before'] = (int) $row['enabled'] === 1;

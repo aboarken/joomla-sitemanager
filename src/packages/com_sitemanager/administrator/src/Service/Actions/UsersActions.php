@@ -16,6 +16,7 @@ use Aboarken\Component\Sitemanager\Administrator\Service\Context;
 use Aboarken\Component\Sitemanager\Administrator\Service\Features;
 use Aboarken\Component\Sitemanager\Administrator\Service\Lang;
 use Aboarken\Component\Sitemanager\Administrator\Service\Schema as S;
+use Aboarken\Component\Sitemanager\Administrator\Service\Security\AccountGuard;
 use Joomla\CMS\Access\Access;
 use Joomla\CMS\Factory;
 use Joomla\CMS\MVC\Model\AdminModel;
@@ -386,61 +387,45 @@ final class UsersActions extends AbstractActions
     /** Fields that decide who can sign in to an account: its address (for "Forgot password"), name and password */
     private const SIGN_IN_FIELDS = ['email', 'username', 'password', 'password2', 'requireReset'];
 
-    /**
-     * Groups that let their members sign in to the Joomla administrator (Joomla's "Administrator Login").
-     *
-     * @param  list<int>  $groups
-     *
-     * @return list<int>
-     */
-    private static function adminLoginGroups(array $groups): array
+    private function accounts(): AccountGuard
     {
-        return array_values(array_filter($groups, static fn (int $g) => $g > 0 && (bool) Access::checkGroup($g, 'core.login.admin')));
-    }
-
-    /** An action an administrator started on a Site Manager screen (an Undo from the Logs screen), not the API */
-    private static function fromAdmin(Context $ctx): bool
-    {
-        return $ctx->internal && $ctx->transport === 'admin';
+        return new AccountGuard($this->services->permissions());
     }
 
     /**
-     * A group may not be put under a group that can sign in to the administrator (it would inherit that, with
-     * everyone already in it), and the groups the token user is in, or under, may not be moved: their place decides
-     * what the assistant itself may do.
+     * A group is not put where it would open the administrator, and the groups the token user is in, or under, are
+     * not moved: their place decides what the assistant itself may do.
      */
     private function requireSafeParent(Context $ctx, int $parent, ?int $group = null): void
     {
-        if (self::fromAdmin($ctx)) {
+        if (AccountGuard::fromAdmin($ctx)) {
             return;
-        }
-
-        if ($parent > 0 && (Access::checkGroup($parent, 'core.login.admin') || Access::checkGroup($parent, 'core.admin'))) {
-            throw ApiException::forbidden('admin_login_group', 'COM_SITEMANAGER_ERR_ADMIN_LOGIN_PARENT');
         }
 
         if ($group !== null && \in_array($group, array_map('intval', Access::getGroupsByUser($ctx->userId, true)), true)) {
             throw new ApiException(423, 'lockout', Lang::t('COM_SITEMANAGER_ERR_LOCKOUT_SELF_GROUPS'));
         }
+
+        $this->accounts()->requireSafePlace($ctx, $parent, $group);
     }
 
     /**
      * The assistant may not put anyone into a group that can sign in to the administrator: that would be an account
-     * outside Site Manager, with a password the assistant chose. Joomla's own Super User checks stay as they are.
-     * Only an Undo that an administrator starts in the Joomla administrator is not checked: an Undo through the API
-     * could otherwise put back an administrator group that was taken away to get at the account.
+     * outside Site Manager, with a password the assistant chose. Nor may it change the groups of an account that is
+     * in such a group already. Joomla's own Super User checks stay as they are. Only an Undo that an administrator
+     * starts in the Joomla administrator is not checked.
      *
      * @param  list<int>  $groups   The groups the account will have
      * @param  list<int>  $current  The groups it has now
      */
     private function requireNoAdminLogin(Context $ctx, array $groups, array $current = []): void
     {
-        if (self::fromAdmin($ctx)) {
-            return;
-        }
+        $groups = array_map('intval', $groups);
+        $added  = array_values(array_diff($groups, $current));
 
-        if (self::adminLoginGroups(array_values(array_diff(array_map('intval', $groups), $current)))) {
-            throw ApiException::forbidden('admin_login_group', 'COM_SITEMANAGER_ERR_ADMIN_LOGIN_GROUP');
+        if ($added || array_diff($current, $groups)) {
+            $this->accounts()->requireOrdinaryAccount($ctx, $current);
+            $this->accounts()->requireJoinable($ctx, $added);
         }
     }
 
@@ -452,7 +437,7 @@ final class UsersActions extends AbstractActions
      */
     private function requireSignInUntouched(Context $ctx, int $userId, array $data): void
     {
-        if (self::fromAdmin($ctx) || !array_intersect(array_keys($data), self::SIGN_IN_FIELDS)) {
+        if (AccountGuard::fromAdmin($ctx) || !array_intersect(array_keys($data), self::SIGN_IN_FIELDS)) {
             return;
         }
 
@@ -475,9 +460,11 @@ final class UsersActions extends AbstractActions
             return;
         }
 
-        if ($userId === $ctx->userId || Access::check($userId, 'core.login.admin')) {
+        if ($userId === $ctx->userId) {
             throw ApiException::forbidden('admin_account', 'COM_SITEMANAGER_ERR_ADMIN_ACCOUNT');
         }
+
+        $this->accounts()->requireOrdinaryAccount($ctx, $this->userGroups($userId));
     }
 
     /**
@@ -836,6 +823,7 @@ final class UsersActions extends AbstractActions
 
         // The group and every group under it must be chosen
         $this->requireGroups($ctx, $children, Features::WRITE);
+        $this->accounts()->requireNoAdminGroups($ctx, $children);
 
         $isSuper = (bool) array_intersect($children, $this->superGroups());
         $this->services->lockout($ctx)->checkGroupDelete($isSuper, \count($this->activeSuperUsers($children)));

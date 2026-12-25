@@ -41,6 +41,14 @@ class BackupManager
     ) {
     }
 
+    /** @var \Closure(Context, string, list<array<string, mixed>>): void|null  Checks rows before an Undo writes them */
+    private ?\Closure $rowGuard = null;
+
+    public function setRowGuard(\Closure $guard): void
+    {
+        $this->rowGuard = $guard;
+    }
+
     public function setActionRunner(\Closure $runner): void
     {
         $this->actionRunner = $runner;
@@ -660,6 +668,10 @@ class BackupManager
                 $table   = (string) $data['table'];
                 $key     = (string) $data['key'];
                 $created = (array) ($meta['created'] ?? []);
+
+                if ($this->rowGuard !== null) {
+                    ($this->rowGuard)($ctx, $table, $data['rows']);
+                }
 
                 if ($ctx->dryRun) {
                     return ['table' => $table, 'rows_to_restore' => \count($data['rows']), 'rows_to_delete' => \count($created)];

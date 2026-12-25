@@ -166,6 +166,12 @@ final class Features
         return !self::exists($key) || self::isCritical($key) || \in_array($key, self::PASSWORD, true);
     }
 
+    /** How strict an approval setting is: the higher, the more changes wait for an approval */
+    public static function approvalRank(string $approval): int
+    {
+        return [self::APPROVAL_NONE => 0, self::APPROVAL_DEFAULT => 1, self::APPROVAL_ALWAYS => 2][$approval] ?? 1;
+    }
+
     /** Whether "no approval" may be chosen for a permission */
     public static function approvalLocked(string $key): bool
     {
