@@ -50,8 +50,7 @@ $title = fn (int $g): string => $this->escape($this->groupTitles[$g] ?? ('#' . $
 					<?php echo AdminSupport::noItems(Text::_($this->search !== '' ? 'COM_SITEMANAGER_USERS_NONE_FOUND' : 'COM_SITEMANAGER_USERS_NONE')); ?>
 				<?php else : ?>
 				<div class="table-responsive">
-					<table class="table align-middle sm-users">
-						<caption class="visually-hidden"><?php echo Text::_('COM_SITEMANAGER_USERS_ACTIVE'); ?></caption>
+					<table class="table align-middle sm-users" aria-label="<?php echo Text::_('COM_SITEMANAGER_USERS_ACTIVE'); ?>">
 						<thead>
 							<tr>
 								<?php if ($this->canAdmin) : ?>

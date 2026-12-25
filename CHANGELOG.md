@@ -3,6 +3,14 @@
 All notable changes to Site Manager are listed here. The format follows [Keep a Changelog](https://keepachangelog.com/)
 and the project uses [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Fixed
+
+* The Permissions block on the Dashboard no longer shows a scrollbar beside "Per permission". The hidden table captions
+  that caused it are now labels for screen readers, also on Logs, Backups and Users.
+* "Last 10 actions" fits its column on tablets without scrolling sideways.
+
 ## [1.3.1] - 2026-12-25
 
 ### Changed

@@ -225,8 +225,7 @@ $token  = HTMLHelper::_('form.token');
 					<h3 class="h6 mt-3 mb-0"><?php echo Text::_('COM_SITEMANAGER_DASH_WHO_PER_PERMISSION'); ?></h3>
 				</div>
 				<div class="table-responsive">
-					<table class="table table-sm align-middle mb-0 sm-per-permission">
-						<caption class="visually-hidden"><?php echo Text::_('COM_SITEMANAGER_DASH_WHO_PER_PERMISSION'); ?></caption>
+					<table class="table table-sm align-middle mb-0 sm-per-permission" aria-label="<?php echo Text::_('COM_SITEMANAGER_DASH_WHO_PER_PERMISSION'); ?>">
 						<thead>
 							<tr>
 								<th scope="col"><?php echo Text::_('COM_SITEMANAGER_FEATURE'); ?></th>
