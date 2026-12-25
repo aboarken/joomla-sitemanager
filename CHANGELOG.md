@@ -3,7 +3,7 @@
 All notable changes to Site Manager are listed here. The format follows [Keep a Changelog](https://keepachangelog.com/)
 and the project uses [Semantic Versioning](https://semver.org/).
 
-## [Unreleased]
+## [1.2.0] - 2026-12-25
 
 ### Added
 - **A Users screen** (*Components › Site Manager › Users*): every user with an active Joomla API token, whether the
