@@ -206,4 +206,34 @@ final class PermissionsTest extends TestCase
         self::assertSame(Features::READ, $p->modeFor([7], 'database', '#__CONTENT'));
         self::assertSame(Features::OFF, $p->modeFor([7], 'database', '#__users'));
     }
+
+    public function testBeyondFindsWhatOtherGroupsHaveMore(): void
+    {
+        $p    = $this->permissions();
+        $give = static fn (int $mode, ?array $scope = null, string $approval = '') => ['mode' => $mode, 'scope' => $scope, 'approval' => $approval];
+        $p->saveGroup(20, ['content' => $give(Features::WRITE, ['cat:5', 'cat:6']), 'wholesite' => $give(Features::WRITE, ['images'])]);
+
+        $p->saveGroup(21, []);
+        self::assertNull($p->beyond([1, 21], [20]), 'a group without permissions has nothing more');
+
+        $p->saveGroup(21, ['content' => $give(Features::WRITE, ['cat:5']), 'wholesite' => $give(Features::READ, ['images/blog'])]);
+        self::assertNull($p->beyond([21], [20]), 'less than the own groups, a folder inside an own folder included');
+
+        $p->saveGroup(21, ['database' => $give(Features::READ)]);
+        self::assertSame('database', $p->beyond([21], [20]), 'another permission');
+
+        $p->saveGroup(21, ['content' => $give(Features::MODIFY, ['cat:5'])]);
+        self::assertSame('content', $p->beyond([21], [20]), 'a higher position');
+
+        $p->saveGroup(21, ['content' => $give(Features::READ, ['cat:9'])]);
+        self::assertSame('content', $p->beyond([21], [20]), 'items outside the own limit');
+
+        $p->saveGroup(21, ['content' => $give(Features::READ)]);
+        self::assertSame('content', $p->beyond([21], [20]), 'no limit');
+
+        $p->saveGroup(21, ['content' => $give(Features::WRITE, ['cat:5'], Features::APPROVAL_NONE)]);
+        self::assertSame('content', $p->beyond([21], [20]), 'fewer approvals');
+        self::assertNull($p->beyond([20], [20, 21]), 'the own groups are never more');
+    }
+
 }

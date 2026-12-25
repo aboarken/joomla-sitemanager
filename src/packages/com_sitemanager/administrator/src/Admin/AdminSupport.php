@@ -149,6 +149,14 @@ final class AdminSupport
     }
 
     /**
+     * Whether a user is a Super User.
+     */
+    public static function userIsSuper(int $userId): bool
+    {
+        return (bool) Access::check($userId, 'core.admin');
+    }
+
+    /**
      * Whether Joomla lets this user use the Site Manager API: Super User, or the permission
      * "Use the Site Manager API and MCP server" (core.api) on the component.
      */

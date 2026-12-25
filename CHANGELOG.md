@@ -3,6 +3,38 @@
 All notable changes to Site Manager are listed here. The format follows [Keep a Changelog](https://keepachangelog.com/)
 and the project uses [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Added
+- **A Users screen** (*Components › Site Manager › Users*): every user with an active Joomla API token, whether the
+  token works now and why not, what it reaches in Site Manager, and its last use. *Disable token* switches off the
+  token of one user or of all ticked users; only a Super User can do that for a Super User. Each is logged. The screen
+  also shows which user groups Joomla accepts tokens from.
+
+### Security
+- **The Users permission could be used to take over an Administrator's account.** With Users on Write, an assistant could
+  put an Administrator in its own user group, whose "Denied" hid the administrator login, change the password, and take
+  the group away again. Super Users were not affected. Site Manager now looks at every group of the account by itself:
+  the sign-in details and groups of an account in a group that opens the administrator are not changed through the API.
+- A user group that opens the administrator (or holds one that does) is not moved or deleted through the API.
+- An Undo through the API follows the same rules for accounts and groups.
+- Accounts are not put in, and not changed in, a user group with more Site Manager permissions than the assistant has.
+- **Only an API token is accepted.** With Joomla's Basic authentication plugin for web services enabled (off by default),
+  a username and password also worked. They are refused now, and the assistant cannot enable a sign-in plugin.
+- Giving a template style to menu items, or taking it away, needs *Menus* on Write for the menus of those items.
+- Language associations of articles, categories, contacts and menu items reach only records inside "Limited to".
+- The list of YOOtheme pages follows the categories chosen for *Content*. A page someone has open in SP Page Builder is
+  not changed or deleted.
+- A menu item's parent must be in the same menu.
+
+### Fixed
+- **"Who has access" listed users Joomla refuses.** After a group (for example Super Users) was removed from the plugin
+  *User - Joomla API Token*, its users stayed on the Dashboard's list and in its count, and the warning about a Super
+  User's token stayed too. The list now holds only users who can connect; the others are folded below with the reason.
+- **Disabling the plugin "User - Joomla API Token" was shown as stopping all tokens.** It does not: Joomla then falls
+  back to its default and keeps accepting the tokens of Super Users. The Dashboard and the checks now say so.
+- An account that is not activated or must reset its password is no longer shown as able to connect.
+
 ## [1.1.4] - 2026-12-23
 
 ### Changed

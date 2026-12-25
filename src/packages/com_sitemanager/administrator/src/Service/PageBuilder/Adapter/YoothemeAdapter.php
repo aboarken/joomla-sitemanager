@@ -118,6 +118,11 @@ final class YoothemeAdapter implements PageBuilderAdapterInterface
             $query->where($this->db->quoteName('language') . ' = :language')->bind(':language', $language);
         }
 
+        // Only pages in these categories (null: all)
+        if (isset($filters['categories'])) {
+            $query->where($this->db->quoteName('catid') . ' IN (' . (implode(',', array_map('intval', (array) $filters['categories'])) ?: '0') . ')');
+        }
+
         $count = clone $query;
         $count->select('COUNT(*)');
         $total = (int) $this->db->setQuery($count)->loadResult();

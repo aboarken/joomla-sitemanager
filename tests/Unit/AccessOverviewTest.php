@@ -30,7 +30,7 @@ final class AccessOverviewTest extends TestCase
         $this->db = Db::create();
 
         foreach ([
-            'CREATE TABLE #__users ("id" INTEGER PRIMARY KEY, "name" TEXT NOT NULL, "username" TEXT NOT NULL, "block" INTEGER NOT NULL DEFAULT 0)',
+            'CREATE TABLE #__users ("id" INTEGER PRIMARY KEY, "name" TEXT NOT NULL, "username" TEXT NOT NULL, "block" INTEGER NOT NULL DEFAULT 0, "activation" TEXT NOT NULL DEFAULT \'\', "requireReset" INTEGER NOT NULL DEFAULT 0)',
             'CREATE TABLE #__user_usergroup_map ("user_id" INTEGER NOT NULL, "group_id" INTEGER NOT NULL)',
             'CREATE TABLE #__user_profiles ("user_id" INTEGER NOT NULL, "profile_key" TEXT NOT NULL, "profile_value" TEXT NOT NULL, "ordering" INTEGER NOT NULL DEFAULT 0)',
             'CREATE TABLE #__extensions ("extension_id" INTEGER PRIMARY KEY, "type" TEXT NOT NULL, "element" TEXT NOT NULL, "folder" TEXT NOT NULL, "enabled" INTEGER NOT NULL, "params" TEXT NOT NULL)',
@@ -44,7 +44,7 @@ final class AccessOverviewTest extends TestCase
 
     private function user(int $id, string $name, array $groups, bool $blocked = false, bool $token = false): void
     {
-        $this->db->setQuery('INSERT INTO #__users VALUES (' . $id . ', ' . $this->db->quote($name) . ', ' . $this->db->quote(strtolower($name)) . ', ' . (int) $blocked . ')')->execute();
+        $this->db->setQuery('INSERT INTO #__users (id, name, username, block) VALUES (' . $id . ', ' . $this->db->quote($name) . ', ' . $this->db->quote(strtolower($name)) . ', ' . (int) $blocked . ')')->execute();
 
         foreach ($groups as $g) {
             $this->db->setQuery('INSERT INTO #__user_usergroup_map VALUES (' . $id . ', ' . (int) $g . ')')->execute();
@@ -78,7 +78,10 @@ final class AccessOverviewTest extends TestCase
     {
         $out = [];
 
-        foreach ($this->overview()->users(self::TREE, $acl, $limit)['users'] as $u) {
+        // Both lists: those who can connect and those who cannot (yet)
+        $all = $this->overview()->users(self::TREE, $acl, $limit);
+
+        foreach ([...$all['users'], ...$all['waiting']] as $u) {
             $out[$u['username']] = $u;
         }
 
@@ -131,8 +134,8 @@ final class AccessOverviewTest extends TestCase
 
     public function testBlockedUsersAreCountedButNotListed(): void
     {
-        $this->user(1, 'Admin', [8]);
-        $this->user(2, 'Former', [8], blocked: true);
+        $this->user(1, 'Admin', [8], token: true);
+        $this->user(2, 'Former', [8], blocked: true, token: true);
 
         $result = $this->overview()->users(self::TREE, static fn () => true);
 
@@ -144,7 +147,7 @@ final class AccessOverviewTest extends TestCase
     public function testTheListStopsAtTheLimitAndCountsTheRest(): void
     {
         foreach (range(1, 5) as $i) {
-            $this->user($i, 'User ' . $i, [8]);
+            $this->user($i, 'User ' . $i, [8], token: true);
         }
 
         $result = $this->overview()->users(self::TREE, static fn () => true, 3);
@@ -158,7 +161,7 @@ final class AccessOverviewTest extends TestCase
         $this->permissions->saveGroup(8, []);
         $this->user(1, 'Admin', [8]);
 
-        self::assertSame(['users' => [], 'total' => 0, 'blocked' => 0], $this->overview()->users(self::TREE, static fn () => true));
+        self::assertSame(['users' => [], 'total' => 0, 'waiting' => [], 'waitingTotal' => 0, 'blocked' => 0], $this->overview()->users(self::TREE, static fn () => true));
     }
 
     public function testConnectChecksShowWhatJoomlaStillNeeds(): void
@@ -168,8 +171,8 @@ final class AccessOverviewTest extends TestCase
 
         $list = $this->listed(static fn (int $id) => $id === 1);
 
-        self::assertSame(['plugins' => true, 'token' => true, 'groups' => true, 'login' => true, 'acl' => true], $list['ready']['connect']);
-        self::assertSame(['plugins' => true, 'token' => false, 'groups' => true, 'login' => true, 'acl' => false], $list['tokenless']['connect']);
+        self::assertSame(['account' => true, 'plugins' => true, 'token' => true, 'groups' => true, 'login' => true, 'acl' => true], $list['ready']['connect']);
+        self::assertSame(['account' => true, 'plugins' => true, 'token' => false, 'groups' => true, 'login' => true, 'acl' => false], $list['tokenless']['connect']);
     }
 
     public function testWebServicesLoginIsOneOfTheChecks(): void
@@ -179,7 +182,10 @@ final class AccessOverviewTest extends TestCase
 
         $users = [];
 
-        foreach ($this->overview()->users(self::TREE, static fn () => true, AccessOverview::LIMIT, static fn (int $id) => $id === 1)['users'] as $u) {
+        $all = $this->overview()->users(self::TREE, static fn () => true, AccessOverview::LIMIT, static fn (int $id) => $id === 1);
+        self::assertSame(['ready'], array_column($all['users'], 'username'));
+
+        foreach ([...$all['users'], ...$all['waiting']] as $u) {
             $users[$u['username']] = $u['connect'];
         }
 
@@ -198,8 +204,8 @@ final class AccessOverviewTest extends TestCase
         $this->user(6, 'Off', [8]);
         $this->db->setQuery("INSERT INTO #__user_profiles VALUES (6, 'joomlatoken.token', 'abc', 1), (6, 'joomlatoken.enabled', '0', 2)")->execute();
 
-        self::assertSame(['amy', 'zed'], $this->overview()->usersWithActiveToken([8]));
-        self::assertSame([], $this->overview()->usersWithActiveToken([]));
+        self::assertSame(['amy', 'zed'], $this->overview()->usersWithWorkingToken([8]));
+        self::assertSame([], $this->overview()->usersWithWorkingToken([]));
     }
 
     public function testTokenPluginSettingsAreRespected(): void
@@ -244,5 +250,89 @@ final class AccessOverviewTest extends TestCase
         self::assertSame([1, 6, 7, 8], AccessOverview::withParents([7, 8], self::TREE));
         self::assertSame([10, 11], AccessOverview::withParents([10], [10 => 11, 11 => 10]), 'a looping tree ends');
         self::assertSame([12], AccessOverview::withParents([12], self::TREE), 'a group missing from the tree keeps itself');
+    }
+
+    public function testRemovingAGroupFromTheTokenPluginTakesItsUsersOffTheList(): void
+    {
+        $this->user(1, 'Admin', [8], token: true);
+        self::assertSame(1, $this->overview()->users(self::TREE, static fn () => true)['total']);
+        self::assertSame(['admin'], $this->overview()->usersWithWorkingToken([8], self::TREE));
+
+        // Super Users taken out of "User - Joomla API Token", another group stays
+        $this->plugins(true, true, [6]);
+        $result = $this->overview()->users(self::TREE, static fn () => true);
+
+        self::assertSame([], $result['users']);
+        self::assertSame(0, $result['total']);
+        self::assertSame(['admin'], array_column($result['waiting'], 'username'));
+        self::assertFalse($result['waiting'][0]['connect']['groups']);
+        self::assertSame([], $this->overview()->usersWithWorkingToken([8], self::TREE), 'no warning about a token Joomla refuses');
+    }
+
+    public function testWithTheUserPluginOffJoomlaStillAcceptsSuperUsers(): void
+    {
+        $this->permissions->saveGroup(6, ['content' => ['mode' => Features::READ]]);
+        $this->user(1, 'Admin', [8], token: true);
+        $this->user(2, 'Manager', [6], token: true);
+        // Its list of groups counts only while the plugin is on
+        $this->plugins(false, true, [6]);
+
+        self::assertSame(['admin'], array_column($this->overview()->users(self::TREE, static fn () => true)['users'], 'username'));
+        self::assertSame(['on' => true, 'userPlugin' => false, 'groups' => [8]], $this->overview()->tokenRules());
+        self::assertSame(['admin'], $this->overview()->usersWithWorkingToken([8], self::TREE));
+
+        $this->plugins(true, false, [8]);
+        self::assertSame([], $this->overview()->usersWithWorkingToken([8], self::TREE), 'no token works without the authentication plugin');
+    }
+
+    public function testAccountsJoomlaRefusesCannotConnect(): void
+    {
+        $this->user(1, 'Fine', [8], token: true);
+        $this->user(2, 'Reset', [8], token: true);
+        $this->user(3, 'Pending', [8], token: true);
+        $this->db->setQuery("UPDATE #__users SET \"requireReset\" = 1 WHERE id = 2")->execute();
+        $this->db->setQuery("UPDATE #__users SET activation = 'abc' WHERE id = 3")->execute();
+        // Joomla's installer stores "0" for the first Super User: activated
+        $this->db->setQuery("UPDATE #__users SET activation = '0' WHERE id = 1")->execute();
+
+        $result = $this->overview()->users(self::TREE, static fn () => true);
+
+        self::assertSame(['fine'], array_column($result['users'], 'username'));
+        self::assertSame(['pending', 'reset'], array_column($result['waiting'], 'username'));
+        self::assertSame(['fine'], $this->overview()->usersWithWorkingToken([8], self::TREE));
+    }
+
+    public function testTokenUsersAreListedSearchedAndPaged(): void
+    {
+        $this->user(1, 'Zed', [8], token: true);
+        $this->user(2, 'Amy', [2], token: true);
+        $this->user(3, 'Tokenless', [8]);
+        $this->user(4, 'Blocked', [8], blocked: true, token: true);
+        $yes  = static fn () => true;
+        $list = fn (string $search = '', int $limit = 50, int $start = 0) => $this->overview()->tokenUsers(self::TREE, $yes, $yes, $search, $limit, $start);
+
+        self::assertSame(['amy', 'blocked', 'zed'], array_column($list()['users'], 'username'));
+        self::assertSame(3, $list()['total']);
+        self::assertSame(['amy'], array_column($list('AM')['users'], 'username'));
+        self::assertSame([], $list('%')['users'], 'a wildcard is plain text');
+        self::assertSame(['blocked'], array_column($list('', 1, 1)['users'], 'username'));
+
+        $blocked = $list('blocked')['users'][0];
+        self::assertTrue($blocked['blocked']);
+        self::assertFalse($blocked['connect']['account']);
+        self::assertSame([8], $blocked['groups']);
+    }
+
+    public function testDisablingATokenSwitchesOnlyThatTokenOff(): void
+    {
+        $this->user(1, 'Zed', [8], token: true);
+        $this->user(2, 'Amy', [8], token: true);
+        $this->user(3, 'Tokenless', [8]);
+        $overview = $this->overview();
+
+        self::assertSame([1 => 'zed'], $overview->disableTokens([1, 3, 99]));
+        self::assertSame([], $overview->disableTokens([1]), 'already off');
+        self::assertSame(['amy'], $overview->usersWithWorkingToken([8], self::TREE));
+        self::assertSame('abc', $this->db->setQuery("SELECT profile_value FROM #__user_profiles WHERE user_id = 1 AND profile_key = 'joomlatoken.token'")->loadResult(), 'the token is kept');
     }
 }

@@ -176,6 +176,8 @@ class SitemanagerController extends BaseController
             forwarded: $client['forwarded']
         );
 
+        $ctx->byToken = $this->isOwnToken($ctx->userId);
+
         // Joomla 4 and older Joomla 5 releases do not check "core.api" on a component themselves
         $ctx->apiAllowed = !$user || !$user->id || $user->authorise('core.admin') || $user->authorise('core.api', 'com_sitemanager');
 
@@ -184,6 +186,26 @@ class SitemanagerController extends BaseController
         $ctx->pluginOn = PluginHelper::isEnabled('system', 'sitemanager');
 
         return $ctx;
+    }
+
+    /**
+     * The request was let in by the user's API token, not by a username and password.
+     */
+    private function isOwnToken(int $userId): bool
+    {
+        if ($userId < 1) {
+            return false;
+        }
+
+        $db   = Services::joomla()->db();
+        $rows = $db->setQuery(
+            $db->createQuery()->select($db->quoteName(['profile_key', 'profile_value']))->from($db->quoteName('#__user_profiles'))
+                ->where($db->quoteName('user_id') . ' = ' . $userId)
+                ->where($db->quoteName('profile_key') . ' IN (' . $db->quote('joomlatoken.token') . ', ' . $db->quote('joomlatoken.enabled') . ')')
+        )->loadAssocList('profile_key', 'profile_value');
+
+        return !empty($rows['joomlatoken.enabled'])
+            && AuthHeader::belongsTo($this->token(), $userId, (string) ($rows['joomlatoken.token'] ?? ''), (string) $this->app->get('secret'));
     }
 
     /**
