@@ -490,7 +490,7 @@ class BackupManager
     /**
      * @return array{items: list<object>, total: int}
      */
-    public function list(int $limit = 50, int $offset = 0, string $type = '', ?int $userId = null): array
+    public function list(int $limit = 50, int $offset = 0, string $type = '', ?int $userId = null, string $search = ''): array
     {
         $query = $this->db->createQuery()->from($this->db->quoteName('#__sitemanager_backups'));
 
@@ -500,6 +500,11 @@ class BackupManager
 
         if ($type !== '') {
             $query->where($this->db->quoteName('type') . ' = ' . $this->db->quote($type));
+        }
+
+        if ($search !== '') {
+            $like = $this->db->quote('%' . str_replace(['%', '_'], ['\\%', '\\_'], $search) . '%');
+            $query->where('(' . $this->db->quoteName('target') . ' LIKE ' . $like . ' OR ' . $this->db->quoteName('action') . ' LIKE ' . $like . ')');
         }
 
         $count = clone $query;

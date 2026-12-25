@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<form>
+	<fields name="filter">
+		<field name="search" type="text" inputmode="search" label="COM_SITEMANAGER_FILTER_SEARCH" description="COM_SITEMANAGER_USERS_SEARCH" hint="JSEARCH_FILTER" maxlength="200" />
+	</fields>
+</form>

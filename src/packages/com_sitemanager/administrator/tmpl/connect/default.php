@@ -9,7 +9,6 @@
 \defined('_JEXEC') or die;
 
 use Aboarken\Component\Sitemanager\Administrator\Admin\AdminSupport;
-use Joomla\CMS\Factory;
 use Joomla\CMS\HTML\HTMLHelper;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\Router\Route;
@@ -47,8 +46,6 @@ $a     = $this->assistant;
 $ready = $a && $a['group'] && $a['user'] && $a['login'] && $a['plugin'] && $a['api'] && $a['token'] && $a['plugins_on'] && $a['no_login'];
 $ways  = ['CLAUDE_CODE', 'DESKTOP', 'CHATGPT', 'GEMINI', 'DEEPSEEK', 'OTHER', 'REST'];
 
-$wa = Factory::getApplication()->getDocument()->getWebAssetManager();
-$wa->useScript('bootstrap.tab');
 
 /** A value or a block of code with a Copy button */
 $code  = static fn (string $id, string $text, bool $pre = true): string => $pre ? AdminSupport::codeBlock($id, $text) : AdminSupport::copyField($id, $text);
@@ -61,12 +58,12 @@ $check = [AdminSupport::class, 'checkItem'];
 		<div class="alert alert-warning"><?php echo Text::_('COM_SITEMANAGER_WARN_NO_HTTPS'); ?></div>
 	<?php endif; ?>
 
-	<div class="row g-3 mb-4">
+	<div class="row g-3 mb-3">
 		<?php // ------------------------------------------------------------ what an app needs ?>
 		<div class="col-lg-8">
 			<div class="card h-100">
+				<?php echo AdminSupport::cardHeader('link', Text::_('COM_SITEMANAGER_CONNECT_DETAILS')); ?>
 				<div class="card-body">
-					<?php echo AdminSupport::cardTitle('link', Text::_('COM_SITEMANAGER_CONNECT_DETAILS')); ?>
 					<p class="small text-muted"><?php echo Text::_('COM_SITEMANAGER_CONNECT_DETAILS_DESC'); ?></p>
 					<div class="mb-2">
 						<label class="form-label small fw-bold" for="sm-mcp-url"><?php echo Text::_('COM_SITEMANAGER_MCP_URL'); ?></label>
@@ -90,8 +87,8 @@ $check = [AdminSupport::class, 'checkItem'];
 		<?php // ------------------------------------------------------------ is everything in place? ?>
 		<div class="col-lg-4">
 			<div class="card h-100">
+				<?php echo AdminSupport::cardHeader('check-square', Text::_('COM_SITEMANAGER_CONNECT_READY')); ?>
 				<div class="card-body">
-					<?php echo AdminSupport::cardTitle('check-square', Text::_('COM_SITEMANAGER_CONNECT_READY')); ?>
 					<ul class="list-unstyled sm-checklist mb-3">
 						<?php echo $check($ready, Text::_('COM_SITEMANAGER_CONNECT_READY_ACCOUNT')); ?>
 						<?php echo $check($this->groupHasPermissions, Text::_('COM_SITEMANAGER_CONNECT_READY_PERMISSIONS')); ?>
@@ -109,9 +106,9 @@ $check = [AdminSupport::class, 'checkItem'];
 	</div>
 
 	<?php // ================================================================ 1. the account ?>
-	<section class="card mb-4 sm-step" id="sm-account">
+	<section class="card mb-3 sm-step" id="sm-account">
+		<div class="card-header"><h2><span class="sm-step-no">1</span> <?php echo Text::_('COM_SITEMANAGER_CONNECT_STEP1'); ?></h2></div>
 		<div class="card-body">
-			<h2 class="h4"><span class="sm-step-no">1</span> <?php echo Text::_('COM_SITEMANAGER_CONNECT_STEP1'); ?></h2>
 			<p><?php echo Text::_('COM_SITEMANAGER_CONNECT_STEP1_DESC'); ?></p>
 
 			<?php if ($this->newToken) : ?>
@@ -199,9 +196,9 @@ $check = [AdminSupport::class, 'checkItem'];
 	</section>
 
 	<?php // ================================================================ 2. permissions and master switch ?>
-	<section class="card mb-4 sm-step" id="sm-permissions">
+	<section class="card mb-3 sm-step" id="sm-permissions">
+		<div class="card-header"><h2><span class="sm-step-no">2</span> <?php echo Text::_('COM_SITEMANAGER_CONNECT_STEP2'); ?></h2></div>
 		<div class="card-body">
-			<h2 class="h4"><span class="sm-step-no">2</span> <?php echo Text::_('COM_SITEMANAGER_CONNECT_STEP2'); ?></h2>
 			<p><?php echo Text::_('COM_SITEMANAGER_CONNECT_STEP2_DESC'); ?></p>
 			<div class="d-flex flex-wrap gap-2 align-items-center">
 				<a class="btn btn-primary" href="<?php echo Route::_('index.php?option=com_sitemanager&view=features' . ($a['group'] ?? 0 ? '&group=' . (int) $a['group'] : '')); ?>">
@@ -216,9 +213,9 @@ $check = [AdminSupport::class, 'checkItem'];
 	</section>
 
 	<?php // ================================================================ 3. the app ?>
-	<section class="card mb-4 sm-step" id="sm-ways">
+	<section class="card mb-3 sm-step" id="sm-ways">
+		<div class="card-header"><h2><span class="sm-step-no">3</span> <?php echo Text::_('COM_SITEMANAGER_CONNECT_STEP3'); ?></h2></div>
 		<div class="card-body">
-			<h2 class="h4"><span class="sm-step-no">3</span> <?php echo Text::_('COM_SITEMANAGER_CONNECT_STEP3'); ?></h2>
 			<p><?php echo Text::_('COM_SITEMANAGER_CONNECT_WAYS_INTRO'); ?></p>
 			<?php if (!$this->newToken) : ?>
 				<div class="alert alert-info py-2 small"><?php echo Text::_('COM_SITEMANAGER_CONNECT_TOKEN_NOTE'); ?></div>
@@ -226,21 +223,10 @@ $check = [AdminSupport::class, 'checkItem'];
 				<div class="alert alert-success py-2 small"><?php echo Text::_('COM_SITEMANAGER_CONNECT_TOKEN_FILLED'); ?></div>
 			<?php endif; ?>
 
-			<ul class="nav nav-pills flex-wrap gap-1 mb-3 sm-way-tabs" role="tablist">
-				<?php foreach ($ways as $i => $way) : ?>
-					<li class="nav-item" role="presentation">
-						<button class="nav-link<?php echo $i === 0 ? ' active' : ''; ?>" id="sm-tab-<?php echo strtolower($way); ?>" data-bs-toggle="tab" data-bs-target="#sm-way-<?php echo strtolower($way); ?>"
-							type="button" role="tab" aria-controls="sm-way-<?php echo strtolower($way); ?>" aria-selected="<?php echo $i === 0 ? 'true' : 'false'; ?>">
-							<?php echo Text::_('COM_SITEMANAGER_CONNECT_WAY_' . $way); ?>
-						</button>
-					</li>
-				<?php endforeach; ?>
-			</ul>
-
-			<div class="tab-content">
+			<?php echo HTMLHelper::_('uitab.startTabSet', 'sm-way-tabs', ['active' => 'sm-way-' . strtolower($ways[0]), 'recall' => true, 'breakpoint' => 768]); ?>
 				<?php foreach ($ways as $i => $way) : ?>
 					<?php $id = strtolower($way); ?>
-					<div class="tab-pane fade<?php echo $i === 0 ? ' show active' : ''; ?>" id="sm-way-<?php echo $id; ?>" role="tabpanel" aria-labelledby="sm-tab-<?php echo $id; ?>" tabindex="0">
+					<?php echo HTMLHelper::_('uitab.addTab', 'sm-way-tabs', 'sm-way-' . $id, Text::_('COM_SITEMANAGER_CONNECT_WAY_' . $way)); ?>
 						<dl class="row small mb-3 sm-way-facts">
 							<dt class="col-sm-3"><?php echo Text::_('COM_SITEMANAGER_CONNECT_WAY_FOR'); ?></dt>
 							<dd class="col-sm-9"><?php echo Text::_('COM_SITEMANAGER_CONNECT_WAY_' . $way . '_FOR'); ?></dd>
@@ -281,17 +267,17 @@ $check = [AdminSupport::class, 'checkItem'];
 							<?php echo $code('sm-code-rest', 'curl -H "Authorization: Bearer ' . $token . '" ' . $rest . 'site'); ?>
 							<p class="mt-2 mb-0"><?php echo Text::_('COM_SITEMANAGER_CONNECT_REST_AFTER'); ?></p>
 						<?php endif; ?>
-					</div>
+					<?php echo HTMLHelper::_('uitab.endTab'); ?>
 				<?php endforeach; ?>
-			</div>
+			<?php echo HTMLHelper::_('uitab.endTabSet'); ?>
 			<p class="small text-muted mt-3 mb-0"><?php echo Text::_('COM_SITEMANAGER_CONNECT_WAYS_SAME_SHORT'); ?></p>
 		</div>
 	</section>
 
 	<?php // ================================================================ 4. check ?>
-	<section class="card mb-4 sm-step" id="sm-check">
+	<section class="card mb-3 sm-step" id="sm-check">
+		<div class="card-header"><h2><span class="sm-step-no">4</span> <?php echo Text::_('COM_SITEMANAGER_CONNECT_STEP_CHECK'); ?></h2></div>
 		<div class="card-body">
-			<h2 class="h4"><span class="sm-step-no">4</span> <?php echo Text::_('COM_SITEMANAGER_CONNECT_STEP_CHECK'); ?></h2>
 			<p><?php echo Text::_('COM_SITEMANAGER_CONNECT_CHECK_DESC'); ?></p>
 			<details>
 				<summary><?php echo Text::_('COM_SITEMANAGER_CONNECT_TROUBLE_TOGGLE'); ?></summary>
@@ -304,7 +290,7 @@ $check = [AdminSupport::class, 'checkItem'];
 		</div>
 	</section>
 
-	<div class="alert alert-secondary small" id="sm-stop">
+	<div class="alert alert-info" id="sm-stop">
 		<strong><span class="icon-power-off" aria-hidden="true"></span> <?php echo Text::_('COM_SITEMANAGER_CONNECT_STEP_STOP'); ?>:</strong>
 		<?php echo Text::_('COM_SITEMANAGER_CONNECT_STEP_STOP_DESC'); ?>
 	</div>

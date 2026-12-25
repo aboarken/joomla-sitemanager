@@ -24,6 +24,8 @@ class HtmlView extends SitemanagerView
 {
     protected string $titleKey = 'BACKUPS';
 
+    protected string $icon = 'archive';
+
     public array $items = [];
 
     public ?Pagination $pagination = null;
@@ -36,10 +38,13 @@ class HtmlView extends SitemanagerView
         $limit = (int) $app->getUserStateFromRequest('com_sitemanager.backups.limit', 'limit', 50, 'uint');
         $limit = $limit > 0 ? min($limit, 500) : 50;
         $start = $app->getInput()->getUint('limitstart', 0);
-        $type  = (string) $app->getUserStateFromRequest('com_sitemanager.backups.type', 'type', '', 'cmd');
+        $filters = $this->readFilters('backups', ['search' => '', 'type' => '']);
+        $type    = $filters['type'];
         $this->type = \in_array($type, ['file', 'folder', 'rows', 'action', 'full'], true) ? $type : '';
 
-        $res              = $this->services->backups()->list($limit, $start, $this->type);
+        $this->loadFilterForm('backups', ['type' => $this->type] + $filters);
+
+        $res              = $this->services->backups()->list($limit, $start, $this->type, null, $filters['search']);
         $this->items      = $res['items'];
         $this->pagination = new Pagination($res['total'], $start, $limit);
     }

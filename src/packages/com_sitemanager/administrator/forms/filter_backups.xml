@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<form>
+	<fields name="filter">
+		<field name="search" type="text" inputmode="search" label="COM_SITEMANAGER_FILTER_SEARCH" description="COM_SITEMANAGER_BACKUPS_SEARCH_DESC" hint="JSEARCH_FILTER" maxlength="200" />
+		<field name="type" type="list" label="COM_SITEMANAGER_BACKUP_TYPE" class="js-select-submit-on-change">
+			<option value="">COM_SITEMANAGER_SELECT_BACKUP_TYPE</option>
+			<option value="file">COM_SITEMANAGER_BACKUP_TYPE_FILE</option>
+			<option value="folder">COM_SITEMANAGER_BACKUP_TYPE_FOLDER</option>
+			<option value="rows">COM_SITEMANAGER_BACKUP_TYPE_ROWS</option>
+			<option value="action">COM_SITEMANAGER_BACKUP_TYPE_ACTION</option>
+			<option value="full">COM_SITEMANAGER_BACKUP_TYPE_FULL</option>
+		</field>
+	</fields>
+</form>

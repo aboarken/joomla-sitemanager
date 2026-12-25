@@ -11,6 +11,7 @@
 use Aboarken\Component\Sitemanager\Administrator\Admin\AdminSupport;
 use Joomla\CMS\HTML\HTMLHelper;
 use Joomla\CMS\Language\Text;
+use Joomla\CMS\Layout\LayoutHelper;
 use Joomla\CMS\Router\Route;
 
 /** @var \Aboarken\Component\Sitemanager\Administrator\View\Users\HtmlView $this */
@@ -22,8 +23,8 @@ $title = fn (int $g): string => $this->escape($this->groupTitles[$g] ?? ('#' . $
 		<div class="alert alert-info"><?php echo Text::_('COM_SITEMANAGER_DASH_WHO_NO_RIGHT'); ?></div>
 	<?php else : ?>
 	<div class="card mb-3">
+		<?php echo AdminSupport::cardHeader('lock', Text::_('COM_SITEMANAGER_USERS_ALLOWED'), $this->userPluginId ? '<a class="btn btn-sm btn-outline-primary text-nowrap" href="' . Route::_('index.php?option=com_plugins&task=plugin.edit&extension_id=' . $this->userPluginId) . '">' . Text::_('COM_SITEMANAGER_USERS_ALLOWED_EDIT') . '</a>' : ''); ?>
 		<div class="card-body">
-			<?php echo AdminSupport::cardTitle('lock', Text::_('COM_SITEMANAGER_USERS_ALLOWED'), $this->userPluginId ? '<a class="btn btn-sm btn-outline-primary text-nowrap" href="' . Route::_('index.php?option=com_plugins&task=plugin.edit&extension_id=' . $this->userPluginId) . '">' . Text::_('COM_SITEMANAGER_USERS_ALLOWED_EDIT') . '</a>' : ''); ?>
 			<?php if (!$this->rules['on']) : ?>
 				<p class="mb-0"><?php echo Text::_('COM_SITEMANAGER_USERS_ALLOWED_OFF'); ?></p>
 			<?php elseif (!$this->rules['groups']) : ?>
@@ -43,19 +44,10 @@ $title = fn (int $g): string => $this->escape($this->groupTitles[$g] ?? ('#' . $
 	</div>
 
 	<form action="<?php echo Route::_('index.php?option=com_sitemanager&view=users'); ?>" method="post" name="adminForm" id="adminForm">
-		<div class="card mb-3">
-			<div class="card-body">
-				<?php echo AdminSupport::cardTitle('users', Text::_('COM_SITEMANAGER_USERS_ACTIVE'), '<span class="badge bg-secondary">' . (int) $this->pagination->total . '</span>'); ?>
-				<div class="input-group mb-3 sm-user-search">
-					<label class="visually-hidden" for="sm-user-search"><?php echo Text::_('COM_SITEMANAGER_USERS_SEARCH'); ?></label>
-					<input type="search" class="form-control" id="sm-user-search" name="search" value="<?php echo $this->escape($this->search); ?>" placeholder="<?php echo $this->escape(Text::_('COM_SITEMANAGER_USERS_SEARCH')); ?>">
-					<button type="submit" class="btn btn-primary"><?php echo Text::_('JSEARCH_FILTER_SUBMIT'); ?></button>
-					<?php if ($this->search !== '') : ?>
-						<a class="btn btn-secondary" href="<?php echo Route::_('index.php?option=com_sitemanager&view=users&search='); ?>"><?php echo Text::_('JSEARCH_FILTER_CLEAR'); ?></a>
-					<?php endif; ?>
-				</div>
+		<div id="j-main-container" class="j-main-container">
+			<?php echo LayoutHelper::render('joomla.searchtools.default', ['view' => $this]); ?>
 				<?php if (!$this->users) : ?>
-					<?php echo AdminSupport::emptyState('users', Text::_($this->search !== '' ? 'COM_SITEMANAGER_USERS_NONE_FOUND' : 'COM_SITEMANAGER_USERS_NONE')); ?>
+					<?php echo AdminSupport::noItems(Text::_($this->search !== '' ? 'COM_SITEMANAGER_USERS_NONE_FOUND' : 'COM_SITEMANAGER_USERS_NONE')); ?>
 				<?php else : ?>
 				<div class="table-responsive">
 					<table class="table align-middle sm-users">
@@ -139,7 +131,6 @@ $title = fn (int $g): string => $this->escape($this->groupTitles[$g] ?? ('#' . $
 				</div>
 				<?php echo $this->pagination->getListFooter(); ?>
 				<?php endif; ?>
-			</div>
 		</div>
 		<input type="hidden" name="task" value="">
 		<input type="hidden" name="id" value="">

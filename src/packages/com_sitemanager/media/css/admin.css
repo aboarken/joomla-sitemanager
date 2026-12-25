@@ -1,54 +1,23 @@
 /* Site Manager admin */
-.sitemanager .sm-feature-grid { columns: 2 18rem; column-gap: 1.5rem; margin: 0; }
-.sitemanager .sm-feature-grid li { break-inside: avoid; padding: .35rem .5rem; margin-bottom: .25rem; border-inline-start: 4px solid var(--bs-gray-400, #ccc); background: var(--tertiary-bg, var(--bs-tertiary-bg, #f8f9fa)); border-radius: .25rem; }
-.sitemanager .sm-risk-low { border-inline-start-color: var(--bs-success, #198754) !important; }
-.sitemanager .sm-risk-medium { border-inline-start-color: var(--bs-info, #0dcaf0) !important; }
-.sitemanager .sm-risk-high { border-inline-start-color: var(--bs-warning, #ffc107) !important; }
-.sitemanager .sm-risk-critical { border-inline-start-color: var(--bs-danger, #dc3545) !important; }
-.sitemanager .sm-stop-button { font-size: 1.5rem; padding: 1rem 2.5rem; font-weight: 700; }
 .sitemanager .sm-pre { white-space: pre-wrap; word-break: break-all; background: var(--tertiary-bg, var(--bs-tertiary-bg, #f8f9fa)); padding: .75rem; border-radius: .25rem; max-height: 24rem; overflow: auto; }
-.sitemanager .sm-target { min-width: 14rem; max-width: 28rem; overflow-wrap: anywhere; font-size: .875em; }
+.sitemanager .sm-target { min-width: 9rem; max-width: 28rem; overflow-wrap: anywhere; font-size: .875em; }
 .sitemanager .sm-target-clip { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
 .sitemanager .sm-result-ok { background: var(--bs-success, #198754); }
 .sitemanager .sm-result-dry_run { background: var(--bs-info, #0dcaf0); color: #000; }
-.sitemanager .sm-result-confirm { background: var(--bs-primary, #0d6efd); }
+.sitemanager .sm-result-confirm { background: var(--template-bg-dark-60, #3b5f8f); }
 .sitemanager .sm-result-refused { background: var(--bs-warning, #ffc107); color: #000; }
 .sitemanager .sm-result-error { background: var(--bs-danger, #dc3545); }
-.sitemanager .sm-steps > li { margin-bottom: 1.5rem; }
 
-/* Logs: date filters wide enough for dd-mm-yyyy and the calendar button */
-.sitemanager .sm-date-filter {
-  flex: 0 0 auto;
-  width: 11rem;
-}
-
-.sitemanager .sm-date-filter .input-group {
-  flex-wrap: nowrap;
-}
-
-.sitemanager .sm-date-filter .form-control {
-  min-width: 0;
-  padding-inline: .5rem;
-}
 .sitemanager .sm-last-actions .sm-wrap, .sitemanager .sm-last-actions .sm-wrap code { overflow-wrap: anywhere; white-space: normal; }
 .sitemanager .sm-check-list .sm-wrap { overflow-wrap: anywhere; }
 .sitemanager .sm-check-list .sm-check-critical { box-shadow: inset 3px 0 0 var(--bs-danger, #dc3545); padding-inline-start: .5rem !important; }
 [dir=rtl] .sitemanager .sm-check-list .sm-check-critical { box-shadow: inset -3px 0 0 var(--bs-danger, #dc3545); }
-.sitemanager .sm-step-no { display: inline-flex; align-items: center; justify-content: center; width: 1.8rem; height: 1.8rem; border-radius: 50%; background: var(--bs-primary, #0d6efd); color: #fff; font-size: 1rem; margin-inline-end: .35rem; vertical-align: .15em; }
+.sitemanager .sm-step-no { display: inline-flex; align-items: center; justify-content: center; width: 1.8rem; height: 1.8rem; border-radius: 50%; background: var(--template-bg-dark-60, #3b5f8f); color: #fff; font-size: .9rem; margin-inline-end: .35rem; }
 .sitemanager .sm-code { position: relative; }
 .sitemanager .sm-code .sm-copy { position: absolute; top: .4rem; inset-inline-end: .4rem; }
 .sitemanager .sm-code .sm-pre { padding-inline-end: 6rem; }
-.sitemanager .sm-way-tabs .nav-link { border: 1px solid var(--bs-border-color, #dee2e6); }
-.sitemanager .sm-intro { font-size: 1.1rem; }
-.sitemanager .sm-card-icon { color: var(--bs-primary, #0d6efd); margin-inline-end: .25rem; }
 .sitemanager .sm-help > summary, .sitemanager details > summary { cursor: pointer; color: var(--link-color, var(--bs-link-color)); }
-.sitemanager .sm-empty-icon { font-size: 2rem; opacity: .5; }
 .sitemanager .sm-checklist li { margin-bottom: .35rem; }
-.sitemanager .card > .card-body > .table-responsive:last-child, .sitemanager .card > .card-body > .table-responsive:last-child > .table { margin-bottom: 0; }
-.sitemanager .sm-stat { display: flex; flex-direction: column; }
-.sitemanager .sm-stat { min-width: 0; }
-.sitemanager .sm-stat .sm-stat-value { font-size: 1.5rem; font-weight: 600; line-height: 1.2; overflow-wrap: anywhere; }
-.sitemanager .sm-stat .sm-stat-label { font-size: .875rem; color: var(--bs-secondary-color, #6c757d); }
 /* Wide tables scroll inside their card instead of stretching the card (and the page) */
 .sitemanager .card, .sitemanager .card-body, .sitemanager form, .sitemanager [class*="col-"] { min-width: 0; }
 .sitemanager .table-responsive { max-width: 100%; position: relative; }
@@ -58,15 +27,13 @@
 .sitemanager .pagination { flex-wrap: wrap; }
 .sitemanager .badge { white-space: normal; text-align: start; }
 /* Permissions: one row per permission, grouped by risk */
-.sitemanager .sm-group-list .list-group-item { padding: .45rem .75rem; font-size: .925rem; }
-.sitemanager .sm-perm-section > .card-header { border-inline-start: 4px solid; }
+.sitemanager .sm-group-list .list-group-item { padding: .5rem 1rem; border-color: var(--bs-border-color, #dee2e6); }
 .sitemanager .sm-perm-list { container-type: inline-size; }
-.sitemanager .sm-perm { display: grid; grid-template-columns: minmax(0, 1.25fr) 16.5rem minmax(13rem, 1fr); gap: .75rem 1.5rem; align-items: start; padding: .9rem 1rem; border-inline-start: 4px solid transparent; border-bottom: 1px solid var(--template-bg-dark-7, rgba(0,0,0,.08)); }
+.sitemanager .sm-perm { display: grid; grid-template-columns: minmax(0, 1.25fr) 16.5rem minmax(13rem, 1fr); gap: .75rem 1.5rem; align-items: start; padding: .9rem 1rem; border-bottom: 1px solid var(--bs-border-color, #dee2e6); }
 .sitemanager .sm-perm:last-child { border-bottom: 0; }
 .sitemanager .sm-perm .sm-feature-name { font-size: 1rem; }
 .sitemanager .sm-perm.is-off .sm-perm-on, .sitemanager .sm-perm:not(.is-off) .sm-perm-off { display: none; }
 .sitemanager .sm-perm.is-off .sm-feature-name { color: var(--bs-secondary-color, #6c757d); }
-.sitemanager .sm-perm:not(.is-off) { background: var(--bs-tertiary-bg, rgba(0,0,0,.02)); }
 .sitemanager .sm-perm-settings .form-select { max-width: 20rem; }
 @container (max-width: 46rem) {
   .sitemanager .sm-perm { grid-template-columns: 1fr; }
@@ -78,8 +45,7 @@
   .sitemanager .sm-perms-col { flex: 1 1 0; width: auto; max-width: none; min-width: 0; }
 }
 
-/* Permissions: user groups list without the grey background; the chosen group stays highlighted */
-.sitemanager .sm-group-list { background: transparent; }
+/* Permissions: the user groups are a plain Joomla list group; the chosen group stays highlighted */
 .sitemanager .sm-group-list .list-group-item:not(.active) { background-color: transparent; color: var(--bs-body-color, #22262a); }
 .sitemanager .sm-group-list .list-group-item:not(.active):hover,
 .sitemanager .sm-group-list .list-group-item:not(.active):focus { background-color: var(--bs-tertiary-bg, #f5f6f8); }
@@ -92,5 +58,19 @@
 /* Contrast (WCAG AA): Joomla's orange is too light for text on white; Site Manager uses a darker shade for it */
 .sitemanager .text-warning { color: #8a5300 !important; }
 .sitemanager .btn-outline-warning:not(:hover):not(:focus):not(:active):not(.active) { color: #8a5300; }
-.sitemanager .btn-check:checked + .btn-outline-warning { color: #1c1c1c; }
-.sitemanager .sm-user-search { max-width: 32rem; }
+.sitemanager .btn-check:checked + .btn-outline-warning { color: #1c1c1c !important; }
+/* Joomla's own card, quick icon and list styles do the rest; these only fit them to a component's page */
+.sitemanager .card-header { display: flex; }
+.sitemanager .card-header h2 { margin: 0; font-size: 1rem; font-weight: 700; }
+.sitemanager .card-header h2 > [class^="icon-"] { margin-inline-end: .25rem; }
+.sitemanager .card-header .sm-card-actions { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; margin-inline-start: auto; }
+.sitemanager .card > .card-body { padding-top: .25rem; }
+.sitemanager .card > .table-responsive > .table { border-top: 1px solid var(--bs-border-color, #dee2e6); }
+.sitemanager .card > .table-responsive > .table tr > :first-child { padding-inline-start: 1rem; }
+.sitemanager .card > .table-responsive > .table tr > :last-child { padding-inline-end: 1rem; }
+.sitemanager .card > .table-responsive > .table > tbody > tr:last-child > * { border-bottom: 0; }
+.sitemanager .sm-group-list, .sitemanager .sm-perm-list { border-top: 1px solid var(--bs-border-color, #dee2e6); }
+.sitemanager .quickicon a:not(:hover):not(:focus):not(:active) .quickicon-amount.text-success { background: none; }
+.sitemanager .quickicon-amount { line-height: 1.3; }
+.sitemanager .sm-stats .quick-icons .nav { grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr)); }
+.sitemanager details { margin-bottom: 0; }

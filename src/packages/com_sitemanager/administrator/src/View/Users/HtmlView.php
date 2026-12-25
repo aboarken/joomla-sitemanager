@@ -26,6 +26,8 @@ class HtmlView extends SitemanagerView
 {
     protected string $titleKey = 'USERS';
 
+    protected string $icon = 'users';
+
     /** @var list<array<string, mixed>>  See AccessOverview::tokenUsers() */
     public array $users = [];
 
@@ -54,8 +56,8 @@ class HtmlView extends SitemanagerView
         }
 
         $app          = Factory::getApplication();
-        $search       = $app->getUserStateFromRequest('com_sitemanager.users.search', 'search', '', 'string');
-        $this->search = \is_scalar($search) ? mb_substr(trim((string) $search, " \f\n\r\t\v\0"), 0, 100) : '';
+        $this->search = mb_substr($this->readFilters('users', ['search' => ''])['search'], 0, 100);
+        $this->loadFilterForm('users', ['search' => $this->search]);
         $limit        = (int) $app->getUserStateFromRequest('com_sitemanager.users.limit', 'limit', 50, 'uint');
         $limit        = $limit > 0 ? min($limit, 200) : 50;
         $start        = $app->getInput()->getUint('limitstart', 0);

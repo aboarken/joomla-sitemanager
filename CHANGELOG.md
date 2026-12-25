@@ -3,6 +3,17 @@
 All notable changes to Site Manager are listed here. The format follows [Keep a Changelog](https://keepachangelog.com/)
 and the project uses [Semantic Versioning](https://semver.org/).
 
+## [1.3.0] - 2026-12-25
+
+### Changed
+
+* **The admin screens use Joomla's own cards and styles.** Card headers, the tiles at the top of the Dashboard (Joomla's
+  quick icons), tables, list groups, tabs and buttons are the ones Joomla's own dashboards and lists use, so the screens
+  follow the look of the administrator template.
+* **Logs, Backups and Users have Joomla's search bar**, Logs and Backups also its Filter Options. Backups can now be
+  searched by target and action. On Logs and Backups the permission is shown under the action, so the whole table fits on the screen.
+* On the Dashboard, "Per permission" is a table with the risk and the position of each permission.
+
 ## [1.2.0] - 2026-12-25
 
 ### Added

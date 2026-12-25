@@ -35,13 +35,13 @@ without a page builder. Nothing is hard-coded to a site, template or extension.
 * Apache, Nginx or IIS; Linux or Windows hosting
 * **HTTPS** for the API (Site Manager refuses plain HTTP requests)
 
-What each combination was tested with (versions 1.1.0 to 1.2.0):
+What each combination was tested with (versions 1.1.0 to 1.3.0):
 
 | | How it was tested |
 |---|---|
-| Joomla 4.4 (4.4.14), 5 (5.4.12), 6 (6.2.2) | A real site of each on PHP 8.3 and MariaDB: every permission's tools through the API, the admin screens, the one-click account setup and Joomla's update check. Joomla 6 also on PostgreSQL. |
+| Joomla 4.4 (4.4.14), 5 (5.4.12), 6 (6.2.2) | A real site of each on PHP 8.3 and MariaDB: every permission's tools through the API, the admin screens, the one-click account setup and Joomla's update check. Joomla 6 also on PostgreSQL. No page builder was installed on them. |
 | Joomla 5.0 to 5.3 | Not run; the code paths are the same as on 5.4 and 4.4. |
-| PHP 8.1, 8.2, 8.4, 8.5 and 8.6 | The syntax check and the 520 unit tests pass on each for every change (as on 8.3; 8.5 was run on 8.5.13 and 8.6 on 8.6.1), and a compatibility scan for PHP 8.1 to 8.6 finds nothing removed or deprecated in the code. No Joomla site was run on them: try the first one on a test copy. |
+| PHP 8.1, 8.2, 8.4, 8.5 and 8.6 | The syntax check and the 527 unit tests pass on each for every change (as on 8.3; 8.5 was run on 8.5.13 and 8.6 on 8.6.1), and a compatibility scan for PHP 8.1 to 8.6 finds nothing removed or deprecated in the code. No Joomla site was run on them: try the first one on a test copy. |
 
 Notes for some servers:
 
@@ -126,11 +126,10 @@ Everything that ends as a delete or the trash counts, whichever tool does it:
 * deleting a menu, which also needs *Modify* on Modules for the menu modules Joomla removes with it.
 
 Updating, deleting, a workflow transition and assigning a module are refused with `409 checked_out` while someone else
-has the item open.
+has the item open; so are changing and deleting a page of a page builder, with `423 checked_out`.
 
- Before 0.9.0 the highest position was
-*Read and write*, which also deleted: installing 0.9.0 turns every saved *Read and write* into *Modify* once, so no one
-loses a right.
+Before 0.9.0 the highest position was *Read and write*, which also deleted: installing 0.9.0 or newer over an older
+version turns every saved *Read and write* into *Modify* once, so no one loses a right.
 
 * A user gets, for each permission, the **highest position of all their groups**.
 * A group with every permission *Off* has **no access** to the API; a user none of whose groups has a permission gets
@@ -156,11 +155,11 @@ loses a right.
 | Health check, Redirects, Maintenance mode, Install and uninstall, Joomla core update | Its tools | Only the ticked tools are listed and usable |
 | Cache | Site, administrator, page builder caches | Only the ticked caches are listed and cleared |
 | Media and files | Folders (allowed areas: media, template folders, extra folders) | Only the ticked folders are listed, read or written |
-| Templates | Installed templates | Only the ticked templates, their styles and their files |
-| Content | Categories (of every component), Tags, Custom fields, Workflows | Articles and contacts only in the ticked categories, subcategories included; moving a record needs the new category too |
-| Menus | Menus | Only the ticked menus and their items |
+| Templates | Installed templates | Only the ticked templates, their styles and their files. Giving a style to a menu item, or taking it away, also needs *Menus* on *Write* for that item's menu |
+| Content | Categories (of every component), Tags, Custom fields, Workflows | Articles and contacts only in the ticked categories, subcategories included; moving a record needs the new category too, and language associations only link records inside the limit |
+| Menus | Menus | Only the ticked menus and their items; a parent item must be in the same menu |
 | Modules | Module positions (site and administrator) | Only modules in the ticked positions; moving needs the new position too |
-| Page builders | Installed page builders | Only pages of the ticked builders |
+| Page builders | Installed page builders | Only pages of the ticked builders. YOOtheme pages are articles, so they also follow the categories chosen for *Content* |
 | Extension settings | Installed extensions | Only the ticked extensions are listed, read, changed or enabled/disabled |
 | Language overrides | Installed languages (site / administrator) | Only overrides of the ticked languages |
 | Scheduled tasks | Scheduled tasks | Only the ticked tasks are listed, enabled, disabled or run |
@@ -217,7 +216,8 @@ and for *Users and groups*, *Global configuration*, *Install and uninstall* and 
   Services API with it;
 * put anyone into a user group that can log in to the administrator, move a group under such a group, move or delete
   such a group, or change the email address, username, password or user groups of an account in one, or of its own
-  account;
+  account. Every group of an account is looked at by itself, so a "Denied" from another group does not hide an
+  administrator's account;
 * do any of that with a user group that has more Site Manager permissions than the assistant itself
   (`403 more_permissions`);
 * enable a sign-in plugin;
@@ -389,7 +389,8 @@ of any user who may log in to web services opens Joomla's own API as far as that
 closes this for the account the setup button makes (its token opens nothing but Site Manager), and it checks *Use the
 Site Manager API and MCP server* itself. An account you set up by hand on those versions is not covered: use the button.
 
-If your own Super User account has an active API token that you do not need, turn it off: your profile, tab
+**Find and turn off tokens you do not need** on *Site Manager › Users*: it lists every active API token of the site.
+If your own Super User account has one that you do not need, disable it there, or in your profile, tab
 *Joomla API Token*, Active: No. To make a leaked token useless, choose *Reset* on the same tab.
 
 ### Addresses
