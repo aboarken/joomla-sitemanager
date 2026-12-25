@@ -24,8 +24,7 @@ After installation **nothing is reachable**:
   administrators who have *Configure Options* on the component.
 * A **request waiting for approval** stores who asked and from where, never its parameters, so passwords sent with
   it do not end up in the database.
-* Only **Super Users** have permissions: *Site information* and *Health check* on *Read only*; everything else is
-  *Off*, and every other user group has no access.
+* **Every permission is Off for every user group**, Super Users too, until an administrator turns it on.
 * Requests need a valid **Joomla API token** (core *API Authentication – Web Services Joomla Token* plugin) of a user in
   a group with at least one permission, over **HTTPS**.
 
@@ -69,8 +68,8 @@ After installation **nothing is reachable**:
 
 | # | Feature | Risk | Default | Read only allows | Read and write also allows |
 |---|---|---|---|---|---|
-| 1 | Site information | Low | Read only | Versions, PHP settings, languages, disk space, folder permissions, System Information (no secrets) | – |
-| 2 | Health check | Low | Read only | Joomla's checks (installer warnings, database schema, permissions), outdated extensions, last 200 lines of the PHP/Joomla error logs (paths masked) | – |
+| 1 | Site information | Low | Off | Versions, PHP settings, languages, disk space, folder permissions, System Information (no secrets) | – |
+| 2 | Health check | Low | Off | Joomla's checks (installer warnings, database schema, permissions), outdated extensions, last 200 lines of the PHP/Joomla error logs (paths masked) | – |
 | 3 | Cache | Low | Off | Cache groups and sizes | Clearing Joomla's and page builders' caches |
 | 4 | Media and files | Medium | Off | Listing, reading, searching, zipping files in the allowed areas | Writing, moving, copying, deleting files and folders, unzipping |
 | 5 | Templates | Medium | Off | Templates, styles, their settings and files (non-PHP) | Changing styles and settings, writing template files |

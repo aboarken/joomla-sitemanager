@@ -177,13 +177,14 @@ version turns every saved *Read and write* into *Modify* once, so no one loses a
   An item outside the list answers `403 outside_permission`; an item that is on *Read* for every group of the user
   answers `403 item_read_only` to a write, and an item that is on *Write* only answers `403 item_no_delete` to a delete.
 
-After installation only **Super Users** have permissions (the two below on *Read*). Sites updated from 0.1.x keep
+After installation every permission is **Off** for every user group, Super Users too: turn on what you need on the
+Permissions screen. Updating keeps what each group has. Sites updated from 0.1.x keep
 their switches: each group that was allowed both by *Allowed user groups* and by a feature gets that feature's position.
 
-| # | Permission | Risk | Super Users after install |
+| # | Permission | Risk | After install |
 |---|---|---|---|
-| 1 | Site information | Low | Read |
-| 2 | Health check | Low | Read |
+| 1 | Site information | Low | Off |
+| 2 | Health check | Low | Off |
 | 3 | Cache | Low | Off |
 | 4 | Media and files | Medium | Off |
 | 5 | Templates | Medium | Off |

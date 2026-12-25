@@ -25,24 +25,26 @@ final class PermissionsTest extends TestCase
         return new Permissions($this->state, $legacyGroups);
     }
 
-    public function testDefaultsAfterInstallAreForSuperUsersOnly(): void
+    public function testEverythingIsOffAfterInstall(): void
     {
+        $p = $this->permissions();
+
+        foreach (Features::keys() as $key) {
+            self::assertSame(Features::OFF, $p->mode([1, 2, 3, 4, 5, 6, 7, 8], $key), $key . ' must be off after installation');
+        }
+
+        self::assertFalse($p->hasAny([8]));
+        self::assertFalse($p->hasAny([1, 2]));
+        self::assertSame([], $p->all());
+    }
+
+    public function testAnUpdateKeepsWhatSuperUsersHad(): void
+    {
+        $this->state->set('permissions', '{"8":{"siteinfo":{"mode":1,"scope":null},"health":{"mode":1,"scope":null}}}');
         $p = $this->permissions();
 
         self::assertSame(Features::READ, $p->mode([8], 'siteinfo'));
         self::assertSame(Features::READ, $p->mode([8], 'health'));
-
-        foreach (Features::keys() as $key) {
-            if (!\in_array($key, ['siteinfo', 'health'], true)) {
-                self::assertSame(Features::OFF, $p->mode([8], $key), $key . ' must be off after installation');
-            }
-
-            self::assertSame(Features::OFF, $p->mode([2, 3, 4, 5, 6, 7], $key), $key . ' must be off for other groups');
-        }
-
-        self::assertTrue($p->hasAny([8]));
-        self::assertFalse($p->hasAny([1, 2]));
-        self::assertSame([8], array_keys($p->all()));
     }
 
     public function testTheSwitchboardOfEarlierVersionsIsConverted(): void
@@ -65,7 +67,7 @@ final class PermissionsTest extends TestCase
         self::assertSame(Features::OFF, $p->mode([6], 'database'));
         self::assertSame(Features::OFF, $p->mode([3], 'cache'), 'Group 3 could not use the API before');
         self::assertSame(Features::OFF, $p->mode([8], 'siteinfo'), 'A feature that was off stays off');
-        self::assertSame(Features::READ, $p->mode([8], 'health'), 'A feature never saved keeps its default');
+        self::assertSame(Features::OFF, $p->mode([8], 'health'), 'A feature never saved gets its default');
 
         // Converted once and stored: later changes to the old setting no longer matter
         $this->state->set(StateStore::FEATURES, '{}');

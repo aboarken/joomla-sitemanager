@@ -508,7 +508,7 @@ class Permissions
     /**
      * Versions before 0.2.0 had one position per feature plus the user groups that could use it, and a list of user
      * groups allowed to use the API at all. Each group that was allowed both ways gets the feature's position.
-     * A new installation gets the default positions for Super Users.
+     * A new installation starts with every permission Off, for Super Users too.
      *
      * @return array<int, array<string, array{mode: int, scope: ?list<string>, approval: string}>>
      */

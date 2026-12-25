@@ -35,7 +35,11 @@ class TestServices extends Services
     {
         $params += ['allow_http_localhost' => 0, 'email_alerts' => 0, 'rate_limit' => 1000, 'confirm_mode' => 'code'];
 
-        return new self(Db::create(), new Registry($params), $root ?? Fs::tempDir('root'), $providers);
+        $s = new self(Db::create(), new Registry($params), $root ?? Fs::tempDir('root'), $providers);
+        // A new installation has every permission Off; most tests need Super Users to have some access
+        $s->permissions()->saveGroup(8, ['siteinfo' => ['mode' => 1, 'scope' => null], 'health' => ['mode' => 1, 'scope' => null]]);
+
+        return $s;
     }
 
     public static function context(array $groups = [8], int $userId = 42, bool $https = true, string $ip = '203.0.113.5'): Context
