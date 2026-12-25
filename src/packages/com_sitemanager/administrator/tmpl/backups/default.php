@@ -35,8 +35,7 @@ $token   = Session::getFormToken();
 			<?php echo AdminSupport::noItems(Text::_($this->activeFilters ? 'JGLOBAL_NO_MATCHING_RESULTS' : 'COM_SITEMANAGER_BACKUPS_EMPTY')); ?>
 		<?php else : ?>
 			<div class="table-responsive">
-				<table class="table align-middle">
-					<caption class="visually-hidden"><?php echo Text::_('COM_SITEMANAGER_TITLE_BACKUPS'); ?></caption>
+				<table class="table align-middle" aria-label="<?php echo Text::_('COM_SITEMANAGER_TITLE_BACKUPS'); ?>">
 					<thead><tr>
 						<td class="w-1 text-center"><?php echo HTMLHelper::_('grid.checkall'); ?></td>
 						<th scope="col"><?php echo Text::_('COM_SITEMANAGER_LOG_DATE'); ?></th>
