@@ -39,6 +39,7 @@ final class AccessOverviewTest extends TestCase
         }
 
         $this->permissions = new Permissions(new StateStore($this->db, Fs::tempDir('who') . '/sitemanager.stop'), [8]);
+        $this->permissions->saveGroup(8, ['siteinfo' => ['mode' => 1, 'scope' => null], 'health' => ['mode' => 1, 'scope' => null]]);
         $this->plugins(true, true, null);
     }
 

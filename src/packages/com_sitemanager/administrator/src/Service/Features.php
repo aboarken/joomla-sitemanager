@@ -48,8 +48,8 @@ final class Features
      */
     public const DEFINITIONS = [
         // Low risk
-        'siteinfo'    => [self::RISK_LOW, self::READ, self::READ],
-        'health'      => [self::RISK_LOW, self::READ, self::READ],
+        'siteinfo'    => [self::RISK_LOW, self::OFF, self::READ],
+        'health'      => [self::RISK_LOW, self::OFF, self::READ],
         'cache'       => [self::RISK_LOW, self::OFF, self::WRITE],
         // Medium risk
         'files'       => [self::RISK_MEDIUM, self::OFF, self::MODIFY],

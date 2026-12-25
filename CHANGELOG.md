@@ -3,6 +3,13 @@
 All notable changes to Site Manager are listed here. The format follows [Keep a Changelog](https://keepachangelog.com/)
 and the project uses [Semantic Versioning](https://semver.org/).
 
+## [1.3.1] - 2026-12-25
+
+### Changed
+
+* **A new installation starts with every permission Off, for Super Users too.** Before, Super Users had *Site information*
+  and *Health check* on *Read*. Updating keeps the permissions each group has.
+
 ## [1.3.0] - 2026-12-25
 
 ### Changed

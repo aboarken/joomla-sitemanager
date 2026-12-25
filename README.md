@@ -35,13 +35,13 @@ without a page builder. Nothing is hard-coded to a site, template or extension.
 * Apache, Nginx or IIS; Linux or Windows hosting
 * **HTTPS** for the API (Site Manager refuses plain HTTP requests)
 
-What each combination was tested with (versions 1.1.0 to 1.3.0):
+What each combination was tested with (versions 1.1.0 to 1.3.1):
 
 | | How it was tested |
 |---|---|
 | Joomla 4.4 (4.4.14), 5 (5.4.12), 6 (6.2.2) | A real site of each on PHP 8.3 and MariaDB: every permission's tools through the API, the admin screens, the one-click account setup and Joomla's update check. Joomla 6 also on PostgreSQL. No page builder was installed on them. |
 | Joomla 5.0 to 5.3 | Not run; the code paths are the same as on 5.4 and 4.4. |
-| PHP 8.1, 8.2, 8.4, 8.5 and 8.6 | The syntax check and the 527 unit tests pass on each for every change (as on 8.3; 8.5 was run on 8.5.13 and 8.6 on 8.6.1), and a compatibility scan for PHP 8.1 to 8.6 finds nothing removed or deprecated in the code. No Joomla site was run on them: try the first one on a test copy. |
+| PHP 8.1, 8.2, 8.4, 8.5 and 8.6 | The syntax check and the 528 unit tests pass on each for every change (as on 8.3; 8.5 was run on 8.5.13 and 8.6 on 8.6.1), and a compatibility scan for PHP 8.1 to 8.6 finds nothing removed or deprecated in the code. No Joomla site was run on them: try the first one on a test copy. |
 
 Notes for some servers:
 
@@ -177,13 +177,14 @@ version turns every saved *Read and write* into *Modify* once, so no one loses a
   An item outside the list answers `403 outside_permission`; an item that is on *Read* for every group of the user
   answers `403 item_read_only` to a write, and an item that is on *Write* only answers `403 item_no_delete` to a delete.
 
-After installation only **Super Users** have permissions (the two below on *Read*). Sites updated from 0.1.x keep
+After installation every permission is **Off** for every user group, Super Users too: turn on what you need on the
+Permissions screen. Updating keeps what each group has. Sites updated from 0.1.x keep
 their switches: each group that was allowed both by *Allowed user groups* and by a feature gets that feature's position.
 
-| # | Permission | Risk | Super Users after install |
+| # | Permission | Risk | After install |
 |---|---|---|---|
-| 1 | Site information | Low | Read |
-| 2 | Health check | Low | Read |
+| 1 | Site information | Low | Off |
+| 2 | Health check | Low | Off |
 | 3 | Cache | Low | Off |
 | 4 | Media and files | Medium | Off |
 | 5 | Templates | Medium | Off |
