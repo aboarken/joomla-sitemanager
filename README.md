@@ -15,6 +15,7 @@ without a page builder. Nothing is hard-coded to a site, template or extension.
 * [Requirements](#requirements)
 * [Install](#install)
 * [Quick start](#quick-start)
+* [The admin screens](#the-admin-screens)
 * [Permissions per user group](#permissions-per-user-group)
 * [Safety](#safety)
 * [Connecting an AI client](#connecting-an-ai-client)
@@ -68,7 +69,8 @@ The package installs:
 | `plg_webservices_sitemanager` | Registers the REST routes and the MCP endpoint |
 | `plg_system_sitemanager` | Enforces the time limit, the emergency stop file and the maintenance-mode lock; stops Joomla's own web services from changing Site Manager's settings |
 
-Both plugins are enabled during installation. **Nothing is reachable yet**: the master switch is off.
+Both plugins are enabled during installation. **Nothing is reachable yet**: the master switch is off, and every
+permission is *Off* for every user group, Super Users too.
 
 ### Updates
 
@@ -91,6 +93,21 @@ offered to sites on Joomla 4.4, 5 and 6 with PHP 8.1 or newer (8.1 to 8.6 are te
 4. **Connect your AI client** with the address and the token from the *Connect* screen (see
    [Connecting an AI client](#connecting-an-ai-client)).
 5. Ask the assistant to call `describe_site` first: it tells the AI which permissions it has and what it may touch.
+
+## The admin screens
+
+They are under **Components › Site Manager** and use Joomla's own cards, tables, tabs and search bar.
+
+| Screen | What it is for |
+|---|---|
+| *Dashboard* | The master switch and the *Stop now* button, who has access, each permission with its risk and highest position, requests waiting for approval, the addresses to connect to, the templates and page builders found, and the last 10 actions |
+| *Permissions* | What each user group may do, and *Check what a user can reach* |
+| *Users* | Every user with an active API token; search by name or username, and disable tokens |
+| *Logs* | Every request and change. Search the target, error, user or IP; *Filter Options* narrows the list by permission, action, result, user and dates. *Restore* undoes a change, *Export CSV* saves the list |
+| *Backups* | The copies made before each change. Search the target or action, filter by type, then download, restore or delete |
+| *Approvals* | Risky requests waiting for *Approve* or *Reject*, and the earlier ones |
+| *Connect* | The assistant's account and the steps for each AI app |
+| *Settings* | The options of the component |
 
 ## Permissions per user group
 
@@ -652,6 +669,11 @@ Follow the Joomla developer manual (manual.joomla.org); 1.1.1 was audited agains
 quotes in language strings as `\"`, use `Text::plural` with `_1` strings for counts and numbered placeholders
 (`%1$s`) when a string has more than one, keep text contrast at 4.5:1 or more and say states in words (not only by
 colour or an icon), and read request data through Joomla's `Input`.
+
+The admin screens use the styles of Joomla's administrator template (`card-header`, quick icons, search tools,
+`uitab`); `media/css/admin.css` only fits them to the page, so look for a Joomla class before adding a rule. Name a
+table inside `.table-responsive` with `aria-label`, not with a visually hidden `<caption>`: the caption makes the
+table 1 pixel taller than its box, and the browser shows a scrollbar.
 
 CI runs the syntax check and the unit tests on PHP 8.1 to 8.6, fails on anything PHP deprecates at compile time, and
 shows deprecations in the test output (on PHP 8.5 and 8.6 the only one comes from `joomla/database`'s SQLite driver, which only the tests use). Code must stay within what PHP 8.1 and
