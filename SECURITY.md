@@ -80,11 +80,11 @@ After installation **nothing is reachable**:
 | 10 | Extension settings | Medium | Off | Extensions and their settings | Changing settings, enabling/disabling (never the protected list) |
 | 11 | Language overrides | Medium | Off | Overrides | Adding, changing, deleting overrides |
 | 12 | Redirects | Medium | Off | Redirect links | Adding, changing, deleting redirects |
-| 13 | Scheduled tasks | Medium | Off | Tasks | Enabling, disabling, running tasks |
+| 13 | Scheduled tasks | Medium | Off | Tasks | Enabling, disabling, running tasks (no creating or editing; secrets in a task's settings and web address are hidden) |
 | 14 | Users and groups | High | Off | Users (never password hashes or MFA secrets), groups, access levels, notes | Creating, changing, deleting them (lock-out protection always applies) |
 | 15 | Global configuration | High | Off | Settings (secrets only as "set"/"not set") | Changing allowed settings through Joomla's Global Configuration model |
 | 16 | Maintenance mode | High | Off | Online/offline status | Taking the site offline with a message (optionally for a set time) and back online |
-| 17 | Extension updates | High | Off | Available updates | Installing updates from each extension's own update server |
+| 17 | Extension updates | High | Off | Available updates | Looking for updates (Write) and installing them from each extension's own update server |
 | 18 | Install and uninstall | High | Off | Installed extensions | Installing from a zip or URL (zip files up to 64 MB; the zips inside a package are checked too), uninstalling (full backup + confirmation; never the protected list) |
 | 19 | Joomla core update | High | Off | Available core update | Installing it through Joomla's own updater after a full backup (confirmation) |
 | 20 | PHP files | **Critical** | Off | PHP files in the template folders (and the whole site with feature 21) | Writing PHP files (syntax-checked, confirmation) |

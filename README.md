@@ -139,7 +139,7 @@ limited item), also on a dry run. Delete tools are listed only with *Modify*.
 
 Everything that ends as a delete or the trash counts, whichever tool does it:
 
-* a state of `-2` (other spellings of a number, such as `"-2.0"`, are refused);
+* a state of `-2` (other spellings of a number, such as `"-2.0"`, are refused), also for a page of a page builder;
 * a workflow transition that trashes;
 * a database `UPDATE` that sets `state` or `published` to -2;
 * an Undo that removes what the change created (a new file, folder or rows);
@@ -182,10 +182,10 @@ version turns every saved *Read and write* into *Modify* once, so no one loses a
 | Page builders | Installed page builders | Only pages of the ticked builders. YOOtheme pages are articles, so they also follow the categories chosen for *Content* |
 | Extension settings | Installed extensions | Only the ticked extensions are listed, read, changed or enabled/disabled |
 | Language overrides | Installed languages (site / administrator) | Only overrides of the ticked languages |
-| Scheduled tasks | Scheduled tasks | Only the ticked tasks are listed, enabled, disabled or run |
+| Scheduled tasks | Scheduled tasks | Only the ticked tasks are listed, enabled, disabled or run; the console's scheduler commands follow the same list. A password or key in a task's web address is hidden |
 | Users and groups | User groups, Access levels, User notes | A user is shown when in a ticked group and can be changed only when **all** their groups are ticked (a Super User is never reachable unless Super Users is ticked); groups given to users must be ticked; access levels and notes only when ticked |
 | Global configuration | Groups of settings (site, SEO, mail, server…) | Only the ticked groups are read or changed |
-| Extension updates | Installed extensions | Only updates of the ticked extensions |
+| Extension updates | Installed extensions | Only updates of the ticked extensions. *Look for updates* asks every update server, so it needs *Write* |
 | PHP files | Folders of the site (two levels deep) | PHP files only in the ticked folders and the folders inside them, through every tool |
 | Whole-site file access | Folders of the site (two levels deep) | Only the ticked folders outside the allowed areas; `/` is only the files directly in the main folder |
 | Database | Joomla tables | Queries may only name the ticked tables (protected tables stay blocked), and an alias never counts as a table. Names in quotes are checked like any other name and are never a function, a list of tables in brackets is not a sub-query, and custom fields are not written through SQL; *Tick tables starting with…* ticks all tables that share the first word of their name, for example one extension's tables |
@@ -311,7 +311,8 @@ the *Approval* choice offers:
 | **No approval** | nothing: changes go through straight away (choosing it needs your password) |
 
 PHP files, Whole-site file access, Database, Console commands, Install and uninstall, and the Joomla core update always
-need approval, and so do file changes that touch PHP files, `.htaccess` or `web.config`, and unzipping or copying or
+need approval, and so do file changes that touch PHP files, `.htaccess`, `web.config` or `.user.ini` (however the path is written: `a.php ` and `a.php/.`
+are `a.php`), and unzipping or copying or
 moving a folder for a user who has *PHP files* on. A user in several groups gets the strictest choice of the groups that
 give the permission. Undoing a change follows the choice of the permission it undoes. Reading never needs approval.
 
@@ -349,6 +350,8 @@ curl -X PUT "https://example.com/api/index.php/v1/sitemanager/file?path=template
 # every real change returns its log_id; undo it with:
 curl -X POST "https://example.com/api/index.php/v1/sitemanager/log/42/restore" -H "Authorization: Bearer $TOKEN"
 ```
+
+Undo also puts back the links between the language versions of an article, category or contact.
 
 ## Connecting an AI client
 
@@ -579,7 +582,7 @@ detected automatically and editable in *Settings › Allowed areas*:
 Paths are always relative to the Joomla root, e.g. `templates/cassiopeia/css/user.css`.
 
 **Allowed file types** (editable): css, scss, less, js, json, txt, md, html, svg, jpg, jpeg, png, webp, avif, gif,
-ico, mp4, webm, mp3, pdf, woff, woff2, ttf, otf, zip. HTML pages (`.html`, `.htm`) are written in template folders only, never in `images/` or extra folders. PHP-type files, which include `.xml` (Joomla's forms and manifests are XML, and a form can name a PHP function to
+ico, mp4, webm, mp3, pdf, woff, woff2, ttf, otf, zip. HTML pages (`.html`, `.htm`) and JavaScript files (`.js`, `.mjs`) are written in template folders only, never in `images/` or extra folders. PHP-type files, which include `.xml` (Joomla's forms and manifests are XML, and a form can name a PHP function to
 call), only with the PHP files feature, and only
 inside template areas or (with *Whole-site file access*) the rest of the site, never in `images/` or extra folders;
 programs never. Copy, move, zip, unzip and Undo follow the same rules as a direct write.
