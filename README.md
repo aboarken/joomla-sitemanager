@@ -375,6 +375,13 @@ fields, workflows), Menus, Modules, Users, Templates, Redirects, Language overri
 stored in Joomla's permissions, so people in the same group get no extra rights on the site. Super User rights, the
 administrator login, Joomla's own API and component options are never given this way.
 
+**The group is directly under Public**, so it inherits nothing from Joomla. Joomla also hides articles, categories, menu
+items and modules behind viewing access levels: during a request, a group with a permission on Content, Menus, Modules
+or Page builders sees what Joomla's Manager group sees (the levels Public, Registered and Special on a standard site),
+never a level for Super Users only. Versions before 1.4.0 put the group under Manager. The update to 1.4.0 moves it once
+and says so; its account, token and permissions stay as they are. It leaves a group that has other members or groups
+under it where it is, because those would lose what they inherit from Manager.
+
 The setup takes over nothing it did not make. A group *AI Assistant* that Site Manager did not set up, or that has
 other members or groups under it, stops the setup before anything changes, and so does a user `ai` that is in other
 groups. A user `ai` it did not set up, in that group only, gets a new random password and a new token. Then set the
@@ -382,9 +389,9 @@ group's permissions (step 6).
 
 By hand, the steps are:
 
-1. **Create the group.** *Users › Groups › New*: title `AI Assistant`, Group Parent **Manager**. The parent sets the
-   most the assistant can ever do in Joomla: Manager is enough for content, menus and modules. Choose Administrator
-   only if it must manage users, extensions or templates. Never put it under Super Users.
+1. **Create the group.** *Users › Groups › New*: title `AI Assistant`, Group Parent **Public**. Under Public the
+   group inherits no rights from Joomla: what the assistant may do comes from Site Manager only. Do not put it under
+   Manager, Administrator or Super Users.
 2. **Create the user.** *Users › Manage › New*: name and username `ai`, an email address you control, a long password.
    On the tab *Assigned User Groups* tick only `AI Assistant` and untick Registered.
 3. **Let the group log in to web services.** *System › Global Configuration › Permissions › AI Assistant*: set

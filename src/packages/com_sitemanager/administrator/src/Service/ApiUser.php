@@ -23,13 +23,20 @@ class ApiUser extends User
     /** @var (\Closure(string, ?string): bool)|null */
     private ?\Closure $extra = null;
 
+    /** @var (\Closure(): list<int>)|null */
+    private ?\Closure $levels = null;
+
+    /** @var list<int>|null */
+    private ?array $allLevels = null;
+
     /** The user as Joomla loaded it, with only Joomla's own rights */
     private ?User $original = null;
 
     /**
-     * @param  \Closure(string, ?string): bool  $extra  Whether Site Manager gives a right on an asset
+     * @param  \Closure(string, ?string): bool  $extra   Whether Site Manager gives a right on an asset
+     * @param  (\Closure(): list<int>)|null      $levels  The viewing access levels Site Manager adds
      */
-    public static function from(User $user, \Closure $extra): self
+    public static function from(User $user, \Closure $extra, ?\Closure $levels = null): self
     {
         $self = new self();
 
@@ -38,6 +45,7 @@ class ApiUser extends User
         }
 
         $self->extra    = $extra;
+        $self->levels   = $levels;
         $self->original = $user;
 
         return $self;
@@ -89,5 +97,17 @@ class ApiUser extends User
         }
 
         return $this->extra !== null && ($this->extra)((string) $action, $assetname === null ? null : (string) $assetname);
+    }
+
+    public function getAuthorisedViewLevels()
+    {
+        if ($this->levels === null) {
+            return parent::getAuthorisedViewLevels();
+        }
+
+        return $this->allLevels ??= array_values(array_unique(array_map(
+            'intval',
+            array_merge(parent::getAuthorisedViewLevels(), ($this->levels)())
+        )));
     }
 }

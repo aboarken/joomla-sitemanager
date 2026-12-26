@@ -22,6 +22,10 @@ namespace Aboarken\Component\Sitemanager\Administrator\Service;
  * people in the same group get no extra rights on the site, and the assistant gets them only through Site Manager,
  * where the master switch, the "Limited to" lists, confirmations, backups and the log apply.
  *
+ * Joomla also hides articles, categories, menu items, modules and the like behind viewing access levels. For a group
+ * with a permission on such items, the request sees what Joomla's Manager group sees: the levels Registered and
+ * Special on a standard site, never a level for Super Users only.
+ *
  * Joomla's other rights are never given this way: Super User (core.admin), the administrator login, Joomla's own API
  * (core.api), component options and access to the admin screens.
  */
@@ -49,6 +53,39 @@ final class JoomlaRights
         'com_languages'  => 'overrides',
         'com_scheduler'  => 'tasks',
     ];
+
+    /** The Site Manager permissions on items that have a viewing access level */
+    public const WITH_LEVELS = ['content', 'menus', 'modules', 'pages'];
+
+    /**
+     * The viewing access levels these groups see during a request, on top of their own: those of Joomla's Manager
+     * group, when they have a permission on items with an access level (from Read up).
+     *
+     * @param  list<int>  $groups
+     * @param  array<int, array{title: string, parent_id: int}>  $tree    Joomla's user groups by id
+     * @param  array<int, list<int>>                             $levels  The access levels: id => user groups
+     *
+     * @return list<int>
+     */
+    public static function viewLevels(Permissions $permissions, array $groups, array $tree, array $levels): array
+    {
+        $on = array_filter(self::WITH_LEVELS, static fn (string $key): bool => $groups && $permissions->mode($groups, $key) >= Features::READ);
+
+        if (!$on) {
+            return [];
+        }
+
+        // By its title, or the group Joomla installs it as (id 6) when it was renamed
+        $manager = array_search('Manager', array_map(static fn (array $g): string => $g['title'], $tree), true);
+        $manager = $manager !== false ? (int) $manager : 6;
+        $path    = [];
+
+        for ($g = $manager; $g > 0 && isset($tree[$g]) && !\in_array($g, $path, true); $g = $tree[$g]['parent_id']) {
+            $path[] = $g;
+        }
+
+        return array_keys(array_filter($levels, static fn (array $rule): bool => (bool) array_intersect($rule, $path)));
+    }
 
     /**
      * The Site Manager permission that answers for a Joomla right on an asset ("com_content.article.5"), or null when

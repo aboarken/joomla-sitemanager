@@ -3,6 +3,18 @@
 All notable changes to Site Manager are listed here. The format follows [Keep a Changelog](https://keepachangelog.com/)
 and the project uses [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Changed
+
+* **The user group "AI Assistant" is now directly under Public, not under Manager.** What the assistant may do comes from
+  Site Manager only; nothing is inherited from Joomla's groups. **The update moves an existing group by itself**, once:
+  its account, token, settings and Site Manager permissions stay as they are. A group with other members or with groups
+  under it is left where it is. The setup button on Connect makes new groups under Public.
+* During a request, a user group with a permission on Content, Menus, Modules or Page builders also sees the items with
+  the access levels Joomla's Manager group sees (Registered and Special on a standard site), so nobody needs to set
+  access levels in Joomla. A level for Super Users only is never added.
+
 ## [1.3.2] - 2026-12-25
 
 ### Fixed

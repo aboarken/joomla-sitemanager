@@ -43,7 +43,7 @@ $codex = '[mcp_servers.' . $name . "]\n"
     . 'http_headers = { "Authorization" = "Bearer ' . $token . '" }';
 $deepseekGuide = 'https://api-docs.deepseek.com/quick_start/agent_integrations/claude_code/';
 $a     = $this->assistant;
-$ready = $a && $a['group'] && $a['user'] && $a['login'] && $a['plugin'] && $a['api'] && $a['token'] && $a['plugins_on'] && $a['no_login'];
+$ready = $a && $a['group'] && $a['place'] && $a['user'] && $a['login'] && $a['plugin'] && $a['api'] && $a['token'] && $a['plugins_on'] && $a['no_login'];
 $ways  = ['CLAUDE_CODE', 'DESKTOP', 'CHATGPT', 'GEMINI', 'DEEPSEEK', 'OTHER', 'REST'];
 
 
@@ -126,7 +126,7 @@ $check = [AdminSupport::class, 'checkItem'];
 					<div class="col-md-6">
 						<ul class="list-unstyled small mb-0 sm-checklist">
 							<?php foreach ([
-								'group'  => (bool) $a['group'],
+								'group'  => $a['group'] && $a['place'],
 								'user'   => (bool) $a['user'],
 								'login'  => $a['login'],
 								'plugin' => $a['plugin'] && $a['plugins_on'],
@@ -141,7 +141,7 @@ $check = [AdminSupport::class, 'checkItem'];
 					<div class="col-md-6">
 						<div class="border rounded p-3 sm-assistant-setup">
 							<?php if (!$a['parent']) : ?>
-								<div class="alert alert-warning mb-0"><?php echo Text::_('COM_SITEMANAGER_ASSISTANT_ERR_NO_MANAGER'); ?></div>
+								<div class="alert alert-warning mb-0"><?php echo Text::_('COM_SITEMANAGER_ASSISTANT_ERR_NO_PUBLIC'); ?></div>
 							<?php else : ?>
 								<form action="<?php echo Route::_('index.php?option=com_sitemanager'); ?>" method="post">
 									<label class="form-label small" for="sm-assistant-password"><?php echo Text::_('COM_SITEMANAGER_ASSISTANT_PASSWORD_LABEL'); ?></label>

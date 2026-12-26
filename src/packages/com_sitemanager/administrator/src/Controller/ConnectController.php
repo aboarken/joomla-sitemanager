@@ -61,7 +61,7 @@ class ConnectController extends BaseController
         $before  = $account->status();
         // When everything is in place the button asks for a new token; otherwise it completes what is missing and
         // keeps a token that works
-        $ready   = $before['group'] && $before['user'] && $before['login'] && $before['plugin'] && $before['api'] && $before['token'] && $before['plugins_on'] && $before['no_login'];
+        $ready   = $before['group'] && $before['place'] && $before['user'] && $before['login'] && $before['plugin'] && $before['api'] && $before['token'] && $before['plugins_on'] && $before['no_login'];
 
         try {
             $done = $account->setUp((string) $this->app->get('secret'), (bool) $ready);
@@ -78,7 +78,7 @@ class ConnectController extends BaseController
             $this->app->getSession()->set(self::TOKEN_KEY, ['token' => $done['token'], 'user' => $done['user'], 'group' => $done['group'], 'time' => time()]);
         }
 
-        AdminSupport::log('assistant_setup', 'group #' . $done['group'] . ', user #' . $done['user'] . ($done['created'] ? ' (created: ' . implode(', ', $done['created']) . ')' : '')
+        AdminSupport::log('assistant_setup', 'group #' . $done['group'] . ', user #' . $done['user'] . ($done['created'] ? ' (created: ' . implode(', ', $done['created']) . ')' : '') . ($done['moved'] ? ', group moved under Public' : '')
             . ($done['token'] !== null ? ', new API token' : ', token kept'));
         $this->setMessage(Text::_($done['token'] === null ? 'COM_SITEMANAGER_ASSISTANT_DONE_COMPLETED' : ($ready || $before['adopt'] ? 'COM_SITEMANAGER_ASSISTANT_DONE_TOKEN' : 'COM_SITEMANAGER_ASSISTANT_DONE')));
     }

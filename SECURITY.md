@@ -11,7 +11,7 @@ After installation **nothing is reachable**:
 * The **master switch** is OFF. While it is off, every REST endpoint and the MCP server answer `403`.
   It closes Site Manager only: Joomla's own Web Services API stays open to anyone who holds a valid Joomla API token,
   with the Joomla rights of that token's user. Give the AI assistant its own account in its own user group, not a
-  Super User's token (README, "Give the AI assistant its own account"). The setup on the Connect screen denies that group the administrator and site login, and the assistant
+  Super User's token (README, "Give the AI assistant its own account"). The setup on the Connect screen puts that group directly under Public, so it inherits no Joomla rights, denies it the administrator and site login, and the assistant
   cannot put anyone into a group that can sign in to the administrator, nor change the email address, username or
   password of such an account or of its own. Settings that decide who can register and in which group, where Joomla
   updates come from, and the mail and session servers are not changed through the API either. The Dashboard warns when a Super User has an
