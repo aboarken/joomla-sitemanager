@@ -71,6 +71,10 @@ final class TasksActions extends AbstractActions
             array_walk_recursive($out['params'], static function (&$value, $key): void {
                 if (\is_string($value) && $value !== '' && preg_match('/(auth|key|token|secret|pass|credential)/i', (string) $key)) {
                     $value = '***';
+                } elseif (\is_string($value) && str_contains($value, '://')) {
+                    // An address can carry a user name and password, or a key among its parameters
+                    $value = (string) preg_replace('~([a-z][a-z0-9+.-]*://)[^\s/@]+@~i', '$1***@', $value);
+                    $value = (string) preg_replace('/([?&;][^=&#;]*(key|token|secret|pass|pwd|sig|auth|credential)[^=&#;]*=)[^&#;]*/i', '$1***', $value);
                 }
             });
         }
@@ -119,8 +123,9 @@ final class TasksActions extends AbstractActions
      */
     public function get(array $p, Context $ctx): array
     {
+        // Before the task is loaded, and without its title: a refusal must not name a task outside the limit
+        $this->services->gateway()->requireItem($ctx, 'tasks', Features::READ, (string) (int) $p['id'], '#' . (int) $p['id']);
         $task = $this->getItem($this->taskModel(), (int) $p['id']);
-        $this->services->gateway()->requireItem($ctx, 'tasks', Features::READ, (string) (int) $p['id'], (string) ($task['title'] ?? ''));
 
         return self::clean($task);
     }

@@ -456,6 +456,10 @@ final class SpPageBuilderAdapter implements PageBuilderAdapterInterface
             $row['id'] ??= $id();
 
             foreach ($row['columns'] as &$col) {
+                if (!\is_array($col)) {
+                    throw ApiException::invalid('COM_SITEMANAGER_ERR_VALUE_SPELLING', 'columns');
+                }
+
                 $col['id'] ??= $id();
 
                 foreach ($col['addons'] ?? [] as $k => $addon) {

@@ -103,6 +103,8 @@ final class ConsoleActions extends AbstractActions
             throw new ApiException(403, 'feature_read_only', Lang::t('COM_SITEMANAGER_ERR_CONSOLE_WRITE_TOOL', $command));
         }
 
+        $this->requireTaskLimit($ctx, $command, $options, Features::READ);
+
         return $this->run($p, $ctx);
     }
 
@@ -124,6 +126,25 @@ final class ConsoleActions extends AbstractActions
     }
 
     /**
+     * The scheduler commands reach scheduled tasks: when the Scheduled tasks permission is limited to some tasks for
+     * this user, a command must name one of them.
+     *
+     * @param  array<string, mixed>  $options
+     */
+    private function requireTaskLimit(Context $ctx, string $command, array $options, int $mode): void
+    {
+        $perms = $this->services->permissions();
+
+        if (!str_starts_with($command, 'scheduler:') || $perms->mode($ctx->groups, 'tasks') === Features::OFF
+            || $perms->items($ctx->groups, 'tasks', min($mode, $perms->mode($ctx->groups, 'tasks'))) === null) {
+            return;
+        }
+
+        $id = (string) (int) ($options['id'] ?? 0);
+        $this->services->gateway()->requireItem($ctx, 'tasks', min($mode, $perms->mode($ctx->groups, 'tasks')), $id, '#' . $id);
+    }
+
+    /**
      * @return array<string, mixed>
      */
     private function run(array $p, Context $ctx): array
@@ -135,6 +156,8 @@ final class ConsoleActions extends AbstractActions
         }
 
         $this->services->gateway()->requireItem($ctx, 'console', ConsoleCommands::isWrite($command, (array) ($p['options'] ?? [])) ? Features::WRITE : Features::READ, $command);
+
+        $this->requireTaskLimit($ctx, $command, (array) ($p['options'] ?? []), Features::WRITE);
 
         $args    = ConsoleCommands::buildArgs($command, (array) ($p['arguments'] ?? []), (array) ($p['options'] ?? []));
         $timeout = max(1, min(300, (int) ($p['timeout'] ?? self::TIMEOUT)));

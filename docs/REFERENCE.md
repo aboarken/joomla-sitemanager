@@ -24,7 +24,9 @@ Two more rules: an Undo (`log_restore`) that removes what the change created nee
 
 An approval or a code is for that one request: other parameters are refused with `409 confirmation_mismatch`, and a zip file or package that changed since it was described with `409 source_changed`.
 
-**Values.** Send numbers and names plainly (`7`, not `"&#55;"` or `"0.7e1"`): a value that Joomla would save as something else is refused with 422. Text must be valid UTF-8 (`400 invalid_parameter`).
+**Values.** Send numbers and names plainly (`7`, not `"&#55;"` or `"0.7e1"`), and an id or a switch as a whole number: a value that Joomla would save as something else is refused with 422. Text must be valid UTF-8 (`400 invalid_parameter`).
+
+**Files.** `.xml` files count as PHP files (Joomla's forms are XML): they need the *PHP files* permission. HTML pages and JavaScript files are written in template folders only (`415 type_area`).
 
 ## Contents
 
@@ -2677,7 +2679,7 @@ Risk: **Medium**.
 | `pages_builders` | `GET builders` | Read | List the page builders installed on this site. |
 | `pages_list` | `GET pages` | Read | List pages of a page builder. |
 | `pages_get` | `GET page/:builder/:id` | Read | Read a page with its full layout and a summary of its sections and add-ons. |
-| `pages_update` | `PUT page/:builder/:id` | Write | Change a page (only the fields you send): title, content, published, language, access, css, og_title, og_image, og_description, attribs. content is the layout in the builder's own format (SP Page Builder: list of rows, each {settings, columns: [{settings, addons: [{name, settings}]}]}; YOOtheme Pro: one {type: "layout", children: [...]} tree of {type, props, children} nodes, layout > section > row > column > elements; its pages are articles, so create is refused and delete moves the article to the trash; read a page first and keep its structure). |
+| `pages_update` | `PUT page/:builder/:id` | Write, or Modify to trash/delete | Change a page (only the fields you send): title, content, published, language, access, css, og_title, og_image, og_description, attribs. content is the layout in the builder's own format (SP Page Builder: list of rows, each {settings, columns: [{settings, addons: [{name, settings}]}]}; YOOtheme Pro: one {type: "layout", children: [...]} tree of {type, props, children} nodes, layout > section > row > column > elements; its pages are articles, so create is refused and delete moves the article to the trash; read a page first and keep its structure). |
 | `pages_create` | `POST page/:builder` | Write | Create a page: title (required), content, published, language, access... content is the layout in the builder's own format (SP Page Builder: list of rows, each {settings, columns: [{settings, addons: [{name, settings}]}]}; YOOtheme Pro: one {type: "layout", children: [...]} tree of {type, props, children} nodes, layout > section > row > column > elements; its pages are articles, so create is refused and delete moves the article to the trash; read a page first and keep its structure). |
 | `pages_delete` | `DELETE page/:builder/:id` | Modify | Delete a page (backed up first; Undo puts it back). |
 
@@ -3895,7 +3897,7 @@ Risk: **High**.
 
 | Tool | REST | Position | Description |
 |---|---|---|---|
-| `updates_check` | `POST updates/check` | Read | Look for extension updates now (asks the update servers of the installed extensions). |
+| `updates_check` | `POST updates/check` | Write | Look for extension updates now (asks the update servers of the installed extensions). |
 | `updates_list` | `GET updates` | Read | List the extension updates found by the last check (Joomla core is not listed: see coreupdate). |
 | `updates_install` | `POST updates/install` | Write | Install extension updates (by update id from updates_list). The folders of each extension are backed up first. Not for Joomla core. |
 

@@ -139,14 +139,17 @@ class FilesActions extends AbstractActions
             return false;
         }
 
-        if (FileTypes::isPhpType($path) || \in_array(strtolower(basename($path)), ['.htaccess', 'web.config'], true)) {
-            return true;
-        }
-
+        // The path as it will be used: "a.php " and "a.php/." are a.php once the path is cleaned up, and the question
+        // must be asked about the file that is written, not about the text that was sent
         try {
             $rel = PathGuard::normalise($path);
         } catch (\Throwable) {
-            return false;
+            // It will be refused; asking first does no harm
+            return true;
+        }
+
+        if (FileTypes::isPhpType($rel) || FileTypes::isPhpType($path) || \in_array(strtolower(basename($rel)), ['.htaccess', 'web.config', '.user.ini'], true)) {
+            return true;
         }
 
         foreach ($this->services->areas()->all(false) as $id => $area) {
