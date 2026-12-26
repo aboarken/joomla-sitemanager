@@ -79,12 +79,12 @@ final class FileTypes
     }
 
     /**
-     * A web page: a browser runs the scripts in it with the visitor's login when it is opened from this site. Pages
-     * belong to templates; in the media folders they are not written.
+     * A web page or a script: a browser runs it with the visitor's login when it is opened from, or loaded by, this
+     * site. Pages and scripts belong to templates; in the media folders they are not written.
      */
     public static function isPage(string $name): bool
     {
-        return \in_array(self::extension($name), ['html', 'htm', 'xhtml', 'xht', 'shtml'], true);
+        return \in_array(self::extension($name), ['html', 'htm', 'xhtml', 'xht', 'shtml', 'js', 'mjs'], true);
     }
 
     public static function isPhpType(string $name): bool

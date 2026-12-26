@@ -26,6 +26,13 @@ final class IpMatcher
             return true;
         }
 
+        // An IPv4 address that arrives in its IPv6 spelling (::ffff:203.0.113.5) is compared as IPv4
+        $bin = @inet_pton($ip);
+
+        if ($bin !== false && \strlen($bin) === 16 && substr($bin, 0, 12) === str_repeat("\0", 10) . "\xff\xff") {
+            $ip = (string) inet_ntop(substr($bin, 12));
+        }
+
         foreach ($allowlist as $entry) {
             if (self::matches($ip, trim($entry, " \f\n\r\t\v\0"))) {
                 return true;

@@ -106,9 +106,8 @@ class BackupsController extends BaseController
         $this->guard();
         $ids = array_filter(array_map('intval', (array) $this->input->post->get('cid', [], 'array')));
 
-        foreach ($ids as $id) {
-            AdminSupport::services()->backups()->delete($id);
-        }
+        // Only the backups that were there count, and are named in the log
+        $ids = array_values(array_filter($ids, static fn (int $id): bool => AdminSupport::services()->backups()->delete($id)));
 
         if ($ids) {
             AdminSupport::log('backup_delete', 'backups=' . implode(',', $ids));

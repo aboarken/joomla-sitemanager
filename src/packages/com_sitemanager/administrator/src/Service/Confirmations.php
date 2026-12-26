@@ -267,6 +267,9 @@ class Confirmations
             ->set($this->db->quoteName('decided') . ' = :now')
             ->where($this->db->quoteName('id') . ' = :id')
             ->where($this->db->quoteName('status') . ' = ' . $this->db->quote('pending'))
+            // Only a request that waits for an approval and has not run out of time
+            ->where($this->db->quoteName('needs_approval') . ' = 1')
+            ->where($this->db->quoteName('expires') . ' >= ' . $this->db->quote($now))
             ->bind(':status', $status)
             ->bind(':admin', $adminId, ParameterType::INTEGER)
             ->bind(':now', $now)

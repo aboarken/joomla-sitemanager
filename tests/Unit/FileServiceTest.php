@@ -350,6 +350,8 @@ final class FileServiceTest extends TestCase
     {
         $this->modes(['files' => Features::WRITE]);
         $this->refused(fn () => $this->fs->writeFile($this->ctx, 'images/x.html', 'files', '<script>alert(1)</script>'), 'type_area');
+        $this->refused(fn () => $this->fs->writeFile($this->ctx, 'images/x.js', 'files', 'alert(1)'), 'type_area');
+        $this->fs->writeFile($this->ctx, 'templates/cassiopeia/js/x.js', 'files', 'console.log(1);');
         $this->fs->writeFile($this->ctx, 'templates/cassiopeia/offline.html', 'files', '<p>x</p>');
         self::assertFileExists($this->root . '/templates/cassiopeia/offline.html');
     }

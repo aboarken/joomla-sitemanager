@@ -809,12 +809,12 @@ class BackupManager
         return $rows;
     }
 
-    public function delete(int $id): void
+    public function delete(int $id): bool
     {
         $backup = $this->get($id);
 
         if (!$backup) {
-            return;
+            return false;
         }
 
         $path = $this->absolutePath($backup);
@@ -827,6 +827,8 @@ class BackupManager
             $this->db->createQuery()->delete($this->db->quoteName('#__sitemanager_backups'))
                 ->where($this->db->quoteName('id') . ' = ' . (int) $id)
         )->execute();
+
+        return true;
     }
 
     /**

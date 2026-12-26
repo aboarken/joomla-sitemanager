@@ -25,6 +25,13 @@ final class IpMatcherTest extends TestCase
         self::assertTrue(IpMatcher::allowed('1.2.3.4', ['0.0.0.0/0']));
     }
 
+    public function testIpv4InItsIpv6Spelling(): void
+    {
+        self::assertTrue(IpMatcher::allowed('::ffff:203.0.113.5', ['203.0.113.0/24']));
+        self::assertTrue(IpMatcher::allowed('::ffff:cb00:7105', ['203.0.113.5']));
+        self::assertFalse(IpMatcher::allowed('::ffff:198.51.100.1', ['203.0.113.0/24']));
+    }
+
     public function testIpv6(): void
     {
         self::assertTrue(IpMatcher::allowed('2001:db8::1', ['2001:db8::/32']));
