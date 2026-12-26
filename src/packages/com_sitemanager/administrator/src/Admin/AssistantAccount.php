@@ -52,7 +52,10 @@ final class AssistantAccount
     public const STATE_GROUP = 'assistant_group';
     public const STATE_USER  = 'assistant_user';
 
-    /** Set once an update has looked at the group's place, so a group an administrator moves back later stays there */
+    /**
+     * Set once an update has looked at the group's place, so a group an administrator moves back later stays there:
+     * 1 by version 1.4.0, 2 since 1.4.1 (which also keeps what the group had through Manager)
+     */
     public const STATE_MOVED = 'assistant_moved';
 
     public function __construct(private readonly DatabaseInterface $db, private readonly ?StateStore $state = null)
@@ -193,29 +196,107 @@ final class AssistantAccount
      * During an update: move the group that an earlier version put under Manager to Public, once.
      *
      * Only the assistant's own group: one with other members or with groups under it is left as it is, because those
-     * would lose what they inherit from Manager. The group keeps its id, its member, its token and every setting.
+     * would lose what they inherit from Manager. The group keeps its id, its member, its token and every setting. What
+     * it needs to connect and had only through Manager is set on the group itself.
      *
-     * @return ?int  the group, when it was moved
+     * Version 1.4.0 moved the group without that last step: such a group gets back what Manager still allows.
+     *
+     * @return array{group: ?int, moved: bool, kept: list<string>}
      */
-    public function migrateGroup(): ?int
+    public function migrate(): array
     {
-        if ($this->state === null || $this->state->getInt(self::STATE_MOVED) === 1) {
-            return null;
+        $done = ['group' => null, 'moved' => false, 'kept' => []];
+        $step = $this->state?->getInt(self::STATE_MOVED) ?? 2;
+
+        if ($step >= 2) {
+            return $done;
         }
 
         $parent = $this->parentId();
         $group  = $this->groupId();
-        $moved  = null;
 
-        if ($group !== null && $parent !== null && $this->parentOf($group) !== $parent
-            && !$this->hasChildGroups($group) && !$this->hasOtherMembers($group, $this->userId())
-            && !Access::checkGroup($group, 'core.admin')) {
-            $moved = $this->saveGroup($parent, $group);
+        if ($group !== null && $parent !== null && !Access::checkGroup($group, 'core.admin')) {
+            if ($step === 1) {
+                $old = $this->oldParentId();
+
+                if ($old !== null && $this->parentOf($group) === $parent && $this->movedByUpdate($group)) {
+                    $done['kept']  = $this->keepAccess($group, $this->accessOf($old));
+                    $done['group'] = $done['kept'] ? $group : null;
+                }
+            } elseif ($this->parentOf($group) !== $parent && !$this->hasChildGroups($group) && !$this->hasOtherMembers($group, $this->userId())) {
+                $access = $this->accessOf($group);
+                $done   = ['group' => $this->saveGroup($parent, $group), 'moved' => true, 'kept' => $this->keepAccess($group, $access)];
+            }
         }
 
-        $this->state->set(self::STATE_MOVED, 1);
+        $this->state->set(self::STATE_MOVED, 2);
 
-        return $moved;
+        return $done;
+    }
+
+    /**
+     * What a group needs to connect, its own or inherited.
+     *
+     * @return array{login: bool, api: bool, plugin: bool}
+     */
+    private function accessOf(int $group): array
+    {
+        $path = [];
+
+        for ($g = $group; $g !== null && $g > 0 && !\in_array($g, $path, true); $g = $this->parentOf($g)) {
+            $path[] = $g;
+        }
+
+        return [
+            'login'  => (bool) Access::checkGroup($group, 'core.login.api'),
+            'api'    => (bool) Access::checkGroup($group, 'core.api', 'com_sitemanager'),
+            'plugin' => (bool) array_intersect($path, $this->tokenPluginGroups()),
+        ];
+    }
+
+    /**
+     * Set on the group itself what it had through Manager. A right that is denied to the group stays denied.
+     *
+     * @param  array{login: bool, api: bool, plugin: bool}  $had
+     *
+     * @return list<string>  what had to be set
+     */
+    private function keepAccess(int $group, array $had): array
+    {
+        $has   = $this->accessOf($group);
+        $asset = $this->componentAssetId();
+        $kept  = [];
+
+        if ($had['login'] && !$has['login'] && !$this->ruleIs(1, 'core.login.api', $group, 0)) {
+            $this->setRule(1, 'core.login.api', $group, 1);
+            $kept[] = 'login';
+        }
+
+        // Only for Site Manager: "Access Web Services" for the whole site would open Joomla's own API
+        if ($had['api'] && !$has['api'] && $asset !== null && !$this->ruleIs($asset, 'core.api', $group, 0)) {
+            $this->setRule($asset, 'core.api', $group, 1);
+            $kept[] = 'api';
+        }
+
+        if ($had['plugin'] && !$has['plugin']) {
+            $this->allowInTokenPlugin($group);
+            $kept[] = 'plugin';
+        }
+
+        return $kept;
+    }
+
+    /** Whether the update to 1.4.0 moved this group (it wrote that to the log) */
+    private function movedByUpdate(int $group): bool
+    {
+        $db     = $this->db;
+        $target = 'group #' . $group . ',%';
+
+        return (int) $db->setQuery(
+            $db->createQuery()->select('COUNT(*)')->from($db->quoteName('#__sitemanager_log'))
+                ->where($db->quoteName('action') . ' = ' . $db->quote('assistant_group_moved'))
+                ->where($db->quoteName('target') . ' LIKE :target')->bind(':target', $target)
+        )->loadResult() > 0;
     }
 
     /**

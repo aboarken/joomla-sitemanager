@@ -192,28 +192,29 @@ return new class () implements InstallerScriptInterface {
             $class = 'Aboarken\\Component\\Sitemanager\\Administrator\\Admin\\AssistantAccount';
 
             // Site Manager's own screens may have loaded the earlier version's class in this request
-            if (!class_exists($class) || !method_exists($class, 'migrateGroup')) {
+            if (!class_exists($class) || !method_exists($class, 'migrate')) {
                 return;
             }
 
             $db    = Factory::getContainer()->get(DatabaseInterface::class);
             $state = new \Aboarken\Component\Sitemanager\Administrator\Service\StateStore($db, JPATH_ROOT . '/sitemanager.stop');
-            $group = (new $class($db, $state))->migrateGroup();
+            $done  = (new $class($db, $state))->migrate();
 
-            if ($group === null) {
+            if ($done['group'] === null) {
                 return;
             }
 
             $user = $app->getIdentity();
             $row  = (object) [
                 'created' => gmdate('Y-m-d H:i:s'), 'user_id' => (int) ($user->id ?? 0), 'username' => (string) ($user->username ?? ''),
-                'transport' => 'admin', 'feature' => 'system', 'action' => 'assistant_group_moved',
-                'target' => 'group #' . $group . ', from Manager to Public (update)', 'result' => 'ok', 'status' => 200,
+                'transport' => 'admin', 'feature' => 'system', 'action' => $done['moved'] ? 'assistant_group_moved' : 'assistant_access_restored',
+                'target' => 'group #' . $done['group'] . ($done['moved'] ? ', from Manager to Public (update)' : '')
+                    . ($done['kept'] ? ', set on the group: ' . implode(', ', $done['kept']) : ''), 'result' => 'ok', 'status' => 200,
             ];
             $db->insertObject('#__sitemanager_log', $row);
 
             Factory::getLanguage()->load('com_sitemanager.sys', JPATH_ADMINISTRATOR . '/components/com_sitemanager', null, true);
-            $app->enqueueMessage(Text::_('COM_SITEMANAGER_UPDATE_ASSISTANT_MOVED'), 'message');
+            $app->enqueueMessage(Text::_($done['moved'] ? 'COM_SITEMANAGER_UPDATE_ASSISTANT_MOVED' : 'COM_SITEMANAGER_UPDATE_ASSISTANT_RESTORED'), 'message');
         } catch (\Throwable) {
             // Not moved: the assistant works as before, and Connect offers "Complete the setup"
         }
