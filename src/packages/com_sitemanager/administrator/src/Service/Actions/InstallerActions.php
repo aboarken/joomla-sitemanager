@@ -105,12 +105,28 @@ final class InstallerActions extends AbstractActions
 
             $ctx->target = mb_substr($url, 0, 255);
 
-            if ($ctx->dryRun) {
-                return ['would_install_from' => $url, 'full_backup_first' => true];
+            // Fetched before it is described, and again when it runs: the approval is for this very package
+            $file = $this->fetch($url);
+
+            try {
+                $sha = (string) hash_file('sha256', $file);
+                $ctx->bindSource('url', $sha);
+
+                if ($ctx->dryRun) {
+                    $info = self::peek($file);
+                    @unlink($file);
+
+                    return ['would_install_from' => $url, 'package' => $info ?: 'no readable manifest', 'sha256' => $sha, 'full_backup_first' => true];
+                }
+
+                $this->services->backups()->fullBackup($ctx, 'installer_install');
+            } catch (\Throwable $e) {
+                @unlink($file);
+
+                throw $e;
             }
 
-            $this->services->backups()->fullBackup($ctx, 'installer_install');
-            $package = $this->fromUrl($url);
+            $package = $this->unpackFile($file);
         } else {
             $zip         = $this->decode($base64);
             $info        = self::peek($zip);
@@ -231,7 +247,7 @@ final class InstallerActions extends AbstractActions
     /**
      * @return array<string, mixed>
      */
-    private function fromUrl(string $url): array
+    private function fetch(string $url): string
     {
         $app = Factory::getApplication();
 
@@ -262,6 +278,14 @@ final class InstallerActions extends AbstractActions
             throw ApiException::forbidden('protected', 'COM_SITEMANAGER_ERR_INSTALLER_OWN');
         }
 
+        return $path;
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    private function unpackFile(string $path): array
+    {
         $package = InstallerHelper::unpack($path, true);
 
         if (empty($package['dir'])) {

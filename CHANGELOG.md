@@ -3,6 +3,26 @@
 All notable changes to Site Manager are listed here. The format follows [Keep a Changelog](https://keepachangelog.com/)
 and the project uses [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Fixed
+
+* **Texts written by the assistant lost their HTML since 1.4.0.** With the group "AI Assistant" under Public, Joomla
+  applied Public's text filter "No HTML". A group with Write that has no text filter of its own now gets Joomla's default
+  one during the request: HTML stays, scripts are removed. A filter chosen in Global Configuration is respected, and
+  nothing is stored. Texts changed in the meantime can be put back with Undo in *Logs*.
+
+### Security
+
+* Values are checked in the form in which Joomla saves them; other spellings of numbers and names are refused.
+* An approval fits one request only, also for unusual text, and the zip file or package it is about must be unchanged.
+* The approver sees the code or text that is written, the whole SQL statement and the PHP files in a zip, and is told
+  when something is not shown.
+* Database: only tables the user may reach can stand where a table is read or changed.
+* "Limited to" on Modify holds when another group of the user has Write on everything.
+* The OAuth settings of the mail server (Joomla 6.2) cannot be changed through the API, like the other mail settings.
+* Emergency stop and the master switch also end the rest of a batch of MCP calls.
+
 ## [1.4.1] - 2026-12-26
 
 ### Fixed

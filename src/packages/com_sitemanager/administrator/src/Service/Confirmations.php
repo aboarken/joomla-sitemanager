@@ -27,6 +27,9 @@ class Confirmations
 {
     public const TTL = 300;
 
+    /** Longest description kept and shown (characters) */
+    public const MAX_SUMMARY = 60000;
+
     public function __construct(private readonly DatabaseInterface $db, private readonly string $mode = 'code', private readonly int $approvalHours = 24)
     {
     }
@@ -40,7 +43,7 @@ class Confirmations
     {
         unset($params['confirm'], $params['dry_run']);
 
-        return hash('sha256', $action . '|' . json_encode(self::sortRecursive($params), JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE));
+        return hash('sha256', $action . '|' . json_encode(self::sortRecursive($params), JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR));
     }
 
     private static function sortRecursive(mixed $value): mixed
@@ -68,6 +71,11 @@ class Confirmations
         $approval = $this->mode === 'approval';
         $expires  = Clock::now() + ($approval ? $this->approvalHours * 3600 : self::TTL);
 
+        // Whoever approves must know that part of the text is missing: said first, where nothing can push it away
+        if (mb_strlen($summary) > self::MAX_SUMMARY) {
+            $summary = Lang::t('COM_SITEMANAGER_CONFIRM_SUMMARY_CUT', mb_strlen($summary) - self::MAX_SUMMARY) . "\n\n" . mb_substr($summary, 0, self::MAX_SUMMARY);
+        }
+
         // The parameters themselves are not stored: they can hold passwords and other secrets, and a confirmation is
         // matched by their hash. What the administrator sees is the (masked) summary.
 
@@ -76,8 +84,8 @@ class Confirmations
             'user_id'        => $ctx->userId,
             'action'         => $action,
             'params_hash'    => self::paramsHash($action, $params),
-            'summary'        => mb_substr($summary, 0, 60000),
-            'request'        => (string) json_encode(['ip' => $ctx->ip, 'username' => $ctx->username], JSON_UNESCAPED_SLASHES | JSON_PARTIAL_OUTPUT_ON_ERROR),
+            'summary'        => $summary,
+            'request'        => (string) json_encode(['ip' => $ctx->ip, 'username' => $ctx->username] + ($ctx->sources ? ['sources' => $ctx->sources] : []), JSON_UNESCAPED_SLASHES | JSON_PARTIAL_OUTPUT_ON_ERROR),
             'created'        => Clock::sql(),
             'expires'        => Clock::sql($expires),
             'status'         => 'pending',
@@ -158,6 +166,10 @@ class Confirmations
         if ($this->db->getAffectedRows() < 1) {
             throw new ApiException(409, 'confirmation_used', Lang::t('COM_SITEMANAGER_ERR_CONFIRM_USED'));
         }
+
+        // What the request points at must still be what was described
+        $request       = json_decode((string) $row->request, true);
+        $ctx->approved = \is_array($request) ? array_map('strval', (array) ($request['sources'] ?? [])) : [];
 
         return (int) $row->id;
     }

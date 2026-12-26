@@ -805,6 +805,12 @@ class FileService
         }
 
         if ($ctx->dryRun) {
+            // Whoever approves the change must see it, with hidden values hidden as in a read
+            if (FileTypes::isText($loc['rel']) || FileTypes::isPhpType($loc['rel'])) {
+                $was              = $exists ? $this->protectedContent($loc['abs'], (string) file_get_contents($loc['abs'])) : '';
+                $result['change'] = self::diffLines($was, $this->protectedContent($loc['abs'], $data));
+            }
+
             return $result;
         }
 
@@ -836,6 +842,51 @@ class FileService
         }
 
         return $result;
+    }
+
+    /**
+     * The changed part of a text, line by line: everything between the first and the last line that differ, first the
+     * old lines ("- "), then the new ones ("+ "). Nothing in between is left out without a word.
+     *
+     * @return list<string>
+     */
+    public static function diffLines(string $old, string $new, int $max = 1500): array
+    {
+        $a = $old === '' ? [] : explode("\n", $old);
+        $b = $new === '' ? [] : explode("\n", $new);
+        $x = 0;
+
+        while (isset($a[$x], $b[$x]) && $a[$x] === $b[$x]) {
+            $x++;
+        }
+
+        $ea = \count($a);
+        $eb = \count($b);
+
+        while ($ea > $x && $eb > $x && $a[$ea - 1] === $b[$eb - 1]) {
+            $ea--;
+            $eb--;
+        }
+
+        if ($x === $ea && $x === $eb) {
+            return [];
+        }
+
+        $out = ['@ line ' . ($x + 1)];
+
+        // The new lines matter most to whoever approves: they come first, and are cut last
+        foreach ([['+ ', \array_slice($b, $x, $eb - $x), $max], ['- ', \array_slice($a, $x, $ea - $x), intdiv($max, 3)]] as [$sign, $lines, $limit]) {
+            foreach (\array_slice($lines, 0, $limit) as $line) {
+                $line  = rtrim($line, "\r");
+                $out[] = $sign . (mb_strlen($line) > 2000 ? mb_substr($line, 0, 2000) . ' ... [' . (mb_strlen($line) - 2000) . ' more characters NOT SHOWN]' : $line);
+            }
+
+            if (\count($lines) > $limit) {
+                $out[] = $sign . '... [' . (\count($lines) - $limit) . ' more lines NOT SHOWN]';
+            }
+        }
+
+        return $out;
     }
 
     /**
@@ -1335,7 +1386,16 @@ class FileService
                 throw ApiException::notFound('COM_SITEMANAGER_ERR_FILE_NOT_FOUND');
             }
 
-            $zipFile = $src['abs'];
+            // A copy: the file on the site could be replaced between the check and the unpacking
+            $tmp = (string) tempnam($this->tmpDir(), 'smunz');
+
+            if (!@copy($src['abs'], $tmp)) {
+                @unlink($tmp);
+
+                throw new ApiException(500, 'write_failed', Lang::t('COM_SITEMANAGER_ERR_WRITE_FAILED'));
+            }
+
+            $zipFile = $tmp;
         } elseif ($zipBase64 !== null && $zipBase64 !== '') {
             $data = self::decode($zipBase64, 'base64');
             $this->types()->assertSize('upload.zip', \strlen($data));
@@ -1347,6 +1407,8 @@ class FileService
         }
 
         try {
+            // An approval is for this very archive
+            $ctx->bindSource('zip_path', (string) hash_file('sha256', $zipFile));
             $phpOk     = $dst['php'] && $this->phpOk($ctx, Features::WRITE, self::folderOf($dst['rel'], true));
             $inspector = new ZipInspector($this->types(), new SvgSanitizer(), $this->linter());
             $entries   = $inspector->inspect($zipFile, $phpOk, $this->services->settings()->maxLargeBytes());
@@ -1371,6 +1433,15 @@ class FileService
                 'overwrite' => $overwrite,
                 'entries'   => \array_slice(array_column($entries, 'name'), 0, 200),
             ];
+            $code = array_values(array_filter(array_column($entries, 'name'), static fn ($n) => FileTypes::isPhpType((string) $n)));
+
+            if ($code) {
+                $result = ['PHP_FILES' => \count($code), 'php_files' => \array_slice($code, 0, 500)] + $result;
+            }
+
+            if (\count($entries) > 200) {
+                $result['entries_not_shown'] = \count($entries) - 200;
+            }
 
             if ($ctx->dryRun) {
                 return $result;

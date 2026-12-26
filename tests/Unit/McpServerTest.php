@@ -113,6 +113,7 @@ final class McpServerTest extends TestCase
 
     public function testBatch(): void
     {
+        $this->s->state()->set('master', 1);
         $r = $this->rpc([
             ['jsonrpc' => '2.0', 'id' => 1, 'method' => 'ping'],
             ['jsonrpc' => '2.0', 'method' => 'notifications/initialized'],

@@ -88,6 +88,34 @@ final class JoomlaRights
     }
 
     /**
+     * The groups that write texts with a Site Manager permission but have no text filter of their own in Joomla (Global
+     * Configuration > Text Filters). Joomla then uses the filter of the groups above: under Public that is "No HTML",
+     * and every tag would be lost. For these groups Joomla's own default for a group without a setting applies during
+     * the request: HTML stays, scripts and other dangerous tags are removed. A filter that was set is never changed.
+     *
+     * @param  list<int>         $groups   The user's groups, inherited ones included
+     * @param  array<int|string, mixed>  $filters  Joomla's stored filters by group id
+     *
+     * @return list<int>
+     */
+    public static function groupsWithoutTextFilter(Permissions $permissions, array $groups, array $filters): array
+    {
+        return array_values(array_filter($groups, static function (int $g) use ($permissions, $filters): bool {
+            if (isset($filters[$g])) {
+                return false;
+            }
+
+            foreach (self::WITH_LEVELS as $key) {
+                if ($permissions->mode([$g], $key) >= Features::WRITE) {
+                    return true;
+                }
+            }
+
+            return false;
+        }));
+    }
+
+    /**
      * The Site Manager permission that answers for a Joomla right on an asset ("com_content.article.5"), or null when
      * Joomla's own answer stands.
      */

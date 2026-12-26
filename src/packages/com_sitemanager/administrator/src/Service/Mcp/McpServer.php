@@ -68,6 +68,15 @@ class McpServer
             $out = [];
 
             foreach ($message as $i => $m) {
+                if ($i > 0 && \is_array($m) && isset($m['method']) && \array_key_exists('id', $m)) {
+                    try {
+                        $this->services->gateway()->requireRunning();
+                    } catch (ApiException $e) {
+                        $out[] = self::error(\is_string($m['id']) || \is_int($m['id']) ? $m['id'] : null, -32000, $e->getMessage(), ['code' => $e->errorCode] + $e->details);
+                        continue;
+                    }
+                }
+
                 // Every message of a batch counts for the rate limit (the first was counted with the request)
                 if ($i > 0 && \is_array($m) && isset($m['method']) && \array_key_exists('id', $m)) {
                     try {

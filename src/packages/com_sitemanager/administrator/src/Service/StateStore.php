@@ -40,6 +40,12 @@ class StateStore
     {
     }
 
+    /** Read the values again at the next use */
+    public function refresh(): void
+    {
+        $this->cache = null;
+    }
+
     public function get(string $name, ?string $default = null): ?string
     {
         $this->load();

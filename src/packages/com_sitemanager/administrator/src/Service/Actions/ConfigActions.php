@@ -154,6 +154,15 @@ final class ConfigActions extends AbstractActions
             }
         }
 
+        // As a plain number: "0.2e1" counts as 2 here and becomes 0 in Joomla's form filter
+        if (\array_key_exists('force_ssl', $changes) && !\in_array($changes['force_ssl'], [0, 1, 2, '0', '1', '2'], true)) {
+            throw ApiException::invalid('COM_SITEMANAGER_ERR_CONFIG_VALUE', 'force_ssl');
+        }
+
+        if (\array_key_exists('lifetime', $changes) && !\is_int($changes['lifetime']) && !(\is_string($changes['lifetime']) && ctype_digit($changes['lifetime']))) {
+            throw ApiException::invalid('COM_SITEMANAGER_ERR_CONFIG_VALUE', 'lifetime');
+        }
+
         // "Force HTTPS" is only ever raised through the API: lowering it would send logins and tokens in the clear
         if (isset($changes['force_ssl']) && (int) $changes['force_ssl'] < (int) ($current['force_ssl'] ?? 0)) {
             throw ApiException::forbidden('config_protected', 'COM_SITEMANAGER_ERR_CONFIG_FORCE_SSL');

@@ -30,6 +30,17 @@ final class Context
     /** The position the running action needs (Read, Write, or Modify when it deletes); Write checks made while it runs ask for this */
     public int $level = Features::READ;
 
+    /**
+     * Fingerprints of what a request points at but does not contain (a zip on the site, a package on another server),
+     * noted when the request is described for the approval.
+     *
+     * @var array<string, string>
+     */
+    public array $sources = [];
+
+    /** @var array<string, string>|null  The fingerprints that were approved; null when nothing was approved */
+    public ?array $approved = null;
+
     /** Set while a restore runs, so nested actions skip confirmation */
     public bool $internal = false;
 
@@ -61,6 +72,18 @@ final class Context
         /** True when the address was taken from a proxy header: never treated as "localhost" */
         public readonly bool $forwarded = false
     ) {
+    }
+
+    /**
+     * Note the fingerprint of a source. When the request runs with an approval, it must be the one that was approved.
+     */
+    public function bindSource(string $name, string $hash): void
+    {
+        $this->sources[$name] = $hash;
+
+        if (!$this->dryRun && $this->approved !== null && !hash_equals($this->approved[$name] ?? '', $hash)) {
+            throw new ApiException(409, 'source_changed', Lang::t('COM_SITEMANAGER_ERR_SOURCE_CHANGED', $name));
+        }
     }
 
     public function isSuperUser(): bool

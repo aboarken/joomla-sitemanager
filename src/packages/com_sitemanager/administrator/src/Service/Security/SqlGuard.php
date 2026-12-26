@@ -177,8 +177,11 @@ final class SqlGuard
     }
 
     /**
-     * Tables after FROM/JOIN/INTO/UPDATE must be tables of the Joomla database; qualified names may only use the current
+     * Tables after FROM/JOIN/INTO/UPDATE must be tables this user may reach; qualified names may only use the current
      * database, a known table or an alias.
+     *
+     * An alias is chosen by the caller and holds only in its own part of the statement: in another part the same name
+     * is the real table. So an alias never counts as a table; it only explains the "x." in front of a column.
      *
      * @param  list<array{t: string, v: string, u: string, o: int, d: int}>  $tokens
      */
@@ -187,13 +190,15 @@ final class SqlGuard
         $tables  = array_map('strtolower', $this->tables);
         $allowed = array_map('strtolower', array_merge([$this->dbName], $this->schemas));
         $aliases = [];
+        $ctes    = self::commonTables($tokens);
+        $named   = array_merge($tables, array_keys($ctes));
         $n       = \count($tokens);
 
         // Collect aliases: <table> [AS] alias, and CTE names: WITH name AS (
         for ($i = 0; $i < $n; $i++) {
             $t = $tokens[$i];
 
-            if (($t['t'] === 'ident' || $t['t'] === 'word') && \in_array(strtolower($t['v']), $tables, true)) {
+            if (($t['t'] === 'ident' || $t['t'] === 'word') && \in_array(strtolower($t['v']), $named, true)) {
                 $j = $i + 1;
 
                 if (isset($tokens[$j]) && $tokens[$j]['u'] === 'AS') {
@@ -217,11 +222,9 @@ final class SqlGuard
                     $aliases[] = strtolower($tokens[$j]['v']);
                 }
             }
-
-            if (($t['t'] === 'ident' || $t['t'] === 'word') && isset($tokens[$i + 1], $tokens[$i + 2]) && $tokens[$i + 1]['u'] === 'AS' && $tokens[$i + 2]['v'] === '(') {
-                $aliases[] = strtolower($t['v']);
-            }
         }
+
+        $aliases = array_merge($aliases, array_keys($ctes));
 
         for ($i = 0; $i < $n; $i++) {
             $t = $tokens[$i];
@@ -283,9 +286,7 @@ final class SqlGuard
                         throw $this->reject('COM_SITEMANAGER_ERR_SQL_INVALID');
                     }
 
-                    while (isset($tokens[$j + 1], $tokens[$j + 2]) && $tokens[$j + 1]['v'] === '.') {
-                        $j += 2;
-                    }
+                    $j = $this->tableToken($tokens, $j, $allowed);
 
                     $name = strtolower($tokens[$j]['v']);
 
@@ -294,7 +295,7 @@ final class SqlGuard
                         continue;
                     }
 
-                    if (!\in_array($name, $tables, true) && !\in_array($name, $aliases, true)) {
+                    if (!\in_array($name, $tables, true) && !(($tokens[$j - 1]['v'] ?? '') !== '.' && self::isCommonTable($ctes, $name, $j))) {
                         throw $this->reject('COM_SITEMANAGER_ERR_SQL_UNKNOWN_TABLE', $tokens[$j]['v']);
                     }
                 }
@@ -316,16 +317,11 @@ final class SqlGuard
                 }
 
                 // Qualified: check the last part
-                $j = $i + 1;
-
-                while (isset($tokens[$j + 1], $tokens[$j + 2]) && $tokens[$j + 1]['v'] === '.') {
-                    $j += 2;
-                }
-
+                $j    = $this->tableToken($tokens, $i + 1, $allowed);
                 $name = strtolower($tokens[$j]['v']);
 
-                if ($t['u'] === 'FROM' && \in_array($name, $aliases, true)) {
-                    continue; // CTE
+                if (\in_array($t['u'], ['FROM', 'JOIN', 'STRAIGHT_JOIN'], true) && $j === $i + 1 && self::isCommonTable($ctes, $name, $j)) {
+                    continue;
                 }
 
                 if (!\in_array($name, $tables, true)) {
@@ -333,6 +329,114 @@ final class SqlGuard
                 }
             }
         }
+    }
+
+    /**
+     * The token with the table's own name in a table position ("t", "db.t"). In front of it only the current database
+     * (or a schema of it) may stand, never an alias: "alias.t" would be table t of a database with that name.
+     *
+     * @param  list<array{t: string, v: string, u: string, o: int, d: int}>  $tokens
+     * @param  list<string>                                                  $allowed
+     */
+    private function tableToken(array $tokens, int $j, array $allowed): int
+    {
+        while (isset($tokens[$j + 1], $tokens[$j + 2]) && $tokens[$j + 1]['v'] === '.') {
+            if (!\in_array(strtolower($tokens[$j]['v']), $allowed, true)) {
+                throw $this->reject('COM_SITEMANAGER_ERR_SQL_OTHER_DB');
+            }
+
+            $j += 2;
+        }
+
+        return $j;
+    }
+
+    /**
+     * The names of the WITH at the start of the statement, with the tokens of their definitions. A WITH inside a
+     * sub-query is left out: its names hold only there.
+     *
+     * @param  list<array{t: string, v: string, u: string, o: int, d: int}>  $tokens
+     *
+     * @return array<string, array{from: int, to: int, recursive: bool}>
+     */
+    private static function commonTables(array $tokens): array
+    {
+        $i = 0;
+
+        while (isset($tokens[$i]) && $tokens[$i]['t'] === 'word' && \in_array($tokens[$i]['u'], ['EXPLAIN', 'ANALYZE'], true)) {
+            $i++;
+        }
+
+        if (($tokens[$i]['u'] ?? '') !== 'WITH') {
+            return [];
+        }
+
+        $i++;
+        $out       = [];
+        $recursive = $tokens[$i]['t'] === 'word' && $tokens[$i]['u'] === 'RECURSIVE';
+        $i        += $recursive ? 1 : 0;
+        // The index after the bracket that closes the one at $open
+        $close = static function (int $open) use ($tokens): ?int {
+            for ($k = $open, $depth = 0; isset($tokens[$k]); $k++) {
+                $depth += $tokens[$k]['t'] === 'sym' ? match ($tokens[$k]['v']) {
+                    '(' => 1,
+                    ')' => -1,
+                    default => 0,
+                } : 0;
+
+                if ($depth === 0) {
+                    return $k + 1;
+                }
+            }
+
+            return null;
+        };
+
+        while (isset($tokens[$i]) && \in_array($tokens[$i]['t'], ['ident', 'word'], true)) {
+            $name = strtolower($tokens[$i]['v']);
+            $i++;
+
+            if (($tokens[$i]['v'] ?? '') === '(') {
+                $i = $close($i);
+            }
+
+            if ($i === null || ($tokens[$i]['u'] ?? '') !== 'AS') {
+                break;
+            }
+
+            $i++;
+
+            while (\in_array($tokens[$i]['u'] ?? '', ['NOT', 'MATERIALIZED'], true)) {
+                $i++;
+            }
+
+            if (($tokens[$i]['v'] ?? '') !== '(' || ($end = $close($i)) === null) {
+                break;
+            }
+
+            // A name given twice: the first one counts, so nothing is read as defined before it is
+            $out[$name] ??= ['from' => $i, 'to' => $end, 'recursive' => $recursive];
+            $i = $end;
+
+            if (($tokens[$i]['v'] ?? '') !== ',') {
+                break;
+            }
+
+            $i++;
+        }
+
+        return $out;
+    }
+
+    /**
+     * Whether a name at this place means the WITH name: after its definition, or inside it when it is recursive.
+     * Anywhere before that the database reads the name as a real table.
+     *
+     * @param  array<string, array{from: int, to: int, recursive: bool}>  $ctes
+     */
+    private static function isCommonTable(array $ctes, string $name, int $at): bool
+    {
+        return isset($ctes[$name]) && ($at >= $ctes[$name]['to'] || ($ctes[$name]['recursive'] && $at > $ctes[$name]['from']));
     }
 
     /**
