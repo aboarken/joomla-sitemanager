@@ -3,6 +3,15 @@
 All notable changes to Site Manager are listed here. The format follows [Keep a Changelog](https://keepachangelog.com/)
 and the project uses [Semantic Versioning](https://semver.org/).
 
+## [1.4.1] - 2026-12-26
+
+### Fixed
+
+* **The move of the group "AI Assistant" to Public could cut the assistant off.** When the group had *Web Services Login*,
+  *Use the Site Manager API and MCP server* or its place in the token plugin only through Manager, the update to 1.4.0
+  took them away. The update now sets on the group itself what it had through Manager, and gives a group that 1.4.0
+  already moved back what Manager still allows. A permission that is Denied for the group stays Denied.
+
 ## [1.4.0] - 2026-12-26
 
 ### Changed
