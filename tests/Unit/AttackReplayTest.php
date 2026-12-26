@@ -199,4 +199,73 @@ final class AttackReplayTest extends TestCase
         $s->db()->setQuery("UPDATE #__sitemanager_state SET value = '0' WHERE name = 'master'")->execute();
         $this->refused(static fn () => $s->gateway()->requireRunning(), 'api_off');
     }
+
+    public static function quotedTricks(): array
+    {
+        return [
+            [false, 'SELECT "query_to_xml"(\'select password from jos_users\', true, false, \'\') AS x'],
+            [false, 'SELECT "current_setting"(\'data_directory\')'],
+            [false, 'SELECT "anything"(1)'],
+            [true, 'SELECT `load_file`(\'/etc/hostname\')'],
+            [true, 'SELECT `sleep`(1)'],
+            [false, 'WITH u AS (SELECT 1) SELECT id FROM U&"jos_#0075sers" UESCAPE \'#\''],
+            [false, 'SELECT U&"p#0061ssword" FROM jos_content'],
+            [false, 'SELECT u&\'\\0061\' FROM jos_content'],
+            [false, 'SELECT "a#b" FROM jos_content'],
+            [false, 'WITH "JOS_PAYMENTS" AS (SELECT 1) SELECT * FROM jos_payments'],
+            [false, 'WITH "Payments" AS (SELECT 1) SELECT * FROM payments'],
+            [true, 'WITH JOS_PAYMENTS AS (SELECT 1) SELECT * FROM jos_payments'],
+            [true, 'SELECT id FROM ((SELECT 1 AS one) a, jos_payments)'],
+            [true, 'SELECT x.id FROM ((SELECT 1 AS one) a, jos_payments x)'],
+            [true, 'SELECT id FROM ((SELECT 1 AS one) a JOIN jos_payments)'],
+        ];
+    }
+
+    #[DataProvider('quotedTricks')]
+    public function testQuotedNamesAndBracketsHideNothing(bool $mysql, string $sql): void
+    {
+        $guard = new SqlGuard('joomla', 'jos_', ['jos_content'], ['public'], $mysql);
+        $this->refused(static fn () => $guard->analyse($sql, false), 'sql_rejected');
+    }
+
+    public function testQuotedNamesStillWork(): void
+    {
+        $pg = new SqlGuard('joomla', 'jos_', ['jos_content'], ['public'], false);
+        $my = new SqlGuard('joomla', 'jos_', ['jos_content'], [], true);
+
+        foreach (['SELECT "id", upper("title") FROM "#__content" WHERE "state" = 1',
+            'SELECT id FROM ((SELECT id FROM #__content) UNION ALL (SELECT id FROM #__content) ORDER BY id DESC LIMIT 5) x'] as $sql) {
+            self::assertFalse($pg->analyse($sql, false)['write']);
+        }
+
+        self::assertFalse($my->analyse('SELECT `id`, `title` FROM `#__content` WHERE `state` = 1', false)['write']);
+        self::assertTrue($my->analyse('INSERT INTO `#__content` (`title`) VALUES (\'x\')', true)['write']);
+    }
+
+    public function testAnAliasOfASettingsTableIsAlwaysSeen(): void
+    {
+        foreach ([[true, 'SELECT `where`.params FROM jos_modules `where`'], [true, 'SELECT `fetch`.id, `fetch`.params FROM jos_modules AS `fetch`'],
+            [true, 'SELECT lateral.params FROM jos_modules lateral'], [true, 'SELECT `on`.* FROM jos_modules `on`'],
+            [false, 'SELECT "where" FROM jos_modules "where"'], [false, 'SELECT m.params FROM jos_modules * m WHERE EXISTS (SELECT 1 FROM jos_content m)'],
+            [false, 'SELECT offset.params FROM jos_modules offset']] as [$mysql, $sql]) {
+            $guard      = new SqlGuard('joomla', 'jos_', ['jos_modules', 'jos_content'], ['public'], $mysql);
+            [, $tokens] = $guard->tokenize($sql);
+            $this->refused(static fn () => DatabaseActions::checkSettingsTables($tokens, 'jos_', static fn () => ['id', 'title', 'params']), 'column_protected');
+        }
+
+        $guard      = new SqlGuard('joomla', 'jos_', ['jos_modules', 'jos_content'], ['public'], false);
+        [, $tokens] = $guard->tokenize('SELECT m.id FROM jos_modules m FULL JOIN jos_content c ON c.id = m.id ORDER BY m.id LIMIT 2 OFFSET 1');
+        DatabaseActions::checkSettingsTables($tokens, 'jos_', static fn () => ['id', 'title', 'params']);
+    }
+
+    public function testTrashingIsSeenHoweverItIsWritten(): void
+    {
+        foreach (['state = -2', 'state = 0-2', 'state = -(2)', "published='-2'", 'state = +-2', 'state = CASE WHEN 1=1 THEN -2 END', '`state` = 1 - 3', 'state = state - 3'] as $set) {
+            self::assertTrue(DatabaseActions::setsTrashed('UPDATE jos_content SET ' . $set . ' WHERE id = 1'), $set);
+        }
+
+        foreach (['state = 1', "state = '0', title = 'x'", 'published=2', 'title = \'a\' WHERE state = 1 AND id = 5', 'featured = 1 WHERE (published = 1) OR state = 0'] as $set) {
+            self::assertFalse(DatabaseActions::setsTrashed('UPDATE jos_content SET ' . $set), $set);
+        }
+    }
 }

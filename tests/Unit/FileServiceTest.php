@@ -344,6 +344,18 @@ final class FileServiceTest extends TestCase
         self::assertFileExists($this->root . '/administrator/manifests/packages/pkg_sitemanager.xml');
     }
 
+    public function testAFileThatIsNeverReadIsNotWritten(): void
+    {
+        $this->modes(['files' => Features::WRITE]);
+        $ctx         = TestServices::context();
+        $ctx->dryRun = true;
+        file_put_contents($this->root . '/images/credentials.txt', 'ftp pass: Hunter2-FTP');
+
+        foreach (['images/credentials.txt', 'images/.env.txt', 'images/auth.json'] as $path) {
+            $this->refused(fn () => $this->fs->writeFile($ctx, $path, 'files', 'x'), 'credentials_file');
+        }
+    }
+
     // ------------------------------------------------------------------ Undo follows today's switches
 
     public function testRestoreIsRefusedWhenTheFileCouldNotBeWrittenToday(): void

@@ -126,8 +126,27 @@ final class SqlGuard
                 throw $this->reject('COM_SITEMANAGER_ERR_SQL_FORBIDDEN', '@');
             }
 
+            // A name in quotes is a table or a column, never a function: "query_to_xml"(…) and `load_file`(…) would
+            // otherwise pass every check on words. Only a table of ours stands before a bracket (INSERT INTO `t` (…)).
+            if ($t['t'] === 'ident') {
+                if (($tokens[$i + 1]['v'] ?? '') === '(' && !\in_array(strtolower($t['v']), $this->tables, true)) {
+                    throw $this->reject('COM_SITEMANAGER_ERR_SQL_FORBIDDEN', $t['v']);
+                }
+
+                if (preg_match('/^(PG_|LO_|DBLINK)|_TO_XML|^(TS_STAT|TS_REWRITE)$/', $t['u'])) {
+                    throw $this->reject('COM_SITEMANAGER_ERR_SQL_FORBIDDEN', $t['u']);
+                }
+
+                continue;
+            }
+
             if ($t['t'] !== 'word') {
                 continue;
+            }
+
+            // Names written with Unicode escapes (PostgreSQL: U&"…" UESCAPE) are not what they look like
+            if ($t['u'] === 'UESCAPE') {
+                throw $this->reject('COM_SITEMANAGER_ERR_SQL_IDENTIFIER');
             }
 
             if (\in_array($t['u'], self::FORBIDDEN_WORDS, true) && !$this->isIdentifier($tokens, $i)) {
@@ -190,7 +209,7 @@ final class SqlGuard
         $tables  = array_map('strtolower', $this->tables);
         $allowed = array_map('strtolower', array_merge([$this->dbName], $this->schemas));
         $aliases = [];
-        $ctes    = self::commonTables($tokens);
+        $ctes    = $this->commonTables($tokens);
         $named   = array_merge($tables, array_keys($ctes));
         $n       = \count($tokens);
 
@@ -359,7 +378,7 @@ final class SqlGuard
      *
      * @return array<string, array{from: int, to: int, recursive: bool}>
      */
-    private static function commonTables(array $tokens): array
+    private function commonTables(array $tokens): array
     {
         $i = 0;
 
@@ -394,6 +413,14 @@ final class SqlGuard
 
         while (isset($tokens[$i]) && \in_array($tokens[$i]['t'], ['ident', 'word'], true)) {
             $name = strtolower($tokens[$i]['v']);
+
+            // A name that could be taken for a real table is no name for a WITH: one of this site's tables, or (in
+            // PostgreSQL, where "Name" and name are two things) a quoted name with capitals
+            if (\in_array($name, $this->tables, true) || ($this->prefix !== '' && str_starts_with($name, strtolower($this->prefix)))
+                || ($tokens[$i]['t'] === 'ident' && $tokens[$i]['v'] !== $name)) {
+                throw $this->reject('COM_SITEMANAGER_ERR_SQL_IDENTIFIER');
+            }
+
             $i++;
 
             if (($tokens[$i]['v'] ?? '') === '(') {
@@ -448,6 +475,28 @@ final class SqlGuard
     {
         if ($tokens[$i]['v'] !== '(') {
             throw $this->reject('COM_SITEMANAGER_ERR_SQL_INVALID');
+        }
+
+        // "((SELECT …) a, other_table)" is a list of tables in brackets, not a sub-query: directly inside the first
+        // bracket nothing may follow a closing bracket but the words that join two queries
+        if (($tokens[$i + 1]['v'] ?? '') === '(') {
+            $inner = $tokens[$i]['d'] + 1;
+
+            for ($k = $i + 1; isset($tokens[$k]) && $tokens[$k]['d'] >= $inner; $k++) {
+                $x = $tokens[$k];
+
+                if ($x['d'] !== $inner || $x['v'] === '(' || $x['v'] === ')') {
+                    continue;
+                }
+
+                $joins = $x['t'] === 'word' && \in_array($x['u'], ['UNION', 'INTERSECT', 'EXCEPT', 'ALL', 'DISTINCT', 'ORDER', 'BY', 'LIMIT', 'OFFSET', 'ASC', 'DESC'], true);
+                $value = \in_array($x['t'], ['num', 'word', 'ident'], true) && \in_array($tokens[$k - 1]['u'] ?? '', ['BY', 'LIMIT', 'OFFSET', 'ASC', 'DESC'], true)
+                    || \in_array($x['u'], ['ASC', 'DESC'], true);
+
+                if (!$joins && !$value) {
+                    throw $this->reject('COM_SITEMANAGER_ERR_SQL_INVALID');
+                }
+            }
         }
 
         while (isset($tokens[$i]) && $tokens[$i]['v'] === '(') {
@@ -739,6 +788,11 @@ final class SqlGuard
                 throw $this->reject('COM_SITEMANAGER_ERR_SQL_INVALID');
             }
 
+            // U&"n#0061me" and U&'…' (PostgreSQL) write characters as codes: a name must be readable as it stands
+            if (preg_match('/\G[uU]&\s*["\']/A', $sql, $m, 0, $i)) {
+                throw $this->reject('COM_SITEMANAGER_ERR_SQL_IDENTIFIER');
+            }
+
             // Quoted identifiers: `name` (MySQL) and "name" (PostgreSQL). Only plain names: no quote characters,
             // no doubled quotes, nothing that could carry SQL. "[" is not a quote here (PostgreSQL arrays).
             if ($c === '`' || $c === '"') {
@@ -750,7 +804,7 @@ final class SqlGuard
 
                 $name = substr($sql, $i + 1, $endPos - $i - 1);
 
-                if (($sql[$endPos + 1] ?? '') === $c || !preg_match('/^[A-Za-z0-9_$#][A-Za-z0-9_$# .-]*$/', $name) || ($c === '`' && !$this->mysql)) {
+                if (($sql[$endPos + 1] ?? '') === $c || !preg_match('/^(#__)?[A-Za-z0-9_$][A-Za-z0-9_$ .-]*$/', $name) || ($c === '`' && !$this->mysql)) {
                     throw $this->reject('COM_SITEMANAGER_ERR_SQL_IDENTIFIER');
                 }
 

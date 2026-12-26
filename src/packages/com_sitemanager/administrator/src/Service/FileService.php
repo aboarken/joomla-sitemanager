@@ -770,6 +770,11 @@ class FileService
             }
         }
 
+        // A file that is never read is not written either: the description of the change would show its lines
+        if (FileTypes::isCredentialsFile($loc['rel'])) {
+            throw ApiException::forbidden('credentials_file', 'COM_SITEMANAGER_ERR_CREDENTIALS_FILE');
+        }
+
         [$data, $notes] = $this->checkContent($loc['rel'], $data);
         $dir            = \dirname($loc['abs']);
 
