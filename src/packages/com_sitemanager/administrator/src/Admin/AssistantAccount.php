@@ -17,6 +17,7 @@ use Joomla\CMS\Access\Access;
 use Joomla\CMS\Factory;
 use Joomla\CMS\Table\Asset;
 use Joomla\CMS\Table\User as UserTable;
+use Joomla\CMS\Table\Usergroup as UsergroupTable;
 use Joomla\CMS\Uri\Uri;
 use Joomla\CMS\User\UserHelper;
 use Joomla\Database\DatabaseInterface;
@@ -25,7 +26,8 @@ use Joomla\Database\ParameterType;
 /**
  * The account an AI assistant connects with, set up in one go:
  *
- * 1. the user group "AI Assistant" under Manager (Joomla's rights for content, menus and modules);
+ * 1. the user group "AI Assistant" directly under Public: it inherits no rights from Joomla, what it may do comes
+ *    from Site Manager only (a group that an earlier version put under Manager is moved);
  * 2. the user "ai" in that group only, with a long random password nobody needs (no mail is sent to it);
  * 3. "Web Services Login" for the group (Global Configuration);
  * 4. the group allowed in the "User - Joomla API Token" plugin, and both token plugins on;
@@ -43,11 +45,15 @@ final class AssistantAccount
 
     public const USERNAME = 'ai';
 
-    public const PARENT_TITLE = 'Manager';
+    /** Where versions before 1.4.0 put the group */
+    public const OLD_PARENT_TITLE = 'Manager';
 
     /** Site Manager state keys: the group and user the setup made or took over, so they are never taken over twice */
     public const STATE_GROUP = 'assistant_group';
     public const STATE_USER  = 'assistant_user';
+
+    /** Set once an update has looked at the group's place, so a group an administrator moves back later stays there */
+    public const STATE_MOVED = 'assistant_moved';
 
     public function __construct(private readonly DatabaseInterface $db, private readonly ?StateStore $state = null)
     {
@@ -56,7 +62,7 @@ final class AssistantAccount
     /**
      * What is in place now.
      *
-     * @return array{group: ?int, user: ?int, parent: ?int, login: bool, plugin: bool, api: bool, token: bool, plugins_on: bool, adopt: bool, no_login: bool}
+     * @return array{group: ?int, user: ?int, parent: ?int, place: bool, login: bool, plugin: bool, api: bool, token: bool, plugins_on: bool, adopt: bool, no_login: bool}
      */
     public function status(): array
     {
@@ -68,6 +74,8 @@ final class AssistantAccount
             'group'      => $group,
             'user'       => $user,
             'parent'     => $parent,
+            // Directly under Public: nothing is inherited from Joomla
+            'place'      => $group !== null && $parent !== null && $this->parentOf($group) === $parent,
             'login'      => $group !== null && $this->ruleAllows(1, 'core.login.api', $group),
             'plugin'     => $group !== null && \in_array($group, $this->tokenPluginGroups(), true),
             'api'        => $group !== null && ($id = $this->componentAssetId()) !== null && $this->ruleAllows($id, 'core.api', $group),
@@ -85,7 +93,7 @@ final class AssistantAccount
      *
      * @param  bool  $newToken  Make a new token even when the user has an active one (the old one stops working)
      *
-     * @return array{group: int, user: int, token: ?string, created: list<string>}
+     * @return array{group: int, user: int, token: ?string, created: list<string>, moved: bool}
      *
      * @throws \RuntimeException  with a language key, when something on the site stands in the way
      */
@@ -95,7 +103,7 @@ final class AssistantAccount
         $parent  = $this->parentId();
 
         if ($parent === null) {
-            throw new \RuntimeException('COM_SITEMANAGER_ASSISTANT_ERR_NO_MANAGER');
+            throw new \RuntimeException('COM_SITEMANAGER_ASSISTANT_ERR_NO_PUBLIC');
         }
 
         // Everything that would stop the setup is checked before anything is changed
@@ -127,10 +135,16 @@ final class AssistantAccount
         // it gets a new random password and a new token
         $adoptUser = $user !== null && $this->ownUser() !== $user;
 
-        // 1. The group
+        // 1. The group. One that is not directly under Public is moved there: it keeps its id, its member and every
+        // setting made for it, and loses only what it inherited from Joomla's Manager group
+        $moved = false;
+
         if ($group === null) {
-            $group     = $this->createGroup($parent);
+            $group     = $this->saveGroup($parent);
             $created[] = 'group';
+        } elseif ($this->parentOf($group) !== $parent) {
+            $this->saveGroup($parent, $group);
+            $moved = true;
         }
 
         // 4. The token plugin first: a user saved in a group it does not allow gets no token
@@ -149,7 +163,7 @@ final class AssistantAccount
         $this->state?->set(self::STATE_GROUP, $group);
         $this->state?->set(self::STATE_USER, $user);
 
-        // The account signs in with its token only: never to the administrator (Manager allows that) or the site
+        // The account signs in with its token only: never to the administrator or the site
         $this->setRule(1, 'core.login.admin', $group, 0);
         $this->setRule(1, 'core.login.site', $group, 0);
 
@@ -172,7 +186,36 @@ final class AssistantAccount
 
         $token = $newToken || !$this->hasActiveToken($user) ? $this->newToken($user, $siteSecret) : null;
 
-        return ['group' => $group, 'user' => $user, 'token' => $token, 'created' => $created];
+        return ['group' => $group, 'user' => $user, 'token' => $token, 'created' => $created, 'moved' => $moved];
+    }
+
+    /**
+     * During an update: move the group that an earlier version put under Manager to Public, once.
+     *
+     * Only the assistant's own group: one with other members or with groups under it is left as it is, because those
+     * would lose what they inherit from Manager. The group keeps its id, its member, its token and every setting.
+     *
+     * @return ?int  the group, when it was moved
+     */
+    public function migrateGroup(): ?int
+    {
+        if ($this->state === null || $this->state->getInt(self::STATE_MOVED) === 1) {
+            return null;
+        }
+
+        $parent = $this->parentId();
+        $group  = $this->groupId();
+        $moved  = null;
+
+        if ($group !== null && $parent !== null && $this->parentOf($group) !== $parent
+            && !$this->hasChildGroups($group) && !$this->hasOtherMembers($group, $this->userId())
+            && !Access::checkGroup($group, 'core.admin')) {
+            $moved = $this->saveGroup($parent, $group);
+        }
+
+        $this->state->set(self::STATE_MOVED, 1);
+
+        return $moved;
     }
 
     /**
@@ -187,25 +230,42 @@ final class AssistantAccount
 
     // ------------------------------------------------------------------ finding
 
+    /**
+     * The group "AI Assistant" directly under Public, or under Manager, where earlier versions made it. The one the
+     * setup made comes first. A group of that name anywhere else is someone else's.
+     */
     public function groupId(): ?int
     {
-        $parent = $this->parentId();
+        $places = array_values(array_filter([$this->parentId(), $this->oldParentId()]));
 
-        if ($parent === null) {
+        if (!$places) {
             return null;
         }
 
         $db    = $this->db;
         $title = self::GROUP_TITLE;
-        $id    = $db->setQuery(
-            $db->createQuery()->select($db->quoteName('id'))->from($db->quoteName('#__usergroups'))
-                ->where($db->quoteName('title') . ' = :title')->where($db->quoteName('parent_id') . ' = :parent')
-                ->bind(':title', $title)->bind(':parent', $parent, ParameterType::INTEGER),
-            0,
-            1
-        )->loadResult();
+        $rows  = $db->setQuery(
+            $db->createQuery()->select($db->quoteName(['id', 'parent_id']))->from($db->quoteName('#__usergroups'))
+                ->where($db->quoteName('title') . ' = :title')->bind(':title', $title)
+                ->where($db->quoteName('parent_id') . ' IN (' . implode(', ', $places) . ')')
+                ->order($db->quoteName('id'))
+        )->loadAssocList('id', 'parent_id');
 
-        return $id ? (int) $id : null;
+        $own = $this->ownGroup();
+
+        if ($own !== null && isset($rows[$own])) {
+            return $own;
+        }
+
+        foreach ($places as $place) {
+            foreach ($rows as $id => $parent) {
+                if ((int) $parent === $place) {
+                    return (int) $id;
+                }
+            }
+        }
+
+        return null;
     }
 
     public function userId(): ?int
@@ -223,13 +283,30 @@ final class AssistantAccount
     }
 
     /**
-     * Joomla's "Manager" group: by its title, or the group Joomla installs it as (id 6) when it was renamed.
+     * Joomla's "Public" group, the one at the top of the tree (whatever it is called on this site).
      */
     private function parentId(): ?int
     {
+        $db = $this->db;
+        $id = (int) $db->setQuery(
+            $db->createQuery()->select($db->quoteName('id'))->from($db->quoteName('#__usergroups'))
+                ->where($db->quoteName('parent_id') . ' = 0')->order($db->quoteName('id')),
+            0,
+            1
+        )->loadResult();
+
+        // Under a group with Super User rights the account would be a Super User
+        return $id > 0 && !Access::checkGroup($id, 'core.admin') ? $id : null;
+    }
+
+    /**
+     * Joomla's "Manager" group: by its title, or the group Joomla installs it as (id 6) when it was renamed.
+     */
+    private function oldParentId(): ?int
+    {
         $db    = $this->db;
-        $title = self::PARENT_TITLE;
-        $id    = $db->setQuery(
+        $title = self::OLD_PARENT_TITLE;
+        $id    = (int) $db->setQuery(
             $db->createQuery()->select($db->quoteName('id'))->from($db->quoteName('#__usergroups'))
                 ->where($db->quoteName('title') . ' = :title')->bind(':title', $title)
                 ->order($db->quoteName('id')),
@@ -237,12 +314,17 @@ final class AssistantAccount
             1
         )->loadResult();
 
-        if (!$id) {
-            $id = $db->setQuery($db->createQuery()->select($db->quoteName('id'))->from($db->quoteName('#__usergroups'))->where($db->quoteName('id') . ' = 6'))->loadResult();
-        }
+        return $id ?: ($this->parentOf(6) !== null ? 6 : null);
+    }
 
-        // Under a Super User group the account would be a Super User
-        return $id && !Access::checkGroup((int) $id, 'core.admin') ? (int) $id : null;
+    private function parentOf(int $group): ?int
+    {
+        $db = $this->db;
+        $id = $db->setQuery(
+            $db->createQuery()->select($db->quoteName('parent_id'))->from($db->quoteName('#__usergroups'))->where($db->quoteName('id') . ' = ' . $group)
+        )->loadResult();
+
+        return $id === null ? null : (int) $id;
     }
 
     /**
@@ -491,22 +573,32 @@ final class AssistantAccount
 
     // ------------------------------------------------------------------ creating
 
-    private function createGroup(int $parent): int
+    /** Create the group under $parent, or move the group $id there */
+    private function saveGroup(int $parent, int $id = 0): int
     {
-        $app   = Factory::getApplication();
-        $model = $app->bootComponent('com_users')->getMVCFactory()->createModel('Group', 'Administrator', ['ignore_request' => true]);
+        if ($id > 0) {
+            // Through the table (it also rebuilds the tree), not the Users component: on Joomla 4 that needs a web
+            // session, which an update from the command line does not have
+            $table = new UsergroupTable($this->db);
+            $fine  = $table->load($id) && $table->bind(['parent_id' => $parent]) && $table->check() && $table->store();
+        } else {
+            $model = Factory::getApplication()->bootComponent('com_users')->getMVCFactory()->createModel('Group', 'Administrator', ['ignore_request' => true]);
+            $fine  = $model && $model->save(['id' => 0, 'title' => self::GROUP_TITLE, 'parent_id' => $parent]);
+        }
 
-        if (!$model || !$model->save(['id' => 0, 'title' => self::GROUP_TITLE, 'parent_id' => $parent])) {
+        if (!$fine) {
             throw new \RuntimeException('COM_SITEMANAGER_ASSISTANT_ERR_SAVE');
         }
 
-        $id = $this->groupId();
+        // Joomla keeps the groups and their rights in memory for the rest of the request
+        Access::clearStatics();
+        $saved = $this->groupId();
 
-        if ($id === null) {
+        if ($saved === null || ($id > 0 && $saved !== $id) || $this->parentOf($saved) !== $parent) {
             throw new \RuntimeException('COM_SITEMANAGER_ASSISTANT_ERR_SAVE');
         }
 
-        return $id;
+        return $saved;
     }
 
     private function createUser(int $group): int

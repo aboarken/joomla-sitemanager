@@ -173,6 +173,49 @@ return new class () implements InstallerScriptInterface {
             }
         }
 
+        $this->moveAssistantGroup();
+
         return true;
+    }
+
+    /**
+     * Versions before 1.4.0 put the user group "AI Assistant" under Manager. It belongs directly under Public: what
+     * the assistant may do comes from Site Manager, not from Joomla's groups. An update never fails because of this;
+     * the Connect screen shows it when the group could not be moved.
+     */
+    private function moveAssistantGroup(): void
+    {
+        try {
+            $app = Factory::getApplication();
+            \JLoader::registerNamespace('Aboarken\\Component\\Sitemanager\\Administrator', JPATH_ADMINISTRATOR . '/components/com_sitemanager/src', false, false);
+
+            $class = 'Aboarken\\Component\\Sitemanager\\Administrator\\Admin\\AssistantAccount';
+
+            // Site Manager's own screens may have loaded the earlier version's class in this request
+            if (!class_exists($class) || !method_exists($class, 'migrateGroup')) {
+                return;
+            }
+
+            $db    = Factory::getContainer()->get(DatabaseInterface::class);
+            $state = new \Aboarken\Component\Sitemanager\Administrator\Service\StateStore($db, JPATH_ROOT . '/sitemanager.stop');
+            $group = (new $class($db, $state))->migrateGroup();
+
+            if ($group === null) {
+                return;
+            }
+
+            $user = $app->getIdentity();
+            $row  = (object) [
+                'created' => gmdate('Y-m-d H:i:s'), 'user_id' => (int) ($user->id ?? 0), 'username' => (string) ($user->username ?? ''),
+                'transport' => 'admin', 'feature' => 'system', 'action' => 'assistant_group_moved',
+                'target' => 'group #' . $group . ', from Manager to Public (update)', 'result' => 'ok', 'status' => 200,
+            ];
+            $db->insertObject('#__sitemanager_log', $row);
+
+            Factory::getLanguage()->load('com_sitemanager.sys', JPATH_ADMINISTRATOR . '/components/com_sitemanager', null, true);
+            $app->enqueueMessage(Text::_('COM_SITEMANAGER_UPDATE_ASSISTANT_MOVED'), 'message');
+        } catch (\Throwable) {
+            // Not moved: the assistant works as before, and Connect offers "Complete the setup"
+        }
     }
 };

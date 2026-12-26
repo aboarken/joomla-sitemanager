@@ -57,4 +57,26 @@ final class JoomlaRightsTest extends TestCase
         self::assertFalse(JoomlaRights::allows($s->permissions(), [10], 'core.edit', 'com_modules.module.1'));
         self::assertFalse(JoomlaRights::allows($s->permissions(), [], 'core.edit', 'com_content.article.1'));
     }
+
+    public function testAPermissionShowsTheItemsTheManagerGroupSees(): void
+    {
+        $tree   = [1 => ['title' => 'Public', 'parent_id' => 0], 6 => ['title' => 'Manager', 'parent_id' => 1], 8 => ['title' => 'Super Users', 'parent_id' => 1],
+            14 => ['title' => 'AI Assistant', 'parent_id' => 1]];
+        $levels = [1 => [1], 2 => [6, 2, 8], 3 => [6, 3, 8], 5 => [9], 6 => [8]];
+
+        $s = TestServices::make();
+        self::assertSame([], JoomlaRights::viewLevels($s->permissions(), [1, 14], $tree, $levels), 'Nothing without a permission');
+
+        $s->enable(['cache' => Features::WRITE, 'users' => Features::MODIFY], [14]);
+        self::assertSame([], JoomlaRights::viewLevels($s->permissions(), [1, 14], $tree, $levels), 'Only permissions on items with an access level count');
+
+        $s->enable(['content' => Features::READ], [14]);
+        self::assertSame([1, 2, 3], JoomlaRights::viewLevels($s->permissions(), [1, 14], $tree, $levels), 'Never the level for Super Users only');
+
+        $tree[6]['title'] = 'Redacteurs';
+        self::assertSame([1, 2, 3], JoomlaRights::viewLevels($s->permissions(), [1, 14], $tree, $levels), 'A renamed Manager group');
+
+        unset($tree[6]);
+        self::assertSame([], JoomlaRights::viewLevels($s->permissions(), [1, 14], $tree, $levels));
+    }
 }

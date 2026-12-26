@@ -228,7 +228,22 @@ class SitemanagerController extends BaseController
 
         $permissions = Services::joomla()->permissions();
         $groups      = $ctx->groups;
-        $api         = ApiUser::from($user, static fn (string $action, ?string $asset): bool => JoomlaRights::allows($permissions, $groups, $action, $asset));
+        $api         = ApiUser::from(
+            $user,
+            static fn (string $action, ?string $asset): bool => JoomlaRights::allows($permissions, $groups, $action, $asset),
+            static function () use ($permissions, $groups): array {
+                $db     = Services::joomla()->db();
+                $tree   = $db->setQuery($db->createQuery()->select($db->quoteName(['id', 'title', 'parent_id']))->from($db->quoteName('#__usergroups')))->loadAssocList('id');
+                $levels = $db->setQuery($db->createQuery()->select($db->quoteName(['id', 'rules']))->from($db->quoteName('#__viewlevels')))->loadAssocList('id', 'rules');
+
+                return JoomlaRights::viewLevels(
+                    $permissions,
+                    $groups,
+                    array_map(static fn (array $g): array => ['title' => (string) $g['title'], 'parent_id' => (int) $g['parent_id']], $tree),
+                    array_map(static fn (?string $r): array => array_map('intval', (array) json_decode((string) $r, true)), $levels)
+                );
+            }
+        );
         $session     = $this->app->getSession();
         // The deprecated Factory::getUser() reads the user from the session: the same user for both ways in.
         // The API's session lives in memory only (it is never stored), and the user is put back below.
