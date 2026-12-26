@@ -36,7 +36,7 @@ without a page builder. Nothing is hard-coded to a site, template or extension.
 * Apache, Nginx or IIS; Linux or Windows hosting
 * **HTTPS** for the API (Site Manager refuses plain HTTP requests)
 
-What each combination was tested with (versions 1.1.0 to 1.4.2):
+What each combination was tested with (versions 1.1.0 to 1.5.0):
 
 | | How it was tested |
 |---|---|
@@ -111,14 +111,16 @@ They are under **Components › Site Manager** and use Joomla's own cards, table
 
 ## Permissions per user group
 
-The *Permissions* screen lists **every Joomla user group**. Choose a group, then set each permission to
-**Off / Read / Write / Modify**. The permissions are grouped by risk (Low, Medium, High, Critical), each with a short
-description. Above them, four counts show how many of the group's permissions are *Off*, *Read*, *Write* and *Modify*,
-and *Show only permissions that are on* hides the rest. For a permission that is on you also choose what it is
-*Limited to* and, from *Write* up, which changes need *Approval* (see [Two-step confirmation](#two-step-confirmation)).
-*Check what a user can reach*, under the list of groups, shows for any username exactly what that user's groups add up
-to and whether Joomla lets the account connect. It, and *Who has access* on the Dashboard, are shown only to
-administrators who may manage users (*Users* component) or configure Site Manager (*Configure ACL & Options*).
+The *Permissions* screen lists **every Joomla user group**. Choose a group, then set each permission to **Off / Read /
+Write / Modify**. The permissions are grouped by risk (Low, Medium, High, Critical), each with a short description.
+Above them, four counts show how many of the group's permissions are *Off*, *Read*, *Write* and *Modify*, and *Show
+only permissions that are on* hides the rest. *Turn everything off* sets every permission of the group to Off at once,
+after one question; the limits and approval choices are cleared too. For a permission that is on you also choose what
+it is *Limited to* and, from *Write* up, which changes need *Approval* (see [Two-step
+confirmation](#two-step-confirmation)). *Check what a user can reach*, under the list of groups, shows for any username
+exactly what that user's groups add up to and whether Joomla lets the account connect. It, and *Who has access* on the
+Dashboard, are shown only to administrators who may manage users (*Users* component) or configure Site Manager
+(*Configure ACL & Options*).
 
 | Position | What it allows |
 |---|---|

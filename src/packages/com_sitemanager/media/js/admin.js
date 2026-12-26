@@ -64,6 +64,15 @@
       });
     });
 
+    // Forms that ask once before they are sent
+    document.querySelectorAll('form[data-sm-confirm]').forEach((form) => {
+      form.addEventListener('submit', (e) => {
+        if (!window.confirm(form.dataset.smConfirm)) {
+          e.preventDefault();
+        }
+      });
+    });
+
     // Restore buttons in lists
     document.querySelectorAll('.sm-restore').forEach((btn) => {
       btn.addEventListener('click', () => {

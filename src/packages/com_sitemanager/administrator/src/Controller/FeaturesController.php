@@ -77,6 +77,39 @@ class FeaturesController extends BaseController
     }
 
     /**
+     * Turn every permission of one group off, at once. What was typed in the form and not saved is not used.
+     */
+    public function allOff(): void
+    {
+        $this->guard();
+        $group = $this->input->post->getInt('group', 0);
+        $path  = [];
+        $all   = UserGroupsHelper::getInstance()->getAll();
+
+        if (!isset($all[$group])) {
+            $this->setRedirect(Route::_('index.php?option=com_sitemanager&view=features', false));
+
+            return;
+        }
+
+        $perms = AdminSupport::services()->permissions();
+        $new   = array_map(static fn (array $p): array => ['mode' => Features::OFF, 'scope' => $p['scope'], 'approval' => $p['approval']], $perms->forGroup($group));
+
+        if ($this->apply($group, $new, '')) {
+            // Users also get what the groups above theirs have: say so, or "off" would promise too much
+            for ($g = (int) $all[$group]->parent_id; $g > 0 && isset($all[$g]) && !isset($path[$g]); $g = (int) $all[$g]->parent_id) {
+                $path[$g] = array_filter($perms->forGroup($g), static fn (array $p): bool => $p['mode'] > Features::OFF) ? (string) $all[$g]->title : '';
+            }
+
+            if ($path = array_filter($path)) {
+                $this->app->enqueueMessage(Text::sprintf('COM_SITEMANAGER_MSG_ALL_OFF_INHERITED', htmlspecialchars(implode(', ', $path), ENT_QUOTES, 'UTF-8')), 'warning');
+            }
+        }
+
+        $this->setRedirect(Route::_('index.php?option=com_sitemanager&view=features&group=' . $group, false));
+    }
+
+    /**
      * @param  array<string, array{mode: int, scope: ?list<string>, approval: string}>  $new
      */
     private function apply(int $group, array $new, string $password): bool
