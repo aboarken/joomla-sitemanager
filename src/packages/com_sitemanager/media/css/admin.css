@@ -76,3 +76,6 @@
 .sitemanager details { margin-bottom: 0; }
 /* A narrow column: less space between the columns, so the table fits without a scrollbar */
 .sitemanager .sm-last-actions th, .sitemanager .sm-last-actions td { padding-inline: .5rem; }
+/* Permissions: the counts, the Critical note and "Turn everything off" are equally high */
+.sitemanager .sm-perms-head .badge, .sitemanager .sm-perms-head .btn { display: inline-flex; align-items: center; justify-content: center; gap: .3rem; min-height: 2rem; padding: 0 .7rem; }
+.sitemanager .sm-perms-head .badge > [class^="icon-"], .sitemanager .sm-perms-head .btn > [class^="icon-"] { width: auto; margin: 0; }

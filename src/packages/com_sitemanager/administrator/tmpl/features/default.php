@@ -136,7 +136,7 @@ $current  = array_values(array_filter($this->groups, fn ($g) => $g['id'] === $th
 			<div class="card mb-3">
 				<?php echo AdminSupport::cardHeader('lock', Text::sprintf('COM_SITEMANAGER_PERMISSIONS_OF', $this->escape($current['title']))); ?>
 				<div class="card-body">
-					<div class="d-flex flex-wrap justify-content-between align-items-center gap-2">
+					<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 sm-perms-head">
 						<div class="d-flex flex-wrap align-items-center gap-2 small">
 							<?php echo AdminSupport::modeCounts(array_column($this->permissions, 'mode')); ?>
 							<?php if (!empty($current['critical'])) : ?>
