@@ -147,7 +147,6 @@ final class SafeDownload
         curl_setopt_array($ch, $options);
         $ok     = curl_exec($ch);
         $status = (int) curl_getinfo($ch, CURLINFO_RESPONSE_CODE);
-        curl_close($ch);
 
         if ($size > $maxBytes) {
             throw new ApiException(413, 'too_large', Lang::t('COM_SITEMANAGER_ERR_INSTALLER_TOO_LARGE', (int) ceil($maxBytes / 1048576)));
