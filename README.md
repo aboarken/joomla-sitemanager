@@ -43,7 +43,7 @@ What each combination was tested with (versions 1.1.0 to 1.5.1):
 |---|---|
 | Joomla 4.4 (4.4.14), 5 (5.4.12), 6 (6.2.2) | A real site of each on PHP 8.3 and MariaDB: every permission's tools through the API, the admin screens, the one-click account setup and Joomla's update check. Joomla 6 also on PostgreSQL. No page builder was installed on them. |
 | Joomla 5.1.4 to 5.3 | Not run; the code paths are the same as on 5.4 and 4.4. |
-| PHP 8.1, 8.2, 8.4, 8.5 and 8.6 | The syntax check and the 599 unit tests pass on each for every change (as on 8.3; 8.5 was run on 8.5.13 and 8.6 on 8.6.1), and a compatibility scan for PHP 8.1 to 8.6 finds nothing removed or deprecated in the code. No Joomla site was run on them: try the first one on a test copy. |
+| PHP 8.1, 8.2, 8.4, 8.5 and 8.6 | The syntax check and the 601 unit tests pass on each for every change (as on 8.3; 8.5 was run on 8.5.13 and 8.6 on 8.6.1), and a compatibility scan for PHP 8.1 to 8.6 finds nothing removed or deprecated in the code. No Joomla site was run on them: try the first one on a test copy. |
 
 Notes for some servers:
 
@@ -575,7 +575,7 @@ detected automatically and editable in *Settings › Allowed areas*:
 Paths are always relative to the Joomla root, e.g. `templates/cassiopeia/css/user.css`.
 
 **Allowed file types** (editable): css, scss, less, js, json, txt, md, html, svg, jpg, jpeg, png, webp, avif, gif,
-ico, mp4, webm, mp3, pdf, woff, woff2, ttf, otf, zip. PHP-type files, which include `.xml` (Joomla's forms and manifests are XML, and a form can name a PHP function to
+ico, mp4, webm, mp3, pdf, woff, woff2, ttf, otf, zip. HTML pages (`.html`, `.htm`) are written in template folders only, never in `images/` or extra folders. PHP-type files, which include `.xml` (Joomla's forms and manifests are XML, and a form can name a PHP function to
 call), only with the PHP files feature, and only
 inside template areas or (with *Whole-site file access*) the rest of the site, never in `images/` or extra folders;
 programs never. Copy, move, zip, unzip and Undo follow the same rules as a direct write.

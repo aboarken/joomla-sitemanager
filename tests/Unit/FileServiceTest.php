@@ -346,6 +346,14 @@ final class FileServiceTest extends TestCase
         self::assertFileExists($this->root . '/administrator/manifests/packages/pkg_sitemanager.xml');
     }
 
+    public function testWebPagesAreWrittenInTemplateFoldersOnly(): void
+    {
+        $this->modes(['files' => Features::WRITE]);
+        $this->refused(fn () => $this->fs->writeFile($this->ctx, 'images/x.html', 'files', '<script>alert(1)</script>'), 'type_area');
+        $this->fs->writeFile($this->ctx, 'templates/cassiopeia/offline.html', 'files', '<p>x</p>');
+        self::assertFileExists($this->root . '/templates/cassiopeia/offline.html');
+    }
+
     public function testAFileThatIsNeverReadIsNotWritten(): void
     {
         $this->modes(['files' => Features::WRITE]);

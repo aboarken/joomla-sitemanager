@@ -233,6 +233,19 @@ class Gateway
         }
     }
 
+    private function refusalFitsInLog(Context $ctx): bool
+    {
+        try {
+            $this->services->rateLimiter()->hit('refused:' . $ctx->userId . ':' . $ctx->ip, max(10, $this->services->settings()->rateLimit()));
+        } catch (ApiException) {
+            return false;
+        } catch (\Throwable) {
+            // The log matters more than its limit
+        }
+
+        return true;
+    }
+
     /**
      * Rate limit. Counted per user: Joomla accepts several spellings of one token, so the token text is no safe key.
      */
@@ -364,7 +377,9 @@ class Gateway
         } catch (\Throwable) {
             // The message goes out as it is rather than hiding the real error behind this one
         }
-        $logId   = $this->log($ctx, $def, $result, $e->status, $message, $start, $actionName);
+        // Refused requests are logged up to the rate limit a minute: a token cannot be used to fill the log, not even
+        // while the API is off (those requests are refused before they are counted)
+        $logId = $result === 'refused' && !$this->refusalFitsInLog($ctx) ? 0 : $this->log($ctx, $def, $result, $e->status, $message, $start, $actionName);
 
         // Backups made before a failure stay available for Undo
         $this->services->backups()->linkToLog($ctx->backupIds, $logId);

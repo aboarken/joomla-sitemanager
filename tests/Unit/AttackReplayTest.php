@@ -356,4 +356,14 @@ final class AttackReplayTest extends TestCase
         self::assertNull(SafeDownload::downloadFromUpdateXml($xml, '3.10.0', '8.3.0'));
         self::assertNull(SafeDownload::downloadFromUpdateXml('<extensionset/>', '6.2.2', '8.3.0'));
     }
+
+    public function testALinkDoesNotRunScript(): void
+    {
+        foreach ([['link' => 'javascript:alert(1)'], ['link' => " Java\tScript:alert(1)"], ['link' => 'java&#115;cript:alert(1)'], ['new_url' => 'data:text/html,<script>1</script>'],
+            ['webpage' => 'vbscript:x'], ['urls' => ['urla' => 'javascript:1']]] as $data) {
+            $this->refused(static fn () => AbstractActions::requireSafeNames($data), 'invalid');
+        }
+
+        AbstractActions::requireSafeNames(['link' => 'https://example.org/javascript:x', 'new_url' => '/new-page', 'webpage' => 'mailto:a@example.org', 'urls' => ['urla' => 'https://example.org']]);
+    }
 }

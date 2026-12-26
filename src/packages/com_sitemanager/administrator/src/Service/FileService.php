@@ -288,6 +288,10 @@ class FileService
                 }
             } else {
                 $this->types()->assertAllowedName($rel, $phpOk);
+
+                if ($write && !$phpHere && FileTypes::isPage($rel)) {
+                    throw new ApiException(415, 'type_area', Lang::t('COM_SITEMANAGER_ERR_TYPE_PAGE_AREA'));
+                }
             }
         }
 
@@ -1139,6 +1143,10 @@ class FileService
                 throw ApiException::forbidden('never_write', 'COM_SITEMANAGER_ERR_NEVER_WRITE');
             } else {
                 $types->assertAllowedName($name, $ok);
+
+                if (empty($dst['php']) && FileTypes::isPage($name)) {
+                    throw new ApiException(415, 'type_area', Lang::t('COM_SITEMANAGER_ERR_TYPE_PAGE_AREA'));
+                }
             }
 
             $count++;

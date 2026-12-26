@@ -24,6 +24,11 @@ and the project uses [Semantic Versioning](https://semver.org/).
 * Options: "saved once" cannot be taken back and an emptied list of console commands or templates stays empty, so a
   user without Super User rights cannot bring the defaults back. Asking for approval less often on *Users and groups*
   or *Global configuration* needs the password.
+* A menu link, redirect or web address that starts with `javascript:`, `vbscript:` or `data:` is refused. HTML pages
+  are written in template folders only, not in the media folders.
+* Refused requests are logged up to the rate limit a minute, so a token cannot fill the log while the API is off.
+* Through SQL, the tables that name a PHP file, class or function to load are not written (post-installation
+  messages, content types, action log settings). Turning mail off is not possible through *Global configuration*.
 * Settings named `sid`, `cert`, `certificate`, `signature`, `otpKey`, `otep` or `extra_query` are masked. SVG styles
   that use CSS escapes are removed.
 

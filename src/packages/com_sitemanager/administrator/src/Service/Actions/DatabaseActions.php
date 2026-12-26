@@ -53,6 +53,8 @@ final class DatabaseActions extends AbstractActions
         'sitemanager_confirmations', 'sitemanager_ratelimit', 'schemas', 'template_styles',
         // A custom field of the type "SQL" runs the query stored in it, on every table: fields are made with the Content tools
         'fields',
+        // Rows that name a PHP file to load, a class or a function to call
+        'postinstall_messages', 'content_types', 'action_log_config', 'action_logs_extensions',
         // Where updates are downloaded from
         'update_sites', 'update_sites_extensions', 'updates'];
 

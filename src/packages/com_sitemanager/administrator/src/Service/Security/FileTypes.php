@@ -78,6 +78,15 @@ final class FileTypes
         return $pos === false ? '' : strtolower(substr($base, $pos + 1));
     }
 
+    /**
+     * A web page: a browser runs the scripts in it with the visitor's login when it is opened from this site. Pages
+     * belong to templates; in the media folders they are not written.
+     */
+    public static function isPage(string $name): bool
+    {
+        return \in_array(self::extension($name), ['html', 'htm', 'xhtml', 'xht', 'shtml'], true);
+    }
+
     public static function isPhpType(string $name): bool
     {
         return \in_array(self::extension($name), self::PHP_TYPES, true);

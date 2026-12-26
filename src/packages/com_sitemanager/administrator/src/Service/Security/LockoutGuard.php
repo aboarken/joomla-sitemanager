@@ -33,6 +33,8 @@ final class LockoutGuard
         'cache_path', 'session_filesystem_path', 'behind_loadbalancer', 'proxy_enable', 'proxy_host', 'proxy_port', 'proxy_user', 'proxy_pass',
         // Servers that Joomla sends a stored password to, or keeps sessions on: another host would receive the SMTP
         // password with the next e-mail (and every "forgot password" mail), or the administrators' sessions
+        // Turning mail off would silence Site Manager's alerts and Joomla's own notices
+        'mailonline',
         'mailer', 'smtphost', 'smtpport', 'smtpsecure', 'smtpauth', 'smtpuser',
         // Joomla 6.2 and later: the client secret and the refresh token are sent to the address in here
         'smtp_oauth2_client_id', 'smtp_oauth2_client_secret', 'smtp_oauth2_refresh_token', 'smtp_oauth2_scope', 'smtp_oauth2_authorize_url',

@@ -492,6 +492,15 @@ abstract class AbstractActions implements ActionProviderInterface
             }
         }
 
+        // A link that runs script when it is followed
+        $links = array_merge(array_intersect_key($data, array_flip(['link', 'new_url', 'webpage', 'url'])), \is_array($data['urls'] ?? null) ? array_values($data['urls']) : []);
+
+        foreach ($links as $field => $value) {
+            if (\is_string($value) && preg_match('/^(javascript|vbscript|data|livescript)\s*:/i', (string) preg_replace('/[\s\x00-\x1f]+/', '', html_entity_decode($value, ENT_QUOTES | ENT_HTML5))) === 1) {
+                throw ApiException::invalid('COM_SITEMANAGER_ERR_VALUE_SPELLING', \is_string($field) ? $field : 'urls');
+            }
+        }
+
         // The ids of the records in other languages
         foreach (\is_array($data['associations'] ?? null) ? $data['associations'] : [] as $id) {
             if ($id !== null && $id !== '' && !\is_int($id) && !(\is_string($id) && ctype_digit($id))) {
