@@ -684,6 +684,8 @@ class BackupManager
 
                 // Back up the current state of the same rows
                 $ids = array_merge(array_column($data['rows'], $key), $created);
+                $this->requireUntouched($ctx, $table, $key, $ids, (string) $backup->created);
+
                 $this->backupRows($ctx, $table, $key, $this->loadRows($table, $key, $ids), $backup->target, [], (array) ($meta['excluded'] ?? []));
 
                 $this->db->transactionStart();
@@ -736,6 +738,34 @@ class BackupManager
     /**
      * @param  array<string, mixed>  $row
      */
+    /**
+     * An Undo puts whole rows back. Through the API it is refused when someone else has a row open, or changed it
+     * after the backup was made: their work would be lost without a word. A Super User decides for themselves.
+     *
+     * @param  list<mixed>  $ids
+     */
+    private function requireUntouched(Context $ctx, string $table, string $key, array $ids, string $since): void
+    {
+        if ($ctx->internal || $ctx->isSuperUser() || !$ids) {
+            return;
+        }
+
+        foreach ($this->loadRows($table, $key, $ids) as $row) {
+            $holder = (int) ($row['checked_out'] ?? 0);
+
+            if ($holder > 0 && $holder !== $ctx->userId) {
+                throw new ApiException(409, 'checked_out', Lang::t('COM_SITEMANAGER_ERR_CHECKED_OUT', (string) $holder));
+            }
+
+            $by       = (int) ($row['modified_by'] ?? $row['modified_user_id'] ?? 0);
+            $modified = (string) ($row['modified'] ?? $row['modified_time'] ?? $row['modified_date'] ?? '');
+
+            if ($by > 0 && $by !== $ctx->userId && $modified !== '' && Clock::fromSql($modified) > Clock::fromSql($since)) {
+                throw new ApiException(409, 'changed_since', Lang::t('COM_SITEMANAGER_ERR_CHANGED_SINCE'));
+            }
+        }
+    }
+
     private function upsert(string $table, string $key, array $row): void
     {
         $obj = (object) $row;

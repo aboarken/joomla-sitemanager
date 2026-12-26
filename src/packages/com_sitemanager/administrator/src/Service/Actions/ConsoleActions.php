@@ -135,6 +135,11 @@ final class ConsoleActions extends AbstractActions
     {
         $perms = $this->services->permissions();
 
+        // The user commands show accounts: only for someone who may read them with the Users permission
+        if (str_starts_with($command, 'user:')) {
+            $this->requireFeature($ctx, 'users', ConsoleCommands::isWrite($command, $options) ? Features::WRITE : Features::READ);
+        }
+
         if (!str_starts_with($command, 'scheduler:') || $perms->mode($ctx->groups, 'tasks') === Features::OFF
             || $perms->items($ctx->groups, 'tasks', min($mode, $perms->mode($ctx->groups, 'tasks'))) === null) {
             return;

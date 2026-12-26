@@ -176,6 +176,17 @@ final class SecretValues
                 }
 
                 $out[addcslashes($v, "'\\")] = true;
+
+                // As it stands in an address, in HTML, in a dump of JSON text, and as base64
+                $out[rawurlencode($v)] = true;
+                $out[urlencode($v)] = true;
+                $out[htmlspecialchars($v, ENT_QUOTES | ENT_HTML5)] = true;
+                $out[htmlspecialchars($v, ENT_QUOTES)] = true;
+                $out[base64_encode($v)] = true;
+
+                if (\is_string($json = json_encode($v)) && \strlen($json) > 2) {
+                    $out[addslashes(substr($json, 1, -1))] = true;
+                }
             }
 
             $out = array_values(array_filter(array_map('strval', array_keys($out)), static fn ($n) => \strlen($n) >= self::MIN_LENGTH));

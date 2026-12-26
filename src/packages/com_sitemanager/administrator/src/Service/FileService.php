@@ -516,7 +516,33 @@ class FileService
             return $data;
         }
 
-        if ($this->isConfigurationFile($abs) || preg_match('/class\s+JConfig\b/', $data) === 1) {
+        // A text saved as UTF-16 or UTF-32 holds a zero byte between its letters, so no pattern below would see a
+        // word in it: it is read as UTF-8, and when that hides something, the UTF-8 text is what leaves the site
+        $encoding = match (true) {
+            str_starts_with($data, "\xFF\xFE\x00\x00") => 'UTF-32LE',
+            str_starts_with($data, "\x00\x00\xFE\xFF") => 'UTF-32BE',
+            str_starts_with($data, "\xFF\xFE")          => 'UTF-16LE',
+            str_starts_with($data, "\xFE\xFF")          => 'UTF-16BE',
+            default => !FileTypes::isText($abs) || !str_contains($data, "\0") ? null
+                : (substr_count($data, "\0", 0, min(\strlen($data), 4000)) * 3 < min(\strlen($data), 4000) ? null
+                    : (($data[0] ?? '') === "\0" ? 'UTF-16BE' : 'UTF-16LE')),
+        };
+
+        if ($encoding !== null) {
+            $text   = (string) @mb_convert_encoding($data, 'UTF-8', $encoding);
+            $masked = $this->protectedText($abs, $text);
+
+            return $masked === $text ? $data : $masked;
+        }
+
+        return $this->protectedText($abs, $data);
+    }
+
+    private function protectedText(string $abs, string $data): string
+    {
+        // A configuration file by its name, its class, or its settings (a copy with the class renamed or left out)
+        if ($this->isConfigurationFile($abs) || preg_match('/class\s+JConfig/', $data) === 1
+            || preg_match_all('/\$(password|secret|smtppass|dbprefix|dbtype|smtphost|mailfrom|sitename|live_site)\s*=/', $data) >= 3) {
             $data = self::maskConfiguration($data);
         }
 

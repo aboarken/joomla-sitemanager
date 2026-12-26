@@ -42,8 +42,9 @@ What each combination was tested with (versions 1.1.0 to 1.6.1):
 | | How it was tested |
 |---|---|
 | Joomla 4.4 (4.4.14), 5 (5.4.12), 6 (6.2.2) | A real site of each on PHP 8.3 and MariaDB: every permission's tools through the API, the admin screens, the one-click account setup and Joomla's update check. Joomla 6 also on PostgreSQL. No page builder was installed on them. |
-| Joomla 5.1.4 to 5.3 | Not run; the code paths are the same as on 5.4 and 4.4. |
-| PHP 8.1, 8.2, 8.4, 8.5 and 8.6 | The syntax check and the 609 unit tests pass on each for every change (as on 8.3; 8.5 was run on 8.5.13 and 8.6 on 8.6.1), and a compatibility scan for PHP 8.1 to 8.6 finds nothing removed or deprecated in the code. No Joomla site was run on them: try the first one on a test copy. |
+| Joomla 4.4.13 and 5.1.4 (the oldest releases the package installs on) | A real site of each on PHP 8.3 and MariaDB: installation, every permission's tools through the API, the admin screens. |
+| Joomla 5.2 and 5.3 | Not run; the code paths are the same as on 5.1.4 and 5.4. |
+| PHP 8.1, 8.2, 8.4, 8.5 and 8.6 | The syntax check and the 614 unit tests pass on each for every change (as on 8.3; 8.5 was run on 8.5.13 and 8.6 on 8.6.1), and a compatibility scan for PHP 8.1 to 8.6 finds nothing removed or deprecated in the code. No Joomla site was run on them: try the first one on a test copy. |
 
 Notes for some servers:
 
@@ -351,7 +352,9 @@ curl -X PUT "https://example.com/api/index.php/v1/sitemanager/file?path=template
 curl -X POST "https://example.com/api/index.php/v1/sitemanager/log/42/restore" -H "Authorization: Bearer $TOKEN"
 ```
 
-Undo also puts back the links between the language versions of an article, category or contact.
+Undo also puts back the links between the language versions of an article, category or contact. Through the API an
+Undo is refused while someone else has the record open (`409 checked_out`) or changed it after your change
+(`409 changed_since`); an administrator can still restore it on the *Logs* screen.
 
 ## Connecting an AI client
 
@@ -535,7 +538,8 @@ Answers are JSON: `{"ok": true, "action": "…", "data": …, "log_id": 12}`. Er
 
 Send values plainly: a number as `7`, not `"&#55;"`, `"7.0"` or `"0.7e1"`, and an id or a switch as a whole number (`0.9` is refused). A
 workflow transition has its own tool; `transition` in an article update is ignored. A number or a name that Joomla would save as
-something else than what was sent is refused with 422. Text must be valid UTF-8 (400 `invalid_parameter`).
+something else than what was sent is refused with 422. Settings that hold keys or passwords are never listed among the
+changes of an update (`secrets_not_listed`), so a guess cannot be checked. Text must be valid UTF-8 (400 `invalid_parameter`).
 
 **Every endpoint, with its parameters and an example curl request, is listed in [docs/REFERENCE.md](docs/REFERENCE.md).**
 A few examples:
@@ -597,6 +601,8 @@ What a page may hold when it is written through the API, whatever the builder:
   page goes through the same filter as an article: scripts, frames and event handlers are taken out. Settings that hold
   script (custom JavaScript, `onclick`…) and links that start with `javascript:` are refused with
   `403 script_not_allowed`. A Super User writes script in the page builder itself.
+* The **settings of a template style** follow the same rules (custom code in the head, a script field of a template
+  framework). Making a style the default, or changing a style of the administrator, is confirmed first.
 * **Keys and passwords are hidden** in the settings of a page's elements (a form's mail password, a reCAPTCHA secret).
   Send a hidden value back unchanged and the stored one is kept.
 * A page is read and changed only by a user who has its **viewing access level**, and trashing a page needs *Modify*.

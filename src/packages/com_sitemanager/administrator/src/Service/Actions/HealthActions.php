@@ -307,9 +307,11 @@ final class HealthActions extends AbstractActions
         }
 
         return array_map(static function ($l) use ($secrets) {
-            $l = PathGuard::maskPaths(mb_substr($l, 0, 2000), JPATH_ROOT, \dirname(JPATH_ROOT));
-            // "password=...", "token: ...", Bearer headers and addresses with a password in them
-            $l = SecretMask::scrubLine($l);
+            // "password=...", "token: ...", Bearer headers and addresses with a password in them: on the whole line,
+            // then shortened, so a secret at the cut is not left half shown
+            $l = SecretMask::scrubLine(PathGuard::maskPaths($l, JPATH_ROOT, \dirname(JPATH_ROOT)));
+            $l = $secrets ? str_replace($secrets, '[secret]', $l) : $l;
+            $l = mb_substr($l, 0, 2000);
 
             return $secrets ? str_replace($secrets, '[secret]', $l) : $l;
         }, $out);

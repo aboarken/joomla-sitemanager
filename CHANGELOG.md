@@ -3,6 +3,33 @@
 All notable changes to Site Manager are listed here. The format follows [Keep a Changelog](https://keepachangelog.com/)
 and the project uses [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Security
+
+* **Hidden settings cannot be guessed.** A dry run listed a key or password as changed for a wrong guess and as
+  unchanged for the right one. Settings that hold keys or passwords are no longer listed among the changes at all; the
+  answer carries `secrets_not_listed` instead.
+* **Masking:** a copy of `configuration.php` saved as UTF-16 or UTF-32, or with its class renamed, is masked like the
+  original. A secret of the site is also recognised URL-encoded, HTML-encoded, as base64 and inside a dump of JSON
+  text. Log lines hide any `Authorization` scheme, cookies, `X-…-Token` headers and passwords passed to a function.
+* **Template styles:** the settings of a style are filtered like the texts of a page (no script for a user whose texts
+  Joomla filters), and settings that hold script are refused. Making a style the default, and changing a style of the
+  administrator, is confirmed first.
+* **Undo** through the API is refused while someone else has the record open, or changed it after the backup was made:
+  their work is no longer overwritten without a word. A Super User can still restore it.
+* Extension updates: Site Manager is not updated through its own API, and the update file must come from a public
+  server.
+* Console: the `user:` commands need the *Users* permission.
+
+### Fixed
+
+* **Dark mode:** the names in the list of user groups, and the outline buttons, can be read again.
+
+### Changed
+
+* Tested on Joomla 4.4.13 and 5.1.4, the oldest releases the package installs on.
+
 ## [1.6.1] - 2026-12-26
 
 ### Security

@@ -70,6 +70,15 @@ final class SecretMask
             $line
         );
         $line = (string) preg_replace('/\b(Bearer|Basic)\s+[A-Za-z0-9._~+\/=-]{8,}/i', '$1 [secret]', $line);
+        // "Authorization: Token abc…" with any scheme word, cookies, and headers named like a key
+        $line = (string) preg_replace('/\b((?:proxy-)?authorization["\']?\s*(?:=>|=|:)\s*["\']?[A-Za-z][\w-]*\s+)(?!\[secret\])[^\s"\',;]+/i', '$1[secret]', $line);
+        $line = (string) preg_replace('/\b((?:set-)?cookie|x-[a-z-]*(?:auth|token|key|secret)[a-z-]*)(\s*:\s*)[^\r\n]+/i', '$1$2[secret]', $line);
+        // A password passed straight to a function
+        $line = (string) preg_replace_callback(
+            '/\b(password_verify|password_hash|mysqli_connect|mysqli_real_connect|->login|->connect|->authenticate)(\s*\()([^\n)]{0,2000})\)/i',
+            static fn ($m) => $m[1] . $m[2] . preg_replace('/\'(?:[^\'\\\\]|\\\\.)*\'|"(?:[^"\\\\]|\\\\.)*"/', "'...'", $m[3]) . ')',
+            $line
+        );
 
         $line = preg_replace(
             '/\b((?:[a-z0-9_]*(?:password|passwd|passphrase|passcode|secret|token|api[_-]?key|auth[_-]?key|private[_-]?key|credential)[a-z0-9_]*|pwd|pass|authorization|key))(["\']?\s*(?:=>|=|:)\s*)("[^"]*"|\'[^\']*\'|[^\s,;)\]}]+)/i',
