@@ -263,22 +263,22 @@ final class AssistantAccount
      */
     private function keepAccess(int $group, array $had): array
     {
-        $has   = $this->accessOf($group);
+        // Read from the tables: Joomla's own check still knows the group's old place for the rest of this request
         $asset = $this->componentAssetId();
         $kept  = [];
 
-        if ($had['login'] && !$has['login'] && !$this->ruleIs(1, 'core.login.api', $group, 0)) {
+        if ($had['login'] && !$this->ruleAllows(1, 'core.login.api', $group) && !$this->ruleIs(1, 'core.login.api', $group, 0)) {
             $this->setRule(1, 'core.login.api', $group, 1);
             $kept[] = 'login';
         }
 
         // Only for Site Manager: "Access Web Services" for the whole site would open Joomla's own API
-        if ($had['api'] && !$has['api'] && $asset !== null && !$this->ruleIs($asset, 'core.api', $group, 0)) {
+        if ($had['api'] && $asset !== null && !$this->ruleAllows($asset, 'core.api', $group) && !$this->ruleIs($asset, 'core.api', $group, 0)) {
             $this->setRule($asset, 'core.api', $group, 1);
             $kept[] = 'api';
         }
 
-        if ($had['plugin'] && !$has['plugin']) {
+        if ($had['plugin'] && !\in_array($group, $this->tokenPluginGroups(), true)) {
             $this->allowInTokenPlugin($group);
             $kept[] = 'plugin';
         }
