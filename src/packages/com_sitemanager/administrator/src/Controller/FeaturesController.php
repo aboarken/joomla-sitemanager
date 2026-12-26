@@ -147,6 +147,12 @@ class FeaturesController extends BaseController
                 $diff[] = $key . ':approval_' . $n['approval'];
             }
 
+            // Asking for approval less often on a permission that needs the password is a raise too
+            if (Features::needsPassword($key) && $n['mode'] >= Features::WRITE && $old['mode'] >= Features::WRITE
+                && Features::approvalRank($n['approval']) < Features::approvalRank((string) $oldApproval)) {
+                $raised[] = $key;
+            }
+
             // Letting changes through without any approval also needs the password
             if ($n['mode'] >= Features::WRITE && $n['approval'] === Features::APPROVAL_NONE
                 && ($oldApproval !== Features::APPROVAL_NONE || $old['mode'] < Features::WRITE)) {

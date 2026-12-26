@@ -27,7 +27,7 @@
 	</fieldset>
 	<fieldset name="files" label="COM_SITEMANAGER_CONFIG_FILES">
 		<field name="file_types" type="textarea" rows="3" filter="string"
-			default="css,scss,less,js,json,txt,md,html,xml,svg,jpg,jpeg,png,webp,avif,gif,ico,mp4,webm,mp3,pdf,woff,woff2,ttf,otf,zip"
+			default="css,scss,less,js,json,txt,md,html,svg,jpg,jpeg,png,webp,avif,gif,ico,mp4,webm,mp3,pdf,woff,woff2,ttf,otf,zip"
 			label="COM_SITEMANAGER_CONFIG_FILE_TYPES" description="COM_SITEMANAGER_CONFIG_FILE_TYPES_DESC" />
 		<field name="max_text_mb" type="number" min="0.1" step="0.1" default="10" filter="float"
 			label="COM_SITEMANAGER_CONFIG_MAX_TEXT" description="COM_SITEMANAGER_CONFIG_MAX_TEXT_DESC" />

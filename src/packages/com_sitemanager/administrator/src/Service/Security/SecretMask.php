@@ -29,7 +29,7 @@ final class SecretMask
     private const PATTERN = '/(password|passwd|passphrase|passcode|(?<!by)pass$|pwd$|secret|token|bearer|licen[sc]e|credential|authori[sz]ation'
         . '|salt$|^dsn$|_dsn$|connection_?string|webhook|dlid|download_?id'
         . '|(api|auth|app|access|private|secret|consumer|client|encryption|encrypt|signing|master|server|hmac|crypt)_?key$'
-        . '|_key$|^key$|_auth$|^auth$|(^|_)pin$|(^|_)iv$)/i';
+        . '|_key$|^key$|_auth$|^auth$|(^|_)pin$|(^|_)iv$|(^|_)(sid|cert|certificate|signature)$|^otpkey$|^otep$|^extra_query$)/i';
 
     /** Settings of the Global Configuration (configuration.php) that are secrets whatever their name says */
     public const CONFIG_KEYS = ['password', 'secret', 'smtppass', 'proxy_pass', 'redis_server_auth', 'session_redis_server_auth',

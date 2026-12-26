@@ -351,6 +351,9 @@ abstract class AbstractActions implements ActionProviderInterface
             $data = $prepare($data, $before);
         }
 
+        // Joomla finds the form of a module, template, menu item type or custom field by these names
+        self::requireSafeNames($data);
+
         // Some models read jform from the request (custom fields, workflows)
         Factory::getApplication()->getInput()->set('jform', $data);
 
@@ -359,6 +362,8 @@ abstract class AbstractActions implements ActionProviderInterface
         if (!$form) {
             throw new ApiException(500, 'form_error', $this->modelError($model));
         }
+
+        self::refuseCallbackFilters($form, $changes);
 
         // Fields Joomla locks for this user (publishing dates, state, featured without the "Edit State" right) are
         // not sent back with their stored values: Joomla refuses a locked field that carries a value, and keeps the
@@ -383,8 +388,9 @@ abstract class AbstractActions implements ActionProviderInterface
             throw new ApiException(422, 'validation_failed', $this->modelError($model));
         }
 
-        // Longer texts are filtered on purpose, and nothing is decided on them
-        self::requireSameValues(array_filter($changes, static fn ($field): bool => !\is_string($field)
+        // Longer texts are filtered on purpose, and nothing is decided on them. A friendly value that the action itself
+        // translated ("all" for a module's pages) is compared as translated.
+        self::requireSameValues(array_filter(array_intersect_key($data, $changes) + $changes, static fn ($field): bool => !\is_string($field)
             || !\in_array(strtolower((string) ($form->getField($field)->type ?? '')), ['editor', 'textarea'], true), ARRAY_FILTER_USE_KEY), $valid);
 
         // Dates in the API are UTC, in both directions. Joomla's form filter reads them as the user's or the
@@ -445,6 +451,108 @@ abstract class AbstractActions implements ActionProviderInterface
         }
     }
 
+    /** Fields by which Joomla picks a form file, a class or a table: plain names only */
+    private const NAME_FIELDS = ['module', 'template', 'extension', 'context', 'type', 'component', 'option', 'view', 'layout', 'folder', 'element'];
+
+    /** Fields that hold a whole number: an id, a switch or a position */
+    private const INTEGER_FIELDS = ['id', 'client_id', 'catid', 'parent_id', 'access', 'user_id', 'created_by', 'modified_by', 'home', 'published', 'state',
+        'featured', 'checked_out', 'ordering', 'level', 'template_style_id', 'component_id', 'browserNav', 'block', 'asset_id', 'workflow_id', 'stage_id'];
+
+    /**
+     * The names in the data from which Joomla builds the path of a form file ("module", the view of a menu link…)
+     * are plain names: "../images/x" would make it load a form file the caller wrote. Whole numbers are whole.
+     *
+     * @param  array<string|int, mixed>  $data
+     */
+    public static function requireSafeNames(array $data): void
+    {
+        $check = static function (string $field, mixed $value): void {
+            if ($value !== null && (!\is_scalar($value) || preg_match('/^[A-Za-z0-9_.:\-]*$/', (string) $value) !== 1 || str_contains((string) $value, '..'))) {
+                throw ApiException::invalid('COM_SITEMANAGER_ERR_VALUE_SPELLING', $field);
+            }
+        };
+
+        foreach (self::NAME_FIELDS as $field) {
+            if (\array_key_exists($field, $data)) {
+                $check($field, $data[$field]);
+            }
+
+            if (\is_array($data['request'] ?? null) && \array_key_exists($field, $data['request'])) {
+                $check('request.' . $field, $data['request'][$field]);
+            }
+        }
+
+        if (\is_string($data['link'] ?? null) && str_contains($data['link'], '?') && !preg_match('~^[a-z][a-z0-9+.-]*:~i', $data['link'])) {
+            parse_str(html_entity_decode((string) substr($data['link'], strpos($data['link'], '?') + 1)), $query);
+
+            foreach (['option', 'view', 'layout', 'task', 'controller', 'format', 'tmpl'] as $field) {
+                if (\array_key_exists($field, $query)) {
+                    $check('link.' . $field, $query[$field]);
+                }
+            }
+        }
+
+        // A link that runs script when it is followed
+        $links = array_merge(array_intersect_key($data, array_flip(['link', 'new_url', 'webpage', 'url'])), \is_array($data['urls'] ?? null) ? array_values($data['urls']) : []);
+
+        foreach ($links as $field => $value) {
+            if (\is_string($value) && preg_match('/^(javascript|vbscript|data|livescript)\s*:/i', (string) preg_replace('/[\s\x00-\x1f]+/', '', html_entity_decode($value, ENT_QUOTES | ENT_HTML5))) === 1) {
+                throw ApiException::invalid('COM_SITEMANAGER_ERR_VALUE_SPELLING', \is_string($field) ? $field : 'urls');
+            }
+        }
+
+        // The ids of the records in other languages
+        foreach (\is_array($data['associations'] ?? null) ? $data['associations'] : [] as $id) {
+            if ($id !== null && $id !== '' && !\is_int($id) && !(\is_string($id) && ctype_digit($id))) {
+                throw ApiException::invalid('COM_SITEMANAGER_ERR_VALUE_SPELLING', 'associations');
+            }
+        }
+
+        foreach (self::INTEGER_FIELDS as $field) {
+            $value = $data[$field] ?? null;
+
+            if ($value !== null && $value !== '' && !\is_bool($value) && !\is_int($value) && !(\is_string($value) && preg_match('/^-?[0-9]+$/', $value) === 1)
+                && !(\is_float($value) && floor($value) === $value) && !\is_array($value)) {
+                throw ApiException::invalid('COM_SITEMANAGER_ERR_VALUE_SPELLING', $field);
+            }
+        }
+    }
+
+    /** What Joomla's form filter does by itself; anything else in "filter" is a PHP function or method it would call */
+    private const FORM_FILTERS = ['INT', 'INTEGER', 'UINT', 'FLOAT', 'DOUBLE', 'BOOL', 'BOOLEAN', 'WORD', 'ALNUM', 'CMD', 'BASE64', 'STRING', 'HTML', 'ARRAY',
+        'PATH', 'TRIM', 'USERNAME', 'RAW', 'UNSET', 'INT_ARRAY', 'SAFEHTML', 'SERVER_UTC', 'USER_UTC', 'URL', 'TEL', 'RULES', 'UNITS', 'OPTIONS', 'COLOR',
+        'INTVAL', 'FLOATVAL', 'STRVAL', 'JCOMPONENTHELPER::FILTERTEXT', 'JOOMLA\\CMS\\COMPONENT\\COMPONENTHELPER::FILTERTEXT'];
+
+    /**
+     * A form field can name any PHP function as its filter, and Joomla calls it with the value that was sent
+     * (filter="system" would run a command). A value for such a field is not accepted.
+     *
+     * @param  array<string|int, mixed>  $changes
+     */
+    private static function refuseCallbackFilters(Form $form, array $changes): void
+    {
+        $sent = [];
+        array_walk_recursive($changes, static function ($v, $k) use (&$sent): void {
+            $sent[(string) $k] = true;
+        });
+
+        foreach (array_keys($changes) as $k) {
+            $sent[(string) $k] = true;
+        }
+
+        foreach ($form->getXml()->xpath('//field[@filter]') ?: [] as $field) {
+            $filter = ltrim(strtoupper(trim((string) $field['filter'], " \f\n\r\t\v\0")), '\\');
+
+            if ($filter === '' || \in_array($filter, self::FORM_FILTERS, true) || !(str_contains($filter, '::') || \function_exists($filter))) {
+                continue;
+            }
+
+            if (isset($sent[(string) $field['name']])) {
+                throw ApiException::forbidden('field_filter', 'COM_SITEMANAGER_ERR_FIELD_FILTER', (string) $field['name']);
+            }
+        }
+    }
+
     /**
      * The checks before this point saw the values as they were sent; Joomla saves them after its form filter, which
      * decodes "&#55;" and reads "0.2e1" as 0. A number, or a name written with codes or tags, that changes on the way
@@ -476,9 +584,8 @@ abstract class AbstractActions implements ActionProviderInterface
                 continue;
             }
 
-            $coded = preg_match('/[&<]/', (string) $raw) === 1 && preg_match('/^[\w.:\-]*$/', (string) $got) === 1;
-
-            if ($coded || is_numeric($got)) {
+            // "&#55;" and "<b>7" are decoded and stripped by the filter; a number may be written in one way only
+            if (preg_match('/[&<]/', (string) $raw) === 1 || is_numeric($got)) {
                 throw ApiException::invalid('COM_SITEMANAGER_ERR_VALUE_SPELLING', $name);
             }
         }

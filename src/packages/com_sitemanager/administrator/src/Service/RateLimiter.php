@@ -39,7 +39,7 @@ class RateLimiter
             // 1. A new time window starts
             $this->db->setQuery(
                 'UPDATE ' . $table . ' SET ' . $this->db->quoteName('window_start') . ' = ' . (int) $start . ', ' . $this->db->quoteName('hits') . ' = 1'
-                . ' WHERE ' . $where . ' AND ' . $this->db->quoteName('window_start') . ' <> ' . (int) $start
+                . ' WHERE ' . $where . ' AND ' . $this->db->quoteName('window_start') . ' < ' . (int) $start
             )->execute();
 
             if ($this->db->getAffectedRows() > 0) {

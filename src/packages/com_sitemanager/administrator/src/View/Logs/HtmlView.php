@@ -60,7 +60,7 @@ class HtmlView extends SitemanagerView
         $limit = $limit > 0 ? min($limit, 500) : 50;
         $start = $input->getUint('limitstart', 0);
 
-        $result           = $this->services->log()->search(array_filter($filters), $limit, $start);
+        $result           = $this->services->log()->search(array_filter(AdminSupport::dayBounds($filters)), $limit, $start);
         $this->items      = $result['items'];
         $this->pagination = new Pagination($result['total'], $start, $limit);
         $this->restorable = AdminSupport::restorableLogs(array_map(static fn ($r) => (int) $r->id, $this->items));

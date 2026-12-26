@@ -216,6 +216,12 @@
           if (mode >= 2 && select.value === 'none' && (!wasNone || parseInt(row.dataset.initial, 10) < 2)) {
             raised = true;
           }
+          // Asking for approval less often on a permission that needs the password
+          const rank = { none: 0, default: 1, always: 2 };
+          const before = Array.from(select.options).find((o) => o.defaultSelected);
+          if (row.dataset.critical === '1' && mode >= 2 && parseInt(row.dataset.initial, 10) >= 2 && before && rank[select.value] < rank[before.value]) {
+            raised = true;
+          }
         });
         box.hidden = !raised;
         const pw = document.getElementById('sm-password');

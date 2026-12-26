@@ -288,6 +288,10 @@ class FileService
                 }
             } else {
                 $this->types()->assertAllowedName($rel, $phpOk);
+
+                if ($write && !$phpHere && FileTypes::isPage($rel)) {
+                    throw new ApiException(415, 'type_area', Lang::t('COM_SITEMANAGER_ERR_TYPE_PAGE_AREA'));
+                }
             }
         }
 
@@ -696,7 +700,7 @@ class FileService
             }
         }
 
-        if (FileTypes::isPhpType($rel) && $ext !== 'ini') {
+        if (FileTypes::isPhpType($rel) && $ext !== 'ini' && $ext !== 'xml') {
             $lint = $this->linter()->lint($data);
             $notes['syntax_check'] = $lint['method'];
 
@@ -768,6 +772,11 @@ class FileService
             if (str_contains($data, SecretValues::PLACEHOLDER) && !str_contains($old, SecretValues::PLACEHOLDER) && $this->protectedContent($loc['abs'], $old) !== $old) {
                 throw ApiException::conflict('secrets_hidden', 'COM_SITEMANAGER_ERR_SECRETS_HIDDEN');
             }
+        }
+
+        // A file that is never read is not written either: the description of the change would show its lines
+        if (FileTypes::isCredentialsFile($loc['rel'])) {
+            throw ApiException::forbidden('credentials_file', 'COM_SITEMANAGER_ERR_CREDENTIALS_FILE');
         }
 
         [$data, $notes] = $this->checkContent($loc['rel'], $data);
@@ -1134,6 +1143,10 @@ class FileService
                 throw ApiException::forbidden('never_write', 'COM_SITEMANAGER_ERR_NEVER_WRITE');
             } else {
                 $types->assertAllowedName($name, $ok);
+
+                if (empty($dst['php']) && FileTypes::isPage($name)) {
+                    throw new ApiException(415, 'type_area', Lang::t('COM_SITEMANAGER_ERR_TYPE_PAGE_AREA'));
+                }
             }
 
             $count++;

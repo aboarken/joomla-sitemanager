@@ -19,7 +19,7 @@ use Joomla\Registry\Registry;
  */
 class Settings
 {
-    public const DEFAULT_FILE_TYPES = 'css,scss,less,js,json,txt,md,html,xml,svg,jpg,jpeg,png,webp,avif,gif,ico,mp4,webm,mp3,pdf,woff,woff2,ttf,otf,zip';
+    public const DEFAULT_FILE_TYPES = 'css,scss,less,js,json,txt,md,html,svg,jpg,jpeg,png,webp,avif,gif,ico,mp4,webm,mp3,pdf,woff,woff2,ttf,otf,zip';
 
     public const DEFAULT_CONSOLE = ['cache:clean', 'extension:list', 'core:update:check', 'update:extensions:check', 'site:down', 'site:up', 'scheduler:list', 'scheduler:run'];
 

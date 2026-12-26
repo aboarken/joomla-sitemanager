@@ -51,8 +51,31 @@ final class DatabaseActions extends AbstractActions
     public const NO_WRITE = ['session', 'user_keys', 'user_mfa', 'webauthn_credentials', 'users', 'user_usergroup_map', 'usergroups',
         'viewlevels', 'user_profiles', 'extensions', 'assets', 'sitemanager_state', 'sitemanager_log', 'sitemanager_backups',
         'sitemanager_confirmations', 'sitemanager_ratelimit', 'schemas', 'template_styles',
+        // A custom field of the type "SQL" runs the query stored in it, on every table: fields are made with the Content tools
+        'fields',
+        // Rows that name a PHP file to load, a class or a function to call
+        'postinstall_messages', 'content_types', 'action_log_config', 'action_logs_extensions',
         // Where updates are downloaded from
         'update_sites', 'update_sites_extensions', 'updates'];
+
+    /**
+     * An UPDATE that may set "state" or "published" to trashed (-2). Only a plain number that is not negative, alone,
+     * is taken as harmless: "0-2", "-(2)" and a CASE can all come out as -2.
+     */
+    public static function setsTrashed(string $sql): bool
+    {
+        if (!preg_match_all('/\b(?:state|published)[`"]?\s*=\s*(.{0,40})/is', $sql, $all)) {
+            return false;
+        }
+
+        foreach ($all[1] as $value) {
+            if (!preg_match('/^(\'\+?[0-9]+\'|\+?[0-9]+)\s*(,|\)|;|$|(WHERE|AND|OR|ORDER|LIMIT|RETURNING)\b)/i', $value)) {
+                return true;
+            }
+        }
+
+        return false;
+    }
 
     /**
      * Tables whose "params" column holds the settings of modules, menu items and template styles, with the keys
@@ -291,7 +314,7 @@ final class DatabaseActions extends AbstractActions
         // DELETE needs Modify, on the permission and on the table when the permission is limited to some tables.
         // So does an UPDATE that sets a state to trashed (state or published = -2), like every other way to trash.
         $trashes = $info['type'] === 'update'
-            && preg_match('/\b(?:state|published)[`"\]]?\s*=\s*[\'"(\s]*-\s*0*2(?![0-9])/i', (string) $info['sql']) === 1;
+            && self::setsTrashed((string) $info['sql']);
 
         if (($info['type'] === 'delete' || $trashes) && $ctx->level < Features::MODIFY) {
             $ctx->level = Features::MODIFY;
@@ -446,6 +469,9 @@ final class DatabaseActions extends AbstractActions
         $after = ['WHERE', 'JOIN', 'ON', 'USING', 'LEFT', 'RIGHT', 'INNER', 'OUTER', 'FULL', 'CROSS', 'NATURAL', 'ORDER', 'GROUP', 'HAVING', 'LIMIT',
             'OFFSET', 'UNION', 'INTERSECT', 'EXCEPT', 'SET', 'VALUES', 'SELECT', 'RETURNING', 'FOR', 'WINDOW', 'FETCH', 'AS', 'STRAIGHT_JOIN', 'LATERAL'];
 
+        // Words that can follow a table and can never be its alias, in MySQL, MariaDB and PostgreSQL alike
+        $reserved = array_diff($after, ['OUTER', 'FULL', 'OFFSET', 'FETCH', 'WINDOW', 'LATERAL', 'RETURNING', 'NATURAL', 'CROSS']);
+
         foreach ($tokens as $i => $t) {
             if ($t['t'] !== 'word' && $t['t'] !== 'ident') {
                 continue;
@@ -468,7 +494,13 @@ final class DatabaseActions extends AbstractActions
                 $j++;
             }
 
-            if ($j < $count && ($tokens[$j]['t'] === 'word' || $tokens[$j]['t'] === 'ident') && !\in_array($tokens[$j]['u'], $after, true)) {
+            // "FROM modules * m" (PostgreSQL's old way to say "and its child tables") would read as a multiplication
+            if ($j < $count && $tokens[$j]['v'] === '*') {
+                throw new ApiException(403, 'column_protected', Lang::t('COM_SITEMANAGER_ERR_DB_SETTINGS', $found));
+            }
+
+            // A name in quotes is an alias whatever it says ("where"); so is a word that is not reserved everywhere
+            if ($j < $count && ($tokens[$j]['t'] === 'ident' || ($tokens[$j]['t'] === 'word' && !\in_array($tokens[$j]['u'], $reserved, true)))) {
                 $rows[strtolower($tokens[$j]['v'])] = $bare;
                 $j++;
             }

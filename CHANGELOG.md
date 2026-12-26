@@ -3,6 +3,48 @@
 All notable changes to Site Manager are listed here. The format follows [Keep a Changelog](https://keepachangelog.com/)
 and the project uses [Semantic Versioning](https://semver.org/).
 
+## [1.6.0] - 2026-12-26
+
+### Security
+
+* **XML files count as PHP files.** Joomla's forms and manifests are XML, and a form can name a PHP function to call:
+  writing, reading, copying or unzipping an `.xml` file needs the *PHP files* permission. The names by which Joomla
+  finds a form (a module, a template, the view of a menu link) must be plain names, and a field whose form calls a
+  function is not set through Site Manager.
+* **Database:** names in quotes are checked like any other name and are never a function; names written with character
+  codes are refused; an alias of a settings table is always recognised; a list of tables in brackets is not taken for
+  a sub-query; a `WITH` cannot be named like a table; custom fields are not written through SQL; an `UPDATE` that may
+  trash (for example `state = 0-2`) needs *Modify*.
+* Values: a whole number must be written as one (`0.9` for a client or category id is refused), a value with `&` or `<`
+  that the filter changes is refused, and a workflow transition is only made with its own tool.
+* Install from a web address: every redirect is checked, the connection goes to the checked address, the download is
+  limited to 64 MB and must be a zip file, and it is stored under a name chosen by Site Manager. Zip files inside a
+  package are checked against the protected list too. More special-purpose addresses are refused.
+* A file that is never read (credentials files) is not written either, so a dry run cannot show its lines.
+* Options: "saved once" cannot be taken back and an emptied list of console commands or templates stays empty, so a
+  user without Super User rights cannot bring the defaults back. Asking for approval less often on *Users and groups*
+  or *Global configuration* needs the password.
+* A menu link, redirect or web address that starts with `javascript:`, `vbscript:` or `data:` is refused. HTML pages
+  are written in template folders only, not in the media folders.
+* Refused requests are logged up to the rate limit a minute, so a token cannot fill the log while the API is off.
+* Through SQL, the tables that name a PHP file, class or function to load are not written (post-installation
+  messages, content types, action log settings). Turning mail off is not possible through *Global configuration*.
+* Settings named `sid`, `cert`, `certificate`, `signature`, `otpKey`, `otep` or `extra_query` are masked. SVG styles
+  that use CSS escapes are removed.
+
+### Fixed
+
+* Assigning a module to all pages or none (`"assignment": "all"`) was refused since 1.4.2.
+* *Approvals*: the description of a request is shown open.
+* *Options*: a list saved with nothing ticked is shown empty when the options are opened again.
+* *Logs*: the date filter uses the days of your time zone, as the list shows them.
+* The rate limiter no longer starts a new count for a request whose clock is behind.
+* The update to 1.4.x does not move a group "AI Assistant" whose user `ai` is also in other groups.
+
+### Changed
+
+* Joomla 4.4.13 or newer and 5.1.4 or newer are needed (older 4.4 and 5.0/5.1 releases lack a database method).
+
 ## [1.5.1] - 2026-12-26
 
 ### Changed

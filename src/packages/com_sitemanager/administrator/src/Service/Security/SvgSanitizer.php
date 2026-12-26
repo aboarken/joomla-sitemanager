@@ -152,6 +152,11 @@ final class SvgSanitizer
 
     private function cleanCss(string $css): string
     {
+        // A backslash writes a letter as a code (u\72l is url): such a style is dropped whole
+        if (str_contains($css, '\\')) {
+            return '';
+        }
+
         $css = (string) preg_replace('/@import[^;]*;?/i', '', $css);
         $css = (string) preg_replace('/expression\s*\([^)]*\)/i', '', $css);
         $css = (string) preg_replace('/(javascript|vbscript)\s*:/i', '', $css);

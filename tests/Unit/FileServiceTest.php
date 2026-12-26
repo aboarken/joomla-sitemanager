@@ -270,9 +270,11 @@ final class FileServiceTest extends TestCase
         $this->refused(fn () => $this->fs->writeFile($this->ctx, 'images/x.txt', 'files', 'a <?= 1 ?>'), 'mime_mismatch');
         $this->refused(fn () => $this->fs->writeFile($this->ctx, 'images/p.jpg', 'files', "\xFF\xD8\xFF\xE0\x00\x10JFIF\x00\x01\x01\x00\x00\x01\x00\x01\x00\x00<? system(1); ?>\xFF\xD9"), 'mime_mismatch');
 
-        // XML declarations are not PHP
-        $this->fs->writeFile($this->ctx, 'images/ok.xml', 'files', "<?xml version=\"1.0\"?>\n<a/>");
-        self::assertFileExists($this->root . '/images/ok.xml');
+        // XML is a code-level type (Joomla's forms are XML): only with PHP files on, and then its declaration is not PHP
+        $this->refused(fn () => $this->fs->writeFile($this->ctx, 'images/ok.xml', 'files', "<?xml version=\"1.0\"?>\n<a/>"), 'type_php');
+        $this->modes(['files' => Features::WRITE, 'php' => Features::WRITE]);
+        $this->fs->writeFile($this->ctx, 'templates/cassiopeia/ok.xml', 'files', "<?xml version=\"1.0\"?>\n<a/>");
+        self::assertFileExists($this->root . '/templates/cassiopeia/ok.xml');
     }
 
     // ------------------------------------------------------------------ zip follows the read rules
@@ -342,6 +344,26 @@ final class FileServiceTest extends TestCase
         $this->refused(fn () => $this->fs->writeFile($this->ctx, 'administrator/manifests/packages/sitemanager/script.php', 'files', '<?php echo 1;'), 'never_write');
         self::assertFileExists($this->root . '/administrator/language/en-GB/com_sitemanager.ini');
         self::assertFileExists($this->root . '/administrator/manifests/packages/pkg_sitemanager.xml');
+    }
+
+    public function testWebPagesAreWrittenInTemplateFoldersOnly(): void
+    {
+        $this->modes(['files' => Features::WRITE]);
+        $this->refused(fn () => $this->fs->writeFile($this->ctx, 'images/x.html', 'files', '<script>alert(1)</script>'), 'type_area');
+        $this->fs->writeFile($this->ctx, 'templates/cassiopeia/offline.html', 'files', '<p>x</p>');
+        self::assertFileExists($this->root . '/templates/cassiopeia/offline.html');
+    }
+
+    public function testAFileThatIsNeverReadIsNotWritten(): void
+    {
+        $this->modes(['files' => Features::WRITE]);
+        $ctx         = TestServices::context();
+        $ctx->dryRun = true;
+        file_put_contents($this->root . '/images/credentials.txt', 'ftp pass: Hunter2-FTP');
+
+        foreach (['images/credentials.txt', 'images/.env.txt', 'images/auth.json'] as $path) {
+            $this->refused(fn () => $this->fs->writeFile($ctx, $path, 'files', 'x'), 'credentials_file');
+        }
     }
 
     // ------------------------------------------------------------------ Undo follows today's switches
