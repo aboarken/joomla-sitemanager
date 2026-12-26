@@ -187,7 +187,7 @@ version turns every saved *Read and write* into *Modify* once, so no one loses a
 | Extension updates | Installed extensions | Only updates of the ticked extensions |
 | PHP files | Folders of the site (two levels deep) | PHP files only in the ticked folders and the folders inside them, through every tool |
 | Whole-site file access | Folders of the site (two levels deep) | Only the ticked folders outside the allowed areas; `/` is only the files directly in the main folder |
-| Database | Joomla tables | Queries may only name the ticked tables (protected tables stay blocked); *Tick tables starting with…* ticks all tables that share the first word of their name, for example one extension's tables |
+| Database | Joomla tables | Queries may only name the ticked tables (protected tables stay blocked), and an alias never counts as a table; *Tick tables starting with…* ticks all tables that share the first word of their name, for example one extension's tables |
 | Joomla console commands | The commands allowed in the options | Only the ticked commands run |
 
   Actions on a whole table at once (rebuilding a category or menu tree, listing the whole site recursively) need
@@ -324,6 +324,14 @@ curl -X DELETE "https://example.com/api/index.php/v1/sitemanager/folder?path=ima
 curl -X DELETE "https://example.com/api/index.php/v1/sitemanager/folder?path=images/old&confirm=7F3A-19C2-B0D4" -H "Authorization: Bearer $TOKEN"
 ```
 
+**Read the description before you approve.** It shows what will happen: for a file, the lines that change, with hidden
+passwords and keys left hidden; for the database, the whole SQL statement; for a zip file, its files, with PHP files
+named first. When something is too long to show, the description says so.
+
+**An approval is for that request only.** Any other parameter is refused with `409 confirmation_mismatch`. The zip file
+or the package behind a web address must also still be the one that was described: when it has changed since, nothing is
+done and the answer is `409 source_changed`. Send the request again for a new approval.
+
 In MCP the tool result contains `confirmation_required` and `confirm_code`; the client shows the summary to the user and
 calls the same tool again with `"confirm": "7F3A-19C2-B0D4"`.
 
@@ -376,6 +384,12 @@ has these Joomla rights on the components of that permission (Joomla's delete ri
 fields, workflows), Menus, Modules, Users, Templates, Redirects, Language overrides and Scheduled tasks. Nothing is
 stored in Joomla's permissions, so people in the same group get no extra rights on the site. Super User rights, the
 administrator login, Joomla's own API and component options are never given this way.
+
+**HTML in texts stays.** Joomla filters the HTML of articles, modules and other texts by user group (*Global
+Configuration › Text Filters*), and Public loses every tag. A group with *Write* on Content, Menus, Modules or Page
+builders that has no filter of its own there gets Joomla's default one while Site Manager saves: HTML stays, scripts are
+removed. A filter you save for the group is used as it is. (Versions 1.4.0 and 1.4.1 removed the HTML; *Undo* in the
+Logs brings an older version of a text back.)
 
 **The group is directly under Public**, so it inherits nothing from Joomla. Joomla also hides articles, categories, menu
 items and modules behind viewing access levels: during a request, a group with a permission on Content, Menus, Modules
@@ -512,6 +526,9 @@ path variables are part of the URL. The style is the same for every feature:
 Answers are JSON: `{"ok": true, "action": "…", "data": …, "log_id": 12}`. Errors use the right HTTP code (400, 401,
 403, 404, 409, 413, 415, 422, 423, 429, 500) and `{"ok": false, "error": {"status", "code", "message"}}`.
 
+Send values plainly: a number as `7`, not `"&#55;"`, `"7.0"` or `"0.7e1"`. A number or a name that Joomla would save as
+something else than what was sent is refused with 422. Text must be valid UTF-8 (400 `invalid_parameter`).
+
 **Every endpoint, with its parameters and an example curl request, is listed in [docs/REFERENCE.md](docs/REFERENCE.md).**
 A few examples:
 
@@ -630,7 +647,7 @@ The file works even when you cannot log in to the administrator — for example 
 2. Open the folder that contains `configuration.php`.
 3. Create a new, empty file and name it exactly `sitemanager.stop` (it may contain any text).
 
-From the next request on, every API and MCP call answers `403` (and the Super Users get an e-mail if e-mail alerts are on). To turn Site Manager
+From the next request on, every API and MCP call answers `403`, also the rest of a batch that is already running (and the Super Users get an e-mail if e-mail alerts are on). To turn Site Manager
 on again, delete the file, log in to the administrator and turn the master switch on again on the dashboard (a stop is
 never lifted automatically). The API cannot create or delete this file.
 
