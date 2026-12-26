@@ -104,11 +104,11 @@ They are under **Components › Site Manager** and use Joomla's own cards, table
 | *Dashboard* | The master switch and the *Stop now* button, who has access, each permission with its risk and highest position, requests waiting for approval, the addresses to connect to, the templates and page builders found, and the last 10 actions |
 | *Permissions* | What each user group may do, and *Check what a user can reach* |
 | *Users* | Every user with an active API token; search by name or username, and disable tokens |
-| *Logs* | Every request and change. Search the target, error, user or IP; *Filter Options* narrows the list by permission, action, result, user and dates. *Restore* undoes a change, *Export CSV* saves the list |
+| *Logs* | Every request and change. Search the target, error, user or IP; *Filter Options* narrows the list by permission, action, result, user and dates (the days of your time zone). *Restore* undoes a change, *Export CSV* saves the list |
 | *Backups* | The copies made before each change. Search the target or action, filter by type, then download, restore or delete |
-| *Approvals* | Risky requests waiting for *Approve* or *Reject*, and the earlier ones |
+| *Approvals* | Risky requests waiting for *Approve* or *Reject*, each with its description shown, and the earlier ones |
 | *Connect* | The assistant's account and the steps for each AI app |
-| *Settings* | The options of the component |
+| *Settings* | The options of the component. A list of console commands or templates saved with nothing ticked stays empty |
 
 ## Permissions per user group
 
@@ -188,7 +188,7 @@ version turns every saved *Read and write* into *Modify* once, so no one loses a
 | Extension updates | Installed extensions | Only updates of the ticked extensions |
 | PHP files | Folders of the site (two levels deep) | PHP files only in the ticked folders and the folders inside them, through every tool |
 | Whole-site file access | Folders of the site (two levels deep) | Only the ticked folders outside the allowed areas; `/` is only the files directly in the main folder |
-| Database | Joomla tables | Queries may only name the ticked tables (protected tables stay blocked), and an alias never counts as a table; *Tick tables starting with…* ticks all tables that share the first word of their name, for example one extension's tables |
+| Database | Joomla tables | Queries may only name the ticked tables (protected tables stay blocked), and an alias never counts as a table. Names in quotes are checked like any other name and are never a function, a list of tables in brackets is not a sub-query, and custom fields are not written through SQL; *Tick tables starting with…* ticks all tables that share the first word of their name, for example one extension's tables |
 | Joomla console commands | The commands allowed in the options | Only the ticked commands run |
 
   Actions on a whole table at once (rebuilding a category or menu tree, listing the whole site recursively) need
@@ -229,7 +229,7 @@ their switches: each group that was allowed both by *Allowed user groups* and by
 
 **Your password is needed** (a Super User's) to turn on, raise or widen what is limited for the Critical permissions
 and for *Users and groups*, *Global configuration*, *Install and uninstall* and the *Joomla core update*, and to choose
-*No approval* for a permission. [SECURITY.md](SECURITY.md) explains exactly what each permission allows.
+*No approval* for a permission, or to ask for approval less often on *Users and groups* or *Global configuration*. [SECURITY.md](SECURITY.md) explains exactly what each permission allows.
 
 **What no permission allows.** Whatever is turned on, the assistant cannot:
 
@@ -244,7 +244,10 @@ and for *Users and groups*, *Global configuration*, *Install and uninstall* and 
 * enable a sign-in plugin;
 * change who may register and which group new users join, where Joomla's updates come from, the upload rules of the
   Media component, or the settings of sign-in plugins (with *Extension settings*);
-* change the database, mail, session or cache servers, the secret, the log and temporary folders or the proxy, or
+* save a menu link, a redirect or a web address that starts with `javascript:`, `vbscript:` or `data:`;
+* set a field whose form calls a PHP function on the value, or make Joomla load a form from a path it names
+  (`403 field_filter`, `422 invalid`);
+* turn Joomla's mail off, or change the database, mail, session or cache servers, the secret, the log and temporary folders or the proxy, or
   lower *Force HTTPS* (with *Global configuration*);
 * read the passwords, keys and tokens that Site Manager masks (the limits are in
   [SECURITY.md](SECURITY.md#what-masking-cannot-promise)), write `configuration.php`, change Site Manager's own files,
@@ -327,7 +330,7 @@ curl -X DELETE "https://example.com/api/index.php/v1/sitemanager/folder?path=ima
 
 **Read the description before you approve.** It shows what will happen: for a file, the lines that change, with hidden
 passwords and keys left hidden; for the database, the whole SQL statement; for a zip file, its files, with PHP files
-named first. When something is too long to show, the description says so.
+named first. When something is too long to show, the description says so. On the *Approvals* screen the description is shown open.
 
 **An approval is for that request only.** Any other parameter is refused with `409 confirmation_mismatch`. The zip file
 or the package behind a web address must also still be the one that was described: when it has changed since, nothing is
@@ -527,7 +530,8 @@ path variables are part of the URL. The style is the same for every feature:
 Answers are JSON: `{"ok": true, "action": "…", "data": …, "log_id": 12}`. Errors use the right HTTP code (400, 401,
 403, 404, 409, 413, 415, 422, 423, 429, 500) and `{"ok": false, "error": {"status", "code", "message"}}`.
 
-Send values plainly: a number as `7`, not `"&#55;"`, `"7.0"` or `"0.7e1"`. A number or a name that Joomla would save as
+Send values plainly: a number as `7`, not `"&#55;"`, `"7.0"` or `"0.7e1"`, and an id or a switch as a whole number (`0.9` is refused). A
+workflow transition has its own tool; `transition` in an article update is ignored. A number or a name that Joomla would save as
 something else than what was sent is refused with 422. Text must be valid UTF-8 (400 `invalid_parameter`).
 
 **Every endpoint, with its parameters and an example curl request, is listed in [docs/REFERENCE.md](docs/REFERENCE.md).**
