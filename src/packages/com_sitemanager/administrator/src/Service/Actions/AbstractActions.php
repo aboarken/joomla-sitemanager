@@ -383,8 +383,9 @@ abstract class AbstractActions implements ActionProviderInterface
             throw new ApiException(422, 'validation_failed', $this->modelError($model));
         }
 
-        // Longer texts are filtered on purpose, and nothing is decided on them
-        self::requireSameValues(array_filter($changes, static fn ($field): bool => !\is_string($field)
+        // Longer texts are filtered on purpose, and nothing is decided on them. A friendly value that the action itself
+        // translated ("all" for a module's pages) is compared as translated.
+        self::requireSameValues(array_filter(array_intersect_key($data, $changes) + $changes, static fn ($field): bool => !\is_string($field)
             || !\in_array(strtolower((string) ($form->getField($field)->type ?? '')), ['editor', 'textarea'], true), ARRAY_FILTER_USE_KEY), $valid);
 
         // Dates in the API are UTC, in both directions. Joomla's form filter reads them as the user's or the

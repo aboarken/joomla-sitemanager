@@ -49,7 +49,7 @@ $action = Route::_('index.php?option=com_sitemanager&view=approvals');
 					<?php echo Text::_('COM_SITEMANAGER_APPROVALS_CREATED'); ?>: <?php echo AdminSupport::date($p->created); ?> ·
 					<?php echo Text::_('COM_SITEMANAGER_APPROVALS_EXPIRES'); ?>: <?php echo AdminSupport::date($p->expires); ?>
 				</p>
-				<details class="mb-2">
+				<details class="mb-2" open>
 					<summary><?php echo Text::_('COM_SITEMANAGER_APPROVALS_SUMMARY'); ?></summary>
 					<pre class="sm-pre"><?php echo $this->escape($p->summary); ?></pre>
 				</details>
