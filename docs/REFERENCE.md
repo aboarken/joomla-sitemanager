@@ -22,6 +22,10 @@ Two more rules: an Undo (`log_restore`) that removes what the change created nee
 
 *Confirmation* means two-step confirmation or approval by default; per user group and permission this can be widened to every change or, except for the permissions that always need it, turned off.
 
+An approval or a code is for that one request: other parameters are refused with `409 confirmation_mismatch`, and a zip file or package that changed since it was described with `409 source_changed`.
+
+**Values.** Send numbers and names plainly (`7`, not `"&#55;"` or `"0.7e1"`): a value that Joomla would save as something else is refused with 422. Text must be valid UTF-8 (`400 invalid_parameter`).
+
 ## Contents
 
 * [Always available (while the master switch is on)](#always-available-while-the-master-switch-is-on) (4 tools)
