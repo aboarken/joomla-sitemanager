@@ -3,6 +3,12 @@
 All notable changes to Site Manager are listed here. The format follows [Keep a Changelog](https://keepachangelog.com/)
 and the project uses [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Changed
+
+* *Permissions*: the four counts and "A Critical permission is on" are as high as the button *Turn everything off*.
+
 ## [1.5.0] - 2026-12-26
 
 ### Added
