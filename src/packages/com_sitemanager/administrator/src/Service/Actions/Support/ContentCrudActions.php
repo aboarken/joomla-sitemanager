@@ -426,6 +426,13 @@ abstract class ContentCrudActions extends AbstractActions
             return;
         }
 
+        // As plain numbers: "&#55;3" is 0 here and 73 after Joomla's filter
+        foreach ((array) $data['associations'] as $id) {
+            if ($id !== null && $id !== '' && !\is_int($id) && !(\is_string($id) && ctype_digit($id))) {
+                throw ApiException::invalid('COM_SITEMANAGER_ERR_VALUE_SPELLING', 'associations');
+            }
+        }
+
         $ids = static fn (mixed $list): array => array_filter(array_map(static fn ($id) => \is_scalar($id) ? (int) $id : 0, (array) $list));
         $new = $ids($data['associations']);
         $old = $ids($current['associations'] ?? []);

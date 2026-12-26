@@ -515,6 +515,9 @@ final class ContentActions extends ContentCrudActions
      */
     private function prepareArticle(array $data, ?array $before, array $changes): array
     {
+        // A workflow transition has its own tool, with its own checks (a transition can trash)
+        unset($data['transition'], $changes['transition']);
+
         $data = $this->keepTags($data, $before, $before === null ? $data : $changes);
         $src  = $before === null ? $data : $changes;
 

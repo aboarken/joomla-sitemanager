@@ -223,7 +223,8 @@ final class AssistantAccount
                     $done['kept']  = $this->keepAccess($group, $this->accessOf($old));
                     $done['group'] = $done['kept'] ? $group : null;
                 }
-            } elseif ($this->parentOf($group) !== $parent && !$this->hasChildGroups($group) && !$this->hasOtherMembers($group, $this->userId())) {
+            } elseif ($this->parentOf($group) !== $parent && !$this->hasChildGroups($group) && !$this->hasOtherMembers($group, $this->userId())
+                && ($this->userId() === null || array_map('intval', $this->groupsOf((int) $this->userId())) === [$group])) {
                 $access = $this->accessOf($group);
                 $done   = ['group' => $this->saveGroup($parent, $group), 'moved' => true, 'kept' => $this->keepAccess($group, $access)];
             }

@@ -36,7 +36,11 @@ class SitetemplatesField extends CheckboxesField
 
     protected function getInput()
     {
-        if ($this->value === null || $this->value === '' || $this->value === []) {
+        // Until the options are saved for the first time the default template is ticked; after that an empty list is
+        // a choice (no template at all) and is shown as it is
+        $saved = (bool) \Joomla\CMS\Component\ComponentHelper::getParams('com_sitemanager')->get('settings_saved', 0);
+
+        if (!$saved && ($this->value === null || $this->value === '' || $this->value === [])) {
             $this->value = array_column(array_filter(Services::joomla()->areas()->siteTemplates(), static fn ($t) => $t['default']), 'element');
         }
 

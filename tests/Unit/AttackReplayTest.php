@@ -12,7 +12,9 @@ use Aboarken\Component\Sitemanager\Administrator\Service\Confirmations;
 
 use Aboarken\Component\Sitemanager\Administrator\Service\FileService;
 use Aboarken\Component\Sitemanager\Administrator\Service\Security\LockoutGuard;
+use Aboarken\Component\Sitemanager\Administrator\Service\Security\SafeDownload;
 use Aboarken\Component\Sitemanager\Administrator\Service\Security\SqlGuard;
+use Aboarken\Component\Sitemanager\Administrator\Service\Security\UrlGuard;
 use Aboarken\Component\Sitemanager\Tests\Support\Db;
 use Aboarken\Component\Sitemanager\Tests\Support\TestServices;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -267,5 +269,91 @@ final class AttackReplayTest extends TestCase
         foreach (['state = 1', "state = '0', title = 'x'", 'published=2', 'title = \'a\' WHERE state = 1 AND id = 5', 'featured = 1 WHERE (published = 1) OR state = 0'] as $set) {
             self::assertFalse(DatabaseActions::setsTrashed('UPDATE jos_content SET ' . $set), $set);
         }
+    }
+
+    public static function unsafeNames(): array
+    {
+        return [[['module' => '../images/headers']], [['template' => '../../images/x']], [['extension' => 'com_content/../../x']], [['type' => 'a/b']],
+            [['link' => 'index.php?option=com_content&view=../../../images/audm']], [['link' => 'index.php?option=com_content&amp;view=..%2Fx']],
+            [['request' => ['view' => '../x']]], [['client_id' => 0.9]], [['client_id' => '0.9']], [['catid' => '8e0']], [['home' => '1 ']], [['parent_id' => '&#55;']]];
+    }
+
+    #[DataProvider('unsafeNames')]
+    public function testNamesThatPickAFormArePlain(array $data): void
+    {
+        $this->refused(static fn () => AbstractActions::requireSafeNames($data), 'invalid');
+    }
+
+    public function testOrdinaryNamesPass(): void
+    {
+        AbstractActions::requireSafeNames(['module' => 'mod_custom', 'template' => 'cassiopeia', 'extension' => 'com_content.article', 'type' => 'component',
+            'layout' => '_:default', 'link' => 'index.php?option=com_content&view=article&id=5', 'client_id' => '0', 'catid' => 8, 'home' => true, 'state' => -2,
+            'title' => '../x', 'request' => ['option' => 'com_content', 'view' => 'featured'], 'link2' => 'https://example.org/a?view=../x', 'parent_id' => 1.0]);
+        AbstractActions::requireSafeNames(['link' => 'https://example.org/?view=../x', 'type' => 'url']);
+        self::addToAssertionCount(1);
+    }
+
+    public function testAValueWithCodesIsRefusedWhateverItBecomes(): void
+    {
+        $this->refused(static fn () => AbstractActions::requireSameValues(['language' => '*<b></b>'], ['language' => '*']), 'invalid');
+        $this->refused(static fn () => AbstractActions::requireSameValues(['menutype' => 'main&amp;menu'], ['menutype' => 'main&menu']), 'invalid');
+    }
+
+    public function testADownloadFollowsOnlyCheckedAddresses(): void
+    {
+        $dir   = sys_get_temp_dir();
+        $calls = [];
+        UrlGuard::$resolver = static fn (string $host): array => $host === 'inside.example' ? ['10.0.0.5'] : ['93.184.216.34'];
+        SafeDownload::$transport = static function (string $url, array $ips, $out, int $max) use (&$calls): array {
+            $calls[] = $url;
+
+            if (str_contains($url, '/hop')) {
+                return ['status' => 302, 'location' => str_contains($url, 'hop-in') ? 'http://inside.example/secret' : '/file.zip'];
+            }
+
+            fwrite($out, "PK\x03\x04data");
+
+            return ['status' => 200, 'location' => null];
+        };
+
+        try {
+            $path = SafeDownload::toFile('https://good.example/hop', $dir, 'zip', 100);
+            self::assertMatchesRegularExpression('~/sitemanager_[0-9a-f]{16}\.zip$~', $path);
+            self::assertSame(['https://good.example/hop', 'https://good.example/file.zip'], $calls);
+            unlink($path);
+
+            // A redirect to this server's network is refused before anything is asked of it
+            $calls = [];
+            $this->refused(static fn () => SafeDownload::toFile('https://good.example/hop-in', $dir, 'zip', 100), 'url_not_public');
+            self::assertSame(['https://good.example/hop-in'], $calls);
+            self::assertSame([], glob($dir . '/sitemanager_*.zip') ?: []);
+        } finally {
+            UrlGuard::$resolver      = null;
+            SafeDownload::$transport = null;
+        }
+    }
+
+    public function testMoreAddressesThatAreNotPublic(): void
+    {
+        foreach (['224.0.0.1', '198.18.0.1', '192.0.0.8', 'fec0::1', 'ff02::1', '2002:7f00:1::', '100::1', '::ffff:0:7f00:1', '2001:db8::1', 'fe80::1'] as $ip) {
+            self::assertFalse(UrlGuard::isPublicIp($ip), $ip);
+        }
+
+        foreach (['93.184.216.34', '2606:2800:220:1:248:1893:25c8:1946', '2002:5db8:d822::'] as $ip) {
+            self::assertTrue(UrlGuard::isPublicIp($ip), $ip);
+        }
+    }
+
+    public function testTheUpdateFileGivesTheNewestFittingDownload(): void
+    {
+        $xml = '<updates><update><version>1.0.0</version><downloads><downloadurl type="full" format="zip">https://a.example/1.zip</downloadurl></downloads>'
+            . '<targetplatform name="joomla" version="(4\.4|5\.[0-9]+)"/></update>'
+            . '<update><version>2.0.0</version><downloads><downloadurl>https://a.example/2.zip</downloadurl></downloads><targetplatform name="joomla" version="6\.[0-9]+"/></update>'
+            . '<update><version>3.0.0</version><downloads><downloadurl>https://a.example/3.zip</downloadurl></downloads><targetplatform name="joomla" version="6\.[0-9]+"/><php_minimum>9.9</php_minimum></update></updates>';
+
+        self::assertSame('https://a.example/1.zip', SafeDownload::downloadFromUpdateXml($xml, '5.4.12', '8.3.0'));
+        self::assertSame('https://a.example/2.zip', SafeDownload::downloadFromUpdateXml($xml, '6.2.2', '8.3.0'));
+        self::assertNull(SafeDownload::downloadFromUpdateXml($xml, '3.10.0', '8.3.0'));
+        self::assertNull(SafeDownload::downloadFromUpdateXml('<extensionset/>', '6.2.2', '8.3.0'));
     }
 }

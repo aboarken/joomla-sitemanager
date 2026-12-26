@@ -25,6 +25,16 @@ final class UrlGuard
 
     public static function assertPublic(string $url): void
     {
+        self::publicIps($url);
+    }
+
+    /**
+     * The addresses a URL leads to, all of them public; refused otherwise.
+     *
+     * @return list<string>
+     */
+    public static function publicIps(string $url): array
+    {
         $parts  = parse_url(trim($url, " \f\n\r\t\v\0"));
         $scheme = strtolower((string) ($parts['scheme'] ?? ''));
         $host   = strtolower(trim((string) ($parts['host'] ?? ''), '[]'));
@@ -44,6 +54,8 @@ final class UrlGuard
                 throw ApiException::forbidden('url_not_public', 'COM_SITEMANAGER_ERR_URL_NOT_PUBLIC');
             }
         }
+
+        return array_values($ips);
     }
 
     public static function isPublicIp(string $ip): bool
@@ -57,6 +69,12 @@ final class UrlGuard
 
             if ($head === str_repeat("\0", 10) . "\xff\xff" || $head === "\x00\x64\xff\x9b" . str_repeat("\0", 8)
                 || ($head === str_repeat("\0", 12) && substr($bin, 12) !== "\0\0\0\0" && substr($bin, 12) !== "\0\0\0\1")) {
+                $ip = (string) inet_ntop(substr($bin, 12));
+            } elseif (substr($bin, 0, 2) === "\x20\x02") {
+                // 6to4 (2002:AABB:CCDD::): the IPv4 address is in the name
+                $ip = (string) inet_ntop(substr($bin, 2, 4));
+            } elseif (substr($bin, 0, 12) === str_repeat("\0", 8) . "\xff\xff\0\0") {
+                // ::ffff:0:a.b.c.d
                 $ip = (string) inet_ntop(substr($bin, 12));
             } else {
                 // One spelling for the checks below
@@ -73,7 +91,13 @@ final class UrlGuard
             return false;
         }
 
-        return !preg_match('/^(fe[89ab][0-9a-f]:|f[cd][0-9a-f]{2}:|::1$|::$)/i', $ip);
+        // Multicast, benchmark and protocol-assignment networks
+        if (preg_match('/^(22[4-9]|23\d|198\.1[89]\.|192\.0\.0\.)/', $ip)) {
+            return false;
+        }
+
+        // IPv6: link-local, site-local, unique local, multicast, loopback, discard (100::/64), Teredo, documentation
+        return !preg_match('/^(fe[89a-f][0-9a-f]:|f[cd][0-9a-f]{2}:|ff[0-9a-f]{2}:|::1$|::$|100::|2001:0?:|2001:db8:)/i', $ip);
     }
 
     /**

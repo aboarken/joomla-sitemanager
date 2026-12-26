@@ -148,6 +148,18 @@ final class Sitemanager extends CMSPlugin implements SubscriberInterface
         $user = $this->getApplication()->getIdentity();
 
         if ($user && $user->authorise('core.admin')) {
+            // A list of check boxes with nothing ticked is not sent at all. Stored as an empty list, the form shows it
+            // empty the next time; left out, the form would tick the defaults again and the next save would allow them.
+            $sent = json_decode((string) ($table->params ?? ''), true);
+
+            if (\is_array($sent) && !empty($sent['settings_saved'])) {
+                foreach (self::LIST_OPTIONS as $key) {
+                    $sent[$key] ??= [];
+                }
+
+                $table->params = json_encode($sent);
+            }
+
             return;
         }
 
@@ -170,6 +182,12 @@ final class Sitemanager extends CMSPlugin implements SubscriberInterface
             }
         }
 
+        // "Saved once" decides whether an empty list means "nothing ticked" or "never set": it is never taken back
+        if (!empty($old['settings_saved']) && empty($new['settings_saved'])) {
+            $new['settings_saved'] = $old['settings_saved'];
+            $kept                  = true;
+        }
+
         if ($kept) {
             $table->params = json_encode($new);
         }
@@ -178,6 +196,11 @@ final class Sitemanager extends CMSPlugin implements SubscriberInterface
             // An option never saved has its default from config.xml; the site templates default to the site's
             // default template (the form ticks it until the options are saved, see SitetemplatesField)
             $before = \array_key_exists($key, $old) ? $old[$key] : ($defaults[$key] ?? null);
+
+            // Saved before with every box of a list unticked: the list is empty, whatever its default says
+            if (!\array_key_exists($key, $old) && !empty($old['settings_saved']) && \in_array($key, self::LIST_OPTIONS, true)) {
+                $before = [];
+            }
 
             if ($key === 'area_templates' && !\array_key_exists($key, $old) && empty($old['settings_saved'])) {
                 $before = array_map('strval', $db->setQuery(
@@ -241,6 +264,9 @@ final class Sitemanager extends CMSPlugin implements SubscriberInterface
     }
 
     /** Options only a Super User may change (see onExtensionBeforeSave) */
+    /** Options that are lists of check boxes: with nothing ticked the form sends nothing */
+    private const LIST_OPTIONS = ['console_commands', 'area_templates'];
+
     private const SUPER_USER_OPTIONS = [
         'ip_allowlist', 'allow_http_localhost', 'rate_limit', 'area_images', 'area_templates', 'area_extra', 'file_types',
         'max_text_mb', 'max_large_mb', 'folder_delete', 'confirm_mode', 'approval_hours', 'console_commands', 'php_cli',

@@ -417,6 +417,27 @@ final class AdminSupport
         return checkdate($month, $day, $year) ? \sprintf('%04d-%02d-%02d', $year, $month, $day) : '';
     }
 
+    /**
+     * The days of a date filter are the days the screen shows (the administrator's time zone); the log is kept in UTC.
+     *
+     * @param  array<string, mixed>  $filters  With "from" and "to" as YYYY-MM-DD
+     *
+     * @return array<string, mixed>
+     */
+    public static function dayBounds(array $filters): array
+    {
+        $user = \Joomla\CMS\Factory::getApplication()->getIdentity();
+        $zone = $user ? $user->getTimezone() : new \DateTimeZone('UTC');
+
+        foreach (['from' => ' 00:00:00', 'to' => ' 23:59:59'] as $key => $time) {
+            if (!empty($filters[$key]) && preg_match('/^\d{4}-\d{2}-\d{2}$/', (string) $filters[$key])) {
+                $filters[$key] = (new \DateTimeImmutable($filters[$key] . $time, $zone))->setTimezone(new \DateTimeZone('UTC'))->format('Y-m-d H:i:s') . ' UTC';
+            }
+        }
+
+        return $filters;
+    }
+
     public const DATE_FORMAT = 'd-m-Y H:i:s';
 
     public static function date(?string $sql): string

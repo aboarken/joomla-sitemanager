@@ -134,7 +134,7 @@ final class ZipInspector
                     }
 
                     // PHP files are syntax-checked exactly like a single PHP file write
-                    if ($this->linter && FileTypes::isPhpType($name) && FileTypes::extension($name) !== 'ini') {
+                    if ($this->linter && FileTypes::isPhpType($name) && !\in_array(FileTypes::extension($name), ['ini', 'xml'], true)) {
                         $lint = $this->linter->lint($data);
 
                         if (!$lint['ok']) {

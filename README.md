@@ -29,7 +29,8 @@ without a page builder. Nothing is hard-coded to a site, template or extension.
 
 ## Requirements
 
-* Joomla **4.4**, **5** or **6** (Joomla 4.0 to 4.3 are not supported)
+* Joomla **4.4.13 or newer**, **5.1.4 or newer**, or **6** (Joomla 4.0 to 4.4.12 and 5.0 to 5.1.3 are not supported: they lack a database
+  method this package uses, and the installer refuses them)
 * PHP **8.1**, **8.2**, **8.3**, **8.4**, **8.5** or **8.6**, with the `zip`, `fileinfo`, `json` and `mbstring` extensions (all
   standard). Your Joomla version must support the PHP version too: check Joomla's own requirements.
 * MySQL/MariaDB or PostgreSQL (whatever Joomla runs on)
@@ -41,8 +42,8 @@ What each combination was tested with (versions 1.1.0 to 1.5.1):
 | | How it was tested |
 |---|---|
 | Joomla 4.4 (4.4.14), 5 (5.4.12), 6 (6.2.2) | A real site of each on PHP 8.3 and MariaDB: every permission's tools through the API, the admin screens, the one-click account setup and Joomla's update check. Joomla 6 also on PostgreSQL. No page builder was installed on them. |
-| Joomla 5.0 to 5.3 | Not run; the code paths are the same as on 5.4 and 4.4. |
-| PHP 8.1, 8.2, 8.4, 8.5 and 8.6 | The syntax check and the 563 unit tests pass on each for every change (as on 8.3; 8.5 was run on 8.5.13 and 8.6 on 8.6.1), and a compatibility scan for PHP 8.1 to 8.6 finds nothing removed or deprecated in the code. No Joomla site was run on them: try the first one on a test copy. |
+| Joomla 5.1.4 to 5.3 | Not run; the code paths are the same as on 5.4 and 4.4. |
+| PHP 8.1, 8.2, 8.4, 8.5 and 8.6 | The syntax check and the 599 unit tests pass on each for every change (as on 8.3; 8.5 was run on 8.5.13 and 8.6 on 8.6.1), and a compatibility scan for PHP 8.1 to 8.6 finds nothing removed or deprecated in the code. No Joomla site was run on them: try the first one on a test copy. |
 
 Notes for some servers:
 
@@ -79,7 +80,7 @@ of any other extension, and are installed from there. Joomla reads
 `https://github.com/aboarken/joomla-sitemanager/releases/latest/download/update.xml`, a file every GitHub release
 publishes with the version, the download address and the SHA-256 and SHA-512 checksums of the package, which Joomla
 checks before installing. A site on an older version needs 0.3.7 (or newer) installed by hand once. The update is
-offered to sites on Joomla 4.4, 5 and 6 with PHP 8.1 or newer (8.1 to 8.6 are tested).
+offered to sites on Joomla 4.4.13 or newer, 5.1.4 or newer and 6 with PHP 8.1 or newer (8.1 to 8.6 are tested).
 
 ## Quick start
 
@@ -138,7 +139,7 @@ limited item), also on a dry run. Delete tools are listed only with *Modify*.
 
 Everything that ends as a delete or the trash counts, whichever tool does it:
 
-* a state written in any spelling Joomla reads as trashed (`-2`, `"-2.0"`, `"trashed"`);
+* a state of `-2` (other spellings of a number, such as `"-2.0"`, are refused);
 * a workflow transition that trashes;
 * a database `UPDATE` that sets `state` or `published` to -2;
 * an Undo that removes what the change created (a new file, folder or rows);
@@ -573,8 +574,9 @@ detected automatically and editable in *Settings › Allowed areas*:
 
 Paths are always relative to the Joomla root, e.g. `templates/cassiopeia/css/user.css`.
 
-**Allowed file types** (editable): css, scss, less, js, json, txt, md, html, xml, svg, jpg, jpeg, png, webp, avif, gif,
-ico, mp4, webm, mp3, pdf, woff, woff2, ttf, otf, zip. PHP-type files only with the PHP files feature, and only
+**Allowed file types** (editable): css, scss, less, js, json, txt, md, html, svg, jpg, jpeg, png, webp, avif, gif,
+ico, mp4, webm, mp3, pdf, woff, woff2, ttf, otf, zip. PHP-type files, which include `.xml` (Joomla's forms and manifests are XML, and a form can name a PHP function to
+call), only with the PHP files feature, and only
 inside template areas or (with *Whole-site file access*) the rest of the site, never in `images/` or extra folders;
 programs never. Copy, move, zip, unzip and Undo follow the same rules as a direct write.
 **Size limits**: 10 MB for text and images, 200 MB for videos, PDFs and zips (settings), never above the server's

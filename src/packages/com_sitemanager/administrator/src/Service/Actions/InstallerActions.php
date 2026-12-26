@@ -15,6 +15,8 @@ use Aboarken\Component\Sitemanager\Administrator\Service\ApiException;
 use Aboarken\Component\Sitemanager\Administrator\Service\Context;
 use Aboarken\Component\Sitemanager\Administrator\Service\Lang;
 use Aboarken\Component\Sitemanager\Administrator\Service\Schema as S;
+use Aboarken\Component\Sitemanager\Administrator\Service\Security\SafeDownload;
+use Aboarken\Component\Sitemanager\Administrator\Service\Security\UrlGuard;
 use Joomla\CMS\Factory;
 use Joomla\CMS\Installer\Installer;
 use Joomla\CMS\Installer\InstallerHelper;
@@ -101,7 +103,7 @@ final class InstallerActions extends AbstractActions
             }
 
             // Never this server, its local network or a cloud metadata address
-            \Aboarken\Component\Sitemanager\Administrator\Service\Security\UrlGuard::assertPublic($url);
+            UrlGuard::assertPublic($url);
 
             $ctx->target = mb_substr($url, 0, 255);
 
@@ -187,6 +189,9 @@ final class InstallerActions extends AbstractActions
                 throw ApiException::forbidden('protected', 'COM_SITEMANAGER_ERR_INSTALLER_OWN');
             }
 
+            // Nor may a package carry it, or one of Joomla's own, inside: every zip in it is looked at
+            $this->refuseProtectedInside((string) $package['dir']);
+
             // A package must not replace Joomla's own extensions or the ones needed to sign in
             $xml    = $installer->getManifest();
             $reason = $this->services->protectedList()->reason([
@@ -249,27 +254,32 @@ final class InstallerActions extends AbstractActions
      */
     private function fetch(string $url): string
     {
-        $app = Factory::getApplication();
+        $app   = Factory::getApplication();
+        $tmp   = rtrim((string) $app->get('tmp_path'), '/');
+        $proxy = $app->get('proxy_enable') ? ['host' => (string) $app->get('proxy_host'), 'port' => (string) $app->get('proxy_port'),
+            'user' => (string) $app->get('proxy_user'), 'pass' => (string) $app->get('proxy_pass')] : [];
 
         // An update XML file: use the download it points to
-        if (preg_match('/\.xml\s*$/i', $url)) {
-            $update = new \Joomla\CMS\Updater\Update();
-            $update->loadFromXml($url);
-            $download = $update->get('downloadurl', false);
+        if (preg_match('/\.xml\s*$/i', (string) parse_url($url, PHP_URL_PATH))) {
+            $file = SafeDownload::toFile($url, $tmp, 'xml', 2097152, $proxy);
+            $xml  = (string) file_get_contents($file);
+            @unlink($file);
+            $url  = SafeDownload::downloadFromUpdateXml($xml, JVERSION, PHP_VERSION);
 
-            if ($download && !empty($download->_data)) {
-                $url = trim((string) $download->_data, " \f\n\r\t\v\0");
-                \Aboarken\Component\Sitemanager\Administrator\Service\Security\UrlGuard::assertPublic($url);
+            if ($url === null) {
+                throw new ApiException(422, 'download_failed', Lang::t('COM_SITEMANAGER_ERR_INSTALLER_DOWNLOAD'));
             }
         }
 
-        $file = InstallerHelper::downloadPackage($url);
+        // Under a name chosen here (never the one the other server gives), up to the size limit, zip files only
+        $path = SafeDownload::toFile($url, $tmp, 'zip', self::MAX_BYTES, $proxy);
 
-        if (!$file) {
-            throw new ApiException(422, 'download_failed', Lang::t('COM_SITEMANAGER_ERR_INSTALLER_DOWNLOAD'));
+        if ((string) file_get_contents($path, false, null, 0, 4) !== "PK\x03\x04") {
+            @unlink($path);
+
+            throw new ApiException(422, 'unpack_failed', Lang::t('COM_SITEMANAGER_ERR_INSTALLER_UNPACK'));
         }
 
-        $path = rtrim((string) $app->get('tmp_path'), '/') . '/' . $file;
         $info = self::peek($path);
 
         if ($info && self::isOwn($info)) {
@@ -279,6 +289,46 @@ final class InstallerActions extends AbstractActions
         }
 
         return $path;
+    }
+
+    /**
+     * The zip files inside an unpacked package (the extensions of a package): none may be this package, one of Joomla's
+     * own extensions or one that is needed to sign in.
+     */
+    private function refuseProtectedInside(string $dir): void
+    {
+        if (!is_dir($dir)) {
+            return;
+        }
+
+        $seen = 0;
+
+        foreach (new \RecursiveIteratorIterator(new \RecursiveDirectoryIterator($dir, \FilesystemIterator::SKIP_DOTS)) as $file) {
+            if (!$file->isFile() || strtolower($file->getExtension()) !== 'zip' || ++$seen > 200) {
+                continue;
+            }
+
+            $info = self::peek($file->getPathname());
+
+            if (!$info) {
+                continue;
+            }
+
+            if (self::isOwn($info)) {
+                throw ApiException::forbidden('protected', 'COM_SITEMANAGER_ERR_INSTALLER_OWN');
+            }
+
+            $reason = $this->services->protectedList()->reason([
+                'type'      => (string) ($info['type'] ?? ''),
+                'element'   => (string) ($info['element'] ?? ''),
+                'folder'    => strtolower((string) ($info['group'] ?? '')),
+                'client_id' => strtolower((string) ($info['client'] ?? 'site')) === 'administrator' ? 1 : 0,
+            ]);
+
+            if (\in_array($reason, ['own', 'login', 'core'], true)) {
+                throw ApiException::forbidden('protected', 'COM_SITEMANAGER_ERR_INSTALLER_PROTECTED', (string) ($info['element'] ?? ''));
+            }
+        }
     }
 
     /**

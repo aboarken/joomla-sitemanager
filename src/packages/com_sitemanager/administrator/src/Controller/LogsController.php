@@ -30,7 +30,7 @@ class LogsController extends BaseController
         }
 
         $filters = (array) $this->app->getUserState('com_sitemanager.logs.filter', []);
-        $csv     = AdminSupport::services()->log()->csv($filters);
+        $csv     = AdminSupport::services()->log()->csv(AdminSupport::dayBounds($filters));
 
         $this->app->setHeader('Content-Type', 'text/csv; charset=utf-8', true);
         $this->app->setHeader('Content-Disposition', 'attachment; filename="sitemanager-log-' . gmdate('Ymd-His') . '.csv"', true);

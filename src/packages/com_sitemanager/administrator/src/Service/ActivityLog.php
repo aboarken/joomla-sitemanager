@@ -108,7 +108,7 @@ class ActivityLog
         }
 
         if (!empty($filters['to'])) {
-            $query->where($this->db->quoteName('created') . ' <= ' . $this->db->quote(Clock::sql((int) strtotime((string) $filters['to'] . ' 23:59:59'))));
+            $query->where($this->db->quoteName('created') . ' <= ' . $this->db->quote(Clock::sql((int) strtotime((string) $filters['to'] . (str_contains((string) $filters['to'], ':') ? '' : ' 23:59:59')))));
         }
 
         $count = clone $query;

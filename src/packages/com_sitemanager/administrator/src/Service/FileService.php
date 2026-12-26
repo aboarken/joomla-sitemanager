@@ -696,7 +696,7 @@ class FileService
             }
         }
 
-        if (FileTypes::isPhpType($rel) && $ext !== 'ini') {
+        if (FileTypes::isPhpType($rel) && $ext !== 'ini' && $ext !== 'xml') {
             $lint = $this->linter()->lint($data);
             $notes['syntax_check'] = $lint['method'];
 

@@ -19,8 +19,11 @@ use Aboarken\Component\Sitemanager\Administrator\Service\Lang;
  */
 final class FileTypes
 {
-    /** PHP-type files: only with the "PHP files" feature on. */
-    public const PHP_TYPES = ['php', 'phtml', 'phar', 'php3', 'php4', 'php5', 'php6', 'php7', 'php8', 'pht', 'phps', 'inc', 'ini'];
+    /**
+     * PHP-type files: only with the "PHP files" feature on. XML is one of them: Joomla's forms and manifests are XML,
+     * and a form field can name a PHP function to call or a database query to run.
+     */
+    public const PHP_TYPES = ['php', 'phtml', 'phar', 'php3', 'php4', 'php5', 'php6', 'php7', 'php8', 'pht', 'phps', 'inc', 'ini', 'xml'];
 
     /** Programs: never, whatever the settings say. */
     public const PROGRAM_TYPES = [
@@ -31,7 +34,7 @@ final class FileTypes
     ];
 
     /** Plain-text types that may be edited as text. */
-    public const TEXT_TYPES = ['css', 'scss', 'sass', 'less', 'js', 'mjs', 'json', 'txt', 'md', 'html', 'htm', 'xml', 'svg', 'csv', 'map', 'ts', 'yml', 'yaml', 'tpl', 'twig'];
+    public const TEXT_TYPES = ['css', 'scss', 'sass', 'less', 'js', 'mjs', 'json', 'txt', 'md', 'html', 'htm', 'svg', 'csv', 'map', 'ts', 'yml', 'yaml', 'tpl', 'twig'];
 
     /** Types that use the larger size limit. */
     public const LARGE_TYPES = ['mp4', 'webm', 'mp3', 'ogg', 'wav', 'mov', 'zip', 'pdf'];

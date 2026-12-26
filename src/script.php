@@ -23,7 +23,7 @@ return new class () implements InstallerScriptInterface {
     private $minimumPhp = '8.1.0';
 
     /** @var string */
-    private $minimumJoomla = '4.4.0';
+    private $minimumJoomla = '4.4.13';
 
     public function install(InstallerAdapter $adapter): bool
     {
@@ -48,6 +48,15 @@ return new class () implements InstallerScriptInterface {
 
         if (version_compare(PHP_VERSION, $this->minimumPhp, '<')) {
             Factory::getApplication()->enqueueMessage(Text::sprintf('PKG_SITEMANAGER_PHP_TOO_OLD', $this->minimumPhp), 'error');
+
+            return false;
+        }
+
+        // Joomla 4.4.0 to 4.4.12 and 5.0.0 to 5.1.3 lack a database method this package uses everywhere
+        $tooOld = version_compare(JVERSION, '5.0.0', '>=') && version_compare(JVERSION, '5.1.4', '<') ? '5.1.4' : null;
+
+        if ($tooOld !== null) {
+            Factory::getApplication()->enqueueMessage(Text::sprintf('PKG_SITEMANAGER_JOOMLA_TOO_OLD', $tooOld), 'error');
 
             return false;
         }
