@@ -3,6 +3,13 @@
 All notable changes to Site Manager are listed here. The format follows [Keep a Changelog](https://keepachangelog.com/)
 and the project uses [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Added
+
+* **Turn everything off:** a button on the *Permissions* page that sets every permission of the chosen user group to Off
+  at once, after one question. It says so when users of the group still get permissions from a group above it.
+
 ## [1.4.2] - 2026-12-26
 
 ### Fixed

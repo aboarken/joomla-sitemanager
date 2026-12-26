@@ -143,9 +143,14 @@ $current  = array_values(array_filter($this->groups, fn ($g) => $g['id'] === $th
 								<span class="badge bg-danger"><span class="icon-exclamation-triangle" aria-hidden="true"></span> <?php echo Text::_('COM_SITEMANAGER_PERMS_CRITICAL_ON'); ?></span>
 							<?php endif; ?>
 						</div>
-						<div class="form-check form-switch mb-0">
-							<input class="form-check-input" type="checkbox" role="switch" id="sm-only-on">
-							<label class="form-check-label small" for="sm-only-on"><?php echo Text::_('COM_SITEMANAGER_PERMS_ONLY_ON'); ?></label>
+						<div class="d-flex flex-wrap align-items-center gap-3">
+							<div class="form-check form-switch mb-0">
+								<input class="form-check-input" type="checkbox" role="switch" id="sm-only-on">
+								<label class="form-check-label small" for="sm-only-on"><?php echo Text::_('COM_SITEMANAGER_PERMS_ONLY_ON'); ?></label>
+							</div>
+							<?php if ($this->canAdmin && !empty($current['on'])) : ?>
+								<button type="submit" form="sm-all-off-form" class="btn btn-sm btn-danger"><span class="icon-power-off" aria-hidden="true"></span> <?php echo Text::_('COM_SITEMANAGER_ALL_OFF'); ?></button>
+							<?php endif; ?>
 						</div>
 					</div>
 					<?php echo AdminSupport::help(Text::_('COM_SITEMANAGER_HELP_HOW_PERMISSIONS'), '<p class="small">' . Text::_('COM_SITEMANAGER_FEATURES_INTRO') . '</p><p class="small mb-0">' . Text::_('COM_SITEMANAGER_APPROVAL_HELP') . '</p>', 'mt-3 mb-0 small'); ?>
@@ -290,6 +295,13 @@ $current  = array_values(array_filter($this->groups, fn ($g) => $g['id'] === $th
 			<input type="hidden" name="task" value="features.save">
 			<?php echo HTMLHelper::_('form.token'); ?>
 			</form>
+			<?php if ($this->canAdmin && !empty($current['on'])) : ?>
+				<form action="<?php echo Route::_('index.php?option=com_sitemanager&view=features&group=' . $this->group); ?>" method="post" id="sm-all-off-form" data-sm-confirm="<?php echo $this->escape(Text::sprintf('COM_SITEMANAGER_ALL_OFF_CONFIRM', $current['title'])); ?>">
+					<input type="hidden" name="group" value="<?php echo (int) $this->group; ?>">
+					<input type="hidden" name="task" value="features.allOff">
+					<?php echo HTMLHelper::_('form.token'); ?>
+				</form>
+			<?php endif; ?>
 		</div>
 	</div>
 </div>
