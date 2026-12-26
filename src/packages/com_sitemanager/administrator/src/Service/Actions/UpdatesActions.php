@@ -37,13 +37,15 @@ final class UpdatesActions extends AbstractActions
             $this->action(
                 'updates_check',
                 'updates',
-                false,
+                // It empties the list of found updates and asks every update server: a change, and requests to other
+                // servers, so not for a user who may only read
+                true,
                 'POST',
                 'updates/check',
                 'Look for extension updates now (asks the update servers of the installed extensions).',
                 [],
                 [],
-                fn (array $p, Context $c) => $this->check($c)
+                fn (array $p, Context $c) => $c->dryRun ? ['would_check' => true] : $this->check($c)
             ),
             $this->action(
                 'updates_list',

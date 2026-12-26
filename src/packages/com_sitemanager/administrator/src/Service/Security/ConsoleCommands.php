@@ -21,7 +21,7 @@ use Aboarken\Component\Sitemanager\Administrator\Service\Lang;
  */
 final class ConsoleCommands
 {
-    private const INT  = '/^\d{1,10}$/';
+    private const INT  = '/^\d{1,10}$/D';
     private const FLAG = true;
 
     /**
@@ -30,8 +30,8 @@ final class ConsoleCommands
      * @var array<string, array{write: bool, args: array<string, string>, options: array<string, string|bool>, write_options?: list<string>, undo?: string}>
      */
     public const COMMANDS = [
-        'cache:clean'             => ['write' => true, 'args' => ['expired' => '/^expired$/'], 'options' => []],
-        'extension:list'          => ['write' => false, 'args' => [], 'options' => ['type' => '/^(component|module|plugin|template|language|library|file|package)$/']],
+        'cache:clean'             => ['write' => true, 'args' => ['expired' => '/^expired$/D'], 'options' => []],
+        'extension:list'          => ['write' => false, 'args' => [], 'options' => ['type' => '/^(component|module|plugin|template|language|library|file|package)$/D']],
         'extension:discover'      => ['write' => true, 'args' => [], 'options' => []],
         'extension:discover:list' => ['write' => false, 'args' => [], 'options' => []],
         'core:update:check'       => ['write' => false, 'args' => [], 'options' => []],
@@ -40,10 +40,10 @@ final class ConsoleCommands
         'site:up'                 => ['write' => true, 'args' => [], 'options' => [], 'undo' => 'site:down'],
         'scheduler:list'          => ['write' => false, 'args' => [], 'options' => []],
         'scheduler:run'           => ['write' => true, 'args' => [], 'options' => ['id' => self::INT, 'all' => self::FLAG]],
-        'scheduler:state'         => ['write' => true, 'args' => [], 'options' => ['id' => self::INT, 'state' => '/^(1|0|-2|enable|disable|trash)$/']],
-        'session:gc'              => ['write' => true, 'args' => [], 'options' => ['application' => '/^(site|administrator)$/']],
+        'scheduler:state'         => ['write' => true, 'args' => [], 'options' => ['id' => self::INT, 'state' => '/^(1|0|-2|enable|disable|trash)$/D']],
+        'session:gc'              => ['write' => true, 'args' => [], 'options' => ['application' => '/^(site|administrator)$/D']],
         'session:metadata:gc'     => ['write' => true, 'args' => [], 'options' => []],
-        'finder:index'            => ['write' => true, 'args' => ['purge' => '/^purge$/'], 'options' => ['minproctime' => self::INT, 'pause' => '/^(division|\d{1,4})$/', 'divisor' => self::INT]],
+        'finder:index'            => ['write' => true, 'args' => ['purge' => '/^purge$/D'], 'options' => ['minproctime' => self::INT, 'pause' => '/^(division|\d{1,4})$/D', 'divisor' => self::INT]],
         'maintenance:database'    => ['write' => false, 'args' => [], 'options' => ['fix' => self::FLAG], 'write_options' => ['fix']],
         'user:list'               => ['write' => false, 'args' => [], 'options' => []],
     ];

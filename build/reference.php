@@ -76,7 +76,8 @@ echo "* **Write, or Modify to trash/delete**: *Write* for ordinary changes; *Mod
 echo "Two more rules: an Undo (`log_restore`) that removes what the change created needs *Modify* on that permission, and deleting a menu also needs *Modify* on Modules for the menu modules that show it. A change to an item that someone else has open is refused with `409 checked_out`.\n\n";
 echo "*Confirmation* means two-step confirmation or approval by default; per user group and permission this can be widened to every change or, except for the permissions that always need it, turned off.\n\n";
 echo "An approval or a code is for that one request: other parameters are refused with `409 confirmation_mismatch`, and a zip file or package that changed since it was described with `409 source_changed`.\n\n";
-echo "**Values.** Send numbers and names plainly (`7`, not `\"&#55;\"` or `\"0.7e1\"`): a value that Joomla would save as something else is refused with 422. Text must be valid UTF-8 (`400 invalid_parameter`).\n\n";
+echo "**Values.** Send numbers and names plainly (`7`, not `\"&#55;\"` or `\"0.7e1\"`), and an id or a switch as a whole number: a value that Joomla would save as something else is refused with 422. Text must be valid UTF-8 (`400 invalid_parameter`).\n\n";
+echo "**Files.** `.xml` files count as PHP files (Joomla's forms are XML): they need the *PHP files* permission. HTML pages and JavaScript files are written in template folders only (`415 type_area`).\n\n";
 echo "## Contents\n\n";
 
 foreach ($features as $key => [$label, $risk]) {

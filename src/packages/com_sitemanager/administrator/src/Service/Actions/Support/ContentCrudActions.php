@@ -720,6 +720,12 @@ abstract class ContentCrudActions extends AbstractActions
 
         $this->backupRebuild($spec, $p, $ctx, $spec['label'] . ' ' . $id);
 
+        // The links to the same record in other languages are kept in a table of their own: Undo sets them again
+        if (\array_key_exists('associations', $changes) && \is_array($current['associations'] ?? null) && $ctx->action !== '') {
+            $this->services->backups()->backupAction($ctx, $spec['label'] . ' ' . $id . ' associations', $ctx->action,
+                array_diff_key($p, ['data' => 1, 'confirm' => 1, 'dry_run' => 1]) + ['id' => $id, 'data' => ['associations' => array_map('intval', $current['associations'])]]);
+        }
+
         // A changed state or parent of a tree record reaches its children too
         $this->backupRecords($ctx, $spec['table'], $spec['key'], $this->withDescendants($spec, [$id]), $spec['label'] . ' ' . $id);
         $this->commitSave($model, $prep['data']);

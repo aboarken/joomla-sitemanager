@@ -76,7 +76,7 @@ After installation **nothing is reachable**:
 | 6 | Content | Medium | Off | Articles, categories, tags, fields, contacts, workflows | Creating, changing, deleting them through Joomla's models |
 | 7 | Menus | Medium | Off | Menus and menu items | Creating, changing, deleting them |
 | 8 | Modules | Medium | Off | Site and administrator modules, positions, assignments | Creating, changing, deleting them |
-| 9 | Page builders | Medium | Off | Pages of supported builders | Creating, changing, deleting pages in the builder's own format |
+| 9 | Page builders | Medium | Off | Pages of supported builders | Creating, changing, deleting pages in the builder's own format. Texts are filtered like an article's (no script), settings that hold script are refused, keys and passwords in element settings are hidden |
 | 10 | Extension settings | Medium | Off | Extensions and their settings | Changing settings, enabling/disabling (never the protected list) |
 | 11 | Language overrides | Medium | Off | Overrides | Adding, changing, deleting overrides |
 | 12 | Redirects | Medium | Off | Redirect links | Adding, changing, deleting redirects |

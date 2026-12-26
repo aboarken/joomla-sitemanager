@@ -37,13 +37,13 @@ without a page builder. Nothing is hard-coded to a site, template or extension.
 * Apache, Nginx or IIS; Linux or Windows hosting
 * **HTTPS** for the API (Site Manager refuses plain HTTP requests)
 
-What each combination was tested with (versions 1.1.0 to 1.6.0):
+What each combination was tested with (versions 1.1.0 to 1.6.1):
 
 | | How it was tested |
 |---|---|
 | Joomla 4.4 (4.4.14), 5 (5.4.12), 6 (6.2.2) | A real site of each on PHP 8.3 and MariaDB: every permission's tools through the API, the admin screens, the one-click account setup and Joomla's update check. Joomla 6 also on PostgreSQL. No page builder was installed on them. |
 | Joomla 5.1.4 to 5.3 | Not run; the code paths are the same as on 5.4 and 4.4. |
-| PHP 8.1, 8.2, 8.4, 8.5 and 8.6 | The syntax check and the 601 unit tests pass on each for every change (as on 8.3; 8.5 was run on 8.5.13 and 8.6 on 8.6.1), and a compatibility scan for PHP 8.1 to 8.6 finds nothing removed or deprecated in the code. No Joomla site was run on them: try the first one on a test copy. |
+| PHP 8.1, 8.2, 8.4, 8.5 and 8.6 | The syntax check and the 609 unit tests pass on each for every change (as on 8.3; 8.5 was run on 8.5.13 and 8.6 on 8.6.1), and a compatibility scan for PHP 8.1 to 8.6 finds nothing removed or deprecated in the code. No Joomla site was run on them: try the first one on a test copy. |
 
 Notes for some servers:
 
@@ -587,6 +587,16 @@ programs never. Copy, move, zip, unzip and Undo follow the same rules as a direc
 upload limit.
 
 ## Page builders
+
+What a page may hold when it is written through the API, whatever the builder:
+
+* **Script is removed.** For a user whose texts Joomla filters (everyone but Super Users, by default), every text of a
+  page goes through the same filter as an article: scripts, frames and event handlers are taken out. Settings that hold
+  script (custom JavaScript, `onclick`…) and links that start with `javascript:` are refused with
+  `403 script_not_allowed`. A Super User writes script in the page builder itself.
+* **Keys and passwords are hidden** in the settings of a page's elements (a form's mail password, a reCAPTCHA secret).
+  Send a hidden value back unchanged and the stored one is kept.
+* A page is read and changed only by a user who has its **viewing access level**, and trashing a page needs *Modify*.
 
 Feature 9 works through **adapters**: one class per page builder, all implementing
 `Aboarken\Component\Sitemanager\Administrator\Service\PageBuilder\PageBuilderAdapterInterface`:

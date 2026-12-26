@@ -425,7 +425,7 @@ abstract class AbstractActions implements ActionProviderInterface
      *
      * @return T
      */
-    private function withTextFilters(\Closure $run): mixed
+    protected function withTextFilters(\Closure $run): mixed
     {
         $user    = Factory::getApplication()->getIdentity();
         $params  = ComponentHelper::getParams('com_config');
@@ -489,6 +489,13 @@ abstract class AbstractActions implements ActionProviderInterface
                 if (\array_key_exists($field, $query)) {
                     $check('link.' . $field, $query[$field]);
                 }
+            }
+        }
+
+        // Addresses hold no line breaks or other control characters (they end up in a "Location" header)
+        foreach (['link', 'new_url', 'old_url', 'referer', 'webpage', 'url'] as $field) {
+            if (\is_string($data[$field] ?? null) && preg_match('/[\x00-\x1f\x7f]/', $data[$field]) === 1) {
+                throw ApiException::invalid('COM_SITEMANAGER_ERR_VALUE_SPELLING', $field);
             }
         }
 

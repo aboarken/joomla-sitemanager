@@ -3,6 +3,33 @@
 All notable changes to Site Manager are listed here. The format follows [Keep a Changelog](https://keepachangelog.com/)
 and the project uses [Semantic Versioning](https://semver.org/).
 
+## [1.6.1] - 2026-12-26
+
+### Security
+
+* **Approval could be skipped for a PHP file.** A path written as `a.php ` (with a space) or `a.php/.` was not
+  recognised as a PHP file when the approval was decided, and was written as `a.php`. The question is now asked about
+  the file that is written. The same goes for `.htaccess`, `web.config` and `.user.ini`.
+* **Page builders:** the texts of a page are filtered like an article's for a user whose texts Joomla filters (scripts,
+  frames and event handlers are removed), settings that hold script and links that run script are refused, and the keys
+  and passwords in the settings of a page's elements are hidden (a hidden value sent back keeps the stored one). A page
+  is read and changed only with its viewing access level, trashing a page needs *Modify*, and the language and
+  category of a page are checked.
+* JavaScript files, like HTML pages, are written in template folders only.
+* Scheduled tasks: a password or key in the address of a task is hidden, and a refusal does not name a task outside
+  the limit. The console's scheduler commands follow the limit of *Scheduled tasks*.
+* *Look for updates* needs *Write* on Extension updates: it empties the list of found updates and contacts every
+  update server.
+* Redirects and menu links hold no line breaks; a cache group cannot be `..`; console options end where they should.
+* An approval that has run out of time cannot be approved any more.
+
+### Fixed
+
+* Undo puts back the links between the language versions of an article, category or contact.
+* The IP allowlist recognises an IPv4 address that arrives in its IPv6 spelling (`::ffff:203.0.113.5`).
+* *Backups*: deleting a backup that is not there is not reported as deleted.
+* SP Page Builder: a layout with a broken column list is refused with a clear message.
+
 ## [1.6.0] - 2026-12-26
 
 ### Security

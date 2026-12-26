@@ -87,6 +87,20 @@ final class ConfirmationsTest extends TestCase
         self::assertGreaterThan(0, $c->consume($ctx, 'x', [], $code));
     }
 
+    public function testOnlyAWaitingApprovalIsDecided(): void
+    {
+        Clock::freeze(1_800_000_000);
+        $late = new Confirmations(Db::create(), 'approval', 1);
+        $id   = $late->create(TestServices::context(), 'x', [], 's')->details['approval_id'];
+        Clock::freeze(1_800_000_000 + 3601);
+        self::assertFalse($late->decide($id, true, 1), 'An expired request is not approved');
+
+        // A code the assistant confirms itself is not for an administrator to decide
+        $own = new Confirmations(Db::create());
+        $own->create(TestServices::context(), 'x', [], 's');
+        self::assertFalse($own->decide(1, false, 1));
+    }
+
     public function testApprovalMode(): void
     {
         $c   = new Confirmations(Db::create(), 'approval', 24);

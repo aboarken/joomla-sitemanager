@@ -117,7 +117,7 @@ final class CacheActions extends AbstractActions
         $expired  = (bool) ($p['expired_only'] ?? false);
         $builders = (bool) ($p['page_builders'] ?? true);
 
-        if ($group !== '' && !preg_match('/^[A-Za-z0-9_.\-]+$/', $group)) {
+        if ($group !== '' && (!preg_match('/^[A-Za-z0-9_.\-]+\z/', $group) || str_contains($group, '..') || trim($group, '.') === '')) {
             throw ApiException::badRequest('COM_SITEMANAGER_ERR_PARAM_TYPE', 'group', 'string');
         }
 
