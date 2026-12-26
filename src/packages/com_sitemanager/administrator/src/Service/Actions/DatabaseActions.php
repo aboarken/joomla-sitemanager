@@ -333,6 +333,8 @@ final class DatabaseActions extends AbstractActions
             'type'          => $type,
             'table'         => '#__' . substr($table, \strlen($db->getPrefix())),
             'where'         => $where,
+            // The whole statement: whoever approves it must see what is written, not only where
+            'sql'           => $sql,
             'affected_rows' => $count,
             'all_rows'      => $type !== 'insert' && ($where === null || $where === ''),
             'sample'        => $sample,
@@ -492,7 +494,10 @@ final class DatabaseActions extends AbstractActions
             if ($t['t'] === 'sym' && $t['v'] === '*') {
                 // count(*) is not "every column", and multiplication has a value before it
                 $counting   = $prev !== null && $prev['v'] === '(' && $next !== null && $next['v'] === ')';
-                $arithmetic = $prev !== null && (\in_array($prev['t'], ['num', 'str'], true) || $prev['v'] === ')'
+                // ("SELECT DISTINCTROW * FROM" has a word before it, but nothing to multiply with after it)
+                $valueNext  = $next !== null && $next['v'] !== ',' && $next['v'] !== ')' && $next['v'] !== ';'
+                    && !($next['t'] === 'word' && \in_array($next['u'], array_merge($after, ['FROM', 'INTO', 'LOCK', 'PROCEDURE']), true));
+                $arithmetic = $valueNext && $prev !== null && (\in_array($prev['t'], ['num', 'str'], true) || $prev['v'] === ')'
                     || (\in_array($prev['t'], ['word', 'ident'], true) && !\in_array($prev['u'], ['SELECT', 'DISTINCT', 'ALL', 'RETURNING'], true)));
                 // "c.*" of another table of the statement carries no settings of these tables
                 $other      = $owner !== null && !isset($rows[$owner]);

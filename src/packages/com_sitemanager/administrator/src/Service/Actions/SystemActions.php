@@ -273,8 +273,11 @@ final class SystemActions extends AbstractActions
         // Rows put back by an Undo are not checked one by one against "Limited to": only a user whose permission is
         // not limited may undo such a change. File and action backups are checked by the file guard and the action.
         foreach ($backups as $b) {
-            if ($b->type === 'rows' && $this->services->permissions()->items($ctx->groups, (string) $b->feature, Features::WRITE) !== null) {
-                $this->services->gateway()->requireItem($ctx, (string) $b->feature, Features::WRITE, '*', Lang::t('COM_SITEMANAGER_UNDO_NEEDS_ALL'));
+            // Rows that the change created are deleted by the Undo: that needs Modify on all of them
+            $mode = !$ctx->internal && !empty(((array) ($b->meta ?? []))['created']) ? Features::MODIFY : Features::WRITE;
+
+            if ($b->type === 'rows' && $this->services->permissions()->items($ctx->groups, (string) $b->feature, $mode) !== null) {
+                $this->services->gateway()->requireItem($ctx, (string) $b->feature, $mode, '*', Lang::t('COM_SITEMANAGER_UNDO_NEEDS_ALL'));
             }
         }
 

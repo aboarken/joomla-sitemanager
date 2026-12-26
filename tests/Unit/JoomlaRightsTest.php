@@ -27,6 +27,20 @@ final class JoomlaRightsTest extends TestCase
         self::assertSame('content', JoomlaRights::permissionFor('core.execute.transition', 'com_content.article.1'));
     }
 
+    public function testAGroupWithoutATextFilterKeepsItsHtml(): void
+    {
+        $s = TestServices::make();
+        $s->enable(['content' => Features::WRITE], [13]);
+        $s->enable(['content' => Features::READ], [14]);
+        $p      = $s->permissions();
+        $public = ['1' => ['filter_type' => 'NH']];
+
+        self::assertSame([13], JoomlaRights::groupsWithoutTextFilter($p, [1, 13], $public));
+        // Reading only, or a filter that was chosen: Joomla's answer stands
+        self::assertSame([], JoomlaRights::groupsWithoutTextFilter($p, [1, 14], $public));
+        self::assertSame([], JoomlaRights::groupsWithoutTextFilter($p, [1, 13], $public + ['13' => ['filter_type' => 'NH']]));
+    }
+
     public function testOtherRightsAndComponentsKeepJoomlasAnswer(): void
     {
         // Super User, the administrator login, Joomla's own API, options and admin screens are never given

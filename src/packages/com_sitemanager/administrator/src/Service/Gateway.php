@@ -49,7 +49,7 @@ class Gateway
      * While an action that deletes runs, every Write check it makes (its own permission, a limited item, PHP files,
      * a category…) asks for Modify: deleting needs Modify on everything it touches.
      */
-    private static function need(Context $ctx, int $mode): int
+    public static function need(Context $ctx, int $mode): int
     {
         return $mode === Features::WRITE && $ctx->level === Features::MODIFY ? Features::MODIFY : $mode;
     }
@@ -217,6 +217,23 @@ class Gateway
     }
 
     /**
+     * Between the calls of one batch: a stop, or the master switch turned off, ends the rest of the batch too.
+     */
+    public function requireRunning(): void
+    {
+        $state = $this->services->state();
+        $state->refresh();
+
+        if ($state->stopFileExists() || $state->isStopped()) {
+            throw new ApiException(403, 'emergency_stop', Lang::t('COM_SITEMANAGER_ERR_STOPPED'));
+        }
+
+        if ($state->isExpired() || !$state->isMasterOn()) {
+            throw new ApiException(403, 'api_off', Lang::t('COM_SITEMANAGER_ERR_API_OFF'));
+        }
+    }
+
+    /**
      * Rate limit. Counted per user: Joomla accepts several spellings of one token, so the token text is no safe key.
      */
     public function countRequest(Context $ctx): void
@@ -243,6 +260,8 @@ class Gateway
         $ctx->level     = Features::READ;
         $ctx->dryRun    = false;
         $ctx->confirm   = null;
+        $ctx->sources   = [];
+        $ctx->approved  = null;
 
         try {
             if (!$preflightDone) {
@@ -421,6 +440,7 @@ class Gateway
      */
     public function validate(ActionDefinition $def, array $params): array
     {
+        self::requireClean($params);
         $schema = $def->inputSchema();
         $props  = (array) $schema['properties'];
         $out    = [];
@@ -440,6 +460,9 @@ class Gateway
             $out[$key] = $this->coerce($key, $value, (array) $props[$key]);
         }
 
+        // Again: an object can come as JSON text
+        self::requireClean($out);
+
         foreach ($schema['required'] ?? [] as $req) {
             if (!\array_key_exists($req, $out) || $out[$req] === null || $out[$req] === '') {
                 throw new ApiException(400, 'missing_parameter', Lang::t('COM_SITEMANAGER_ERR_PARAM_REQUIRED', $req));
@@ -447,6 +470,26 @@ class Gateway
         }
 
         return $out;
+    }
+
+    /**
+     * Text must be valid UTF-8 and numbers finite, in names and values at any depth. Such a value cannot be written as
+     * JSON, so the fingerprint that ties an approval to its request could not tell one request from another.
+     */
+    private static function requireClean(mixed $value, string $name = 'data', int $depth = 0): void
+    {
+        $bad = (\is_string($value) && !mb_check_encoding($value, 'UTF-8')) || (\is_float($value) && !is_finite($value)) || $depth > 100;
+
+        if ($bad) {
+            throw new ApiException(400, 'invalid_parameter', Lang::t('COM_SITEMANAGER_ERR_PARAM_ENCODING', mb_scrub($name, 'UTF-8')));
+        }
+
+        if (\is_array($value)) {
+            foreach ($value as $key => $one) {
+                self::requireClean($key, (string) $key, $depth);
+                self::requireClean($one, $depth === 0 ? (string) $key : $name, $depth + 1);
+            }
+        }
     }
 
     /**

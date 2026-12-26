@@ -31,7 +31,7 @@ class McpServer
 {
     public const SERVER_NAME = 'joomla-sitemanager';
 
-    public const SERVER_VERSION = '1.4.1';
+    public const SERVER_VERSION = '1.4.2';
 
     /** Newest first */
     public const PROTOCOL_VERSIONS = ['2025-11-25', '2025-06-18', '2025-03-26', '2024-11-05'];
@@ -68,6 +68,15 @@ class McpServer
             $out = [];
 
             foreach ($message as $i => $m) {
+                if ($i > 0 && \is_array($m) && isset($m['method']) && \array_key_exists('id', $m)) {
+                    try {
+                        $this->services->gateway()->requireRunning();
+                    } catch (ApiException $e) {
+                        $out[] = self::error(\is_string($m['id']) || \is_int($m['id']) ? $m['id'] : null, -32000, $e->getMessage(), ['code' => $e->errorCode] + $e->details);
+                        continue;
+                    }
+                }
+
                 // Every message of a batch counts for the rate limit (the first was counted with the request)
                 if ($i > 0 && \is_array($m) && isset($m['method']) && \array_key_exists('id', $m)) {
                     try {

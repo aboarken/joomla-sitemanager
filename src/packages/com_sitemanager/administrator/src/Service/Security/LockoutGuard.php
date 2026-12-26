@@ -34,6 +34,9 @@ final class LockoutGuard
         // Servers that Joomla sends a stored password to, or keeps sessions on: another host would receive the SMTP
         // password with the next e-mail (and every "forgot password" mail), or the administrators' sessions
         'mailer', 'smtphost', 'smtpport', 'smtpsecure', 'smtpauth', 'smtpuser',
+        // Joomla 6.2 and later: the client secret and the refresh token are sent to the address in here
+        'smtp_oauth2_client_id', 'smtp_oauth2_client_secret', 'smtp_oauth2_refresh_token', 'smtp_oauth2_scope', 'smtp_oauth2_authorize_url',
+        'smtp_oauth2_token_url', 'smtp_oauth2_token_issued_at',
         'session_handler', 'session_redis_server_host', 'session_redis_server_port', 'session_memcached_server_host', 'session_memcached_server_port',
         'redis_server_host', 'redis_server_port', 'memcached_server_host', 'memcached_server_port',
     ];
@@ -101,7 +104,7 @@ final class LockoutGuard
     public function checkConfigChange(array $changes): void
     {
         foreach (array_keys($changes) as $key) {
-            if (\in_array(strtolower((string) $key), self::FORBIDDEN_CONFIG, true)) {
+            if (\in_array(strtolower((string) $key), self::FORBIDDEN_CONFIG, true) || str_starts_with(strtolower((string) $key), 'smtp_oauth2_')) {
                 throw new ApiException(403, 'config_forbidden', Lang::t('COM_SITEMANAGER_ERR_CONFIG_FORBIDDEN', (string) $key));
             }
         }

@@ -183,6 +183,8 @@ class FilesActions extends AbstractActions
 
         unset($preview['sha256']);
 
-        return 'Write ' . $path . ': ' . json_encode($preview, JSON_UNESCAPED_SLASHES);
+        $preview = $this->services->secretValues()->redact($preview);
+
+        return 'Write ' . $path . ': ' . json_encode($preview, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_PARTIAL_OUTPUT_ON_ERROR);
     }
 }

@@ -14,6 +14,7 @@ namespace Aboarken\Component\Sitemanager\Administrator\Service\Actions;
 use Aboarken\Component\Sitemanager\Administrator\Service\ApiException;
 use Aboarken\Component\Sitemanager\Administrator\Service\Context;
 use Aboarken\Component\Sitemanager\Administrator\Service\Features;
+use Aboarken\Component\Sitemanager\Administrator\Service\Gateway;
 use Aboarken\Component\Sitemanager\Administrator\Service\Lang;
 use Aboarken\Component\Sitemanager\Administrator\Service\Schema as S;
 use Aboarken\Component\Sitemanager\Administrator\Service\Security\AccountGuard;
@@ -207,8 +208,9 @@ final class UsersActions extends AbstractActions
 
     private function limitedGroups(Context $ctx, int $mode = Features::READ): bool
     {
-        // Per mode: a group with unlimited Read only must not lift the limit of a group with Read and write
-        return $this->services->permissions()->items($ctx->groups, 'users', $mode) !== null;
+        // Per mode: a group with unlimited Read only must not lift the limit of a group with Read and write, nor one
+        // with unlimited Write the limit of a group with Modify when something is deleted
+        return $this->services->permissions()->items($ctx->groups, 'users', Gateway::need($ctx, $mode)) !== null;
     }
 
     /**
@@ -772,9 +774,9 @@ final class UsersActions extends AbstractActions
      */
     public function groupsCreate(array $p, Context $ctx): array
     {
-        $data = self::data($p);
-        $this->requireGroups($ctx, [(int) ($data['parent_id'] ?? 1)], Features::WRITE);
-        $this->requireSafeParent($ctx, (int) ($data['parent_id'] ?? 1));
+        $data = self::withParent(self::data($p));
+        $this->requireGroups($ctx, [$data['parent_id'] ?? 1], Features::WRITE);
+        $this->requireSafeParent($ctx, $data['parent_id'] ?? 1);
 
         return $this->simpleSave($ctx, $this->groupModel(), '#__usergroups', null, $data, 'groups_delete');
     }
@@ -785,7 +787,7 @@ final class UsersActions extends AbstractActions
     public function groupsUpdate(array $p, Context $ctx): array
     {
         $id   = (int) $p['id'];
-        $data = self::data($p);
+        $data = self::withParent(self::data($p));
         $this->requireGroups($ctx, isset($data['parent_id']) ? [$id, (int) $data['parent_id']] : [$id], Features::WRITE);
 
         // Moving a group under itself or changing the core Public group is refused by the model; moving the token
@@ -799,6 +801,31 @@ final class UsersActions extends AbstractActions
         }
 
         return $this->simpleSave($ctx, $this->groupModel(), '#__usergroups', $id, $data);
+    }
+
+    /**
+     * The parent group as a plain number. Joomla's form filter reads other spellings ("&#55;" becomes 7) after our
+     * checks have seen something else.
+     *
+     * @param  array<string, mixed>  $data
+     *
+     * @return array<string, mixed>
+     */
+    private static function withParent(array $data): array
+    {
+        if (!\array_key_exists('parent_id', $data)) {
+            return $data;
+        }
+
+        $parent = $data['parent_id'];
+
+        if (!(\is_int($parent) || (\is_string($parent) && ctype_digit($parent))) || (int) $parent < 1) {
+            throw ApiException::invalid('COM_SITEMANAGER_ERR_PARAM_TYPE', 'parent_id', 'integer');
+        }
+
+        $data['parent_id'] = (int) $parent;
+
+        return $data;
     }
 
     /**

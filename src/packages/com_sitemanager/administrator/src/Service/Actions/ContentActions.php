@@ -15,6 +15,7 @@ use Aboarken\Component\Sitemanager\Administrator\Service\Actions\Support\Content
 use Aboarken\Component\Sitemanager\Administrator\Service\ApiException;
 use Aboarken\Component\Sitemanager\Administrator\Service\Context;
 use Aboarken\Component\Sitemanager\Administrator\Service\Features;
+use Aboarken\Component\Sitemanager\Administrator\Service\Gateway;
 use Aboarken\Component\Sitemanager\Administrator\Service\Lang;
 use Aboarken\Component\Sitemanager\Administrator\Service\Schema as S;
 use Joomla\CMS\Component\ComponentHelper;
@@ -406,7 +407,7 @@ final class ContentActions extends ContentCrudActions
      */
     private function requireArticles(Context $ctx, array $ids): void
     {
-        if ($this->services->permissions()->items($ctx->groups, 'content', Features::WRITE) === null) {
+        if ($this->services->permissions()->items($ctx->groups, 'content', Gateway::need($ctx, Features::WRITE)) === null) {
             return;
         }
 

@@ -16,10 +16,13 @@ use Aboarken\Component\Sitemanager\Administrator\Service\ActionProviderInterface
 use Aboarken\Component\Sitemanager\Administrator\Service\ApiException;
 use Aboarken\Component\Sitemanager\Administrator\Service\Context;
 use Aboarken\Component\Sitemanager\Administrator\Service\Features;
+use Aboarken\Component\Sitemanager\Administrator\Service\JoomlaRights;
 use Aboarken\Component\Sitemanager\Administrator\Service\Lang;
 use Aboarken\Component\Sitemanager\Administrator\Service\Schema as S;
 use Aboarken\Component\Sitemanager\Administrator\Service\Security\SecretMask;
 use Aboarken\Component\Sitemanager\Administrator\Service\Services;
+use Joomla\CMS\Access\Access;
+use Joomla\CMS\Component\ComponentHelper;
 use Joomla\CMS\Factory;
 use Joomla\CMS\Form\Form;
 use Joomla\CMS\MVC\Model\AdminModel;
@@ -374,11 +377,15 @@ abstract class AbstractActions implements ActionProviderInterface
             unset($data[$field]);
         }
 
-        $valid = $model->validate($form, $data);
+        $valid = $this->withTextFilters(static fn () => $model->validate($form, $data));
 
         if ($valid === false) {
             throw new ApiException(422, 'validation_failed', $this->modelError($model));
         }
+
+        // Longer texts are filtered on purpose, and nothing is decided on them
+        self::requireSameValues(array_filter($changes, static fn ($field): bool => !\is_string($field)
+            || !\in_array(strtolower((string) ($form->getField($field)->type ?? '')), ['editor', 'textarea'], true), ARRAY_FILTER_USE_KEY), $valid);
 
         // Dates in the API are UTC, in both directions. Joomla's form filter reads them as the user's or the
         // server's local time: put the stored value back (not sent) or the client's own UTC value (sent).
@@ -401,6 +408,80 @@ abstract class AbstractActions implements ActionProviderInterface
         $valid = self::keepStoredSettings($valid, $before, $changes);
 
         return ['id' => (int) ($id ?: 0), 'before' => $before, 'data' => $valid];
+    }
+
+    /**
+     * Run Joomla's form filter with a text filter for the user's groups that have none (see
+     * JoomlaRights::groupsWithoutTextFilter). Only in memory and only for this call: nothing is stored.
+     *
+     * @template T
+     * @param  \Closure(): T  $run
+     *
+     * @return T
+     */
+    private function withTextFilters(\Closure $run): mixed
+    {
+        $user    = Factory::getApplication()->getIdentity();
+        $params  = ComponentHelper::getParams('com_config');
+        $stored  = $params->get('filters');
+        $filters = json_decode((string) json_encode($stored ?? []), true) ?: [];
+        $groups  = $user && $user->id ? array_map('intval', Access::getGroupsByUser((int) $user->id)) : [];
+        $missing = JoomlaRights::groupsWithoutTextFilter($this->services->permissions(), $groups, $filters);
+
+        if (!$missing) {
+            return $run();
+        }
+
+        foreach ($missing as $g) {
+            $filters[$g] = ['filter_type' => 'BL', 'filter_tags' => '', 'filter_attributes' => ''];
+        }
+
+        $params->set('filters', json_decode((string) json_encode($filters, JSON_FORCE_OBJECT)));
+
+        try {
+            return $run();
+        } finally {
+            $params->set('filters', $stored);
+        }
+    }
+
+    /**
+     * The checks before this point saw the values as they were sent; Joomla saves them after its form filter, which
+     * decodes "&#55;" and reads "0.2e1" as 0. A number, or a name written with codes or tags, that changes on the way
+     * is refused: otherwise a value could be checked as one thing and saved as another.
+     *
+     * @param  array<string|int, mixed>  $sent
+     * @param  array<string|int, mixed>  $valid
+     */
+    public static function requireSameValues(array $sent, array $valid, string $field = ''): void
+    {
+        foreach ($sent as $key => $raw) {
+            $name = $field !== '' ? $field : (string) $key;
+
+            if (!\array_key_exists($key, $valid) || \in_array($name, ['title', 'name', 'alias', 'note', 'params', 'attribs', 'metadata'], true)) {
+                continue;
+            }
+
+            $got = $valid[$key];
+
+            if (\is_array($raw) && \is_array($got)) {
+                if (array_is_list($raw)) {
+                    self::requireSameValues($raw, $got, $name);
+                }
+
+                continue;
+            }
+
+            if ((!\is_string($raw) && !\is_int($raw) && !\is_float($raw)) || !\is_scalar($got) || trim((string) $raw, " \f\n\r\t\v\0") === (string) $got || $raw === '') {
+                continue;
+            }
+
+            $coded = preg_match('/[&<]/', (string) $raw) === 1 && preg_match('/^[\w.:\-]*$/', (string) $got) === 1;
+
+            if ($coded || is_numeric($got)) {
+                throw ApiException::invalid('COM_SITEMANAGER_ERR_VALUE_SPELLING', $name);
+            }
+        }
     }
 
     /** Fields that hold a set of named settings */
