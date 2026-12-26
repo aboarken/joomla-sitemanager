@@ -36,7 +36,7 @@ without a page builder. Nothing is hard-coded to a site, template or extension.
 * Apache, Nginx or IIS; Linux or Windows hosting
 * **HTTPS** for the API (Site Manager refuses plain HTTP requests)
 
-What each combination was tested with (versions 1.1.0 to 1.4.0):
+What each combination was tested with (versions 1.1.0 to 1.4.1):
 
 | | How it was tested |
 |---|---|
@@ -379,7 +379,8 @@ administrator login, Joomla's own API and component options are never given this
 items and modules behind viewing access levels: during a request, a group with a permission on Content, Menus, Modules
 or Page builders sees what Joomla's Manager group sees (the levels Public, Registered and Special on a standard site),
 never a level for Super Users only. Versions before 1.4.0 put the group under Manager. The update to 1.4.0 moves it once
-and says so; its account, token and permissions stay as they are. It leaves a group that has other members or groups
+and says so; its account, token and permissions stay as they are. What the group needs to connect and had only through
+Manager is set on the group itself (since 1.4.1, which also repairs a group that 1.4.0 already moved). It leaves a group that has other members or groups
 under it where it is, because those would lose what they inherit from Manager.
 
 The setup takes over nothing it did not make. A group *AI Assistant* that Site Manager did not set up, or that has
