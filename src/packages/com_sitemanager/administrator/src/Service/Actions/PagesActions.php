@@ -217,12 +217,6 @@ final class PagesActions extends AbstractActions
         return $out + ['deleted' => true];
     }
 
-    /** For tests: the text filter to use in place of Joomla's (fn(string): string) */
-    public static ?\Closure $textFilter = null;
-
-    /** Settings that hold script, by name: custom JavaScript of a page or an element, and event handlers */
-    private const SCRIPT_KEYS = '/^(custom_?)?(js|javascript|script|scripts)$|_js$|^js_|^on(click|dblclick|load|error|focus|blur|change|submit|input|mouse[a-z]+|key[a-z]+|touch[a-z]+|pointer[a-z]+|animation[a-z]+|transition[a-z]+)$/i';
-
     /**
      * A page as it is shown: the keys and passwords in the settings of its elements (a form's mail password, a
      * reCAPTCHA secret) are hidden, as in every other tool.
@@ -287,76 +281,14 @@ final class PagesActions extends AbstractActions
             throw ApiException::invalid('COM_SITEMANAGER_ERR_VALUE_SPELLING', 'catid');
         }
 
-        $filter = $this->pageTextFilter();
-
         // Joomla's own answer for this user: someone whose texts are not filtered (a Super User) may store script
-        if ($filter === null) {
-            return $data;
-        }
-
-        $run = function (array $data) use ($filter): array {
+        return $this->cleanTexts($data, static function (array $data): array {
             if (\is_string($data['title'] ?? null)) {
                 $data['title'] = trim(strip_tags($data['title']), " \f\n\r\t\v\0");
             }
 
-            return self::filterTexts($data, $filter);
-        };
-
-        return self::$textFilter !== null ? $run($data) : $this->withTextFilters(static fn () => $run($data));
-    }
-
-    /**
-     * @return \Closure(string): string|null  Null when this user's texts are not filtered
-     */
-    private function pageTextFilter(): ?\Closure
-    {
-        $filter = self::$textFilter;
-
-        if ($filter === null) {
-            if (!class_exists(\Joomla\CMS\Component\ComponentHelper::class)) {
-                return null;
-            }
-
-            $filter = static fn (string $text): string => (string) \Joomla\CMS\Component\ComponentHelper::filterText($text);
-            $probe  = (string) $this->withTextFilters(static fn () => $filter('<script>1</script>'));
-        } else {
-            $probe = $filter('<script>1</script>');
-        }
-
-        return stripos($probe, '<script') !== false ? null : $filter;
-    }
-
-    /**
-     * @param  \Closure(string): string  $filter
-     */
-    private static function filterTexts(mixed $value, \Closure $filter, string $key = '', int $depth = 0): mixed
-    {
-        if ($depth > 200) {
-            throw ApiException::invalid('COM_SITEMANAGER_ERR_VALUE_SPELLING', 'content');
-        }
-
-        if (\is_array($value)) {
-            foreach ($value as $k => $v) {
-                $value[$k] = self::filterTexts($v, $filter, \is_string($k) ? $k : $key, $depth + 1);
-            }
-
-            return $value;
-        }
-
-        if (!\is_string($value) || $value === '') {
-            return $value;
-        }
-
-        if (preg_match(self::SCRIPT_KEYS, $key) === 1) {
-            throw new ApiException(403, 'script_not_allowed', Lang::t('COM_SITEMANAGER_ERR_PAGE_SCRIPT', $key));
-        }
-
-        // A link that runs script, however it is spelled
-        if (preg_match('/^(javascript|vbscript|livescript)\s*:|^data:text\/html/i', (string) preg_replace('/[\s\x00-\x1f]+/', '', html_entity_decode($value, ENT_QUOTES | ENT_HTML5))) === 1) {
-            throw new ApiException(403, 'script_not_allowed', Lang::t('COM_SITEMANAGER_ERR_PAGE_SCRIPT', $key));
-        }
-
-        return str_contains($value, '<') ? $filter($value) : $value;
+            return $data;
+        });
     }
 
     /**

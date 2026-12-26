@@ -635,4 +635,65 @@ final class SecretsTest extends TestCase
             }
         }
     }
+
+    public function testACopyInAnotherEncodingIsMaskedToo(): void
+    {
+        $conf = (string) file_get_contents($this->root . '/configuration.php');
+
+        foreach (['UTF-16LE' => "\xFF\xFE", 'UTF-16BE' => "\xFE\xFF", 'UTF-16LE no mark' => ''] as $name => $mark) {
+            $data = $mark . mb_convert_encoding($conf, substr($name, 0, 8), 'UTF-8');
+            $out  = str_replace("\0", '', $this->fs->protectedContent($this->root . '/images/conf16.txt', $data));
+
+            foreach (['dbPassw0rd-123', 'siteSecret4567', 'mailPassw0rd!'] as $secret) {
+                self::assertStringNotContainsString($secret, $out, $name);
+            }
+
+            self::assertStringContainsString('My Site', $out, $name);
+        }
+
+        // A file in that encoding without anything to hide stays as it is
+        $plain = "\xFF\xFE" . mb_convert_encoding("hello\nworld\n", 'UTF-16LE', 'UTF-8');
+        self::assertSame($plain, $this->fs->protectedContent($this->root . '/images/plain16.txt', $plain));
+    }
+
+    public function testASecretInAnAddressHtmlOrBase64IsReplaced(): void
+    {
+        $secret = 'mailPassw0rd!';
+        $text   = implode("\n", ['url ' . rawurlencode($secret) . ' end', 'html ' . htmlspecialchars("dbPassw0rd-123<") . ' end', 'b64 ' . base64_encode($secret) . ' end',
+            'dump {\\"smtppass\\":\\"' . addslashes(substr((string) json_encode($secret), 1, -1)) . '\\"}']);
+        $out    = $this->fs->protectedContent($this->root . '/images/notes.txt', $text);
+
+        foreach ([rawurlencode($secret), base64_encode($secret), 'dbPassw0rd-123', $secret] as $needle) {
+            self::assertStringNotContainsString($needle, $out);
+        }
+
+        self::assertStringContainsString('url [secret] end', $out);
+    }
+
+    public function testACopyOfTheConfigurationWithARenamedClassIsMaskedByName(): void
+    {
+        $copy = "<?php\nclass JConfigOld {\n\tpublic \$sitename = 'S';\n\tpublic \$dbtype = 'mysqli';\n\tpublic \$password = 'abc12';\n\tpublic \$secret = 'x1';\n}\n";
+        $out  = $this->fs->protectedContent($this->root . '/images/cfg.txt', $copy);
+        self::assertStringNotContainsString('abc12', $out);
+        self::assertStringNotContainsString("'x1'", $out);
+
+        $noClass = "var \$sitename = 'S';\nvar \$dbprefix = 'j_';\nvar \$password = 'abc12';\nvar \$smtppass = 'zz9';\n";
+        self::assertStringNotContainsString('abc12', $this->fs->protectedContent($this->root . '/images/vars.txt', $noClass));
+    }
+
+    public function testMoreLogLinePatterns(): void
+    {
+        foreach ([
+            'Authorization: Token tok_live_ABCDEF123456'        => 'tok_live_ABCDEF123456',
+            'Cookie: 0f3a9c=sessIDvalue1234567890abcd; b=2'      => 'sessIDvalue1234567890abcd',
+            'X-Auth-Token: abcdef123456'                        => 'abcdef123456',
+            'Warning: password_verify("PlainPw99", $hash) failed' => 'PlainPw99',
+            "Fatal: \$db->connect('host', 'root', 'hunter22x') in x.php" => 'hunter22x',
+        ] as $line => $secret) {
+            self::assertStringNotContainsString($secret, SecretMask::scrubLine($line), $line);
+        }
+
+        $plain = 'INFO 2026-01-01 user bob saved article 5 (cookie consent module loaded)';
+        self::assertSame($plain, SecretMask::scrubLine($plain));
+    }
 }

@@ -51,13 +51,13 @@ final class TemplatesActions extends FilesActions
             ], [], [$this, 'get'], $id),
             $this->action('templates_styles_update', 'templates', true, 'PATCH', 'templates/styles/:id', 'Change a template style: title and/or settings (params, only the keys to change). The previous version is backed up.', [
                 'id'   => S::int('Template style ID.'),
-            ] + self::dataParam('template style (title, params, assigned menu item IDs)'), ['data'], [$this, 'update'], $id),
+            ] + self::dataParam('template style (title, params, assigned menu item IDs)'), ['data'], [$this, 'update'], $id + ['confirm' => fn (array $p): bool => $this->isAdminStyle((int) ($p['id'] ?? 0))]),
             $this->action('templates_styles_duplicate', 'templates', true, 'POST', 'templates/styles/:id/duplicate', 'Make a copy of a template style (to try changes safely).', [
                 'id' => S::int('Template style ID to copy.'),
             ], [], [$this, 'duplicate'], $id),
             $this->action('templates_styles_set_default', 'templates', true, 'POST', 'templates/styles/:id/default', 'Make this style the default style of its client (site or administrator).', [
                 'id' => S::int('Template style ID.'),
-            ], [], [$this, 'setDefault'], $id),
+            ], [], [$this, 'setDefault'], $id + ['confirm' => true]),
             $this->action('templates_styles_delete', 'templates', true, 'DELETE', 'templates/styles/:id', 'Delete a template style. The default style cannot be deleted.', [
                 'id' => S::int('Template style ID.'),
             ], [], [$this, 'delete'], $id),
@@ -164,6 +164,12 @@ final class TemplatesActions extends FilesActions
             throw ApiException::badRequest('COM_SITEMANAGER_ERR_NOTHING_TO_CHANGE');
         }
 
+        // The settings of a style end up in every page of the site (custom code in the head, a script field of a
+        // template framework): they are filtered like the texts of a page builder page
+        if (\is_array($changes['params'] ?? null)) {
+            $changes['params'] = $this->cleanTexts($changes['params']);
+        }
+
         $this->requireAcl('core.edit', 'com_templates');
         $model    = $this->styleModel();
         $assigned = $this->assignedMenus($id);
@@ -202,6 +208,18 @@ final class TemplatesActions extends FilesActions
         $this->writeGuardedSettings($id, $changes, $prep);
 
         return ['id' => $id] + self::styleChanges($prep['before'], $this->getItem($this->styleModel(), $id));
+    }
+
+    /**
+     * A style of the administrator: a change to it is seen by every administrator, so it is confirmed first.
+     */
+    private function isAdminStyle(int $id): bool
+    {
+        $db = $this->services->db();
+
+        return (int) $db->setQuery(
+            $db->createQuery()->select($db->quoteName('client_id'))->from($db->quoteName('#__template_styles'))->where($db->quoteName('id') . ' = ' . $id)
+        )->loadResult() === 1;
     }
 
     /**

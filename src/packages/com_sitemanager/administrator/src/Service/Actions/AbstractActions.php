@@ -451,6 +451,90 @@ abstract class AbstractActions implements ActionProviderInterface
         }
     }
 
+    /** For tests: the text filter to use in place of Joomla's (fn(string): string) */
+    public static ?\Closure $textFilter = null;
+
+    /** Settings that hold script, by name: custom JavaScript of a page or an element, and event handlers */
+    protected const SCRIPT_KEYS = '/^(custom_?)?(js|javascript|script|scripts)$|_js$|^js_|^on(click|dblclick|load|error|focus|blur|change|submit|input|mouse[a-z]+|key[a-z]+|touch[a-z]+|pointer[a-z]+|animation[a-z]+|transition[a-z]+)$/i';
+
+    /**
+     * Texts that end up in a page (the content of a page builder page, the settings of a template style): for a user
+     * whose texts Joomla filters, every text goes through that filter (scripts, frames and event handlers are removed),
+     * and settings that hold script, or links that run script, are refused. For a user whose texts are not filtered (a
+     * Super User) nothing changes.
+     *
+     * @param  array<string|int, mixed>                                $data
+     * @param  (\Closure(array<string|int, mixed>): array<string|int, mixed>)|null  $first  Run first, only when the user is filtered
+     *
+     * @return array<string|int, mixed>
+     */
+    protected function cleanTexts(array $data, ?\Closure $first = null): array
+    {
+        $filter = $this->scriptFilter();
+
+        if ($filter === null) {
+            return $data;
+        }
+
+        $run = static fn (array $data): array => self::filterTexts($first ? $first($data) : $data, $filter);
+
+        return self::$textFilter !== null ? $run($data) : $this->withTextFilters(static fn () => $run($data));
+    }
+
+    /**
+     * @return \Closure(string): string|null  Null when this user's texts are not filtered
+     */
+    protected function scriptFilter(): ?\Closure
+    {
+        $filter = self::$textFilter;
+
+        if ($filter === null) {
+            if (!class_exists(\Joomla\CMS\Component\ComponentHelper::class)) {
+                return null;
+            }
+
+            $filter = static fn (string $text): string => (string) \Joomla\CMS\Component\ComponentHelper::filterText($text);
+            $probe  = (string) $this->withTextFilters(static fn () => $filter('<script>1</script>'));
+        } else {
+            $probe = $filter('<script>1</script>');
+        }
+
+        return stripos($probe, '<script') !== false ? null : $filter;
+    }
+
+    /**
+     * @param  \Closure(string): string  $filter
+     */
+    protected static function filterTexts(mixed $value, \Closure $filter, string $key = '', int $depth = 0): mixed
+    {
+        if ($depth > 200) {
+            throw ApiException::invalid('COM_SITEMANAGER_ERR_VALUE_SPELLING', 'content');
+        }
+
+        if (\is_array($value)) {
+            foreach ($value as $k => $v) {
+                $value[$k] = self::filterTexts($v, $filter, \is_string($k) ? $k : $key, $depth + 1);
+            }
+
+            return $value;
+        }
+
+        if (!\is_string($value) || $value === '') {
+            return $value;
+        }
+
+        if (preg_match(self::SCRIPT_KEYS, $key) === 1) {
+            throw new ApiException(403, 'script_not_allowed', Lang::t('COM_SITEMANAGER_ERR_PAGE_SCRIPT', $key));
+        }
+
+        // A link that runs script, however it is spelled
+        if (preg_match('/^(javascript|vbscript|livescript)\s*:|^data:text\/html/i', (string) preg_replace('/[\s\x00-\x1f]+/', '', html_entity_decode($value, ENT_QUOTES | ENT_HTML5))) === 1) {
+            throw new ApiException(403, 'script_not_allowed', Lang::t('COM_SITEMANAGER_ERR_PAGE_SCRIPT', $key));
+        }
+
+        return str_contains($value, '<') ? $filter($value) : $value;
+    }
+
     /** Fields by which Joomla picks a form file, a class or a table: plain names only */
     private const NAME_FIELDS = ['module', 'template', 'extension', 'context', 'type', 'component', 'option', 'view', 'layout', 'folder', 'element'];
 
@@ -848,23 +932,60 @@ abstract class AbstractActions implements ActionProviderInterface
      *
      * @return array<string, mixed>
      */
+    private static function withoutSecrets(mixed $value, bool &$found): mixed
+    {
+        if (!\is_array($value)) {
+            return $value;
+        }
+
+        foreach ($value as $k => $v) {
+            if (\is_string($k) && SecretMask::isSecretKey($k)) {
+                $found = true;
+                unset($value[$k]);
+            } else {
+                $value[$k] = self::withoutSecrets($v, $found);
+            }
+        }
+
+        return $value;
+    }
+
+    /**
+     * What an update changes. Settings that hold keys or passwords are left out (see inside); the result then carries
+     * "secrets_not_listed".
+     *
+     * @param  array<string, mixed>|null  $before
+     * @param  array<string, mixed>       $after
+     * @param  list<string>               $hide
+     *
+     * @return array<string, mixed>
+     */
     protected static function changes(?array $before, array $after, array $hide = []): array
     {
         if ($before === null) {
             return ['action' => 'create', 'values' => array_diff_key($after, array_flip($hide))];
         }
 
-        $diff = [];
+        $diff    = [];
+        $secrets = false;
 
         foreach ($after as $k => $v) {
             if (\in_array($k, $hide, true)) {
                 continue;
             }
 
+            // A setting that holds a key or a password takes no part in the list: whether a value that was sent is
+            // the stored one would otherwise show ("no change" for a right guess, a change for a wrong one)
+            if (\is_string($k) && SecretMask::isSecretKey($k)) {
+                $secrets = true;
+
+                continue;
+            }
+
             $old = $before[$k] ?? null;
 
             if (\is_array($v) || \is_array($old)) {
-                if (json_encode($v) !== json_encode($old)) {
+                if (json_encode(self::withoutSecrets($v, $secrets)) !== json_encode(self::withoutSecrets($old, $secrets))) {
                     $diff[$k] = ['from' => $old, 'to' => $v];
                 }
             } elseif ((string) $old !== (string) $v) {
@@ -872,7 +993,7 @@ abstract class AbstractActions implements ActionProviderInterface
             }
         }
 
-        return ['action' => 'update', 'changes' => $diff];
+        return ['action' => 'update', 'changes' => $diff] + ($secrets ? ['secrets_not_listed' => true] : []);
     }
 
     /** Standard "data" parameter. */

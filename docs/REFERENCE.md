@@ -588,9 +588,9 @@ Risk: **Medium**.
 |---|---|---|---|
 | `templates_list` | `GET templates` | Read | List the installed templates and their styles (site by default), with the default style marked. |
 | `templates_styles_get` | `GET templates/styles/:id` | Read | Read a template style with all its settings (params) and menu assignments. |
-| `templates_styles_update` | `PATCH templates/styles/:id` | Write | Change a template style: title and/or settings (params, only the keys to change). The previous version is backed up. |
+| `templates_styles_update` | `PATCH templates/styles/:id` | Write, confirmation in some cases | Change a template style: title and/or settings (params, only the keys to change). The previous version is backed up. |
 | `templates_styles_duplicate` | `POST templates/styles/:id/duplicate` | Write | Make a copy of a template style (to try changes safely). |
-| `templates_styles_set_default` | `POST templates/styles/:id/default` | Write | Make this style the default style of its client (site or administrator). |
+| `templates_styles_set_default` | `POST templates/styles/:id/default` | Write, confirmation | Make this style the default style of its client (site or administrator). |
 | `templates_styles_delete` | `DELETE templates/styles/:id` | Modify | Delete a template style. The default style cannot be deleted. |
 | `templates_files_areas` | `GET templates/areas` | Read | List the folders (allowed areas) these tools can reach, the allowed file types and the size limits. |
 | `templates_files_list` | `GET templates/files` | Read | List the files and folders in a folder. |

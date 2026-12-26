@@ -366,4 +366,20 @@ final class AttackReplayTest extends TestCase
 
         AbstractActions::requireSafeNames(['link' => 'https://example.org/javascript:x', 'new_url' => '/new-page', 'webpage' => 'mailto:a@example.org', 'urls' => ['urla' => 'https://example.org']]);
     }
+
+    public function testAGuessOfAHiddenSettingShowsNothing(): void
+    {
+        $changes = new \ReflectionMethod(AbstractActions::class, 'changes');
+        $stored  = ['api_key' => 'hunter2', 'mode' => '1', 'smtp' => ['password' => 'pw1', 'port' => 25]];
+
+        $right = $changes->invoke(null, $stored, ['api_key' => 'hunter2', 'mode' => '1', 'smtp' => ['password' => 'pw1', 'port' => 25]]);
+        $wrong = $changes->invoke(null, $stored, ['api_key' => 'guess', 'mode' => '1', 'smtp' => ['password' => 'other', 'port' => 25]]);
+        self::assertSame($right, $wrong);
+        self::assertSame([], $right['changes']);
+        self::assertTrue($right['secrets_not_listed']);
+
+        // Everything else is still listed
+        $other = $changes->invoke(null, $stored, ['mode' => '2', 'smtp' => ['password' => 'pw1', 'port' => 26]]);
+        self::assertSame(['mode', 'smtp'], array_keys($other['changes']));
+    }
 }

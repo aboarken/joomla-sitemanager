@@ -13,6 +13,7 @@ namespace Aboarken\Component\Sitemanager\Administrator\Service\Actions;
 \defined('_JEXEC') or die;
 use Aboarken\Component\Sitemanager\Administrator\Service\ApiException;
 use Aboarken\Component\Sitemanager\Administrator\Service\Context;
+use Aboarken\Component\Sitemanager\Administrator\Service\Security\UrlGuard;
 use Aboarken\Component\Sitemanager\Administrator\Service\Features;
 use Aboarken\Component\Sitemanager\Administrator\Service\Lang;
 use Aboarken\Component\Sitemanager\Administrator\Service\Schema as S;
@@ -171,6 +172,16 @@ final class UpdatesActions extends AbstractActions
 
             if (!$ext) {
                 throw ApiException::notFound('COM_SITEMANAGER_ERR_EXTENSION_NOT_FOUND');
+            }
+
+            // Site Manager itself is updated by an administrator, never through its own API
+            if (str_contains(strtolower((string) $ext['element']), 'sitemanager')) {
+                throw ApiException::forbidden('protected', 'COM_SITEMANAGER_ERR_INSTALLER_OWN');
+            }
+
+            // The update file comes from a public server, as an installation from a web address does
+            if ((string) ($u['detailsurl'] ?? '') !== '') {
+                UrlGuard::assertPublic((string) $u['detailsurl']);
             }
 
             $plan[$id] = [
