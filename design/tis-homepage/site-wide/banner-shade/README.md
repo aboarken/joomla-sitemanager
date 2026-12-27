@@ -9,3 +9,5 @@ One even 68% navy (`rgba(23,66,111,.68)`) over the whole banner photo instead of
 Checked live on the 37 public www banners at 1536px and 390px. Admin menu pages are behind the login: the rule was tested there on a public page with a sample title banner.
 
 Phones and tablets were added later the same day (www backups 2148-2152, admin 363-369): the homepage videos now fill the whole section there too.
+
+Homepage videos only (www page 166, admin page 27): 80% above 820px, chosen from samples on 28 December 2026; phones and all other banners stay at 68%.
