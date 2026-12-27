@@ -11,3 +11,5 @@ Checked live on the 37 public www banners at 1536px and 390px. Admin menu pages 
 Phones and tablets were added later the same day (www backups 2148-2152, admin 363-369): the homepage videos now fill the whole section there too.
 
 Homepage videos only (www page 166, admin page 27): 80% above 820px, chosen from samples on 28 December 2026; phones and all other banners stay at 68%.
+
+**Current state of the two homepage videos (end of 28 December 2026):** the earlier gradient is back, only there. Both sites use the www gradient on computers (82% left to 12% right); on phones the video is on top and fades into navy, as before. The www homepage also keeps its menu bar shade (rule at the end of the page 166 CSS). The even 68% stays on all other banners.
