@@ -37,3 +37,5 @@ Both modules (www 431, admin 213) are now called "Homepage Greeting".
 `www-hero-height.css` (end of the CSS of www page 166, 27 December 2026): from 992px the first-section text starts at the same height as on admin; tested at 19 sizes.
 
 **Greeting clock (live on both sites since 28 December 2026; approvals 116 admin, 56 www; backups 354 admin, 2142 www):** greeting and dates follow the visitor's own clock instead of always Riyadh time. The two `*-tisgreeting.php` files here are the live versions.
+
+**Admin video shade (28 December 2026, admin log 2489, backup 355):** the gradients over the video on page 27 were replaced by one even `rgba(23,66,111,.68)` over the whole section (`.tis-r-hero::after`), and at 820px and below the video fills the section instead of its top half. www page 166 still has its gradient.
