@@ -1,0 +1,10 @@
+
+/* quick links: the lines between the rows cross the whole screen, like the first line and like www.tis.edu.sa */
+@media (min-width:561px) and (max-width:991px){
+.sp-page-builder .tis-r-hero .addon-root-feature:nth-last-child(-n+3) .tis-q{border-top:0}
+.sp-page-builder .tis-r-hero .addon-root-feature:nth-last-child(3)::before{content:"";position:absolute;top:0;left:-100vw;width:300vw;border-top:1px solid rgba(255,255,255,.18);pointer-events:none}
+}
+@media (max-width:560px){
+.sp-page-builder .tis-r-hero .addon-root-feature:nth-child(n) .tis-q{border-top:0}
+.sp-page-builder .tis-r-hero .addon-root-feature:nth-last-child(even)::before{content:"";position:absolute;top:0;left:-100vw;width:300vw;border-top:1px solid rgba(255,255,255,.18);pointer-events:none}
+}
