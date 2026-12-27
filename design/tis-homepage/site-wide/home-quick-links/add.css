@@ -1,0 +1,21 @@
+/* quick links: the first icon is centred under the pause button; equal space on both sides of the thin lines; every horizontal line crosses the screen */
+@media (min-width:1200px){
+.sp-page-builder .tis-hero-c>.sppb-column-addons>.addon-root-feature{flex:2 1 auto}
+.sp-page-builder .tis-hero-c>.sppb-column-addons>.addon-root-feature:nth-child(5),.sp-page-builder .tis-hero-c>.sppb-column-addons>.addon-root-feature:nth-child(11){flex-grow:1}
+.sp-page-builder .tis-hero-c>.sppb-column-addons>.addon-root-feature .tis-quick .sppb-addon-content{padding-inline:0}
+.sp-page-builder .tis-hero-c>.sppb-column-addons>.addon-root-feature:nth-child(5) .tis-quick .sppb-addon-content{justify-content:flex-start;margin-left:-16px;padding-left:16px}
+.sp-page-builder .tis-hero-c>.sppb-column-addons>.addon-root-feature:nth-child(11) .tis-quick .sppb-addon-content{justify-content:flex-end;margin-right:-16px;padding-right:16px}
+}
+@media (min-width:768px) and (max-width:1199.98px){
+.sp-page-builder .tis-hero-c>.sppb-column-addons>.addon-root-feature:nth-child(n){flex:0 0 25%;border-top:0}
+.sp-page-builder .tis-hero-c>.sppb-column-addons>.addon-root-feature .tis-quick .sppb-addon-content{justify-content:flex-start;padding-inline:18px 0}
+.sp-page-builder .tis-hero-c>.sppb-column-addons>.addon-root-feature:is(:nth-child(5),:nth-child(9)) .tis-quick .sppb-addon-content{margin-left:-16px;padding-left:16px}
+.sp-page-builder .tis-hero-c>.sppb-column-addons>.addon-root-feature:nth-child(9)::before{content:"";position:absolute;top:0;left:50%;width:300vw;margin-left:-150vw;border-top:1px solid rgba(255,255,255,.18);pointer-events:none}
+.sp-page-builder .tis-hero-c>.sppb-column-addons>.addon-root-feature:nth-child(11)::after{content:"";position:absolute;top:0;bottom:0;left:100%;border-left:1px solid rgba(255,255,255,.14);pointer-events:none}
+}
+@media (max-width:767.98px){
+.sp-page-builder .tis-hero-c>.sppb-column-addons>.addon-root-feature:nth-child(n){border-top:0}
+.sp-page-builder .tis-hero-c>.sppb-column-addons>.addon-root-feature:nth-child(odd):not(:nth-child(5)) .tis-quick .sppb-addon-content{padding-inline:16px 0}
+.sp-page-builder .tis-hero-c>.sppb-column-addons>.addon-root-feature:is(:nth-child(5),:nth-child(even)) .tis-quick .sppb-addon-content{margin-left:-15px;padding-inline:15px 0}
+.sp-page-builder .tis-hero-c>.sppb-column-addons>.addon-root-feature:nth-child(even)::before{content:"";position:absolute;top:0;left:50%;width:300vw;margin-left:-150vw;border-top:1px solid rgba(255,255,255,.18);pointer-events:none}
+}
