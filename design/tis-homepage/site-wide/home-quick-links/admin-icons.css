@@ -1,0 +1,5 @@
+/* yellow quick-link icons the same as on www.tis.edu.sa: Font Awesome 6 shapes, natural width, same place next to the name */
+.sp-page-builder .tis-r-hero .tis-q .sppb-icon-container{display:inline-flex;align-items:center;justify-content:center}
+.sp-page-builder .tis-r-hero .tis-q .sppb-icon-container i{width:auto!important;height:auto!important;line-height:1!important}
+.sp-page-builder .tis-r-hero .tis-q .sppb-icon-container i.fas,.sp-page-builder .tis-r-hero .tis-q .sppb-icon-container i.fas::before{font-family:"Font Awesome 6 Free"!important;font-weight:900!important}
+.sp-page-builder .tis-r-hero .tis-q .sppb-icon-container i.fab,.sp-page-builder .tis-r-hero .tis-q .sppb-icon-container i.fab::before{font-family:"Font Awesome 6 Brands"!important;font-weight:400!important}
