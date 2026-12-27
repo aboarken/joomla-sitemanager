@@ -41,3 +41,5 @@ Both modules (www 431, admin 213) are now called "Homepage Greeting".
 **Admin video shade (28 December 2026, admin log 2489, backup 355):** the gradients over the video on page 27 were replaced by one even `rgba(23,66,111,.68)` over the whole section (`.tis-r-hero::after`), and at 820px and below the video fills the section instead of its top half. www page 166 still has its gradient.
 
 Same day: at 820px and below the earlier look came back (video on top, fading into navy); the even 68% applies above 820px.
+
+**www video shade (28 December 2026, www log 5895, backup 2143):** same even `rgba(23,66,111,.68)` on page 166 above 820px; phones unchanged.

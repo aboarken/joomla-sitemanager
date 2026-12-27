@@ -1,0 +1,5 @@
+/* top banners: one even 68% navy over the whole photo, no gradient, as on the homepage video; phones and upright tablets (820px and below) keep their own shade */
+@media (min-width:821px){
+html body .sp-page-title::before,html[dir="rtl"] body .sp-page-title::before,html body .sp-page-builder .sppb-section.ts-banner>.sppb-row-overlay{background:rgba(23,66,111,.68)!important}
+html body #sp-header:not(.header-sticky){background-image:none!important}
+}
