@@ -35,3 +35,5 @@ Live since 27 December 2026 (backup 2116). `add.css` is at the end of the page's
 Both modules (www 431, admin 213) are now called "Homepage Greeting".
 
 `www-hero-height.css` (end of the CSS of www page 166, 27 December 2026): from 992px the first-section text starts at the same height as on admin; tested at 19 sizes.
+
+**Greeting clock (28 December 2026, waiting for approval on both sites):** greeting and dates now follow the visitor's own clock instead of always Riyadh time. The two `*-tisgreeting.php` files here are the new versions; the live ones still use Riyadh time until approved.
