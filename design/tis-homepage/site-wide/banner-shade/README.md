@@ -14,6 +14,6 @@ Homepage videos only (www page 166, admin page 27): 80% above 820px, chosen from
 
 **Current state of the two homepage videos (end of 28 December 2026):** the earlier gradient is back, only there. Both sites use the www gradient on computers (82% left to 12% right); on phones the video is on top and fades into navy, as before. The www homepage also keeps its menu bar shade (rule at the end of the page 166 CSS). The even 68% stays on all other banners.
 
-**About and Admissions top sections (28 December 2026):** the shared `images/other/header.jpg` photo was tried on pages 175, 178, 181, 184, 190 and 193 and taken back the same day: the user wants each page to keep its own photo. Only the even 68% shade from `www.css` applies there.
+**About and Admissions top sections (28 December 2026):** the shared `images/other/header.jpg` photo was tried on pages 175, 178, 181, 184, 190 and 193 and taken back the same day: the user wants each page to keep its own photo. Their shade is 80% (rule in `www.css`), because their photos are brighter than the shared one; the other menu pages stay at 68%.
 
 Note: the helper `call()` shares one temporary file, so never run it in parallel threads in one process.
