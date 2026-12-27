@@ -1,0 +1,39 @@
+
+/* quick links the same as on www.tis.edu.sa: same sizes of names, icons and rows; first icon under the pause button; equal space on both sides of the lines.
+   From 768px the five links stand in one row (137, 85, 90, 107 and 98px are the widths of the five links at 14.5px); below 768px they stand in two columns, and below 320px in one. */
+.sp-page-builder .tis-r-hero .tis-hero-col .sppb-column-addons>.addon-root-feature{left:0}
+.sp-page-builder .tis-r-hero .addon-root-feature .tis-q .sppb-feature-box-title{font-size:14.5px!important;line-height:1.3;white-space:nowrap}
+.sp-page-builder .tis-r-hero .addon-root-feature .tis-q .sppb-media{min-height:68px;padding:10px 0}
+@media (max-width:1199.98px){
+.sp-page-builder .tis-r-hero .addon-root-feature .tis-q .sppb-feature-box-title{font-size:14px!important}
+.sp-page-builder .tis-r-hero .addon-root-feature .tis-q .sppb-media{min-height:64px}
+}
+@media (min-width:768px){
+.sp-page-builder .tis-r-hero .tis-hero-col .sppb-column-addons{--s:calc((100% - 520px) / 8);grid-template-columns:calc(137px + var(--s)) calc(86px + 2 * var(--s)) calc(91px + 2 * var(--s)) calc(108px + 2 * var(--s)) calc(98px + var(--s))}
+.sp-page-builder .tis-r-hero .tis-hero-col .sppb-column-addons>.addon-root-feature:nth-child(n){grid-column:auto}
+.sp-page-builder .tis-r-hero .tis-hero-col .sppb-column-addons>.addon-root-feature:nth-child(n)::before{content:none}
+.sp-page-builder .tis-r-hero .tis-hero-col .sppb-column-addons>.addon-root-text-block + .addon-root-feature:nth-child(n)::before{content:""}
+.sp-page-builder .tis-r-hero .tis-hero-col .addon-root-feature + .addon-root-feature:nth-last-child(n) .tis-q{border-left:1px solid rgba(255,255,255,.14)}
+.sp-page-builder .tis-r-hero .addon-root-feature .tis-q .sppb-media{justify-content:center}
+.sp-page-builder .tis-r-hero .addon-root-text-block + .addon-root-feature .tis-q{margin-left:-16px}
+.sp-page-builder .tis-r-hero .addon-root-text-block + .addon-root-feature .tis-q .sppb-media{justify-content:flex-start;padding-left:16px}
+.sp-page-builder .tis-r-hero .addon-root-feature:last-child .tis-q{margin-right:-16px}
+.sp-page-builder .tis-r-hero .addon-root-feature:last-child .tis-q .sppb-media{justify-content:flex-end;padding-right:16px}
+}
+@media (max-width:767.98px){
+.sp-page-builder .tis-r-hero .tis-hero-col .sppb-column-addons{grid-template-columns:1fr 1fr}
+.sp-page-builder .tis-r-hero .tis-hero-col .sppb-column-addons>.addon-root-feature:nth-child(n){grid-column:auto}
+.sp-page-builder .tis-r-hero .tis-hero-col .sppb-column-addons>.addon-root-text-block + .addon-root-feature:nth-child(n){grid-column:1 / -1}
+.sp-page-builder .tis-r-hero .tis-hero-col .addon-root-feature:nth-child(n) .tis-q{border:0;margin-left:-15px}
+.sp-page-builder .tis-r-hero .tis-hero-col .addon-root-feature:nth-child(n) .tis-q .sppb-media{min-height:56px;padding:12px 0 12px 15px}
+.sp-page-builder .tis-r-hero .tis-hero-col .addon-root-feature:nth-last-child(odd):not(:nth-last-child(5)) .tis-q{border-left:1px solid rgba(255,255,255,.14);margin-left:0}
+.sp-page-builder .tis-r-hero .tis-hero-col .addon-root-feature:nth-last-child(odd):not(:nth-last-child(5)) .tis-q .sppb-media{padding-left:16px}
+.sp-page-builder .tis-r-hero .tis-hero-col .addon-root-feature:nth-child(n)::before{content:none}
+.sp-page-builder .tis-r-hero .tis-hero-col .addon-root-feature:nth-last-child(even)::before,.sp-page-builder .tis-r-hero .tis-hero-col .addon-root-feature:nth-last-child(5)::before{content:"";position:absolute;top:0;left:-100vw;width:300vw;border-top:1px solid rgba(255,255,255,.18);pointer-events:none}
+}
+@media (max-width:319.98px){
+.sp-page-builder .tis-r-hero .tis-hero-col .sppb-column-addons>.addon-root-feature:nth-child(n){grid-column:1 / -1}
+.sp-page-builder .tis-r-hero .tis-hero-col .addon-root-feature:nth-last-child(odd):not(:nth-last-child(5)) .tis-q{border-left:0;margin-left:-15px}
+.sp-page-builder .tis-r-hero .tis-hero-col .addon-root-feature:nth-last-child(odd):not(:nth-last-child(5)) .tis-q .sppb-media{padding-left:15px}
+.sp-page-builder .tis-r-hero .tis-hero-col .addon-root-feature:nth-child(n)::before{content:"";position:absolute;top:0;left:-100vw;width:300vw;border-top:1px solid rgba(255,255,255,.18);pointer-events:none}
+}

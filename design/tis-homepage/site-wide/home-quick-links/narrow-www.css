@@ -1,20 +1,18 @@
 
-/* narrow phones: quick links stay in two even columns with whole lines (one column under 300px); the title keeps two lines; no loose dot before the Hijri date */
+/* narrow phones: quick links in two even columns from 320px and in one column below, with whole lines, also when the browser shows a scroll bar; the title keeps two lines; no loose dot before the Hijri date */
 @media (max-width:575.98px){
-.sp-page-builder .tis-r-hero .tis-h1 .sppb-addon-title{font-size:min(33px,calc((100vw - 30px) / 8.9))}
+.sp-page-builder .tis-r-hero .tis-h1 .sppb-addon-title{font-size:min(33px,calc((100vw - 46px) / 8.9))}
 .sp-page-builder .tis-r-hero .tis-greet{column-gap:32px;clip-path:inset(-12px -20px -12px 0)}
 .sp-page-builder .tis-r-hero .tis-greet span+span{margin-left:-18px}
+.sp-page-builder .tis-hero-c>.sppb-column-addons>.addon-root-feature{min-width:0}
 }
-@media (min-width:300px) and (max-width:359.98px){
+@media (min-width:320px) and (max-width:359.98px){
 .sp-page-builder .tis-hero-c>.sppb-column-addons>.addon-root-feature:nth-child(even){flex:0 0 54%}
 .sp-page-builder .tis-hero-c>.sppb-column-addons>.addon-root-feature:nth-child(odd):not(:nth-child(5)){flex:0 0 46%}
-.sp-page-builder .tis-hero-c>.sppb-column-addons>.addon-root-feature:nth-child(n) .tis-quick .sppb-media{column-gap:8px!important}
-.sp-page-builder .tis-hero-c>.sppb-column-addons>.addon-root-feature:nth-child(odd):not(:nth-child(5)) .tis-quick .sppb-addon-content{padding-left:10px}
+.sp-page-builder .tis-hero-c>.sppb-column-addons>.addon-root-feature:nth-child(n) .tis-quick .sppb-media{column-gap:6px!important}
+.sp-page-builder .tis-hero-c>.sppb-column-addons>.addon-root-feature:nth-child(odd):not(:nth-child(5)) .tis-quick .sppb-addon-content{padding-left:8px}
 }
 @media (max-width:319.98px){
-.sp-page-builder .tis-hero-c>.sppb-column-addons>.addon-root-feature:nth-child(n) .tis-quick .sppb-addon-title,.sp-page-builder .tis-hero-c>.sppb-column-addons>.addon-root-feature:nth-child(n) .tis-quick .sppb-addon-title a{font-size:13px}
-}
-@media (max-width:299.98px){
 .sp-page-builder .tis-hero-c>.sppb-column-addons>.addon-root-feature:nth-child(n){flex:0 0 100%}
 .sp-page-builder .tis-hero-c>.sppb-column-addons>.addon-root-feature:nth-child(odd):not(:nth-child(5)){border-left:0}
 .sp-page-builder .tis-hero-c>.sppb-column-addons>.addon-root-feature:nth-child(odd):not(:nth-child(5)) .tis-quick .sppb-addon-content{margin-left:-15px;padding-inline:15px 0}
