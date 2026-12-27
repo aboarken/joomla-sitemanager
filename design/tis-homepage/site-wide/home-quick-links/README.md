@@ -33,3 +33,5 @@ Live since 27 December 2026 (backup 2116). `add.css` is at the end of the page's
 **www done (27 December 2026):** module 431 "T.I.S. Website - Homepage greeting and Pause button" (layout file approval 55) replaced the Raw HTML add-on on page 166. Checked identical to the earlier page at five sizes. Test page 234 is unpublished. Do not unpublish module 431 (www) or 213 (admin).
 
 Both modules (www 431, admin 213) are now called "Homepage Greeting".
+
+`www-hero-height.css` (end of the CSS of www page 166, 27 December 2026): from 992px the first-section text starts at the same height as on admin; tested at 19 sizes.

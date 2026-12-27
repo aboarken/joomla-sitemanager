@@ -1,0 +1,3 @@
+/* first section: text starts at the same height as on admin.tis.edu.sa (computers; tablets and phones already do) */
+@media (min-width:992px){.sp-page-builder .tis-r-hero .tis-hero-c>.sppb-column-addons>.addon-root-button-group{margin-bottom:max(45px,calc(50svh - 340px))!important}}
+@media (min-width:1200px){.sp-page-builder .tis-r-hero .tis-hero-c>.sppb-column-addons>.addon-root-button-group{margin-bottom:max(45px,calc(50svh - 304px))!important}}
