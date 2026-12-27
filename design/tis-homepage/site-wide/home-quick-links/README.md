@@ -19,3 +19,5 @@ Live since 27 December 2026 (backup 2116). `add.css` is at the end of the page's
 - `every-pixel-test.js <www|adm> <bar|no>` checks each width from 240 to 420px, with and without a scroll bar. `compare-www-admin.js` prints sizes and spaces of both sites.
 - **Never save the `content` of admin page 27 through the API**: the text filter of the API user there removes the `<script>` tag and the code shows as text on the home page. Send only `css`. After any change clear the `page` and `com_sppagebuilder` caches.
 - Admin footer menu items 166-170 and 193: old `/multimedia/publications/...` and `/multimedia/social-media/...` links corrected. Five links inside admin page 27 still have the old addresses (change them in the page editor).
+
+**Seven icons on admin (27 December 2026):** `admin-seven-links.css` is at the end of the CSS of admin page 27. It applies only when the page has seven quick links (`:has()` + `:nth-last-child(7)`), so five icons keep the earlier layout. The two new icons (Calendars, Software) and the name Schools' Portal must be added in the editor: the API user's text filter removes the page's script when `content` is saved.

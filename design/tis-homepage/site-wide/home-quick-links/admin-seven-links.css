@@ -1,0 +1,22 @@
+/* seven quick links (Calendars and Software added): used only when the page has seven, the five-link layout above stays for five.
+   From 992px one row, 768-991px four and three, below 768px one and three pairs, below 320px one column. */
+@media (min-width:992px){
+.sp-page-builder .tis-r-hero .tis-hero-col .sppb-column-addons:has(>.addon-root-text-block + .addon-root-feature:nth-last-child(7)){--s:calc((100% - 792px) / 12);grid-template-columns:calc(137px + var(--s)) calc(144px + 2 * var(--s)) calc(90px + 2 * var(--s)) calc(107px + 2 * var(--s)) calc(98px + 2 * var(--s)) calc(112px + 2 * var(--s)) calc(104px + var(--s))}
+}
+@media (min-width:768px) and (max-width:991.98px){
+.sp-page-builder .tis-r-hero .tis-hero-col .sppb-column-addons:has(>.addon-root-text-block + .addon-root-feature:nth-last-child(7)){grid-template-columns:1fr 1.06fr 1fr 1fr}
+.sp-page-builder .tis-r-hero .tis-hero-col .sppb-column-addons:has(>.addon-root-text-block + .addon-root-feature:nth-last-child(7))>.addon-root-feature:nth-child(n) .tis-q{margin:0}
+.sp-page-builder .tis-r-hero .tis-hero-col .sppb-column-addons:has(>.addon-root-text-block + .addon-root-feature:nth-last-child(7))>.addon-root-feature:nth-child(n) .tis-q .sppb-media{justify-content:flex-start;padding-left:16px;padding-right:0}
+.sp-page-builder .tis-r-hero .tis-hero-col .sppb-column-addons:has(>.addon-root-text-block + .addon-root-feature:nth-last-child(7))>.addon-root-feature:nth-last-child(7) .tis-q,.sp-page-builder .tis-r-hero .tis-hero-col .sppb-column-addons:has(>.addon-root-text-block + .addon-root-feature:nth-last-child(7))>.addon-root-feature:nth-last-child(3) .tis-q{border-left:0;margin-left:-16px}
+.sp-page-builder .tis-r-hero .tis-hero-col .sppb-column-addons:has(>.addon-root-text-block + .addon-root-feature:nth-last-child(7))>.addon-root-feature:nth-last-child(3)::before{content:"";position:absolute;top:0;left:-100vw;width:300vw;border-top:1px solid rgba(255,255,255,.18);pointer-events:none}
+}
+@media (max-width:767.98px){
+.sp-page-builder .tis-r-hero .tis-hero-col .sppb-column-addons:has(>.addon-root-text-block + .addon-root-feature:nth-last-child(7))>.addon-root-feature:nth-last-child(7) .tis-q{border-left:0;margin-left:-15px}
+.sp-page-builder .tis-r-hero .tis-hero-col .sppb-column-addons:has(>.addon-root-text-block + .addon-root-feature:nth-last-child(7))>.addon-root-feature:nth-last-child(7) .tis-q .sppb-media{padding-left:15px}
+.sp-page-builder .tis-r-hero .tis-hero-col .sppb-column-addons:has(>.addon-root-text-block + .addon-root-feature:nth-last-child(7))>.addon-root-feature:nth-last-child(7)::before{content:"";position:absolute;top:0;left:-100vw;width:300vw;border-top:1px solid rgba(255,255,255,.18);pointer-events:none}
+}
+@media (min-width:320px) and (max-width:767.98px){
+.sp-page-builder .tis-r-hero .tis-hero-col .sppb-column-addons:has(>.addon-root-text-block + .addon-root-feature:nth-last-child(7))>.addon-root-feature:nth-last-child(5) .tis-q{border-left:1px solid rgba(255,255,255,.14);margin-left:0}
+.sp-page-builder .tis-r-hero .tis-hero-col .sppb-column-addons:has(>.addon-root-text-block + .addon-root-feature:nth-last-child(7))>.addon-root-feature:nth-last-child(5) .tis-q .sppb-media{padding-left:16px}
+.sp-page-builder .tis-r-hero .tis-hero-col .sppb-column-addons:has(>.addon-root-text-block + .addon-root-feature:nth-last-child(7))>.addon-root-feature:nth-last-child(5)::before{content:none}
+}
