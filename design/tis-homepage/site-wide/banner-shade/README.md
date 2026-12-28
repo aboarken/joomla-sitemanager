@@ -12,7 +12,7 @@ Phones and tablets were added later the same day (www backups 2148-2152, admin 3
 
 Homepage videos only (www page 166, admin page 27): 80% above 820px, chosen from samples on 28 December 2026; phones and all other banners stay at 68%.
 
-**Current state of the two homepage videos (end of 28 December 2026):** the earlier gradient is back, only there. Both sites use the www gradient on computers (82% left to 12% right); on phones the video is on top and fades into navy, as before. The www homepage also keeps its menu bar shade (rule at the end of the page 166 CSS). The even 68% stays on all other banners.
+**Current state of the two homepage videos (end of 28 December 2026):** the earlier gradient is back, only there. Each site has its own gradient on computers again (www 82% left to 12% right; admin 94% to 20%, page CSS exactly as before 28 December, admin log 2546); on phones the video is on top and fades into navy, as before. The www homepage also keeps its menu bar shade (rule at the end of the page 166 CSS). The even 68% stays on all other banners.
 
 **About and Admissions top sections (28 December 2026):** the shared `images/other/header.jpg` photo was tried on pages 175, 178, 181, 184, 190 and 193 and taken back the same day: the user wants each page to keep its own photo. Their shade is the same even 68% from `www.css`; 80% was tried and taken back the same day.
 
