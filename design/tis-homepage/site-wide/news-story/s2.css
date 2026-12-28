@@ -1,0 +1,19 @@
+/* sample 2: centred title, wide photo with the dots, video on a soft green band, tags as light pills */
+.ts-top{max-width:950px;margin:0 auto 60px;text-align:center}
+.ts-kick{justify-content:center}.ts h1{font-size:46px}
+.ts-meta{justify-content:center}.ts-share{margin:0}
+.ts-photo{margin-top:44px}
+.ts-photo::before,.ts-photo::after{content:"";position:absolute;width:210px;height:210px;border-radius:20px;background:var(--dots);opacity:.35}
+.ts-photo::before{left:-26px;top:-26px}.ts-photo::after{right:-26px;bottom:-26px}
+.ts-body .addon-root-text-block:first-child{text-align:center}
+.ts-body .addon-root-video{position:relative;margin-block:56px;padding:68px 0;background:var(--tn);box-shadow:0 0 0 100vmax var(--tn);clip-path:inset(0 -100vmax)}
+.ts-body .addon-root-video .sppb-addon-video{max-width:950px;margin-inline:auto!important}
+.ts-body .sppb-video-block{border:8px solid #fff;border-radius:30px;box-shadow:var(--sh)}
+.ts-end{max-width:950px;margin:56px auto 0;padding-top:40px;border-top:3px dotted rgba(43,104,67,.4)}
+.ts-tags{justify-content:center}.ts-tags a{background:var(--tn);color:var(--nv)}.ts-tags a::before{color:var(--gn)}.ts-tags a:hover::before,.ts-tags a:focus-visible::before{color:inherit}
+.ts-nav{max-width:950px;margin-inline:auto}
+@media (max-width:991px){.ts h1{font-size:36px}}
+@media (max-width:767px){.ts-top{margin-bottom:40px}.ts h1{font-size:28px}.ts-photo{margin-top:30px}.ts-photo::before,.ts-photo::after{width:120px;height:120px}.ts-photo::before{left:-10px;top:-12px}.ts-photo::after{right:-10px;bottom:-12px}.ts-body .addon-root-video{margin-block:36px;padding:36px 0}.ts-body .sppb-video-block{border-width:5px;border-radius:20px}.ts-end{margin-top:36px;padding-top:30px}}
+/* lighter title */
+.ts h1{font-weight:500;letter-spacing:-.005em}
+.ts-body .sppb-addon-title{font-weight:600!important}

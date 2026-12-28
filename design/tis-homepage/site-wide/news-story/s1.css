@@ -1,0 +1,13 @@
+/* sample 1: title and photo side by side, video on a navy panel, tags on a navy panel */
+.ts-top{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.16fr);gap:56px;align-items:center;margin-bottom:72px}
+.ts-photo::before{content:"";position:absolute;right:-24px;bottom:-24px;width:55%;height:55%;border-radius:20px;background:var(--dots);opacity:.35}
+.ts-body .addon-root-text-block:first-child p{padding-left:26px;border-left:4px solid var(--gd)}
+.ts-body .addon-root-text-block:first-child :is(p,.sppb-addon,.clearfix,.sppb-addon-content){margin:0!important}.ts-body .addon-root-text-block:first-child .clearfix::after{display:none}
+.ts-body .addon-root-video{position:relative;margin-block:60px 56px;padding:56px 0;border-radius:32px;background:radial-gradient(circle at 12% 15%,rgba(255,193,37,.16),transparent 34%),linear-gradient(120deg,var(--nd),var(--nv) 60%,#1d5a5c)}
+.ts-body .addon-root-video .sppb-addon-video{max-width:860px;margin-inline:auto!important}
+.ts-body .sppb-video-block{box-shadow:0 24px 60px rgba(0,0,0,.4)}
+.ts-end{display:flex;align-items:center;gap:26px;margin-top:56px;padding:34px 40px;border-radius:28px;background:var(--nv)}
+.ts-end::before{content:"#";flex:none;display:grid;place-items:center;width:64px;height:64px;border-radius:50%;background:var(--gd);color:var(--nd);font-size:32px;font-weight:700;line-height:1}
+.ts-end .ts-tags a{background:rgba(255,255,255,.1)!important;border:1px solid rgba(255,255,255,.3);color:#fff!important}.ts-end .ts-tags a:hover,.ts-end .ts-tags a:focus-visible{background:var(--gd)!important;color:var(--nd)!important}.ts-tags a::before{color:var(--gd)}.ts-tags a:hover::before,.ts-tags a:focus-visible::before{color:inherit}
+@media (max-width:991px){.ts-top{grid-template-columns:1fr;gap:34px;margin-bottom:56px}.ts-body .addon-root-video{padding:32px}}
+@media (max-width:767px){.ts-top{margin-bottom:44px}.ts-photo::before{right:-10px;bottom:-14px}.ts-body .addon-root-text-block:first-child p{padding-left:18px}.ts-body .addon-root-video{margin:36px -15px;padding:28px 15px;border-radius:0}.ts-body .sppb-video-block{border-radius:16px}.ts-end{flex-direction:column;align-items:flex-start;gap:18px;padding:26px 22px;border-radius:22px}.ts-end::before{width:48px;height:48px;font-size:25px}}
