@@ -17,3 +17,5 @@ Homepage videos only (www page 166, admin page 27): 80% above 820px, chosen from
 **About and Admissions top sections (28 December 2026):** the shared `images/other/header.jpg` photo was tried on pages 175, 178, 181, 184, 190 and 193 and taken back the same day: the user wants each page to keep its own photo. Their shade is the same even 68% from `www.css`; 80% was tried and taken back the same day.
 
 Note: the helper `call()` shares one temporary file, so never run it in parallel threads in one process.
+
+**www homepage video, 28 December 2026 (page 166 Custom CSS, `www-home-video.css`):** from 992px the same shade and menu bar as on admin; 821 to 991px the phone background (video band, text on solid navy). 820px and below not changed.

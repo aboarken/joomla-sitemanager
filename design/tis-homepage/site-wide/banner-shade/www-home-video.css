@@ -1,0 +1,13 @@
+
+/* homepage video on computers (992px and wider): the same shade and menu bar as on admin */
+@media (min-width:992px){
+.sp-page-builder .tis-r-hero.tis-r-hero .sppb-row-overlay{background:linear-gradient(180deg,rgba(16,48,79,.7) 0,rgba(16,48,79,0) 180px),linear-gradient(0deg,rgba(23,66,111,.6) 0,rgba(23,66,111,0) 22%),linear-gradient(100deg,rgba(16,48,79,.94) 0%,rgba(23,66,111,.84) 42%,rgba(23,66,111,.35) 75%,rgba(23,66,111,.2) 100%)!important}
+html body #sp-header#sp-header:not(.header-sticky){background-image:none!important}
+}
+/* 821 to 991px: the phone background (video in the top band, text under it on solid navy), as at 820px and below; shorter band on low screens (phone held sideways) */
+@media (min-width:820.02px) and (max-width:991.98px){
+.sp-page-builder .sppb-section.tis-r-hero{--tis-band:min(62vw,360px,42svh);--tis-vid:calc(var(--tis-band) * 1.65);background-image:none!important}
+.sp-page-builder .page-content .sppb-section.tis-r-hero{padding-top:var(--tis-band)!important}
+.sp-page-builder .tis-r-hero .sppb-section-background-video{height:var(--tis-vid)!important;bottom:auto!important}
+.sp-page-builder .tis-r-hero .sppb-row-overlay{background:linear-gradient(180deg,#17426f 0,rgba(23,66,111,.12) calc(var(--tis-vid) * .28),rgba(23,66,111,.25) calc(var(--tis-vid) * .66),#17426f var(--tis-vid),#17426f 100%)!important}
+}
