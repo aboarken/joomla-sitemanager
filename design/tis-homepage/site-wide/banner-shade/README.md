@@ -19,3 +19,5 @@ Homepage videos only (www page 166, admin page 27): 80% above 820px, chosen from
 Note: the helper `call()` shares one temporary file, so never run it in parallel threads in one process.
 
 **www homepage video, 28 December 2026 (page 166 Custom CSS, `www-home-video.css`):** from 992px the same shade and menu bar as on admin; 821 to 991px the phone background (video band, text on solid navy). 820px and below not changed.
+
+**admin homepage video, 28 December 2026 (page 27 Custom CSS, `admin-home-video.css`):** the phone background also from 821 to 991px; other widths not changed.

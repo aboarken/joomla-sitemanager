@@ -1,0 +1,9 @@
+
+/* homepage video, 821 to 991px: the phone background (video in the top half, text under it on solid navy), as at 820px and below; shorter band on low screens (phone held sideways) */
+@media (min-width:820.02px) and (max-width:991.98px){
+.sp-page-builder .tis-r-hero .tis-reel video{height:50%;bottom:auto}
+.sp-page-builder .sppb-section.tis-r-hero::after{background:linear-gradient(180deg,#17426f 0%,rgba(23,66,111,.2) 14%,rgba(23,66,111,.35) 33%,#17426f 50%,#17426f 100%)}
+.sp-page-builder .tis-r-hero .tis-hero-col .sppb-column-addons{min-height:max(640px,100vh);min-height:max(640px,100svh);grid-template-rows:minmax(min(62vw,360px,42svh),1fr) auto auto auto auto}
+.sp-page-builder .tis-r-hero .addon-root-text-block{padding-bottom:32px}
+.sp-page-builder .tis-r-hero :is(.addon-root-raw-html,.addon-root-module){padding-top:0}
+}
