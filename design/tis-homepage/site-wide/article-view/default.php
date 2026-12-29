@@ -2,7 +2,7 @@
 
 /**
  * Article view in the style of the new T.I.S. pages (www and admin).
- * Designs the parts around the content: small title, title, dates, hits, share icons, picture, bottom line, hashtags and
+ * Designs the parts around the content: title, dates, hits, share icons, picture, bottom line, hashtags and
  * the Prev / Next buttons. The content itself comes from the article or SP Page Builder and is not changed here.
  * Each part follows the article options in Joomla (Show Title, Show Published Date, Show Modified Date, Show Hits, ...).
  * Colours and sizes: css/tis-article.css
@@ -63,18 +63,7 @@ if ($format === 'gallery') {
 
 $photo = trim((string) $photo);
 
-// Small title: the category, on stories opened from a list page (News, Blog, ...) or when Show Category is on
 $active = $app->getMenu()->getActive();
-$inList = $active && ($active->query['option'] ?? '') === 'com_content' && ($active->query['view'] ?? '') === 'category';
-$kicker = '';
-
-if (!empty($item->category_title) && ($inList || $params->get('show_category'))) {
-	$kicker = $this->escape($item->category_title);
-
-	if ($params->get('show_category') && $params->get('link_category') && !empty($item->catid)) {
-		$kicker = '<a href="' . Route::_(RouteHelper::getCategoryRoute($item->catid, $item->category_language ?? '*')) . '">' . $kicker . '</a>';
-	}
-}
 
 // Dates, author and hits
 $date = static fn ($value) => HTMLHelper::_('date', $value, Text::_('DATE_FORMAT_LC3'));
@@ -159,9 +148,6 @@ $linksPos  = isset($urls->urls_position) && $urls->urls_position !== '' ? (strin
 	<div class="ensure-blog-details">
 		<?php if ($metaOnTop) : ?>
 			<header class="tis-art-top">
-				<?php if ($kicker !== '') : ?>
-					<p class="tis-art-kick"><?php echo $kicker; ?></p>
-				<?php endif; ?>
 				<?php if ($showTitle) : ?>
 					<<?php echo $titleTag; ?> class="tis-art-title" itemprop="headline"><?php echo $this->escape($item->title); ?></<?php echo $titleTag; ?>>
 				<?php endif; ?>

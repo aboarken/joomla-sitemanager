@@ -2,8 +2,9 @@
 
 `default.php` goes to `templates/thamerschools/html/com_content/article/default.php`, `tis-article.css` to `templates/thamerschools/css/`. The same two files are used on both sites. `default.before.php` is the earlier file, identical on both sites.
 
-It designs only what is around the content: small title (category), title, published and modified date, hits, share icons, picture with dots, dotted bottom line, hashtags, Prev / Next. The content is left to the article or SP Page Builder.
+It designs only what is around the content: title, published and modified date, hits, share icons, picture with dots, dotted bottom line, hashtags, Prev / Next. The content is left to the article or SP Page Builder.
 
 - Every part follows the Joomla article options; the share icons follow Social Share in the template options (on for www, off for admin).
 - Pages without their own title and picture (policies) show hits and share icons under the bottom line.
 - Live on both sites since 29 December 2026 (www approval 58, log 6052, backup 2177; admin approval 118, log 2588, backup 375). To go back, restore those logs or upload `default.before.php`.
+- The small category title with the ring was removed (29 December 2026): hidden by the CSS at once, and taken out of `default.php` with approval 59 on www and 119 on admin (waiting). After that the `.tis-art-kick` line in the CSS can go.
