@@ -183,8 +183,10 @@ final class AuditFixesTest extends TestCase
 
     public function testFoldersThatHoldOwnFiles(): void
     {
-        foreach (['', 'administrator', 'administrator/components', 'plugins/system', 'media', 'administrator/language', 'administrator/language/en-GB',
-            'language/en-GB', 'administrator/manifests', 'administrator/manifests/packages', 'administrator/components/com_sitemanager/src'] as $folder) {
+        foreach (
+            ['', 'administrator', 'administrator/components', 'plugins/system', 'media', 'administrator/language', 'administrator/language/en-GB',
+            'language/en-GB', 'administrator/manifests', 'administrator/manifests/packages', 'administrator/components/com_sitemanager/src'] as $folder
+        ) {
             self::assertTrue(ProtectedList::containsOwnFiles($folder), $folder);
         }
 
@@ -246,10 +248,12 @@ final class AuditFixesTest extends TestCase
         $guard->checkConfigChange(['sitename' => 'x', 'mailfrom' => 'site@example.org', 'fromname' => 'Site']);
 
         // A mail or session server on another host would receive the stored password or the sessions
-        foreach ([['sendmail' => '/usr/bin/php'], ['mailer' => 'sendmail'], ['mailer' => 'smtp'], ['smtphost' => 'mail.example.org'], ['smtpport' => 2525],
+        foreach (
+            [['sendmail' => '/usr/bin/php'], ['mailer' => 'sendmail'], ['mailer' => 'smtp'], ['smtphost' => 'mail.example.org'], ['smtpport' => 2525],
             ['session_handler' => 'redis'], ['session_redis_server_host' => 'evil.example'], ['redis_server_host' => 'evil.example'],
             ['behind_loadbalancer' => 1], ['proxy_host' => 'evil.example'],
-            ['cache_path' => '/tmp/x'], ['session_filesystem_path' => '/tmp/x']] as $change) {
+            ['cache_path' => '/tmp/x'], ['session_filesystem_path' => '/tmp/x']] as $change
+        ) {
             try {
                 $guard->checkConfigChange($change);
                 self::fail('Accepted: ' . json_encode($change));

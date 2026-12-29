@@ -29,12 +29,14 @@ final class AccessOverviewTest extends TestCase
     {
         $this->db = Db::create();
 
-        foreach ([
+        foreach (
+            [
             'CREATE TABLE #__users ("id" INTEGER PRIMARY KEY, "name" TEXT NOT NULL, "username" TEXT NOT NULL, "block" INTEGER NOT NULL DEFAULT 0, "activation" TEXT NOT NULL DEFAULT \'\', "requireReset" INTEGER NOT NULL DEFAULT 0)',
             'CREATE TABLE #__user_usergroup_map ("user_id" INTEGER NOT NULL, "group_id" INTEGER NOT NULL)',
             'CREATE TABLE #__user_profiles ("user_id" INTEGER NOT NULL, "profile_key" TEXT NOT NULL, "profile_value" TEXT NOT NULL, "ordering" INTEGER NOT NULL DEFAULT 0)',
             'CREATE TABLE #__extensions ("extension_id" INTEGER PRIMARY KEY, "type" TEXT NOT NULL, "element" TEXT NOT NULL, "folder" TEXT NOT NULL, "enabled" INTEGER NOT NULL, "params" TEXT NOT NULL)',
-        ] as $sql) {
+            ] as $sql
+        ) {
             $this->db->setQuery($sql)->execute();
         }
 

@@ -239,10 +239,12 @@ final class TemplatesActions extends FilesActions
         $this->requireFeature($ctx, 'menus', Features::WRITE);
         $db = $this->services->db();
 
-        foreach ($db->setQuery(
-            $db->createQuery()->select('DISTINCT ' . $db->quoteName('menutype'))->from($db->quoteName('#__menu'))
+        foreach (
+            $db->setQuery(
+                $db->createQuery()->select('DISTINCT ' . $db->quoteName('menutype'))->from($db->quoteName('#__menu'))
                 ->where($db->quoteName('id') . ' IN (' . implode(',', array_map('intval', $changed)) . ')')
-        )->loadColumn() as $menu) {
+            )->loadColumn() as $menu
+        ) {
             $this->services->gateway()->requireItem($ctx, 'menus', Features::WRITE, strtolower((string) $menu), (string) $menu);
         }
     }

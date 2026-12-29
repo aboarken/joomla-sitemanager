@@ -129,8 +129,10 @@ final class AssistantAccount
 
         // A group of that name that Site Manager did not make, or that has grown other members or groups under it,
         // is someone else's: taking it over would hand them the assistant's access
-        if ($group !== null && ($this->hasChildGroups($group) || $this->hasOtherMembers($group, $user)
-            || ($this->ownGroup() !== null && $this->ownGroup() !== $group))) {
+        if (
+            $group !== null && ($this->hasChildGroups($group) || $this->hasOtherMembers($group, $user)
+            || ($this->ownGroup() !== null && $this->ownGroup() !== $group))
+        ) {
             throw new \RuntimeException('COM_SITEMANAGER_ASSISTANT_ERR_GROUP_TAKEN');
         }
 
@@ -223,8 +225,10 @@ final class AssistantAccount
                     $done['kept']  = $this->keepAccess($group, $this->accessOf($old));
                     $done['group'] = $done['kept'] ? $group : null;
                 }
-            } elseif ($this->parentOf($group) !== $parent && !$this->hasChildGroups($group) && !$this->hasOtherMembers($group, $this->userId())
-                && ($this->userId() === null || array_map('intval', $this->groupsOf((int) $this->userId())) === [$group])) {
+            } elseif (
+                $this->parentOf($group) !== $parent && !$this->hasChildGroups($group) && !$this->hasOtherMembers($group, $this->userId())
+                && ($this->userId() === null || array_map('intval', $this->groupsOf((int) $this->userId())) === [$group])
+            ) {
                 $access = $this->accessOf($group);
                 $done   = ['group' => $this->saveGroup($parent, $group), 'moved' => true, 'kept' => $this->keepAccess($group, $access)];
             }

@@ -327,4 +327,89 @@ final class BackupManagerTest extends TestCase
         $id = $this->bm->backupFolder($ctx, $this->root . '/images/f', 'images/f');
         self::assertGreaterThan(22, (int) $this->bm->get($id)->size);
     }
+
+    public function testAFailedRestoreLeavesTheBackupUsable(): void
+    {
+        $file = $this->root . '/images/a.txt';
+        file_put_contents($file, 'v1');
+        $ctx = TestServices::context();
+        $id  = $this->bm->backupFile($ctx, $file, 'images/a.txt');
+        file_put_contents($file, 'v2');
+
+        // The guard refuses this once: nothing is restored, and the backup is not marked as used
+        $refuse = true;
+        $this->bm->setRestoreGuard(static function () use (&$refuse): void {
+            if ($refuse) {
+                throw new ApiException(403, 'forbidden', 'no');
+            }
+        });
+
+        try {
+            $this->bm->restore($id, $ctx);
+            self::fail('Not refused');
+        } catch (ApiException $e) {
+            self::assertSame('forbidden', $e->errorCode);
+        }
+
+        self::assertNull($this->bm->get($id)->restored);
+        $refuse = false;
+        $this->bm->restore($id, $ctx);
+        self::assertSame('v1', file_get_contents($file));
+        self::assertNotNull($this->bm->get($id)->restored);
+    }
+
+    public function testAFolderIsPutBackWhole(): void
+    {
+        mkdir($this->root . '/images/f');
+        file_put_contents($this->root . '/images/f/a.txt', 'old');
+        $ctx = TestServices::context();
+        $id  = $this->bm->backupFolder($ctx, $this->root . '/images/f', 'images/f');
+        file_put_contents($this->root . '/images/f/a.txt', 'new');
+        file_put_contents($this->root . '/images/f/b.txt', 'added');
+
+        $this->bm->restore($id, $ctx);
+        self::assertSame('old', file_get_contents($this->root . '/images/f/a.txt'));
+        self::assertFileDoesNotExist($this->root . '/images/f/b.txt');
+        self::assertSame([], glob($this->root . '/images/f.sm-*') ?: [], 'No working folder is left behind');
+    }
+
+    public function testTheTotalSizeAndFilesWithoutARecord(): void
+    {
+        $ctx = TestServices::context();
+        $ids = [];
+
+        foreach (['a', 'b', 'c'] as $name) {
+            file_put_contents($this->root . '/images/' . $name . '.txt', str_repeat($name, 1000));
+            $ids[] = $this->bm->backupFile($ctx, $this->root . '/images/' . $name . '.txt', 'images/' . $name . '.txt');
+        }
+
+        // Room for two: the oldest goes, with its file
+        $oldest = $this->bm->absolutePath($this->bm->get($ids[0]));
+        self::assertSame(1, $this->bm->cleanup(0, 0, 2500));
+        self::assertNull($this->bm->get($ids[0]));
+        self::assertFileDoesNotExist((string) $oldest);
+        self::assertNotNull($this->bm->get($ids[2]));
+
+        // A budget smaller than the newest backup still keeps that one
+        self::assertSame(1, $this->bm->cleanup(0, 0, 10));
+        self::assertNotNull($this->bm->get($ids[2]));
+
+        // Files that no record points to: removed when older than two days, and only if they carry our kind of name
+        $dir    = \dirname((string) $this->bm->absolutePath($this->bm->get($ids[2])));
+        $orphan = $dir . '/20200101-000000-aabbccddeeff.json';
+        $fresh  = $dir . '/20200101-000000-112233445566.json';
+        $other  = $dir . '/notes.txt';
+
+        foreach ([$orphan, $fresh, $other] as $f) {
+            file_put_contents($f, 'x');
+        }
+
+        touch($orphan, time() - 3 * 86400);
+        touch($other, time() - 3 * 86400);
+        self::assertSame(1, $this->bm->sweepOrphans());
+        self::assertFileDoesNotExist($orphan);
+        self::assertFileExists($fresh);
+        self::assertFileExists($other);
+        self::assertFileExists((string) $this->bm->absolutePath($this->bm->get($ids[2])));
+    }
 }

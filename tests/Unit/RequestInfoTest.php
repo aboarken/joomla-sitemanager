@@ -76,8 +76,10 @@ final class RequestInfoTest extends TestCase
         UrlGuard::assertPublic('http://8.8.8.8/pkg.zip');
         self::assertTrue(UrlGuard::isPublicIp('2606:4700::1111'));
 
-        foreach (['http://127.0.0.1/x.zip', 'http://169.254.169.254/latest/meta-data/', 'http://[::1]/x.zip', 'https://inside.example.org/x.zip',
-            'https://unknown.example.org/x.zip', 'ftp://downloads.example.org/x.zip', 'https://user:pw@downloads.example.org/x.zip', 'file:///etc/passwd'] as $url) {
+        foreach (
+            ['http://127.0.0.1/x.zip', 'http://169.254.169.254/latest/meta-data/', 'http://[::1]/x.zip', 'https://inside.example.org/x.zip',
+            'https://unknown.example.org/x.zip', 'ftp://downloads.example.org/x.zip', 'https://user:pw@downloads.example.org/x.zip', 'file:///etc/passwd'] as $url
+        ) {
             try {
                 UrlGuard::assertPublic($url);
                 self::fail('Accepted: ' . $url);
@@ -102,5 +104,4 @@ final class RequestInfoTest extends TestCase
         self::assertFalse($check('junk'));
         self::assertFalse($check(''));
     }
-
 }

@@ -101,6 +101,10 @@ sm.check('backups list', C('backups_list', {'limit': 5}), 'ok')
 entry = int(sm.sql("SELECT MAX(id) FROM jos_sitemanager_log WHERE action = 'extensions_update' AND result = 'ok'"))
 sm.check('undo (extension settings)', C('log_restore', {'id': entry}), 'ok')
 
+# The package's plugins are installed and on
+plugins = sm.sql("SELECT GROUP_CONCAT(folder ORDER BY folder) FROM jos_extensions WHERE type = 'plugin' AND element = 'sitemanager' AND enabled = 1")
+sm.check('plugins installed and enabled', 'ok' if plugins == 'privacy,system,webservices' else plugins, 'ok')
+
 # The safety net: no change is left without an ending in the log, and every backup belongs to a log entry
 sm.check('no log entry left "started"', 'ok' if sm.sql("SELECT COUNT(*) FROM jos_sitemanager_log WHERE result = 'started'") == '0' else 'started_left', 'ok')
 sm.check('every backup has its log entry', 'ok' if sm.sql('SELECT COUNT(*) FROM jos_sitemanager_backups WHERE log_id = 0') == '0' else 'orphans', 'ok')

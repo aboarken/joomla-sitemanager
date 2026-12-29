@@ -75,7 +75,9 @@ class ActivityLog
             $this->db->insertObject('#__sitemanager_log', $row, 'id');
 
             return (int) $row->id;
-        } catch (\Throwable) {
+        } catch (\Throwable $e) {
+            Services::report('The activity log could not be written: ' . $e->getMessage());
+
             return 0;
         }
     }

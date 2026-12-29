@@ -276,8 +276,10 @@ final class SqlGuard
                 for ($k = $i + 1; $k < $n; $k++) {
                     $x = $tokens[$k];
 
-                    if ($x['d'] < $t['d'] || ($x['d'] === $t['d'] && $x['t'] === 'word'
-                        && \in_array($x['u'], ['WHERE', 'GROUP', 'ORDER', 'LIMIT', 'HAVING', 'UNION', 'INTERSECT', 'EXCEPT', 'WINDOW', 'RETURNING', 'FOR', 'FETCH', 'OFFSET', 'SET', 'VALUES', 'SELECT'], true))) {
+                    if (
+                        $x['d'] < $t['d'] || ($x['d'] === $t['d'] && $x['t'] === 'word'
+                        && \in_array($x['u'], ['WHERE', 'GROUP', 'ORDER', 'LIMIT', 'HAVING', 'UNION', 'INTERSECT', 'EXCEPT', 'WINDOW', 'RETURNING', 'FOR', 'FETCH', 'OFFSET', 'SET', 'VALUES', 'SELECT'], true))
+                    ) {
                         break;
                     }
 
@@ -416,8 +418,10 @@ final class SqlGuard
 
             // A name that could be taken for a real table is no name for a WITH: one of this site's tables, or (in
             // PostgreSQL, where "Name" and name are two things) a quoted name with capitals
-            if (\in_array($name, $this->tables, true) || ($this->prefix !== '' && str_starts_with($name, strtolower($this->prefix)))
-                || ($tokens[$i]['t'] === 'ident' && $tokens[$i]['v'] !== $name)) {
+            if (
+                \in_array($name, $this->tables, true) || ($this->prefix !== '' && str_starts_with($name, strtolower($this->prefix)))
+                || ($tokens[$i]['t'] === 'ident' && $tokens[$i]['v'] !== $name)
+            ) {
                 throw $this->reject('COM_SITEMANAGER_ERR_SQL_IDENTIFIER');
             }
 

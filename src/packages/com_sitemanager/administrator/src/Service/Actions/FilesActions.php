@@ -77,16 +77,36 @@ class FilesActions extends AbstractActions
                 'confirm' => fn ($p, $c) => $this->needsConfirm($c, (string) ($p['to'] ?? '')),
             'confirmLocked' => true,
             ]),
-            $this->action($fp . '_delete', $f, true, 'DELETE', $b . 'file', 'Delete a file (it is backed up first and can be restored).', $path, ['path'],
-                fn ($p, $c) => $this->files()->deleteFile($c, (string) $p['path'], $this->via), [
+            $this->action(
+                $fp . '_delete',
+                $f,
+                true,
+                'DELETE',
+                $b . 'file',
+                'Delete a file (it is backed up first and can be restored).',
+                $path,
+                ['path'],
+                fn ($p, $c) => $this->files()->deleteFile($c, (string) $p['path'], $this->via),
+                [
                     'confirm' => fn ($p, $c) => $this->needsConfirm($c, (string) ($p['path'] ?? '')),
                 'confirmLocked' => true,
-                ]),
-            $this->action($dp . '_create', $f, true, 'POST', $b . 'folder', 'Create a folder.', $path, ['path'],
-                fn ($p, $c) => $this->files()->createFolder($c, (string) $p['path'], $this->via), [
+                ]
+            ),
+            $this->action(
+                $dp . '_create',
+                $f,
+                true,
+                'POST',
+                $b . 'folder',
+                'Create a folder.',
+                $path,
+                ['path'],
+                fn ($p, $c) => $this->files()->createFolder($c, (string) $p['path'], $this->via),
+                [
                     'confirm' => fn ($p, $c) => $this->needsConfirm($c, (string) ($p['path'] ?? '')),
                 'confirmLocked' => true,
-                ]),
+                ]
+            ),
             $this->action($dp . '_move', $f, true, 'PATCH', $b . 'folder', 'Rename or move a folder.', $path + [
                 'to' => S::str('New path relative to the Joomla root.'),
             ], ['path', 'to'], fn ($p, $c) => $this->files()->move($c, (string) $p['path'], (string) $p['to'], $this->via, true), [
@@ -104,8 +124,17 @@ class FilesActions extends AbstractActions
             ], ['path'], fn ($p, $c) => $this->files()->deleteFolder($c, (string) $p['path'], $this->via, (bool) ($p['recursive'] ?? false)), [
                 'confirm' => true,
             ]),
-            $this->action($dp . '_zip', $f, false, 'GET', $b . 'folder/zip', 'Download a folder as a zip file.', $path, ['path'],
-                fn ($p, $c) => $this->files()->zipFolder($c, (string) $p['path'], $this->via)),
+            $this->action(
+                $dp . '_zip',
+                $f,
+                false,
+                'GET',
+                $b . 'folder/zip',
+                'Download a folder as a zip file.',
+                $path,
+                ['path'],
+                fn ($p, $c) => $this->files()->zipFolder($c, (string) $p['path'], $this->via)
+            ),
             $this->action($dp . '_unzip', $f, true, 'POST', $b . 'folder/unzip', 'Unzip a zip file into a folder. Every file inside is checked first; one file that breaks a rule rejects the whole zip.', [
                 'path'       => S::str('Target folder, relative to the Joomla root.'),
                 'zip_path'   => S::str('A zip file already on the site (relative path).'),

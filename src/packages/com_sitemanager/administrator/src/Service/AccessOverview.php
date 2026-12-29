@@ -365,10 +365,12 @@ final class AccessOverview
         $db  = $this->db;
         $out = [];
 
-        foreach ($db->setQuery(
-            $db->createQuery()->select($db->quoteName(['user_id', 'group_id']))->from($db->quoteName('#__user_usergroup_map'))
+        foreach (
+            $db->setQuery(
+                $db->createQuery()->select($db->quoteName(['user_id', 'group_id']))->from($db->quoteName('#__user_usergroup_map'))
                 ->where($db->quoteName('user_id') . ' IN (' . implode(',', array_map('intval', $userIds)) . ')')
-        )->loadAssocList() as $r) {
+            )->loadAssocList() as $r
+        ) {
             $out[(int) $r['user_id']][] = (int) $r['group_id'];
         }
 
@@ -413,10 +415,12 @@ final class AccessOverview
         $db  = $this->db;
         $all = [];
 
-        foreach ($db->setQuery(
-            $db->createQuery()->select($db->quoteName(['user_id', 'profile_key', 'profile_value']))->from($db->quoteName('#__user_profiles'))
+        foreach (
+            $db->setQuery(
+                $db->createQuery()->select($db->quoteName(['user_id', 'profile_key', 'profile_value']))->from($db->quoteName('#__user_profiles'))
                 ->where($db->quoteName('profile_key') . ' IN (' . $db->quote('joomlatoken.token') . ', ' . $db->quote('joomlatoken.enabled') . ')')
-        )->loadAssocList() as $r) {
+            )->loadAssocList() as $r
+        ) {
             if (!empty($r['profile_value'])) {
                 $all[(int) $r['user_id']][(string) $r['profile_key']] = true;
             }
@@ -445,10 +449,12 @@ final class AccessOverview
         $db  = $this->db;
         $out = [];
 
-        foreach ($db->setQuery(
-            $db->createQuery()->select($db->quoteName(['id', 'block', 'activation', 'requireReset']))->from($db->quoteName('#__users'))
+        foreach (
+            $db->setQuery(
+                $db->createQuery()->select($db->quoteName(['id', 'block', 'activation', 'requireReset']))->from($db->quoteName('#__users'))
                 ->where($db->quoteName('id') . ' IN (' . implode(',', $ids) . ')')
-        )->loadAssocList() as $r) {
+            )->loadAssocList() as $r
+        ) {
             // As Joomla tests it: "0" (which its installer stores for the first Super User) counts as activated
             if ((int) $r['block'] || !empty(trim((string) $r['activation'], " \f\n\r\t\v\0")) || (int) $r['requireReset']) {
                 $out[(int) $r['id']] = true;

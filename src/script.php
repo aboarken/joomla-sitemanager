@@ -72,12 +72,31 @@ return new class () implements InstallerScriptInterface {
 
     public function postflight(string $type, InstallerAdapter $adapter): bool
     {
+        /** @var DatabaseInterface $db */
+        $db = Factory::getContainer()->get(DatabaseInterface::class);
+
+        // The privacy plugin came with 1.7.0: an update that brings it switches it on once (it only answers Joomla's
+        // own privacy requests). Switched off by hand later, it stays off.
+        try {
+            $seen = (int) $db->setQuery(
+                $db->createQuery()->select('COUNT(*)')->from($db->quoteName('#__sitemanager_state'))->where($db->quoteName('name') . ' = ' . $db->quote('privacy_plugin'))
+            )->loadResult();
+
+            if ($seen === 0) {
+                $db->setQuery(
+                    $db->createQuery()->update($db->quoteName('#__extensions'))->set($db->quoteName('enabled') . ' = 1')
+                        ->where($db->quoteName('type') . ' = ' . $db->quote('plugin'))->where($db->quoteName('folder') . ' = ' . $db->quote('privacy'))
+                        ->where($db->quoteName('element') . ' = ' . $db->quote('sitemanager'))
+                )->execute();
+                $db->insertObject('#__sitemanager_state', (object) ['name' => 'privacy_plugin', 'value' => '1', 'modified' => gmdate('Y-m-d H:i:s')]);
+            }
+        } catch (\Throwable) {
+            // The plugin can be enabled by hand in System > Plugins
+        }
+
         if ($type !== 'install' && $type !== 'discover_install') {
             return true;
         }
-
-        /** @var DatabaseInterface $db */
-        $db = Factory::getContainer()->get(DatabaseInterface::class);
 
         // Enable our own plugins. This does not open anything: the master switch stays OFF.
         foreach (['webservices', 'system'] as $folder) {

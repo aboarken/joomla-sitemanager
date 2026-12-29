@@ -541,8 +541,10 @@ class FileService
     private function protectedText(string $abs, string $data): string
     {
         // A configuration file by its name, its class, or its settings (a copy with the class renamed or left out)
-        if ($this->isConfigurationFile($abs) || preg_match('/class\s+JConfig/', $data) === 1
-            || preg_match_all('/\$(password|secret|smtppass|dbprefix|dbtype|smtphost|mailfrom|sitename|live_site)\s*=/', $data) >= 3) {
+        if (
+            $this->isConfigurationFile($abs) || preg_match('/class\s+JConfig/', $data) === 1
+            || preg_match_all('/\$(password|secret|smtppass|dbprefix|dbtype|smtphost|mailfrom|sitename|live_site)\s*=/', $data) >= 3
+        ) {
             $data = self::maskConfiguration($data);
         }
 

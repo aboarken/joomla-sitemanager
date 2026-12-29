@@ -44,7 +44,7 @@ What each combination was tested with (versions 1.1.0 to 1.6.3):
 | Joomla 4.4 (4.4.14), 5 (5.4.12), 6 (6.2.2) | A real site of each on PHP 8.3 and MariaDB: every permission's tools through the API, the admin screens, the one-click account setup and Joomla's update check. Joomla 6 also on PostgreSQL. No page builder was installed on them. |
 | Joomla 4.4.13 and 5.1.4 (the oldest releases the package installs on) | A real site of each on PHP 8.3 and MariaDB: installation, every permission's tools through the API, the admin screens. |
 | Joomla 5.2 and 5.3 | Not run; the code paths are the same as on 5.1.4 and 5.4. |
-| PHP 8.1, 8.2, 8.4, 8.5 and 8.6 | The syntax check and the 617 unit tests pass on each for every change (as on 8.3; 8.5 was run on 8.5.13 and 8.6 on 8.6.1), and a compatibility scan for PHP 8.1 to 8.6 finds nothing removed or deprecated in the code. No Joomla site was run on them: try the first one on a test copy. |
+| PHP 8.1, 8.2, 8.4, 8.5 and 8.6 | The syntax check and the 633 unit tests pass on each for every change (as on 8.3; 8.5 was run on 8.5.13 and 8.6 on 8.6.1), and a compatibility scan for PHP 8.1 to 8.6 finds nothing removed or deprecated in the code. No Joomla site was run on them: try the first one on a test copy. |
 
 Notes for some servers:
 
@@ -70,6 +70,7 @@ The package installs:
 | `com_sitemanager` | The service layer, the API controllers (`api/`) and the admin screens (`administrator/`) |
 | `plg_webservices_sitemanager` | Registers the REST routes and the MCP endpoint |
 | `plg_system_sitemanager` | Enforces the time limit, the emergency stop file and the maintenance-mode lock; stops Joomla's own web services from changing Site Manager's settings |
+| `plg_privacy_sitemanager` | Joomla's privacy tools (Users › Privacy): an export request gets the user's activity log entries and approval requests, a removal request takes the user name and IP address out of them |
 
 Both plugins are enabled during installation. **Nothing is reachable yet**: the master switch is off, and every
 permission is *Off* for every user group, Super Users too.
@@ -351,6 +352,10 @@ curl -X PUT "https://example.com/api/index.php/v1/sitemanager/file?path=template
 # every real change returns its log_id; undo it with:
 curl -X POST "https://example.com/api/index.php/v1/sitemanager/log/42/restore" -H "Authorization: Bearer $TOKEN"
 ```
+
+Backups are kept for the days and the number set in *Settings › Backups*, and, when you set one, up to a total size in MB
+(a full-site backup can be large; the oldest go first). Housekeeping runs once a day, on a request to the administrator or
+to the API.
 
 A change is written in the log before it starts and completed when it ends, and it never starts without a whole backup:
 a request that dies half way shows in *Logs* as *Started, not finished*, with its backups.
@@ -708,6 +713,7 @@ src/
     api/src/Controller/SitemanagerController.php       REST + MCP controller
   packages/plg_webservices_sitemanager/      routes
   packages/plg_system_sitemanager/           time limit, stop file, maintenance lock
+  packages/plg_privacy_sitemanager/          Joomla privacy export and removal
 tests/                                       PHPUnit
 build/build.sh                               builds dist/pkg_sitemanager.zip
 build/catalog.php, build/reference.php       regenerate docs/REFERENCE.md from the code
@@ -716,6 +722,7 @@ build/catalog.php, build/reference.php       regenerate docs/REFERENCE.md from t
 ```bash
 composer install            # PHP 8.3 or newer; on PHP 8.1 or 8.2 run "composer update" (older test tools)
 vendor/bin/phpunit          # unit tests (no Joomla installation needed)
+vendor/bin/phpcs            # coding standard: PSR-12 (phpcs.xml.dist); vendor/bin/phpcbf fixes what it can
 build/build.sh              # dist/pkg_sitemanager.zip
 php build/catalog.php /path/to/joomla > /tmp/catalog.json && php build/reference.php /tmp/catalog.json > docs/REFERENCE.md
 ```

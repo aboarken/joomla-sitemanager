@@ -57,7 +57,6 @@ class ApprovalsController extends BaseController
         if ($approve) {
             AdminSupport::requireSuperUser();
         }
-
     }
 
     /**

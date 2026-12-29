@@ -140,8 +140,10 @@ final class ConsoleActions extends AbstractActions
             $this->requireFeature($ctx, 'users', ConsoleCommands::isWrite($command, $options) ? Features::WRITE : Features::READ);
         }
 
-        if (!str_starts_with($command, 'scheduler:') || $perms->mode($ctx->groups, 'tasks') === Features::OFF
-            || $perms->items($ctx->groups, 'tasks', min($mode, $perms->mode($ctx->groups, 'tasks'))) === null) {
+        if (
+            !str_starts_with($command, 'scheduler:') || $perms->mode($ctx->groups, 'tasks') === Features::OFF
+            || $perms->items($ctx->groups, 'tasks', min($mode, $perms->mode($ctx->groups, 'tasks'))) === null
+        ) {
             return;
         }
 

@@ -370,8 +370,10 @@ abstract class AbstractActions implements ActionProviderInterface
         // stored one when it is left out. A locked field the caller asked to change is refused here, with the reason:
         // Joomla itself would drop the change without a word.
         foreach (array_keys($data) as $field) {
-            if (!\is_string($field) || !$form->getField($field)
-                || !\in_array(strtolower((string) $form->getFieldAttribute($field, 'disabled', '')), ['true', '1', 'disabled'], true)) {
+            if (
+                !\is_string($field) || !$form->getField($field)
+                || !\in_array(strtolower((string) $form->getFieldAttribute($field, 'disabled', '')), ['true', '1', 'disabled'], true)
+            ) {
                 continue;
             }
 
@@ -624,8 +626,10 @@ abstract class AbstractActions implements ActionProviderInterface
         foreach (self::INTEGER_FIELDS as $field) {
             $value = $data[$field] ?? null;
 
-            if ($value !== null && $value !== '' && !\is_bool($value) && !\is_int($value) && !(\is_string($value) && preg_match('/^-?[0-9]+$/', $value) === 1)
-                && !(\is_float($value) && floor($value) === $value) && !\is_array($value)) {
+            if (
+                $value !== null && $value !== '' && !\is_bool($value) && !\is_int($value) && !(\is_string($value) && preg_match('/^-?[0-9]+$/', $value) === 1)
+                && !(\is_float($value) && floor($value) === $value) && !\is_array($value)
+            ) {
                 throw ApiException::invalid('COM_SITEMANAGER_ERR_VALUE_SPELLING', $field);
             }
         }

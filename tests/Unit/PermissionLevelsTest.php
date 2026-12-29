@@ -47,8 +47,18 @@ final class PermissionLevelsTest extends TestCase
                     new ActionDefinition('content_change', 'content', true, 'PATCH', 'c/1', 'Change', ['data' => S::obj('data')], [], $done('content_change')),
                     new ActionDefinition('content_state', 'content', true, 'PATCH', 'c/state', 'State', ['state' => S::str('state')], [], $done('content_state')),
                     new ActionDefinition('content_remove', 'content', true, 'DELETE', 'c/1', 'Delete', [], [], $done('content_remove')),
-                    new ActionDefinition('content_purge', 'content', true, 'POST', 'c/purge', 'Purge', ['what' => S::str('what')], [], $done('content_purge'),
-                        deletes: static fn (array $p) => ($p['what'] ?? '') === 'all'),
+                    new ActionDefinition(
+                        'content_purge',
+                        'content',
+                        true,
+                        'POST',
+                        'c/purge',
+                        'Purge',
+                        ['what' => S::str('what')],
+                        [],
+                        $done('content_purge'),
+                        deletes: static fn (array $p) => ($p['what'] ?? '') === 'all'
+                    ),
                 ];
             }
         }]);

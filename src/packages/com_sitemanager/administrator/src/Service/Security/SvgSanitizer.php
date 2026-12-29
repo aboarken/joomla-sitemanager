@@ -112,8 +112,10 @@ final class SvgSanitizer
                 continue;
             }
 
-            if (\in_array($name, ['href', 'src', 'action', 'formaction', 'from', 'to', 'values', 'by'], true)
-                || ($attr->namespaceURI === 'http://www.w3.org/1999/xlink' && $name === 'href')) {
+            if (
+                \in_array($name, ['href', 'src', 'action', 'formaction', 'from', 'to', 'values', 'by'], true)
+                || ($attr->namespaceURI === 'http://www.w3.org/1999/xlink' && $name === 'href')
+            ) {
                 // Only local references (#id) and embedded raster images are allowed
                 $isLocal = str_starts_with($value, '#');
                 $isImage = (bool) preg_match('#^data:image/(png|jpe?g|gif|webp);base64,[a-z0-9+/=\s]+$#i', $value);

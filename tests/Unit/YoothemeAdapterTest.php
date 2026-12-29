@@ -28,7 +28,8 @@ final class YoothemeAdapterTest extends TestCase
     {
         $this->db = Db::create();
 
-        foreach ([
+        foreach (
+            [
             'CREATE TABLE #__extensions ("extension_id" INTEGER PRIMARY KEY AUTOINCREMENT, "type" TEXT NOT NULL, "element" TEXT NOT NULL,
                 "client_id" INTEGER NOT NULL DEFAULT 0, "enabled" INTEGER NOT NULL DEFAULT 1, "manifest_cache" TEXT NOT NULL DEFAULT \'\')',
             'CREATE TABLE #__content ("id" INTEGER PRIMARY KEY AUTOINCREMENT, "title" TEXT NOT NULL, "alias" TEXT NOT NULL DEFAULT \'\',
@@ -36,7 +37,8 @@ final class YoothemeAdapterTest extends TestCase
                 "catid" INTEGER NOT NULL DEFAULT 2, "language" TEXT NOT NULL DEFAULT \'*\', "access" INTEGER NOT NULL DEFAULT 1,
                 "created" TEXT NOT NULL DEFAULT \'\', "created_by" INTEGER NOT NULL DEFAULT 0, "modified" TEXT NOT NULL DEFAULT \'\',
                 "modified_by" INTEGER NOT NULL DEFAULT 0, "hits" INTEGER NOT NULL DEFAULT 0, "attribs" TEXT NOT NULL DEFAULT \'\')',
-        ] as $sql) {
+            ] as $sql
+        ) {
             $this->db->setQuery($sql)->execute();
         }
 

@@ -87,14 +87,53 @@ abstract class ContentCrudActions extends AbstractActions
                 'ordering'  => S::str('Column to sort on (as in the Joomla admin list).'),
                 'direction' => S::enum('Sort direction.', ['asc', 'desc']),
             ] + S::paging(), [], fn ($p, $c) => $this->crudList($spec, $p, $c)),
-            $this->action($t . '_get', $f, false, 'GET', $path . '/:id', 'Get one ' . $label . ' with all its fields.', $extra + $id, ['id'],
-                fn ($p, $c) => $this->crudGet($spec, $p, $c), $idVar),
-            $this->action($t . '_create', $f, true, 'POST', $path, 'Create a ' . $label . ' through Joomla\'s own model (validation, events and plugins run).', $extra + self::dataParam($label), ['data'],
-                fn ($p, $c) => $this->crudCreate($spec, $p, $c)),
-            $this->action($t . '_update', $f, true, 'PATCH', $path . '/:id', 'Change a ' . $label . '. Send only the fields to change in "data"; the old version is backed up.', $extra + $id + self::dataParam($label), ['id', 'data'],
-                fn ($p, $c) => $this->crudUpdate($spec, $p, $c), $idVar + ['idempotent' => true]),
-            $this->action($t . '_delete', $f, true, 'DELETE', $path . '/:id', 'Delete a ' . $label . ($spec['deleteNeedsTrash'] ?? false ? ' (it is trashed first, as Joomla requires)' : '') . '. It is backed up first.', $extra + $id, ['id'],
-                fn ($p, $c) => $this->crudDelete($spec, $p, $c), $idVar),
+            $this->action(
+                $t . '_get',
+                $f,
+                false,
+                'GET',
+                $path . '/:id',
+                'Get one ' . $label . ' with all its fields.',
+                $extra + $id,
+                ['id'],
+                fn ($p, $c) => $this->crudGet($spec, $p, $c),
+                $idVar
+            ),
+            $this->action(
+                $t . '_create',
+                $f,
+                true,
+                'POST',
+                $path,
+                'Create a ' . $label . ' through Joomla\'s own model (validation, events and plugins run).',
+                $extra + self::dataParam($label),
+                ['data'],
+                fn ($p, $c) => $this->crudCreate($spec, $p, $c)
+            ),
+            $this->action(
+                $t . '_update',
+                $f,
+                true,
+                'PATCH',
+                $path . '/:id',
+                'Change a ' . $label . '. Send only the fields to change in "data"; the old version is backed up.',
+                $extra + $id + self::dataParam($label),
+                ['id', 'data'],
+                fn ($p, $c) => $this->crudUpdate($spec, $p, $c),
+                $idVar + ['idempotent' => true]
+            ),
+            $this->action(
+                $t . '_delete',
+                $f,
+                true,
+                'DELETE',
+                $path . '/:id',
+                'Delete a ' . $label . ($spec['deleteNeedsTrash'] ?? false ? ' (it is trashed first, as Joomla requires)' : '') . '. It is backed up first.',
+                $extra + $id,
+                ['id'],
+                fn ($p, $c) => $this->crudDelete($spec, $p, $c),
+                $idVar
+            ),
         ];
 
         if ($spec['states'] ?? true) {
@@ -108,8 +147,18 @@ abstract class ContentCrudActions extends AbstractActions
         }
 
         if ($spec['rebuild'] ?? false) {
-            $actions[] = $this->action($t . '_rebuild', $f, true, 'PATCH', $path . '/rebuild', 'Rebuild the ' . $label . ' tree (repairs the nested-set values, like the Rebuild button in the Joomla admin).', $extra, [],
-                fn ($p, $c) => $this->crudRebuild($spec, $p, $c), ['idempotent' => true]);
+            $actions[] = $this->action(
+                $t . '_rebuild',
+                $f,
+                true,
+                'PATCH',
+                $path . '/rebuild',
+                'Rebuild the ' . $label . ' tree (repairs the nested-set values, like the Rebuild button in the Joomla admin).',
+                $extra,
+                [],
+                fn ($p, $c) => $this->crudRebuild($spec, $p, $c),
+                ['idempotent' => true]
+            );
         }
 
         return $actions;
@@ -231,8 +280,10 @@ abstract class ContentCrudActions extends AbstractActions
             $col  = (array) $col;
             $type = strtolower((string) ($col['Type'] ?? $col['type'] ?? ''));
 
-            if (($data[$name] ?? null) === null && strtoupper((string) ($col['Null'] ?? $col['null'] ?? 'YES')) === 'NO' && ($col['Default'] ?? null) === null
-                && preg_match('/char|text/', $type)) {
+            if (
+                ($data[$name] ?? null) === null && strtoupper((string) ($col['Null'] ?? $col['null'] ?? 'YES')) === 'NO' && ($col['Default'] ?? null) === null
+                && preg_match('/char|text/', $type)
+            ) {
                 $data[$name] = '';
             }
         }
@@ -424,8 +475,10 @@ abstract class ContentCrudActions extends AbstractActions
      */
     private function requireAssociations(array $spec, array $p, Context $ctx, array $data, ?array $current = null): void
     {
-        if ($ctx->internal || !isset($data['associations']) || !isset($spec['limit'])
-            || $this->services->permissions()->items($ctx->groups, $spec['feature'], Features::WRITE) === null) {
+        if (
+            $ctx->internal || !isset($data['associations']) || !isset($spec['limit'])
+            || $this->services->permissions()->items($ctx->groups, $spec['feature'], Features::WRITE) === null
+        ) {
             return;
         }
 
@@ -727,8 +780,12 @@ abstract class ContentCrudActions extends AbstractActions
 
         // The links to the same record in other languages are kept in a table of their own: Undo sets them again
         if (\array_key_exists('associations', $changes) && \is_array($current['associations'] ?? null) && $ctx->action !== '') {
-            $this->services->backups()->backupAction($ctx, $spec['label'] . ' ' . $id . ' associations', $ctx->action,
-                array_diff_key($p, ['data' => 1, 'confirm' => 1, 'dry_run' => 1]) + ['id' => $id, 'data' => ['associations' => array_map('intval', $current['associations'])]]);
+            $this->services->backups()->backupAction(
+                $ctx,
+                $spec['label'] . ' ' . $id . ' associations',
+                $ctx->action,
+                array_diff_key($p, ['data' => 1, 'confirm' => 1, 'dry_run' => 1]) + ['id' => $id, 'data' => ['associations' => array_map('intval', $current['associations'])]]
+            );
         }
 
         // A changed state or parent of a tree record reaches its children too
@@ -764,8 +821,12 @@ abstract class ContentCrudActions extends AbstractActions
         $nameField = isset($before['title']) ? 'title' : (isset($before['name']) ? 'name' : null);
 
         if (!empty($before['asset_id']) && $nameField) {
-            $this->services->backups()->backupAction($ctx, $spec['label'] . ' ' . $id . ' permissions', $spec['tool'] . '_update',
-                array_intersect_key($p, $spec['params'] ?? []) + ['id' => $id, 'data' => [$nameField => $before[$nameField]]]);
+            $this->services->backups()->backupAction(
+                $ctx,
+                $spec['label'] . ' ' . $id . ' permissions',
+                $spec['tool'] . '_update',
+                array_intersect_key($p, $spec['params'] ?? []) + ['id' => $id, 'data' => [$nameField => $before[$nameField]]]
+            );
         }
 
         if (isset($spec['beforeChange'])) {

@@ -39,14 +39,32 @@ final class PhpActions extends AbstractActions
             $this->action('php_list', 'php', false, 'GET', 'php/files', 'List the PHP files in a folder (default: every allowed template folder). With Whole-site file access on, any folder of the site.', [
                 'path' => S::str('Folder relative to the Joomla root (default: all template folders).'),
             ], [], [$this, 'list']),
-            $this->action('php_read', 'php', false, 'GET', 'php/file', 'Read a PHP file (configuration.php is shown with its secrets masked).', $path, ['path'],
-                fn ($p, $c) => $this->services->files()->readFile($c, (string) $p['path'], self::VIA, 'utf8')),
+            $this->action(
+                'php_read',
+                'php',
+                false,
+                'GET',
+                'php/file',
+                'Read a PHP file (configuration.php is shown with its secrets masked).',
+                $path,
+                ['path'],
+                fn ($p, $c) => $this->services->files()->readFile($c, (string) $p['path'], self::VIA, 'utf8')
+            ),
             $this->action('php_write', 'php', true, 'PUT', 'php/file', 'Create or replace a PHP file, e.g. a template override. The code is syntax-checked first and refused on errors; the previous version is backed up. Always needs two-step confirmation.', $path + [
                 'content'         => S::str('The complete PHP code.'),
                 'expected_sha256' => S::str('Only write when the current file still has this SHA-256 (from php_read).'),
             ], ['path', 'content'], [$this, 'write'], ['destructive' => true]),
-            $this->action('php_delete', 'php', true, 'DELETE', 'php/file', 'Delete a PHP file (for example a template override). It is backed up first. Always needs two-step confirmation.', $path, ['path'],
-                fn ($p, $c) => $this->services->files()->deleteFile($c, (string) $p['path'], self::VIA)),
+            $this->action(
+                'php_delete',
+                'php',
+                true,
+                'DELETE',
+                'php/file',
+                'Delete a PHP file (for example a template override). It is backed up first. Always needs two-step confirmation.',
+                $path,
+                ['path'],
+                fn ($p, $c) => $this->services->files()->deleteFile($c, (string) $p['path'], self::VIA)
+            ),
             $this->action('php_lint', 'php', false, 'POST', 'php/lint', 'Check PHP code for syntax errors without writing anything.', [
                 'content' => S::str('The PHP code to check.'),
             ], ['content'], [$this, 'lint']),
@@ -105,8 +123,10 @@ final class PhpActions extends AbstractActions
                 // "Limited to": only files in the chosen folders
                 $folder = FileService::folderOf($rel, false);
 
-                if (!$this->services->gateway()->allowsItem($ctx, 'php', Features::READ, $folder)
-                    || ($root['area'] === 'root' && !$this->services->gateway()->allowsItem($ctx, 'wholesite', Features::READ, $folder))) {
+                if (
+                    !$this->services->gateway()->allowsItem($ctx, 'php', Features::READ, $folder)
+                    || ($root['area'] === 'root' && !$this->services->gateway()->allowsItem($ctx, 'wholesite', Features::READ, $folder))
+                ) {
                     continue;
                 }
 

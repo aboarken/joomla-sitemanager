@@ -36,7 +36,25 @@ final class Sitemanager extends CMSPlugin implements SubscriberInterface
             'onAfterApiRoute'   => 'onAfterApiRoute',
             'onUserAfterLogin'  => 'onUserAfterLogin',
             'onExtensionBeforeSave' => 'onExtensionBeforeSave',
+            'onExtensionAfterSave'  => 'forgetSecrets',
+            'onContentAfterSave'    => 'forgetSecrets',
+            'onApplicationAfterSave' => 'forgetSecrets',
         ];
+    }
+
+    /**
+     * Settings were saved in the administrator (an extension, a module, a menu item, the Global Configuration): a key
+     * or password may be new, so the list of secret values Site Manager keeps for a few minutes is dropped.
+     */
+    public function forgetSecrets(): void
+    {
+        try {
+            if (class_exists(Services::class)) {
+                Services::joomla()->forgetSecrets();
+            }
+        } catch (\Throwable) {
+            // The list is ten minutes old at most
+        }
     }
 
     public function onAfterInitialise(): void
@@ -69,8 +87,9 @@ final class Sitemanager extends CMSPlugin implements SubscriberInterface
                 MaintenanceActions::scheduledOnline($services);
             }
 
-            // Daily housekeeping (administrator requests only)
-            if ($this->getApplication()->isClient('administrator')) {
+            // Daily housekeeping, on a request to the administrator or to the API (a site nobody signs in to for
+            // weeks is still used by its assistant)
+            if ($this->getApplication()->isClient('administrator') || $this->getApplication()->isClient('api')) {
                 $last = $state->getInt('housekeeping_at');
 
                 if ($last < Clock::now() - 86400) {
@@ -84,10 +103,10 @@ final class Sitemanager extends CMSPlugin implements SubscriberInterface
     }
 
     /**
-     * The AI assistant's account is for Site Manager only. Joomla 6.2.1 and the last Joomla 5 releases refuse its
-     * token on their own web services (it lacks the "core.api" permission of those components); Joomla 4 and older
-     * Joomla 5 releases have no such check, so it is made here: a token of a user in the group the setup button made
-     * opens nothing but Site Manager's API.
+     * The AI assistant's account is for Site Manager only: a token of a user in the group the setup button made opens
+     * nothing but Site Manager's API, on every Joomla version. (Joomla 5.4 and 6 have a "core.api" permission of their
+     * own for each component; Joomla 4 and older Joomla 5 releases have no such check. The rule here does not depend
+     * on it.)
      *
      * @param  \Joomla\Event\Event  $event  Joomla 5 and 6: an AfterLoginEvent. Joomla 4: a plain event with the options.
      */
@@ -110,13 +129,6 @@ final class Sitemanager extends CMSPlugin implements SubscriberInterface
             $group = Services::joomla()->state()->getInt('assistant_group');
 
             if ($group <= 0 || !\in_array($group, array_map('intval', Access::getGroupsByUser((int) $user->id, true)), true)) {
-                return;
-            }
-
-            // Joomla versions with their own check need no help
-            $file = (new \ReflectionClass($app))->getFileName();
-
-            if (\is_string($file) && str_contains((string) @file_get_contents($file), "'core.api'")) {
                 return;
             }
         } catch (\Throwable) {
@@ -270,7 +282,7 @@ final class Sitemanager extends CMSPlugin implements SubscriberInterface
     private const SUPER_USER_OPTIONS = [
         'ip_allowlist', 'allow_http_localhost', 'rate_limit', 'area_images', 'area_templates', 'area_extra', 'file_types',
         'max_text_mb', 'max_large_mb', 'folder_delete', 'confirm_mode', 'approval_hours', 'console_commands', 'php_cli',
-        'db_row_limit', 'db_time_limit', 'email_alerts', 'log_days', 'backup_days', 'backup_copies',
+        'db_row_limit', 'db_time_limit', 'email_alerts', 'log_days', 'backup_days', 'backup_copies', 'backup_max_mb',
     ];
 
     /**

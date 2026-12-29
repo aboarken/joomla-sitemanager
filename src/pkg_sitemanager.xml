@@ -16,6 +16,7 @@
 		<file type="component" id="com_sitemanager">com_sitemanager.zip</file>
 		<file type="plugin" id="sitemanager" group="webservices">plg_webservices_sitemanager.zip</file>
 		<file type="plugin" id="sitemanager" group="system">plg_system_sitemanager.zip</file>
+		<file type="plugin" id="sitemanager" group="privacy">plg_privacy_sitemanager.zip</file>
 	</files>
 	<languages folder="language">
 		<language tag="en-GB">en-GB/pkg_sitemanager.sys.ini</language>

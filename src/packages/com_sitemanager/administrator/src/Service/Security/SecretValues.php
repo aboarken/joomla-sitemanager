@@ -80,10 +80,48 @@ final class SecretValues
     public function values(): array
     {
         if ($this->values === null) {
-            $this->values = self::normalise($this->fromConfiguration(), $this->fromSettings());
+            $this->values = self::normalise($this->fromConfiguration(), $this->settingsValues());
         }
 
         return $this->values;
+    }
+
+    /** @var (\Closure(): ?list<string>)|null */
+    private ?\Closure $cacheRead = null;
+
+    /** @var (\Closure(list<string>): void)|null */
+    private ?\Closure $cacheWrite = null;
+
+    /**
+     * Looking through the settings tables takes several full scans: the result can be kept for a few minutes.
+     *
+     * @param  \Closure(): ?list<string>     $read   The kept list, or null when there is none (or it is too old)
+     * @param  \Closure(list<string>): void  $write
+     */
+    public function setCache(\Closure $read, \Closure $write): void
+    {
+        $this->cacheRead  = $read;
+        $this->cacheWrite = $write;
+    }
+
+    /**
+     * @return list<string>
+     */
+    private function settingsValues(): array
+    {
+        $kept = $this->cacheRead !== null ? ($this->cacheRead)() : null;
+
+        if ($kept !== null) {
+            return $kept;
+        }
+
+        $values = $this->fromSettings();
+
+        if ($this->cacheWrite !== null) {
+            ($this->cacheWrite)($values);
+        }
+
+        return $values;
     }
 
     /**

@@ -3,6 +3,45 @@
 All notable changes to Site Manager are listed here. The format follows [Keep a Changelog](https://keepachangelog.com/)
 and the project uses [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+The medium findings of the audit of 1.6.2, except three that would restructure the extension (see below).
+
+### Added
+
+* **Privacy plugin** (`plg_privacy_sitemanager`, switched on by the update). Joomla's privacy tools now cover what Site
+  Manager keeps about a person: an export request gets the user's activity log entries and approval requests; a removal
+  request takes the user name and IP address out of the log entries and deletes the approval requests.
+* *Settings › Backups*: **Keep at most (MB in total)**. The oldest backups go when all backups together are larger. 0,
+  the default, means no limit.
+* A coding-standard check (PSR-12, `phpcs.xml.dist`) in CI; the code was brought in line with it (whitespace only).
+
+### Fixed
+
+* **Undo is safe against a second Undo at the same moment**, and a restore that fails leaves its backup usable. A folder
+  is unpacked beside the old one and put in its place only when it is whole, so a failed restore no longer leaves an
+  empty folder.
+* **A full-site backup reads all tables as they were at one moment**, in the order of their primary keys: rows written
+  meanwhile can no longer be doubled or missed.
+* **Housekeeping:** each step (log, backups, approval requests, rate limit) runs on its own, so one that fails does not
+  stop the others, and the failure is written in Joomla's log. It also runs on requests to the API, so a site nobody
+  signs in to still cleans up. Backup files that no record points to are removed after two days. Approval requests are
+  kept as long as the log.
+* **Uninstall:** the message names the backup folder, its size and what it holds (full-site backups carry the whole
+  database).
+* The list of secret values from the settings tables is kept for ten minutes (encrypted with the site's secret) in
+  place of six table scans on every request; it is dropped whenever settings are saved, in the administrator or through
+  the API.
+* The AI assistant's account is kept off Joomla's own API on every Joomla version by one plain rule; a check of a core
+  file that never matched is gone.
+* A failure to write the activity log is written in Joomla's log.
+
+### Not changed
+
+* Three medium findings are left for a later version, because they restructure working code: Joomla Model classes for
+  the admin screens, the API controller's use of Joomla's response layer, and splitting the long SQL and file guard
+  functions.
+
 ## [1.6.3] - 2026-12-29
 
 The five findings an audit of 1.6.2 marked as immediate.
