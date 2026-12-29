@@ -29,9 +29,6 @@ rm -rf "$WORK/site"; mkdir -p "$SITE"; (cd "$SITE" && unzip -q "$ZIP")
     --db-pass="$DB_PASS" --db-name="$DB_NAME" --db-prefix=jos_ --db-encryption=0 -n)
 rm -rf "$SITE/installation"
 
-# PHP's built-in server gives Joomla no usable script path: tell it its own address
-sed -i "s#public \$live_site = '';#public \$live_site = 'http://127.0.0.1:$PORT';#" "$SITE/configuration.php"
-
 [[ -f "$REPO/dist/pkg_sitemanager.zip" ]] || (cd "$REPO" && bash build/build.sh)
 (cd "$SITE" && php cli/joomla.php extension:install --path="$REPO/dist/pkg_sitemanager.zip" -n)
 
@@ -40,6 +37,10 @@ sed -i "s#public \$live_site = '';#public \$live_site = 'http://127.0.0.1:$PORT'
 
 # A second account without any Joomla rights of its own, as the assistant has
 (cd "$SITE" && php cli/joomla.php user:add --username=assistant --name="Assistant" --password='Assistant-Pass-12345' --email=assistant@example.com --usergroup=Registered -n) >/dev/null
+
+# PHP's built-in server gives Joomla no usable script path: tell it its own address. After the command-line steps:
+# with an address set, Joomla 5.1's command-line tool fails on its own.
+sed -i "s#public \$live_site = '';#public \$live_site = 'http://127.0.0.1:$PORT';#" "$SITE/configuration.php"
 
 ADMIN_ID="$("${MYSQL[@]}" "$DB_NAME" -N -e "SELECT id FROM jos_users WHERE username = 'admin'")"
 ASSISTANT_ID="$("${MYSQL[@]}" "$DB_NAME" -N -e "SELECT id FROM jos_users WHERE username = 'assistant'")"
