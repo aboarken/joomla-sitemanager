@@ -1,0 +1,9 @@
+# Article view override (www and admin)
+
+`default.php` goes to `templates/thamerschools/html/com_content/article/default.php`, `tis-article.css` to `templates/thamerschools/css/`. The same two files are used on both sites. `default.before.php` is the earlier file, identical on both sites.
+
+It designs only what is around the content: small title (category), title, published and modified date, hits, share icons, picture with dots, dotted bottom line, hashtags, Prev / Next. The content is left to the article or SP Page Builder.
+
+- Every part follows the Joomla article options; the share icons follow Social Share in the template options (on for www, off for admin).
+- Pages without their own title and picture (policies) show hits and share icons under the bottom line.
+- The CSS is on both sites. The PHP file waits for approval: request 58 on www, 118 on admin (29 December 2026).
