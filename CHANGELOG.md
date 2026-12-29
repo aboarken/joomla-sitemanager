@@ -3,7 +3,7 @@
 All notable changes to Site Manager are listed here. The format follows [Keep a Changelog](https://keepachangelog.com/)
 and the project uses [Semantic Versioning](https://semver.org/).
 
-## [Unreleased]
+## [1.6.3] - 2026-12-29
 
 The five findings an audit of 1.6.2 marked as immediate.
 
