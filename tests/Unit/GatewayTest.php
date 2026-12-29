@@ -505,4 +505,43 @@ final class GatewayTest extends TestCase
         self::assertTrue($g->allows($ctx, 'system', Features::WRITE));
         self::assertFalse($g->allows(TestServices::context([2]), 'files', Features::READ));
     }
+
+    public function testAChangeIsLoggedBeforeItStarts(): void
+    {
+        $this->s->enable(['content' => Features::WRITE]);
+        $db   = $this->s->db();
+        $seen = null;
+        $fake = $this->fake;
+        $fake->during = static function (\Aboarken\Component\Sitemanager\Administrator\Service\Context $ctx) use ($db, &$seen): void {
+            $seen = $db->setQuery('SELECT result FROM jos_sitemanager_log WHERE id = ' . (int) $ctx->logId)->loadResult();
+        };
+
+        $r    = $this->call('content_set', ['value' => 'a']);
+        $id   = (int) $r->body['log_id'];
+        self::assertSame('started', $seen, 'The entry exists while the change runs');
+        self::assertSame('ok', $db->setQuery('SELECT result FROM jos_sitemanager_log WHERE id = ' . $id)->loadResult());
+        self::assertSame(1, (int) $db->setQuery('SELECT COUNT(*) FROM jos_sitemanager_log')->loadResult(), 'One entry, completed in place');
+
+        // A change that fails ends the same entry; nothing stays "started"
+        $r = $this->call('content_set', ['value' => 'fail']);
+        self::assertSame('error', $db->setQuery('SELECT result FROM jos_sitemanager_log WHERE id = ' . (int) $r->body['log_id'])->loadResult());
+        self::assertSame(0, (int) $db->setQuery("SELECT COUNT(*) FROM jos_sitemanager_log WHERE result = 'started'")->loadResult());
+
+        // A dry run and a read write their entry at the end, as before
+        $fake->during = null;
+        $this->call('content_set', ['value' => 'a', 'dry_run' => true]);
+        self::assertSame(3, (int) $db->setQuery('SELECT COUNT(*) FROM jos_sitemanager_log')->loadResult());
+    }
+
+    public function testNoLogEntryNoChange(): void
+    {
+        $this->s->enable(['content' => Features::WRITE]);
+        $this->s->db()->setQuery('DROP TABLE jos_sitemanager_log')->execute();
+        $before = \count($this->fake->calls);
+        $r      = $this->call('content_set', ['value' => 'a']);
+
+        self::assertSame(500, $r->status);
+        self::assertSame('log_failed', $r->body['error']['code']);
+        self::assertCount($before, $this->fake->calls, 'The action never ran');
+    }
 }

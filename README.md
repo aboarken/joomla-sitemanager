@@ -37,14 +37,14 @@ without a page builder. Nothing is hard-coded to a site, template or extension.
 * Apache, Nginx or IIS; Linux or Windows hosting
 * **HTTPS** for the API (Site Manager refuses plain HTTP requests)
 
-What each combination was tested with (versions 1.1.0 to 1.6.2):
+What each combination was tested with (versions 1.1.0 to 1.6.3):
 
 | | How it was tested |
 |---|---|
 | Joomla 4.4 (4.4.14), 5 (5.4.12), 6 (6.2.2) | A real site of each on PHP 8.3 and MariaDB: every permission's tools through the API, the admin screens, the one-click account setup and Joomla's update check. Joomla 6 also on PostgreSQL. No page builder was installed on them. |
 | Joomla 4.4.13 and 5.1.4 (the oldest releases the package installs on) | A real site of each on PHP 8.3 and MariaDB: installation, every permission's tools through the API, the admin screens. |
 | Joomla 5.2 and 5.3 | Not run; the code paths are the same as on 5.1.4 and 5.4. |
-| PHP 8.1, 8.2, 8.4, 8.5 and 8.6 | The syntax check and the 614 unit tests pass on each for every change (as on 8.3; 8.5 was run on 8.5.13 and 8.6 on 8.6.1), and a compatibility scan for PHP 8.1 to 8.6 finds nothing removed or deprecated in the code. No Joomla site was run on them: try the first one on a test copy. |
+| PHP 8.1, 8.2, 8.4, 8.5 and 8.6 | The syntax check and the 617 unit tests pass on each for every change (as on 8.3; 8.5 was run on 8.5.13 and 8.6 on 8.6.1), and a compatibility scan for PHP 8.1 to 8.6 finds nothing removed or deprecated in the code. No Joomla site was run on them: try the first one on a test copy. |
 
 Notes for some servers:
 
@@ -351,6 +351,9 @@ curl -X PUT "https://example.com/api/index.php/v1/sitemanager/file?path=template
 # every real change returns its log_id; undo it with:
 curl -X POST "https://example.com/api/index.php/v1/sitemanager/log/42/restore" -H "Authorization: Bearer $TOKEN"
 ```
+
+A change is written in the log before it starts and completed when it ends, and it never starts without a whole backup:
+a request that dies half way shows in *Logs* as *Started, not finished*, with its backups.
 
 Undo also puts back the links between the language versions of an article, category or contact. Through the API an
 Undo is refused while someone else has the record open (`409 checked_out`) or changed it after your change
@@ -735,6 +738,18 @@ classes that exist only in Joomla 5 or 6 without a fallback (see how `CacheActio
 Give `trim()`, `ltrim()` and `rtrim()` their characters explicitly (`" \f\n\r\t\v\0"`): PHP 8.6 added the form feed
 to the default, so a call without them reads a value differently on PHP 8.6 than on 8.1 to 8.5. The compatibility
 scan (`phpcs --standard=PHPCompatibility --runtime-set testVersion 8.1-8.6 src build`) reports any that are missing.
+
+**Tests on a real site** are in `tests/Integration`. `setup.sh <joomla version> <work folder>` downloads Joomla, installs it
+on MySQL or MariaDB with the package from `dist/`, and starts it on PHP's built-in server; `test_api.py` then runs every
+permission's tools, and `test_guards.py` the rules that keep an assistant inside its permissions (each check there is a
+problem a review once found). CI runs both on Joomla 4.4.13, 5.1.4, 5.4.12 and 6.2.2, each on another PHP version.
+
+```bash
+build/build.sh
+SM_DB_HOST=127.0.0.1 SM_DB_USER=root SM_DB_PASS=root tests/Integration/setup.sh 6.2.2 /tmp/sm
+SM_ENV=/tmp/sm/env python3 tests/Integration/test_api.py
+SM_ENV=/tmp/sm/env python3 tests/Integration/test_guards.py
+```
 
 **Releasing:** set the new version in `src/pkg_sitemanager.xml`, the three extension manifests,
 `McpServer::SERVER_VERSION` and `media/joomla.asset.json`, add `sql/*/updates/<version>.sql` and a `CHANGELOG.md`

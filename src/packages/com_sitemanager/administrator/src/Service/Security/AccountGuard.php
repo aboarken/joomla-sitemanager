@@ -14,6 +14,7 @@ namespace Aboarken\Component\Sitemanager\Administrator\Service\Security;
 
 use Aboarken\Component\Sitemanager\Administrator\Service\ApiException;
 use Aboarken\Component\Sitemanager\Administrator\Service\Context;
+use Aboarken\Component\Sitemanager\Administrator\Service\Features;
 use Aboarken\Component\Sitemanager\Administrator\Service\Lang;
 use Aboarken\Component\Sitemanager\Administrator\Service\Permissions;
 use Joomla\CMS\Access\Access;
@@ -81,6 +82,7 @@ final class AccountGuard
         }
 
         $this->requireNoMorePermissions($ctx, $added);
+        $this->requireNoMoreJoomlaRights($ctx, $added);
     }
 
     /**
@@ -100,6 +102,7 @@ final class AccountGuard
         }
 
         $this->requireNoMorePermissions($ctx, $groups);
+        $this->requireNoMoreJoomlaRights($ctx, $groups);
     }
 
     /**
@@ -119,6 +122,7 @@ final class AccountGuard
 
         $above = self::path($parent);
         $this->requireNoMorePermissions($ctx, $above);
+        $this->requireNoMoreJoomlaRights($ctx, [$parent]);
 
         if ($group === null) {
             return;
@@ -195,6 +199,47 @@ final class AccountGuard
 
         if ($more !== null) {
             throw ApiException::forbidden('more_permissions', 'COM_SITEMANAGER_ERR_MORE_PERMISSIONS', Lang::t('COM_SITEMANAGER_FEATURE_' . strtoupper($more)));
+        }
+    }
+
+    /**
+     * The groups that may write on the site with Joomla's own rights (create, edit, publish or delete articles in the
+     * site's own edit form): Author, Editor, Publisher and any group set up like them.
+     *
+     * @param  list<int>  $groups
+     *
+     * @return array{write: list<int>, delete: list<int>}
+     */
+    public static function writerGroups(array $groups): array
+    {
+        $out = ['write' => [], 'delete' => []];
+
+        foreach (array_map('intval', $groups) as $g) {
+            foreach (['core.create', 'core.edit', 'core.edit.own', 'core.edit.state', 'core.delete'] as $action) {
+                if ($g > 0 && (Access::checkGroup($g, $action) || Access::checkGroup($g, $action, 'com_content'))) {
+                    $out[$action === 'core.delete' ? 'delete' : 'write'][] = $g;
+                }
+            }
+        }
+
+        return ['write' => array_values(array_unique($out['write'])), 'delete' => array_values(array_unique($out['delete']))];
+    }
+
+    /**
+     * An account in such a group works on the site outside Site Manager: no token, so no master switch, no limit, no
+     * approval and no log. The assistant only makes or changes one when it may do the same itself through Site
+     * Manager: Content on Write for everything (Modify when the group may delete).
+     *
+     * @param  list<int>  $groups
+     */
+    private function requireNoMoreJoomlaRights(Context $ctx, array $groups): void
+    {
+        $writers = self::writerGroups($groups);
+
+        foreach (['write' => Features::WRITE, 'delete' => Features::MODIFY] as $kind => $mode) {
+            if ($writers[$kind] && ($this->permissions->mode($ctx->groups, 'content') < $mode || $this->permissions->items($ctx->groups, 'content', $mode) !== null)) {
+                throw ApiException::forbidden('joomla_rights_group', 'COM_SITEMANAGER_ERR_JOOMLA_RIGHTS_GROUP');
+            }
         }
     }
 

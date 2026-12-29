@@ -296,4 +296,35 @@ final class BackupManagerTest extends TestCase
         // The search of the Backups screen: nothing found for a text no target or action has
         self::assertSame(0, $this->bm->list(50, 0, '', null, 'no-such-target')['total']);
     }
+
+    public function testAChangeNeverGoesOnWithoutAWholeBackup(): void
+    {
+        $ctx = TestServices::context();
+
+        // Rows that cannot be written down whole (binary data) are refused, not saved half
+        try {
+            $this->bm->backupRows($ctx, '#__x', 'id', [['id' => 1, 'blob' => "\xFF\xFE\x00binary"]], 'x');
+            self::fail('Not refused');
+        } catch (ApiException $e) {
+            self::assertSame('backup_failed', $e->errorCode);
+        }
+
+        self::assertSame([], $ctx->backupIds);
+
+        // A backup that is written is whole, and tied to the request's log entry from the start
+        $ctx->logId = 77;
+        $id         = $this->bm->backupRows($ctx, '#__x', 'id', [['id' => 1, 'title' => 'ünï']], 'x');
+        $row        = $this->bm->get($id);
+        self::assertSame(77, (int) $row->log_id);
+        self::assertGreaterThan(20, (int) $row->size);
+
+        file_put_contents($this->root . '/images/a.txt', 'hello');
+        $id = $this->bm->backupFile($ctx, $this->root . '/images/a.txt', 'images/a.txt');
+        self::assertSame(5, (int) $this->bm->get($id)->size);
+
+        mkdir($this->root . '/images/f');
+        file_put_contents($this->root . '/images/f/b.txt', 'x');
+        $id = $this->bm->backupFolder($ctx, $this->root . '/images/f', 'images/f');
+        self::assertGreaterThan(22, (int) $this->bm->get($id)->size);
+    }
 }

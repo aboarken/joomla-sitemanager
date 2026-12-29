@@ -397,6 +397,9 @@ abstract class ContentCrudActions extends AbstractActions
      */
     protected function requireLimit(array $spec, Context $ctx, int $mode, array $record, ?array $items = null): void
     {
+        // Every tool that reaches one record comes through here: the record's viewing access level first
+        $this->requireAccessLevel($record['access'] ?? null, $ctx);
+
         if (!isset($spec['limit'])) {
             return;
         }
@@ -704,6 +707,8 @@ abstract class ContentCrudActions extends AbstractActions
             }
         }
 
+        // A new viewing level must be one the user has, like the current one
+        $this->requireAccessLevel($changes['access'] ?? null, $ctx);
         $this->requireNewTags($spec, $ctx, $changes);
         $this->requireAssociations($spec, $p, $ctx, $changes, $current);
         $this->requireSaveAcl($this->aclComponent($spec, $p), $current, $changes);

@@ -262,6 +262,11 @@ class BackupManager
             'meta'    => (string) json_encode($meta, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_PARTIAL_OUTPUT_ON_ERROR),
         ];
 
+        // Tied to the request's log entry from the start: found by Undo even when the request dies half way
+        if ($ctx->logId > 0) {
+            $row->log_id = $ctx->logId;
+        }
+
         $this->db->insertObject('#__sitemanager_backups', $row, 'id');
         $id               = (int) $row->id;
         $ctx->backupIds[] = $id;
@@ -278,7 +283,12 @@ class BackupManager
         if (is_file($abs)) {
             $file = $this->newFile('bak');
 
-            if (!@copy($abs, $file)) {
+            // The copy must be whole: a change is never made on the strength of a backup that is not there
+            clearstatcache(true, $file);
+
+            if (!@copy($abs, $file) || !is_file($file) || filesize($file) !== filesize($abs)) {
+                @unlink($file);
+
                 throw new ApiException(500, 'backup_failed', Lang::t('COM_SITEMANAGER_ERR_BACKUP_FAILED'));
             }
 
@@ -305,7 +315,7 @@ class BackupManager
         }
 
         $count = $this->zipFolder($zip, $abs, '');
-        $zip->close();
+        $this->closeZip($zip, $file, $count > 0);
 
         if ($count === 0) {
             // ZipArchive does not write empty archives
@@ -314,6 +324,63 @@ class BackupManager
         }
 
         return $this->record($ctx, 'folder', $rel, $file, ['path' => $rel, 'existed' => true, 'files' => $count]);
+    }
+
+    /**
+     * A zip is written when it is closed: a full disk shows only then. A backup that was not written whole stops the
+     * change it was made for.
+     */
+    private function closeZip(\ZipArchive $zip, string $file, bool $expected): void
+    {
+        $closed = @$zip->close();
+        clearstatcache(true, $file);
+
+        if (!$closed || ($expected && (!is_file($file) || filesize($file) < 22))) {
+            @unlink($file);
+
+            throw new ApiException(500, 'backup_failed', Lang::t('COM_SITEMANAGER_ERR_BACKUP_FAILED'));
+        }
+
+        if ($expected) {
+            // Readable again, with every entry in its list
+            $check = new \ZipArchive();
+
+            if ($check->open($file, \ZipArchive::RDONLY) !== true) {
+                @unlink($file);
+
+                throw new ApiException(500, 'backup_failed', Lang::t('COM_SITEMANAGER_ERR_BACKUP_FAILED'));
+            }
+
+            $check->close();
+        }
+    }
+
+    /**
+     * @param  list<string>  $tmpFiles
+     */
+    private function abandon(\ZipArchive $zip, string $file, array $tmpFiles): never
+    {
+        @$zip->close();
+        @unlink($file);
+
+        foreach ($tmpFiles as $tmp) {
+            @unlink($tmp);
+        }
+
+        throw new ApiException(500, 'backup_failed', Lang::t('COM_SITEMANAGER_ERR_BACKUP_FAILED'));
+    }
+
+    private static function bytes(string $value): int
+    {
+        $value = trim($value, " \f\n\r\t\v\0");
+        $n     = (int) $value;
+
+        return match (strtolower(substr($value, -1))) {
+            'g' => $n * 1073741824,
+            'm' => $n * 1048576,
+            'k' => $n * 1024,
+            default => $n,
+        };
     }
 
     /**
@@ -369,8 +436,21 @@ class BackupManager
         }
 
         unset($row);
+        // Rows that cannot be written down whole (binary data that is no text) are not backed up half: the change
+        // is refused instead, before anything is touched
+        $json = json_encode(['table' => $table, 'key' => $key, 'rows' => $rows], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
+
+        if (!\is_string($json)) {
+            throw new ApiException(500, 'backup_failed', Lang::t('COM_SITEMANAGER_ERR_BACKUP_FAILED'));
+        }
+
         $file = $this->newFile('json');
-        file_put_contents($file, (string) json_encode(['table' => $table, 'key' => $key, 'rows' => $rows], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_PARTIAL_OUTPUT_ON_ERROR));
+
+        if (@file_put_contents($file, $json) !== \strlen($json)) {
+            @unlink($file);
+
+            throw new ApiException(500, 'backup_failed', Lang::t('COM_SITEMANAGER_ERR_BACKUP_FAILED'));
+        }
 
         return $this->record($ctx, 'rows', $target, $file, ['table' => $table, 'key' => $key, 'count' => \count($rows), 'created' => $createdIds, 'excluded' => $exclude]);
     }
@@ -412,7 +492,13 @@ class BackupManager
     public function fullBackup(Context $ctx, string $reason): int
     {
         @set_time_limit(0);
-        @ini_set('memory_limit', '512M');
+
+        // More memory when the server gives less; never less than it gives
+        $limit = self::bytes((string) \ini_get('memory_limit'));
+
+        if ($limit > 0 && $limit < 536870912) {
+            @ini_set('memory_limit', '512M');
+        }
 
         $file = $this->newFile('zip');
         $zip  = new \ZipArchive();
@@ -437,15 +523,25 @@ class BackupManager
                 // PostgreSQL: structure is restored by the Joomla installer, data is in the JSON files
             }
 
-            $tmp    = $this->newFile('jsonl');
-            $fh     = fopen($tmp, 'w');
-            $offset = 0;
+            $tmp        = $this->newFile('jsonl');
+            $tmpFiles[] = $tmp;
+            $fh         = fopen($tmp, 'w');
+            $offset     = 0;
+
+            if ($fh === false) {
+                $this->abandon($zip, $file, $tmpFiles);
+            }
 
             do {
                 $rows = $this->db->setQuery($this->db->createQuery()->select('*')->from($this->db->quoteName($table)), $offset, 2000)->loadAssocList();
 
                 foreach ($rows as $row) {
-                    fwrite($fh, json_encode($row, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_PARTIAL_OUTPUT_ON_ERROR) . "\n");
+                    $line = json_encode($row, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_PARTIAL_OUTPUT_ON_ERROR) . "\n";
+
+                    if (fwrite($fh, $line) !== \strlen($line)) {
+                        fclose($fh);
+                        $this->abandon($zip, $file, $tmpFiles);
+                    }
                 }
 
                 $offset += 2000;
@@ -453,17 +549,19 @@ class BackupManager
 
             fclose($fh);
             $zip->addFile($tmp, 'database/' . $table . '.jsonl');
-            $tmpFiles[] = $tmp;
         }
 
         $zip->addFromString('database/schema.sql', $schema);
         $zip->addFromString('README.txt', "Site Manager full backup\nReason: {$reason}\nCreated (UTC): " . Clock::sql() . "\n"
             . "files/     the Joomla folder (cache, tmp, logs and backups left out)\n"
             . "database/  one JSON-lines file per table, and CREATE statements (MySQL)\n");
-        $zip->close();
 
-        foreach ($tmpFiles ?? [] as $tmp) {
-            @unlink($tmp);
+        try {
+            $this->closeZip($zip, $file, true);
+        } finally {
+            foreach ($tmpFiles ?? [] as $tmp) {
+                @unlink($tmp);
+            }
         }
 
         return $this->record($ctx, 'full', $reason, $file, ['files' => $count, 'tables' => \count($tables), 'reason' => $reason]);

@@ -535,6 +535,28 @@ abstract class AbstractActions implements ActionProviderInterface
         return str_contains($value, '<') ? $filter($value) : $value;
     }
 
+    /**
+     * An item is read and changed only by a user who has its viewing access level (an item for Super Users only stays
+     * out of reach), and it is given only a level the user has. Lists leave such items out; this is the same rule for
+     * one item asked for by its id.
+     */
+    protected function requireAccessLevel(mixed $level, ?Context $ctx = null): void
+    {
+        if ($level === null || $level === '' || !is_numeric($level) || (int) $level < 1 || $ctx?->internal || !class_exists(\Joomla\CMS\Factory::class)) {
+            return;
+        }
+
+        try {
+            $user = \Joomla\CMS\Factory::getApplication()->getIdentity();
+        } catch (\Throwable) {
+            return;
+        }
+
+        if ($user && !$user->authorise('core.admin') && !\in_array((int) $level, array_map('intval', $user->getAuthorisedViewLevels()), true)) {
+            throw ApiException::forbidden('outside_permission', 'COM_SITEMANAGER_ERR_PAGE_ACCESS');
+        }
+    }
+
     /** Fields by which Joomla picks a form file, a class or a table: plain names only */
     private const NAME_FIELDS = ['module', 'template', 'extension', 'context', 'type', 'component', 'option', 'view', 'layout', 'folder', 'element'];
 

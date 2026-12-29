@@ -50,6 +50,54 @@ jobs:
       - name: Unit tests
         run: vendor/bin/phpunit --display-deprecations
 
+  # A real Joomla site with the package installed: every permission's tools, and the rules that keep an assistant
+  # inside its permissions, through the API. Each Joomla version runs on a PHP version it supports.
+  integration:
+    name: Live site (Joomla ${{ matrix.joomla }}, PHP ${{ matrix.php }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { joomla: '4.4.13', php: '8.1' }
+          - { joomla: '5.1.4', php: '8.2' }
+          - { joomla: '5.4.12', php: '8.3' }
+          - { joomla: '6.2.2', php: '8.4' }
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: ${{ matrix.php }}
+          extensions: mysqli, zip, gd, intl, mbstring, simplexml, dom, fileinfo, curl
+          ini-values: memory_limit=512M
+          coverage: none
+
+      - name: Start the database
+        run: |
+          sudo systemctl start mysql
+          mysql -h127.0.0.1 -uroot -proot -e "SELECT VERSION()"
+
+      - name: Build the package from this commit
+        run: build/build.sh
+
+      - name: Install Joomla with Site Manager
+        env:
+          SM_DB_HOST: 127.0.0.1
+          SM_DB_USER: root
+          SM_DB_PASS: root
+        run: tests/Integration/setup.sh "${{ matrix.joomla }}" "$RUNNER_TEMP/sm"
+
+      - name: Every permission's tools
+        run: SM_ENV="$RUNNER_TEMP/sm/env" python3 tests/Integration/test_api.py
+
+      - name: The rules that keep an assistant inside its permissions
+        run: SM_ENV="$RUNNER_TEMP/sm/env" python3 tests/Integration/test_guards.py
+
+      - name: Server log
+        if: failure()
+        run: grep -v 'Accepted\|Closing' "$RUNNER_TEMP/sm/server.log" | tail -50 || true
+
   package:
     name: Build package
     runs-on: ubuntu-latest

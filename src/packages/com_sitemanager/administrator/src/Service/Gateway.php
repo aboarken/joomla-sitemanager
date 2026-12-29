@@ -27,6 +27,9 @@ class Gateway
 {
     public const REFUSAL_ALERT = 10;
 
+    /** The result of a log entry whose change has started and not ended (yet) */
+    public const STARTED = 'started';
+
     public function __construct(private readonly Services $services)
     {
     }
@@ -316,6 +319,19 @@ class Gateway
                 }
             }
 
+            // A change is written in the log before it starts, and the entry is completed when it ends: a request
+            // that dies half way (time limit, memory) leaves "started" behind, with its backups tied to it. No entry,
+            // no change.
+            $ctx->logId = 0;
+
+            if ($def->write && !$ctx->dryRun) {
+                $ctx->logId = $this->log($ctx, $def, self::STARTED, 0, '', $start);
+
+                if ($ctx->logId < 1) {
+                    throw new ApiException(500, 'log_failed', Lang::t('COM_SITEMANAGER_ERR_LOG_FAILED'));
+                }
+            }
+
             $data = ($def->handler)($params, $ctx);
 
             // Global Configuration has its own "set / not set" display
@@ -379,7 +395,7 @@ class Gateway
         }
         // Refused requests are logged up to the rate limit a minute: a token cannot be used to fill the log, not even
         // while the API is off (those requests are refused before they are counted)
-        $logId = $result === 'refused' && !$this->refusalFitsInLog($ctx) ? 0 : $this->log($ctx, $def, $result, $e->status, $message, $start, $actionName);
+        $logId = $result === 'refused' && $ctx->logId < 1 && !$this->refusalFitsInLog($ctx) ? 0 : $this->log($ctx, $def, $result, $e->status, $message, $start, $actionName);
 
         // Backups made before a failure stay available for Undo
         $this->services->backups()->linkToLog($ctx->backupIds, $logId);
@@ -603,7 +619,7 @@ class Gateway
 
     private function log(Context $ctx, ?ActionDefinition $def, string $result, int $status, string $error, float $start, string $actionName = ''): int
     {
-        return $this->services->log()->write([
+        $entry = [
             'user_id'     => $ctx->userId,
             'username'    => $ctx->username,
             'ip'          => $ctx->ip,
@@ -616,7 +632,18 @@ class Gateway
             'error'       => $error,
             'backup_id'   => $ctx->backupIds[0] ?? 0,
             'duration_ms' => (int) round((microtime(true) - $start) * 1000),
-        ]);
+        ];
+
+        // The entry that was written when the change started gets its ending
+        if ($ctx->logId > 0 && $result !== self::STARTED) {
+            $id         = $ctx->logId;
+            $ctx->logId = 0;
+            $this->services->log()->finish($id, $entry);
+
+            return $id;
+        }
+
+        return $this->services->log()->write($entry);
     }
 
     /**

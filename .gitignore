@@ -3,3 +3,5 @@ vendor/
 .phpunit.result.cache
 dist/install_*
 dist/update.xml
+__pycache__/
+*.pyc
