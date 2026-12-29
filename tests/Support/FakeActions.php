@@ -15,6 +15,9 @@ use Aboarken\Component\Sitemanager\Administrator\Service\Schema as S;
 final class FakeActions implements ActionProviderInterface
 {
     /** @var list<array{string, array<string, mixed>, bool}> calls: action, params, dryRun */
+    /** Called while a write action runs (fn(Context)) */
+    public ?\Closure $during = null;
+
     public array $calls = [];
 
     public function __construct(private readonly array $features = ['content', 'cache', 'database', 'pages'])
@@ -52,6 +55,10 @@ final class FakeActions implements ActionProviderInterface
                 required: ['value'],
                 handler: function (array $p, Context $ctx) use ($f) {
                     $this->calls[] = [$f . '_set', $p, $ctx->dryRun];
+
+                    if ($this->during !== null) {
+                        ($this->during)($ctx);
+                    }
 
                     // A value to make the action fail, as a real action can after it was confirmed
                     if ($p['value'] === 'fail' && !$ctx->dryRun) {

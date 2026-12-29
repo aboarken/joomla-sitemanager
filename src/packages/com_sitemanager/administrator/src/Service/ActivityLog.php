@@ -27,6 +27,30 @@ class ActivityLog
     }
 
     /**
+     * Fill in how a request ended, in the entry that was written when it started.
+     *
+     * @param  array<string, mixed>  $entry  result, status, error, target, backup_id, duration_ms
+     */
+    public function finish(int $id, array $entry): bool
+    {
+        $row = (object) [
+            'id'          => $id,
+            'target'      => mb_substr(self::clean($entry['target'] ?? ''), 0, 1024),
+            'result'      => mb_substr(self::clean($entry['result'] ?? ''), 0, 20),
+            'status'      => (int) ($entry['status'] ?? 200),
+            'error'       => mb_substr(self::clean($entry['error'] ?? ''), 0, 1024),
+            'backup_id'   => (int) ($entry['backup_id'] ?? 0),
+            'duration_ms' => (int) ($entry['duration_ms'] ?? 0),
+        ];
+
+        try {
+            return (bool) $this->db->updateObject('#__sitemanager_log', $row, 'id');
+        } catch (\Throwable) {
+            return false;
+        }
+    }
+
+    /**
      * @param  array<string, mixed>  $entry
      */
     public function write(array $entry): int

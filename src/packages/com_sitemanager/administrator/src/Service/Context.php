@@ -41,6 +41,9 @@ final class Context
     /** @var array<string, string>|null  The fingerprints that were approved; null when nothing was approved */
     public ?array $approved = null;
 
+    /** The log entry of the running request, written before a change starts (0: none yet) */
+    public int $logId = 0;
+
     /** Set while a restore runs, so nested actions skip confirmation */
     public bool $internal = false;
 

@@ -3,6 +3,39 @@
 All notable changes to Site Manager are listed here. The format follows [Keep a Changelog](https://keepachangelog.com/)
 and the project uses [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+The five findings an audit of 1.6.2 marked as immediate.
+
+### Security
+
+* **Viewing access levels count for one item too.** An article, category, module, menu item, contact or tag with a
+  viewing access level the account does not have (for example *Super Users*) was left out of the lists, but could be
+  read by its id, and changed with *Write*. It is now refused (`403 outside_permission`), and an item is given only a
+  level the account has.
+* **Users:** an account in a user group that may create, edit, publish or delete content with Joomla's own rights
+  (Author, Editor, Publisher, or a group set up like them) works on the site outside Site Manager: without a token, so
+  without the master switch, limits, approvals and the log. The assistant only makes or changes such an account when it
+  has *Content* on *Write* for everything (*Modify* when the group may delete): `403 joomla_rights_group`.
+
+### Fixed
+
+* **No change without a whole backup.** A backup that could not be written whole (a full disk, a folder that cannot be
+  written, rows that hold binary data) now stops the change with `500 backup_failed` before anything is touched. Until
+  now the change went on and Undo failed later.
+* **A change is in the log before it starts.** The entry is written first, as *Started, not finished*, and completed
+  when the change ends; its backups are tied to it from the start. A request that dies half way (time limit, memory)
+  is no longer missing from the log, and its backups can be found. If the log cannot be written, nothing is changed
+  (`500 log_failed`).
+* A full-site backup no longer lowers a memory limit that was higher than 512 MB, and removes its temporary files when
+  it fails.
+
+### Tests
+
+* Tests on a real Joomla site are part of the repository (`tests/Integration`) and of CI: every permission's tools, and
+  the rules that keep an assistant inside its permissions, on Joomla 4.4.13 (PHP 8.1), 5.1.4 (PHP 8.2), 5.4.12 (PHP 8.3)
+  and 6.2.2 (PHP 8.4), on MySQL.
+
 ## [1.6.2] - 2026-12-26
 
 ### Security

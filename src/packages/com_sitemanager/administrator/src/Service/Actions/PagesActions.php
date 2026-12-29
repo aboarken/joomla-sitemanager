@@ -292,27 +292,6 @@ final class PagesActions extends AbstractActions
     }
 
     /**
-     * A page is read and changed only by a user who has its viewing access level (a page for Super Users only stays
-     * out of reach), and it is given only a level the user has.
-     */
-    private function requireAccessLevel(mixed $level): void
-    {
-        if ($level === null || $level === '' || !class_exists(\Joomla\CMS\Factory::class)) {
-            return;
-        }
-
-        try {
-            $user = \Joomla\CMS\Factory::getApplication()->getIdentity();
-        } catch (\Throwable) {
-            return;
-        }
-
-        if ($user && !\in_array((int) $level, array_map('intval', $user->getAuthorisedViewLevels()), true)) {
-            throw ApiException::forbidden('outside_permission', 'COM_SITEMANAGER_ERR_PAGE_ACCESS');
-        }
-    }
-
-    /**
      * The article categories whose pages may be listed, for a builder that keeps its pages in Joomla articles, when
      * Content is limited for this user (subcategories included). Null: no limit.
      *

@@ -13,6 +13,7 @@
 			<option value="dry_run">COM_SITEMANAGER_RESULT_DRY_RUN</option>
 			<option value="confirm">COM_SITEMANAGER_RESULT_CONFIRM</option>
 			<option value="refused">COM_SITEMANAGER_RESULT_REFUSED</option>
+			<option value="started">COM_SITEMANAGER_RESULT_STARTED</option>
 			<option value="error">COM_SITEMANAGER_RESULT_ERROR</option>
 		</field>
 		<field name="user_id" type="list" label="COM_SITEMANAGER_LOG_USER" class="js-select-submit-on-change">
