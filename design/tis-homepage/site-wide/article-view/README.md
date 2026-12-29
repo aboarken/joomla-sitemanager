@@ -6,4 +6,4 @@ It designs only what is around the content: small title (category), title, publi
 
 - Every part follows the Joomla article options; the share icons follow Social Share in the template options (on for www, off for admin).
 - Pages without their own title and picture (policies) show hits and share icons under the bottom line.
-- The CSS is on both sites. The PHP file waits for approval: request 58 on www, 118 on admin (29 December 2026).
+- Live on both sites since 29 December 2026 (www approval 58, log 6052, backup 2177; admin approval 118, log 2588, backup 375). To go back, restore those logs or upload `default.before.php`.
