@@ -37,7 +37,7 @@ without a page builder. Nothing is hard-coded to a site, template or extension.
 * Apache, Nginx or IIS; Linux or Windows hosting
 * **HTTPS** for the API (Site Manager refuses plain HTTP requests)
 
-What each combination was tested with (versions 1.1.0 to 1.6.3):
+What each combination was tested with (versions 1.1.0 to 1.7.0):
 
 | | How it was tested |
 |---|---|
@@ -758,7 +758,7 @@ SM_ENV=/tmp/sm/env python3 tests/Integration/test_api.py
 SM_ENV=/tmp/sm/env python3 tests/Integration/test_guards.py
 ```
 
-**Releasing:** set the new version in `src/pkg_sitemanager.xml`, the three extension manifests,
+**Releasing:** set the new version in `src/pkg_sitemanager.xml`, the four extension manifests,
 `McpServer::SERVER_VERSION` and `media/joomla.asset.json`, add `sql/*/updates/<version>.sql` and a `CHANGELOG.md`
 section (`build/version.sh` checks all of them), and merge it into `main`. The *Release* workflow then runs the tests,
 builds the package, creates the tag `v<version>` and publishes the GitHub release with `pkg_sitemanager-<version>.zip`
