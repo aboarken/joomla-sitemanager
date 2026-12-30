@@ -1,0 +1,7 @@
+/* 1 reading: introduction with a gold line, post in a soft panel, titles with a gold line, last section in a green panel */
+.nc .lead{padding-left:26px;border-left:4px solid var(--gold)}
+.nc .emb{margin:44px 0}.nc .emb.post{padding:32px;border-radius:28px;background:var(--soft)}
+.nc .sec{margin-top:44px}.nc .sec h2::after{content:"";display:block;width:54px;height:3px;margin:14px 0 20px;border-radius:3px;background:var(--gold)}
+.nc .sec .emb,.nc .car{margin:32px 0 0}
+.nc .sec:last-child{padding:36px 40px;border-radius:28px;background:var(--tint)}
+@media(max-width:767px){.nc .lead{padding-left:18px}.nc .emb.post{padding:14px;border-radius:20px}.nc .sec:last-child{padding:26px 22px;border-radius:20px}}

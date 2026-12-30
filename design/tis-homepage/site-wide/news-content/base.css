@@ -1,0 +1,16 @@
+.nc{--navy:#17426f;--deep:#10304f;--gold:#ffc125;--green:#2b6843;--tint:#eef4f0;--soft:#f4f6f9;--text:#3f566e;color:var(--text);font-size:17px;line-height:1.85}
+.nc p{margin:0 0 16px;font-size:inherit;line-height:inherit;color:inherit}.nc p:last-child{margin-bottom:0}
+.nc a{color:var(--green);font-weight:600;text-decoration:underline;text-underline-offset:4px}
+.nc strong{color:var(--navy)}
+.nc h2{margin:0;color:var(--navy);font-size:27px;font-weight:600;line-height:1.35;letter-spacing:0;text-wrap:balance}
+.nc .lead{color:var(--navy);font-size:20px;line-height:1.75}
+.nc .emb iframe{display:block;width:100%!important;aspect-ratio:16/9;height:auto;border:0}
+.nc .emb blockquote{margin:0 auto!important}
+.nc .vid{position:relative;aspect-ratio:16/9;border-radius:24px;overflow:hidden;background:var(--navy) center/cover;box-shadow:0 18px 44px rgba(16,48,79,.12)}
+.nc .vid::before{content:"";position:absolute;inset:0;background:rgba(16,48,79,.45)}
+.nc .vid::after{content:"\f04b";font:900 24px/78px "Font Awesome 6 Free";position:absolute;left:50%;top:50%;width:78px;height:78px;margin:-39px;border-radius:50%;background:#fff;color:var(--green);text-align:center;text-indent:4px}
+.nc .car{border-radius:24px;overflow:hidden}
+.nc img{max-width:100%}
+@media(max-width:767px){.nc{font-size:16px}.nc h2{font-size:22px}.nc .lead{font-size:18px}}
+.nc .emb.post blockquote{max-width:540px!important}
+.nc .car .sppb-addon-wrapper{margin:0!important}

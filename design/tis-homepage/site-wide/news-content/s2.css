@@ -1,0 +1,7 @@
+/* 2 titles on the left, text on the right, dotted lines between */
+.nc .lead{text-align:left}
+.nc .emb{margin:44px 0}
+.nc .sec{display:grid;grid-template-columns:250px minmax(0,1fr);gap:0 44px;margin-top:44px;padding-top:44px;border-top:3px dotted rgba(43,104,67,.4)}
+.nc .sec h2{font-size:24px}.nc .sec h2::before{content:"";display:block;width:24px;height:24px;margin:0 0 14px;border:2px dotted var(--green);border-radius:50%}
+.nc .sec .emb,.nc .sec .car{grid-column:1/-1;margin:36px 0 0}
+@media(max-width:767px){.nc .sec{display:block;margin-top:32px;padding-top:32px}.nc .sec h2{font-size:22px;margin-bottom:14px}}
