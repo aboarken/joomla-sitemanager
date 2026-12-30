@@ -1,0 +1,48 @@
+
+/* News content made in SP Page Builder. Add-on classes: tis-n-lead (introduction), tis-n-h (title), tis-n-tx (text), tis-n-post (Instagram or X post), tis-n-media (video, photos), tis-n-pic (photo beside the introduction). */
+.tis-art-body :is(.tis-n-lead,.tis-n-tx){color:#3f566e;font-size:17px;line-height:1.85}
+.tis-art-body :is(.tis-n-lead,.tis-n-tx) p{margin:0 0 16px;font-size:inherit;line-height:inherit;color:inherit}
+.tis-art-body :is(.tis-n-lead,.tis-n-tx) p:last-child{margin-bottom:0}
+.tis-art-body :is(.tis-n-lead,.tis-n-tx) strong{color:#17426f}
+.tis-art-body :is(.tis-n-lead,.tis-n-tx) a{color:#2b6843;font-weight:600;text-decoration:underline;text-underline-offset:4px}
+.tis-art-body .tis-n-lead{padding-left:26px;border-left:4px solid #ffc125;color:#17426f;font-size:20px;line-height:1.75}
+.tis-art-body .tis-n-h{margin-top:44px}
+.tis-art-body .tis-n-h .sppb-addon-title{margin:0!important;color:#17426f;font-size:27px;font-weight:600!important;line-height:1.35;letter-spacing:0!important;text-wrap:balance}
+.tis-art-body .tis-n-h .sppb-addon-title::after{content:"";display:block;width:54px;height:3px;margin:14px 0 20px;border-radius:3px;background:#ffc125}
+.tis-art-body .tis-n-post{margin-top:44px}
+.tis-art-body .tis-n-media{margin-top:36px;border-radius:24px;overflow:hidden}
+.tis-art-body :is(.tis-n-lead,.tis-n-tx),.tis-art-body :is(.tis-n-lead,.tis-n-tx) p{text-align:start!important}
+.tis-art-body :is(.tis-n-lead,.tis-n-tx) :is(a,mark,span){background:none!important}
+.tis-art-body .sppb-addon-wrapper:has(.tis-n-h){margin-bottom:0!important}
+/* photo beside the introduction, and tables (older achievements) */
+.tis-art-body .tis-n-pic img{display:block;width:100%;height:auto;border-radius:20px}
+.tis-art-body .tis-n-h0{margin-top:0}
+.tis-art-body .tis-n-tbl{margin:28px 0;overflow-x:auto;border:1px solid rgba(16,48,79,.12);border-radius:20px}
+.tis-art-body .tis-n-tbl table{width:100%;margin:0;border:0;border-collapse:collapse;font-size:16px;line-height:1.5}
+.tis-art-body .tis-n-tbl :is(th,td){padding:13px 18px;border:0;border-top:1px solid rgba(16,48,79,.1);background:none;color:#3f566e;text-align:start;vertical-align:middle}
+.tis-art-body .tis-n-tbl th{border-top:0;background:#eef4f0;color:#17426f;font-weight:600;white-space:nowrap}
+/* Instagram, X and Facebook posts: as wide as the text. X itself stops at 550px, so its post stands in the middle of a full-width panel */
+.tis-soc-top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 16px}
+.tis-soc-name{display:flex;align-items:center;gap:12px;color:#17426f;font-size:17px;font-weight:600;line-height:1.4}
+.tis-soc-name i{display:grid;place-items:center;width:40px;height:40px;border-radius:50%;background:#17426f;color:#fff;font-size:18px}
+.tis-soc a.tis-soc-open{display:inline-flex;align-items:center;gap:8px;padding:8px 18px;border:1.5px solid #2b6843;border-radius:999px;color:#2b6843;font-size:14px;font-weight:700;line-height:1.6;text-decoration:none;transition:background .3s,color .3s}
+.tis-soc a.tis-soc-open:is(:hover,:focus-visible){background:#2b6843;color:#fff}
+.tis-soc .instagram-media{box-sizing:border-box;display:block;width:100%!important;min-width:0!important;max-width:none!important;margin:0!important;border:1px solid rgba(16,48,79,.12)!important;border-radius:20px!important;box-shadow:none!important}
+.tis-soc-x .tis-soc-in{padding:32px;border-radius:20px;background:#f4f6f9}
+.tis-soc-x .twitter-tweet{box-sizing:border-box;width:100%!important;max-width:550px!important;margin:0 auto!important}
+.tis-n-post iframe[src*="facebook.com"]{display:block;max-width:100%;margin:0 auto}
+/* only while the post has not loaded */
+.tis-soc blockquote{padding:26px 28px!important;border-radius:16px;background:#fff;color:#3f566e;font-size:16px;font-style:normal;line-height:1.75}
+.tis-soc blockquote p{margin:0 0 12px;color:inherit;font-size:inherit;line-height:inherit;text-align:start;unicode-bidi:plaintext}
+.tis-soc blockquote p:last-child{margin:0}
+.tis-soc blockquote a{color:#2b6843;font-weight:600}
+.tis-soc-ig blockquote{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:200px;text-align:center}
+.tis-soc-ig blockquote p{text-align:center;font-size:15px}
+@media (max-width:767px){
+.tis-art-body .tis-n-tx{font-size:16px}
+.tis-art-body .tis-n-lead{padding-left:18px;font-size:18px}
+.tis-art-body .tis-n-h .sppb-addon-title{font-size:22px}
+.tis-art-body .tis-n-pic{margin-bottom:26px}
+.tis-art-body .tis-n-tbl :is(th,td){padding:11px 14px;font-size:15px}
+.tis-soc-x .tis-soc-in{padding:14px}
+}
