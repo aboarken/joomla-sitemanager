@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# Site Manager. (C) 2026 Abo Arken. GNU General Public License version 2 or later; see LICENSE.txt
 # Installs a Joomla test site with Site Manager and starts it on PHP's built-in server.
 #
 #   tests/Integration/setup.sh <joomla version> <work folder>

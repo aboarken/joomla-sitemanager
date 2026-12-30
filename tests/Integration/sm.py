@@ -1,3 +1,4 @@
+# Site Manager. (C) 2026 Abo Arken. GNU General Public License version 2 or later; see LICENSE.txt
 """Helpers for the integration tests: talk to a test site's API and look into its database.
 
 The site is set up by setup.sh, which writes its settings to a file named "env". Point SM_ENV at that file.

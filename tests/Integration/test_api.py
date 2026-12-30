@@ -1,3 +1,4 @@
+# Site Manager. (C) 2026 Abo Arken. GNU General Public License version 2 or later; see LICENSE.txt
 """Every permission's tools, once, as a Super User through the MCP endpoint: does each one work on this Joomla version?"""
 import base64
 import io

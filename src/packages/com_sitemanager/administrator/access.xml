@@ -1,4 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
+<!-- Site Manager. (C) 2026 Abo Arken. GNU General Public License version 2 or later; see LICENSE.txt -->
 <access component="com_sitemanager">
 	<section name="component">
 		<action name="core.admin" title="JACTION_ADMIN" />

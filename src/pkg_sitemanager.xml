@@ -2,13 +2,13 @@
 <extension type="package" method="upgrade">
 	<name>PKG_SITEMANAGER</name>
 	<packagename>sitemanager</packagename>
-	<version>1.7.0</version>
+	<version>1.7.1</version>
 	<creationDate>2026-12</creationDate>
-	<author>Site Manager contributors</author>
+	<author>Abo Arken</author>
 	<authorUrl>https://github.com/aboarken/joomla-sitemanager</authorUrl>
-	<copyright>(C) 2026 Site Manager contributors</copyright>
+	<copyright>(C) 2026 Abo Arken</copyright>
 	<license>GNU General Public License version 2 or later; see LICENSE.txt</license>
-	<packager>Site Manager contributors</packager>
+	<packager>Abo Arken</packager>
 	<description>PKG_SITEMANAGER_XML_DESCRIPTION</description>
 	<blockChildUninstall>true</blockChildUninstall>
 	<scriptfile>script.php</scriptfile>

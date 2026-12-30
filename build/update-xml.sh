@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# Site Manager. (C) 2026 Abo Arken. GNU General Public License version 2 or later; see LICENSE.txt
 # Writes dist/update.xml, the Joomla update server file of a release: Joomla reads it from
 # https://github.com/<repository>/releases/latest/download/update.xml (see <updateservers> in src/pkg_sitemanager.xml)
 # and offers the update in System > Update > Extensions.
@@ -30,7 +31,7 @@ cat > "$ROOT/dist/update.xml" <<XML
 		<tags>
 			<tag>stable</tag>
 		</tags>
-		<maintainer>Site Manager contributors</maintainer>
+		<maintainer>Abo Arken</maintainer>
 		<maintainerurl>https://github.com/$REPO</maintainerurl>
 		<targetplatform name="joomla" version="(4\.4\.(1[3-9]|[2-9][0-9])|5\.(1\.([4-9]|[1-9][0-9])|[2-9]|[1-9][0-9])|6\.[0-9]+)" />
 		<php_minimum>$PHP_MIN</php_minimum>

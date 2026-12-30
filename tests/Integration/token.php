@@ -1,6 +1,12 @@
 <?php
 
 /**
+ * @package     Site Manager
+ * @copyright   (C) 2026 Abo Arken
+ * @license     GNU General Public License version 2 or later; see LICENSE.txt
+ */
+
+/**
  * Gives a user a Joomla API token and prints it. Usage: php token.php <site folder> <user id>
  * Used by the integration tests only: it writes straight to the test site's database.
  */

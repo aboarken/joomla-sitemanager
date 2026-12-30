@@ -2,7 +2,7 @@
 
 /**
  * @package     Site Manager
- * @copyright   (C) 2026 Site Manager contributors
+ * @copyright   (C) 2026 Abo Arken
  * @license     GNU General Public License version 2 or later; see LICENSE.txt
  */
 

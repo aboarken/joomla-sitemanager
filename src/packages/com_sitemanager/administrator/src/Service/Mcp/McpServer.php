@@ -2,7 +2,7 @@
 
 /**
  * @package     Site Manager
- * @copyright   (C) 2026 Site Manager contributors
+ * @copyright   (C) 2026 Abo Arken
  * @license     GNU General Public License version 2 or later; see LICENSE.txt
  */
 
@@ -31,7 +31,7 @@ class McpServer
 {
     public const SERVER_NAME = 'joomla-sitemanager';
 
-    public const SERVER_VERSION = '1.7.0';
+    public const SERVER_VERSION = '1.7.1';
 
     /** Newest first */
     public const PROTOCOL_VERSIONS = ['2025-11-25', '2025-06-18', '2025-03-26', '2024-11-05'];

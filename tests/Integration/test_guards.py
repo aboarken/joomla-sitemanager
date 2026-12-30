@@ -1,3 +1,4 @@
+# Site Manager. (C) 2026 Abo Arken. GNU General Public License version 2 or later; see LICENSE.txt
 """The rules that keep an assistant inside its permissions, replayed as an account without Joomla rights of its own.
 
 Each block gives the assistant's group some permissions and tries what they must not allow. These are regression tests

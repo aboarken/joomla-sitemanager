@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# Site Manager. (C) 2026 Abo Arken. GNU General Public License version 2 or later; see LICENSE.txt
 # Prints the package version and checks that every manifest, the MCP server and the changelog agree.
 # Usage: build/version.sh [expected-version]
 set -euo pipefail

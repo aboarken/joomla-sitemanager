@@ -1,6 +1,12 @@
 <?php
 
 /**
+ * @package     Site Manager
+ * @copyright   (C) 2026 Abo Arken
+ * @license     GNU General Public License version 2 or later; see LICENSE.txt
+ */
+
+/**
  * Router for PHP's built-in web server: sends /api and /administrator to Joomla's entry files.
  * The site folder comes from the environment (SM_ROOT). Used by the integration tests only.
  */

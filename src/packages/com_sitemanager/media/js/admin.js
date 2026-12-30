@@ -1,6 +1,6 @@
 /**
  * Site Manager admin
- * (C) 2026 Site Manager contributors - GNU GPL v2 or later
+ * (C) 2026 Abo Arken - GNU GPL v2 or later
  */
 (() => {
   'use strict';

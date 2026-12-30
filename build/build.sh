@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# Site Manager. (C) 2026 Abo Arken. GNU General Public License version 2 or later; see LICENSE.txt
 # Builds dist/pkg_sitemanager.zip from src/. Usage: build/build.sh
 set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"

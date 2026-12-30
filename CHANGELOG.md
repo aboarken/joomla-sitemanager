@@ -3,6 +3,15 @@
 All notable changes to Site Manager are listed here. The format follows [Keep a Changelog](https://keepachangelog.com/)
 and the project uses [Semantic Versioning](https://semver.org/).
 
+## [1.7.1] - 2026-12-30
+
+### Changed
+
+* **Copyright and licence.** The copyright holder is Abo Arken (it read "Site Manager contributors"), in every file
+  header, the manifests and the update file. The licence is unchanged: GNU General Public License version 2 or later.
+  Each of the four extensions now carries its own `LICENSE.txt`, and the files that had no licence line (the form and
+  settings XML, the stylesheet, the SQL install files, the build scripts and the tests) have one.
+
 ## [1.7.0] - 2026-12-30
 
 The medium findings of the audit of 1.6.2, except three that would restructure the extension (see below).
