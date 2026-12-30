@@ -108,7 +108,7 @@ html[data-theme="dark"] .tis-art .tis-art-share a:is(:hover,:focus-visible){colo
 .tis-soc blockquote p{margin:0 0 12px;color:inherit;font-size:inherit;line-height:inherit;text-align:start;unicode-bidi:plaintext}
 .tis-soc blockquote p:last-child{margin:0}
 .tis-soc blockquote a{color:#2b6843;font-weight:600}
-.tis-soc-ig blockquote{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:200px;text-align:center}
+.tis-soc-ig blockquote.instagram-media{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:200px;text-align:center}
 .tis-soc-ig blockquote p{text-align:center;font-size:15px}
 @media (max-width:767px){
 .tis-art-body .tis-n-tx{font-size:16px}
