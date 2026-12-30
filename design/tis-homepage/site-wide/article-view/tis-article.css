@@ -3,7 +3,6 @@
 .tis-art{--a-navy:#17426f;--a-deep:#10304f;--a-gold:#ffc125;--a-green:#2b6843;--a-tint:#eef4f0;--a-ring:rgba(23,66,111,.25);--a-line:rgba(43,104,67,.4);--a-shadow:0 18px 44px rgba(16,48,79,.12)}
 .tis-art a{text-decoration:none}
 .tis-art .tis-art-top{max-width:950px;margin:0 auto 44px;text-align:center}
-.tis-art .tis-art-kick{display:none}
 .tis-art .tis-art-title{margin:0;color:var(--a-navy);font-size:46px;font-weight:500;letter-spacing:-.005em;line-height:1.2;text-wrap:balance;overflow-wrap:break-word}
 .tis-art .badge{margin-top:16px}
 
