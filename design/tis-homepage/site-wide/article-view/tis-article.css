@@ -2,7 +2,7 @@
    The content itself (.tis-art-body) is left to the article or SP Page Builder. */
 .tis-art{--a-navy:#17426f;--a-deep:#10304f;--a-gold:#ffc125;--a-green:#2b6843;--a-tint:#eef4f0;--a-ring:rgba(23,66,111,.25);--a-line:rgba(43,104,67,.4);--a-shadow:0 18px 44px rgba(16,48,79,.12)}
 .tis-art a{text-decoration:none}
-/* one column: title, dates, hits and share icons in the middle, content and hashtags from the left */
+/* one column: title, dates, hits and share icons in the middle, content narrower than the picture, hashtags from the left */
 .tis-art .ensure-blog-details{max-width:950px;margin:0 auto}
 .tis-art .tis-art-top{margin:0 0 44px;text-align:center}
 .tis-art .tis-art-title{margin:0;color:var(--a-navy);font-size:46px;font-weight:500;letter-spacing:-.005em;line-height:1.2;text-wrap:balance;overflow-wrap:break-word}
@@ -28,9 +28,9 @@
 .tis-art .tis-art-photo.is-media{width:100%;max-width:950px}
 
 /* content: only its width */
-.tis-art .ensure-blog-details div.tis-art-body{max-width:none;margin:0}
+.tis-art .ensure-blog-details div.tis-art-body{max-width:820px;margin:0 auto}
 .tis-art .tis-art-body p.MsoNormal{margin-right:0!important}
-.tis-art .tis-art-edit{margin:0 0 20px;text-align:right}
+.tis-art .tis-art-edit{max-width:820px;margin:0 auto 20px;text-align:right}
 
 /* bottom line and hashtags */
 .tis-art .tis-art-end{margin:56px 0 0;padding-top:40px;border-top:3px dotted var(--a-line)}

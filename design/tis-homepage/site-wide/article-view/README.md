@@ -12,3 +12,4 @@ It designs only what is around the content: title, published and modified date, 
 - Social Share is still off in the admin template styles 21, 26 and 28. Site Manager can't add a template setting that was never saved before, so it has to be ticked once in the template options.
 - 30 December 2026: title, dates, hits, share icons, picture, content and hashtags all start at the left edge of one 950px column (before: centred). Only `tis-article.css` changed.
 - Later the same day: title, dates, hits, share icons and picture back in the middle; content and hashtags stay on the left.
+- Then the content went back to 820px wide in the middle, narrower than the 950px picture.
