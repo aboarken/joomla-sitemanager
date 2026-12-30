@@ -77,7 +77,8 @@ html[data-theme="dark"] .tis-art .tis-art-share a:is(:hover,:focus-visible){colo
 .tis-art-body :is(.tis-n-lead,.tis-n-tx) p:last-child{margin-bottom:0}
 .tis-art-body :is(.tis-n-lead,.tis-n-tx) strong{color:#17426f}
 .tis-art-body :is(.tis-n-lead,.tis-n-tx) a{color:#2b6843;font-weight:600;text-decoration:underline;text-underline-offset:4px}
-.tis-art-body .tis-n-lead{padding-left:26px;border-left:4px solid #ffc125;color:#17426f;font-size:20px;line-height:1.75}
+.tis-art-body .tis-n-lead{padding-left:26px;border-left:4px solid #ffc125}
+.tis-art-body .tis-n-lead :is(.sppb-addon-content,p){color:#3f566e!important;font-size:17px!important;line-height:31px!important}
 .tis-art-body .tis-n-h{margin-top:44px}
 .tis-art-body .tis-n-h .sppb-addon-title{margin:0!important;color:#17426f;font-size:27px;font-weight:600!important;line-height:1.35;letter-spacing:0!important;text-wrap:balance}
 .tis-art-body .tis-n-h .sppb-addon-title::after{content:"";display:block;width:54px;height:3px;margin:14px 0 20px;border-radius:3px;background:#ffc125}
@@ -112,7 +113,8 @@ html[data-theme="dark"] .tis-art .tis-art-share a:is(:hover,:focus-visible){colo
 .tis-soc-ig blockquote p{text-align:center;font-size:15px}
 @media (max-width:767px){
 .tis-art-body .tis-n-tx{font-size:16px}
-.tis-art-body .tis-n-lead{padding-left:18px;font-size:18px}
+.tis-art-body .tis-n-lead{padding-left:18px}
+.tis-art-body .tis-n-lead :is(.sppb-addon-content,p){font-size:16px!important;line-height:29px!important}
 .tis-art-body .tis-n-h .sppb-addon-title{font-size:22px}
 .tis-art-body .tis-n-pic{margin-bottom:26px}
 .tis-art-body .tis-n-tbl :is(th,td){padding:11px 14px;font-size:15px}
