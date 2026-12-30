@@ -5,7 +5,7 @@
  *
  * Usage: php build/catalog.php /path/to/joomla > catalog.json   (Site Manager must be installed there)
  *
- * @copyright   (C) 2026 Site Manager contributors
+ * @copyright   (C) 2026 Abo Arken
  * @license     GNU General Public License version 2 or later; see LICENSE.txt
  */
 

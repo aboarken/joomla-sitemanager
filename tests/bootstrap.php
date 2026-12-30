@@ -2,7 +2,7 @@
 
 /**
  * @package     Site Manager
- * @copyright   (C) 2026 Site Manager contributors
+ * @copyright   (C) 2026 Abo Arken
  * @license     GNU General Public License version 2 or later; see LICENSE.txt
  *
  * Bootstrap for the unit tests. No Joomla installation is needed: only the service layer is tested, with an

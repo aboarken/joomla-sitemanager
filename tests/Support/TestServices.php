@@ -1,5 +1,11 @@
 <?php
 
+/**
+ * @package     Site Manager
+ * @copyright   (C) 2026 Abo Arken
+ * @license     GNU General Public License version 2 or later; see LICENSE.txt
+ */
+
 declare(strict_types=1);
 
 namespace Aboarken\Component\Sitemanager\Tests\Support;

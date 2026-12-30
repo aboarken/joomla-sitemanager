@@ -1,4 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
+<!-- Site Manager. (C) 2026 Abo Arken. GNU General Public License version 2 or later; see LICENSE.txt -->
 <config>
 	<inlinehelp button="show"/>
 	<fieldset name="access" label="COM_SITEMANAGER_CONFIG_ACCESS" description="COM_SITEMANAGER_CONFIG_ACCESS_DESC">

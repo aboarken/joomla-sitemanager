@@ -1,3 +1,4 @@
+-- Site Manager. (C) 2026 Abo Arken. GNU General Public License version 2 or later; see LICENSE.txt
 CREATE TABLE IF NOT EXISTS "#__sitemanager_state" (
   "name" varchar(100) NOT NULL,
   "value" text NOT NULL,

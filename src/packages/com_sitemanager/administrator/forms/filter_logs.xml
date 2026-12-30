@@ -1,4 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
+<!-- Site Manager. (C) 2026 Abo Arken. GNU General Public License version 2 or later; see LICENSE.txt -->
 <form>
 	<fields name="filter">
 		<field name="search" type="text" inputmode="search" label="COM_SITEMANAGER_FILTER_SEARCH" description="COM_SITEMANAGER_LOG_SEARCH_HINT" hint="JSEARCH_FILTER" maxlength="200" />

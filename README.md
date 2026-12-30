@@ -770,5 +770,12 @@ route and an MCP tool automatically, and goes through the gateway like every oth
 
 ## Licence
 
+Copyright (C) 2026 Abo Arken.
+
+Site Manager is free software: you can redistribute it and/or modify it under the terms of the GNU General Public
+License as published by the Free Software Foundation, either version 2 of the License, or (at your option) any later
+version. It is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY; without even the implied
+warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+
 GNU General Public License version 2 or later; see [LICENSE](LICENSE). Site Manager does not phone home, does not
 track, and contains no encoded code.

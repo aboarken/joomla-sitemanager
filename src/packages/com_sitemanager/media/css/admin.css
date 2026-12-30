@@ -1,3 +1,4 @@
+/* Site Manager. (C) 2026 Abo Arken. GNU General Public License version 2 or later; see LICENSE.txt */
 /* Site Manager admin */
 .sitemanager .sm-pre { white-space: pre-wrap; word-break: break-all; background: var(--tertiary-bg, var(--bs-tertiary-bg, #f8f9fa)); padding: .75rem; border-radius: .25rem; max-height: 24rem; overflow: auto; }
 .sitemanager .sm-target { min-width: 9rem; max-width: 28rem; overflow-wrap: anywhere; font-size: .875em; }
