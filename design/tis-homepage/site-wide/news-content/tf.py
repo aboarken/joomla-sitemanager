@@ -9,7 +9,7 @@ def typo(s,k,fs,lh,sfs,slh,w,ls=''):
     v=lambda a,b,u='px':{z:{'value':{'xl':a,'sm':b}.get(z,''),'unit':u} for z in('xl','lg','md','sm','xs')}
     t['size']=v(fs,sfs);t['line_height']=v(lh,slh);t['letter_spacing']=v(ls,'');t['weight']=w;s[k]=t
 def new(i):
-    c=json.loads(json.load(open(O+f'{i}.full.json'))['content']);A=c[0]['columns'][0]['addons'];first=True;last=max(n for n,a in enumerate(A) if a['name']=='heading')
+    c=json.loads(json.load(open(O+f'{i}.full.json'))['content']);A=c[0]['columns'][0]['addons'];first=True
     for a in A:
         if a.get('type')=='nested_row': continue
         s=a['settings'];n=a['name'];s['global_padding']=size('0px 0px 0px 0px','')
@@ -21,10 +21,7 @@ def new(i):
             s['class']='tis-n-h';s['heading_selector']='h2';s['title_fontsize']=size('27','22');s['title_letterspace']='0px';s['title_font_style']={'weight':600};typo(s,'title_typography','27','36','22','30','600','0')
         elif n=='raw_html': s['class']='tis-n-post'
         else: s['class']='tis-n-media'
-    end=copy.deepcopy({k:v for k,v in c[0].items() if k!='columns'});col=copy.deepcopy({k:v for k,v in c[0]['columns'][0].items() if k!='addons'})
-    end['id']=uid(f'{i}-row');col['id']=uid(f'{i}-col');e=end['settings']
-    e.update({'class':'tis-n-end','admin_label':'Last section (green panel)','padding':size('36px 40px 36px 40px','26px 22px 26px 22px'),'margin':size('44px 0px 0px 0px',''),'background_type':'color','background_color':'#eef4f0','row_border_radius':28})
-    col['addons']=A[last:];del A[last:];end['columns']=[col];c.append(end);return c
+    return c
 def texts(c):
     byid={r['id']:r for r in c};out=[]
     def addon(a):

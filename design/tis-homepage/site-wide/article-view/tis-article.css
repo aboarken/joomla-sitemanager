@@ -71,7 +71,7 @@ html[data-theme="dark"] .tis-art .tis-art-share a:is(:hover,:focus-visible){colo
 }
 @media (prefers-reduced-motion:reduce){.tis-art *{transition:none!important}}
 
-/* News content made in SP Page Builder. Add-on classes: tis-n-lead (introduction), tis-n-h (title), tis-n-tx (text), tis-n-post (Instagram or X post), tis-n-media (video, photos). Row class: tis-n-end (last section) */
+/* News content made in SP Page Builder. Add-on classes: tis-n-lead (introduction), tis-n-h (title), tis-n-tx (text), tis-n-post (Instagram or X post), tis-n-media (video, photos). */
 .tis-art-body :is(.tis-n-lead,.tis-n-tx){color:#3f566e;font-size:17px;line-height:1.85}
 .tis-art-body :is(.tis-n-lead,.tis-n-tx) p{margin:0 0 16px;font-size:inherit;line-height:inherit;color:inherit}
 .tis-art-body :is(.tis-n-lead,.tis-n-tx) p:last-child{margin-bottom:0}
@@ -84,8 +84,6 @@ html[data-theme="dark"] .tis-art .tis-art-share a:is(:hover,:focus-visible){colo
 .tis-art-body .tis-n-post{margin-top:44px;padding:32px;border-radius:28px;background:#f4f6f9}
 .tis-art-body .tis-n-post :is(blockquote,.twitter-tweet){max-width:540px!important;margin:0 auto!important}
 .tis-art-body .tis-n-media{margin-top:36px;border-radius:24px;overflow:hidden}
-.tis-art-body .tis-n-end{border-radius:28px}
-.tis-art-body .tis-n-end .tis-n-h:first-child{margin-top:0}
 .tis-art-body :is(.tis-n-lead,.tis-n-tx),.tis-art-body :is(.tis-n-lead,.tis-n-tx) p{text-align:start!important}
 .tis-art-body :is(.tis-n-lead,.tis-n-tx) :is(a,mark,span){background:none!important}
 .tis-art-body .sppb-addon-wrapper:has(.tis-n-h){margin-bottom:0!important}

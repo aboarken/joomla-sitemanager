@@ -4,8 +4,8 @@
 
 Site Manager's page tools only open normal SP Page Builder pages, not the layouts stored for articles (`extension = com_content` in `#__sppagebuilder`), so the layouts can't be read or saved yet.
 
-**Chosen: sample 1.** `tis-n.css` is added at the end of `tis-article.css` (live on www). `tf.py` makes the new layouts: classes, native sizes and colours, titles as H2, and the last section in its own row with the green panel. Text, links, videos, posts and photos are not changed.
+**Chosen: sample 1.** `tis-n.css` is added at the end of `tis-article.css` (live on www). `tf.py` makes the new layouts: classes, native sizes and colours and titles as H2. The last section has no box (asked 30 December). Text, links, videos, posts and photos are not changed.
 
-`before/` holds the 17 original layouts (checked with a checksum), `after/` the new ones; the first number is the SP Page Builder id. They are saved with `db_execute` on `#__sppagebuilder` (administrator approval each time): first id 156 (Job Fair), then the other 16 in one statement.
+`before/` holds the 17 original layouts (checked with a checksum), `after/` the new ones; the first number is the SP Page Builder id. They are saved with `db_execute` on `#__sppagebuilder` (administrator approval each time), all 17 in one statement.
 
-Status: Job Fair (id 156) is live (www log 6503, backup 2229). The other 16 wait for approval 61.
+Status: Job Fair (id 156) is live (www log 6503, backup 2229). The version without the box waits for one approval for all 17 (62, replaces 61).
