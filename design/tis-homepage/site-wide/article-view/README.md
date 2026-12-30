@@ -8,3 +8,5 @@ It designs only what is around the content: title, published and modified date, 
 - Pages without their own title and picture (policies) show hits and share icons under the bottom line.
 - Live on both sites since 29 December 2026 (www approval 58, log 6052, backup 2177; admin approval 118, log 2588, backup 375). To go back, restore those logs or upload `default.before.php`.
 - The small category title with the ring was removed from the override on both sites (30 December 2026: www approval 59, log 6066; admin approval 120, log 2625).
+- 30 December 2026: Show Modified Date turned on in the global Articles options of both sites (www log 6102, backup 2185; admin log 2641, backup 385).
+- Social Share is still off in the admin template styles 21, 26 and 28. Site Manager can't add a template setting that was never saved before, so it has to be ticked once in the template options.
