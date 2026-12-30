@@ -7,4 +7,4 @@ It designs only what is around the content: title, published and modified date, 
 - Every part follows the Joomla article options; the share icons follow Social Share in the template options (on for www, off for admin).
 - Pages without their own title and picture (policies) show hits and share icons under the bottom line.
 - Live on both sites since 29 December 2026 (www approval 58, log 6052, backup 2177; admin approval 118, log 2588, backup 375). To go back, restore those logs or upload `default.before.php`.
-- The small category title with the ring was removed (29 December 2026): hidden by the CSS at once, and taken out of `default.php` with approval 59 on www and 119 on admin (waiting). After that the `.tis-art-kick` line in the CSS can go.
+- The small category title with the ring was removed: hidden by the CSS, and taken out of `default.php` on www (approval 59, log 6066, 30 December 2026). On admin the PHP change waits for approval 120. After that the `.tis-art-kick` line in the CSS can go.

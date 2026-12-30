@@ -1,0 +1,2 @@
+/* Mobile menu: it fills the screen, so the page behind it stays still (no white strip while it closes) */
+body.offcanvas-active .body-wrapper{left:0!important;right:0!important}
