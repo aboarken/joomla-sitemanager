@@ -12,7 +12,7 @@
 .tis-art-body .tis-n-post{margin-top:44px;padding:32px;border-radius:28px;background:#f4f6f9}
 .tis-art-body .tis-n-post :is(blockquote,.twitter-tweet){max-width:540px!important;margin:0 auto!important}
 .tis-art-body .tis-n-media{margin-top:36px;border-radius:24px;overflow:hidden}
-.tis-art-body .tis-n-end{margin-top:44px;padding:36px 40px;border-radius:28px;background:#eef4f0}
+.tis-art-body .tis-n-end{border-radius:28px}
 .tis-art-body .tis-n-end .tis-n-h:first-child{margin-top:0}
 .tis-art-body :is(.tis-n-lead,.tis-n-tx),.tis-art-body :is(.tis-n-lead,.tis-n-tx) p{text-align:start!important}
 .tis-art-body :is(.tis-n-lead,.tis-n-tx) :is(a,mark,span){background:none!important}
@@ -22,5 +22,4 @@
 .tis-art-body .tis-n-lead{padding-left:18px;font-size:18px}
 .tis-art-body .tis-n-h .sppb-addon-title{font-size:22px}
 .tis-art-body .tis-n-post{padding:14px;border-radius:20px}
-.tis-art-body .tis-n-end{padding:26px 22px;border-radius:20px}
 }

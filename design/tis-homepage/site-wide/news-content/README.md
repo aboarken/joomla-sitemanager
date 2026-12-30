@@ -4,4 +4,6 @@
 
 Site Manager's page tools only open normal SP Page Builder pages, not the layouts stored for articles (`extension = com_content` in `#__sppagebuilder`), so the layouts can't be read or saved yet.
 
-**Chosen: sample 1.** `tis-n.css` is sample 1 for the real add-ons (class names in its first line). Tested on copies of all 17 articles at 1536 and 390: text unchanged, no overflow. Not live: waiting for the `#__sppagebuilder` table to be ticked under Database in Site Manager's permissions on www.
+**Chosen: sample 1.** `tis-n.css` is added at the end of `tis-article.css` (live on www). `tf.py` makes the new layouts: classes, native sizes and colours, titles as H2, and the last section in its own row with the green panel. Text, links, videos, posts and photos are not changed.
+
+`before/` holds the 17 original layouts (checked with a checksum), `after/` the new ones; the first number is the SP Page Builder id. They are saved with `db_execute` on `#__sppagebuilder` (administrator approval each time): first id 156 (Job Fair), then the other 16 in one statement.

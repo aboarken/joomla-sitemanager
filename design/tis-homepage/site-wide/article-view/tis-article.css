@@ -70,3 +70,28 @@ html[data-theme="dark"] .tis-art .tis-art-share a:is(:hover,:focus-visible){colo
 .tis-art .tis-art-end ul.tags li a{padding:8px 16px;font-size:14px}
 }
 @media (prefers-reduced-motion:reduce){.tis-art *{transition:none!important}}
+
+/* News content made in SP Page Builder. Add-on classes: tis-n-lead (introduction), tis-n-h (title), tis-n-tx (text), tis-n-post (Instagram or X post), tis-n-media (video, photos). Row class: tis-n-end (last section) */
+.tis-art-body :is(.tis-n-lead,.tis-n-tx){color:#3f566e;font-size:17px;line-height:1.85}
+.tis-art-body :is(.tis-n-lead,.tis-n-tx) p{margin:0 0 16px;font-size:inherit;line-height:inherit;color:inherit}
+.tis-art-body :is(.tis-n-lead,.tis-n-tx) p:last-child{margin-bottom:0}
+.tis-art-body :is(.tis-n-lead,.tis-n-tx) strong{color:#17426f}
+.tis-art-body :is(.tis-n-lead,.tis-n-tx) a{color:#2b6843;font-weight:600;text-decoration:underline;text-underline-offset:4px}
+.tis-art-body .tis-n-lead{padding-left:26px;border-left:4px solid #ffc125;color:#17426f;font-size:20px;line-height:1.75}
+.tis-art-body .tis-n-h{margin-top:44px}
+.tis-art-body .tis-n-h .sppb-addon-title{margin:0!important;color:#17426f;font-size:27px;font-weight:600!important;line-height:1.35;letter-spacing:0!important;text-wrap:balance}
+.tis-art-body .tis-n-h .sppb-addon-title::after{content:"";display:block;width:54px;height:3px;margin:14px 0 20px;border-radius:3px;background:#ffc125}
+.tis-art-body .tis-n-post{margin-top:44px;padding:32px;border-radius:28px;background:#f4f6f9}
+.tis-art-body .tis-n-post :is(blockquote,.twitter-tweet){max-width:540px!important;margin:0 auto!important}
+.tis-art-body .tis-n-media{margin-top:36px;border-radius:24px;overflow:hidden}
+.tis-art-body .tis-n-end{border-radius:28px}
+.tis-art-body .tis-n-end .tis-n-h:first-child{margin-top:0}
+.tis-art-body :is(.tis-n-lead,.tis-n-tx),.tis-art-body :is(.tis-n-lead,.tis-n-tx) p{text-align:start!important}
+.tis-art-body :is(.tis-n-lead,.tis-n-tx) :is(a,mark,span){background:none!important}
+.tis-art-body .sppb-addon-wrapper:has(.tis-n-h){margin-bottom:0!important}
+@media (max-width:767px){
+.tis-art-body .tis-n-tx{font-size:16px}
+.tis-art-body .tis-n-lead{padding-left:18px;font-size:18px}
+.tis-art-body .tis-n-h .sppb-addon-title{font-size:22px}
+.tis-art-body .tis-n-post{padding:14px;border-radius:20px}
+}
