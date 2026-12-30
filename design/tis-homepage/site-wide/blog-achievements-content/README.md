@@ -10,4 +10,4 @@ Same design as `news-content` (sample 1), made with native SP Page Builder add-o
 Embeds: Instagram and YouTube fill the text width (820px on desktop). X limits its own posts to 550px, so the post is centred in a full-width panel.
 Undo: put the `before/` content back into `#__sppagebuilder`, and delete the 11 new rows.
 
-Status: waiting for approval, not live yet.
+Status: live since 30 December 2026 (requests 63 and 64, backups 2285 and 2286; stylesheet backup 2288).
