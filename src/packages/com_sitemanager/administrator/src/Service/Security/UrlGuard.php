@@ -67,8 +67,10 @@ final class UrlGuard
         if ($bin !== false && \strlen($bin) === 16) {
             $head = substr($bin, 0, 12);
 
-            if ($head === str_repeat("\0", 10) . "\xff\xff" || $head === "\x00\x64\xff\x9b" . str_repeat("\0", 8)
-                || ($head === str_repeat("\0", 12) && substr($bin, 12) !== "\0\0\0\0" && substr($bin, 12) !== "\0\0\0\1")) {
+            if (
+                $head === str_repeat("\0", 10) . "\xff\xff" || $head === "\x00\x64\xff\x9b" . str_repeat("\0", 8)
+                || ($head === str_repeat("\0", 12) && substr($bin, 12) !== "\0\0\0\0" && substr($bin, 12) !== "\0\0\0\1")
+            ) {
                 $ip = (string) inet_ntop(substr($bin, 12));
             } elseif (substr($bin, 0, 2) === "\x20\x02") {
                 // 6to4 (2002:AABB:CCDD::): the IPv4 address is in the name

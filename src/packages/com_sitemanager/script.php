@@ -67,13 +67,26 @@ return new class () implements InstallerScriptInterface {
                     || (is_file($real . '/.htaccess') && str_contains((string) @file_get_contents($real . '/.htaccess', false, null, 0, 200), 'Site Manager backups'));
                 $inside = str_starts_with($real . '/', $root . '/');
 
-                if (!$ours || $real === $root || str_starts_with($root . '/', $real . '/')
-                    || ($inside && basename($real) !== $name && stripos(basename($real), 'backup') === false)) {
+                if (
+                    !$ours || $real === $root || str_starts_with($root . '/', $real . '/')
+                    || ($inside && basename($real) !== $name && stripos(basename($real), 'backup') === false)
+                ) {
                     continue;
                 }
 
                 if ($keep) {
-                    Factory::getApplication()->enqueueMessage(Text::sprintf('COM_SITEMANAGER_UNINSTALL_BACKUPS_KEPT', basename($real)), 'notice');
+                    // Say where it is, how large, and what it holds: full-site backups carry the whole database
+                    $bytes = 0;
+
+                    try {
+                        foreach (new \RecursiveIteratorIterator(new \RecursiveDirectoryIterator($real, \FilesystemIterator::SKIP_DOTS)) as $file) {
+                            $bytes += $file->isFile() ? $file->getSize() : 0;
+                        }
+                    } catch (\Throwable) {
+                        // The size stays unknown
+                    }
+
+                    Factory::getApplication()->enqueueMessage(Text::sprintf('COM_SITEMANAGER_UNINSTALL_BACKUPS_KEPT', $real, number_format($bytes / 1048576, 1)), 'warning');
                 } else {
                     Folder::delete($real);
                 }

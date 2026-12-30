@@ -325,6 +325,8 @@ class Gateway
             $ctx->logId = 0;
 
             if ($def->write && !$ctx->dryRun) {
+                // A change can bring a new key or password: the kept list of secret values is read afresh
+                $this->services->forgetSecrets();
                 $ctx->logId = $this->log($ctx, $def, self::STARTED, 0, '', $start);
 
                 if ($ctx->logId < 1) {

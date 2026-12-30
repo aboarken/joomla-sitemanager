@@ -167,14 +167,16 @@ final class SqlGuardTest extends TestCase
 
     public function testMultiTableWritesRefused(): void
     {
-        foreach ([
+        foreach (
+            [
             'UPDATE #__content c JOIN #__users u ON u.id = c.created_by SET c.title = u.name',
             'UPDATE #__content, #__users SET #__content.title = 1',
             'DELETE c FROM #__content c',
             'DELETE FROM #__content USING #__content, #__users',
             'DELETE #__content',
             'INSERT #__content VALUES (1)',
-        ] as $sql) {
+            ] as $sql
+        ) {
             try {
                 $this->guard->analyse($sql, true);
                 self::fail('Accepted: ' . $sql);
@@ -303,7 +305,8 @@ final class SqlGuardTest extends TestCase
         // Only jos_content is reachable; wp_users is another application's table in the same database
         $guard = new SqlGuard('joomla', 'jos_', ['jos_content'], ['public']);
 
-        foreach ([
+        foreach (
+            [
             'SELECT * FROM (jos_menu)',
             'SELECT * FROM (wp_users)',
             'SELECT * FROM ((wp_users))',
@@ -318,7 +321,8 @@ final class SqlGuardTest extends TestCase
             'SHOW COLUMNS IN jos_content IN otherdb',
             'SHOW COLUMNS FROM jos_content FROM otherdb',
             'SELECT * FROM jos_content WHERE id IN (SELECT id FROM (wp_users))',
-        ] as $sql) {
+            ] as $sql
+        ) {
             try {
                 $guard->analyse($sql, false);
                 self::fail('Accepted: ' . $sql);
@@ -327,14 +331,16 @@ final class SqlGuardTest extends TestCase
             }
         }
 
-        foreach ([
+        foreach (
+            [
             'SELECT * FROM (SELECT id FROM jos_content) x',
             'SELECT * FROM jos_content c JOIN (SELECT id FROM jos_content) x ON x.id = c.id',
             'DESCRIBE jos_content',
             'EXPLAIN SELECT * FROM jos_content',
             'SHOW COLUMNS FROM jos_content',
             'SELECT * FROM jos_content WHERE id IN (1, 2)',
-        ] as $sql) {
+            ] as $sql
+        ) {
             self::assertFalse($guard->analyse($sql, false)['write'], $sql);
         }
     }

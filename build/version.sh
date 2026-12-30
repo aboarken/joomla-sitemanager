@@ -7,7 +7,7 @@ v() { sed -n 's#.*<version>\(.*\)</version>.*#\1#p' "$1" | head -1; }
 VERSION="$(v "$ROOT/src/pkg_sitemanager.xml")"
 fail=0
 check() { if [ "$2" != "$VERSION" ]; then echo "Version mismatch: $1 has '$2', package has '$VERSION'" >&2; fail=1; fi; }
-for f in src/packages/com_sitemanager/sitemanager.xml src/packages/plg_webservices_sitemanager/sitemanager.xml src/packages/plg_system_sitemanager/sitemanager.xml; do
+for f in src/packages/com_sitemanager/sitemanager.xml src/packages/plg_webservices_sitemanager/sitemanager.xml src/packages/plg_system_sitemanager/sitemanager.xml src/packages/plg_privacy_sitemanager/sitemanager.xml; do
   check "$f" "$(v "$ROOT/$f")"
 done
 check "McpServer::SERVER_VERSION" "$(sed -n "s/.*SERVER_VERSION = '\(.*\)';.*/\1/p" "$ROOT/src/packages/com_sitemanager/administrator/src/Service/Mcp/McpServer.php")"

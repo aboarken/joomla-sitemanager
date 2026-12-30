@@ -57,7 +57,8 @@ final class ProtectedListTest extends TestCase
 
     public function testOwnFiles(): void
     {
-        foreach ([
+        foreach (
+            [
             'administrator/components/com_sitemanager/config.xml',
             'Administrator/Components/com_sitemanager',
             'api/components/com_sitemanager/src/Controller/SitemanagerController.php',
@@ -67,7 +68,8 @@ final class ProtectedListTest extends TestCase
             'administrator/manifests/packages/pkg_sitemanager.xml',
             'administrator/language/en-GB/com_sitemanager.ini',
             'language/fr-FR/plg_system_sitemanager.sys.ini',
-        ] as $path) {
+            ] as $path
+        ) {
             self::assertTrue(ProtectedList::isOwnFile($path), $path);
         }
 

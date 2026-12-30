@@ -175,8 +175,10 @@ final class SafeDownload
             $platform = (string) ($u->targetplatform['version'] ?? '');
             $url      = trim((string) ($u->downloads->downloadurl[0] ?? ''), " \f\n\r\t\v\0");
 
-            if ($url === '' || ($platform !== '' && @preg_match('/^' . str_replace('/', '\/', $platform) . '/', $joomla) !== 1)
-                || ((string) $u->php_minimum !== '' && version_compare($php, (string) $u->php_minimum, '<'))) {
+            if (
+                $url === '' || ($platform !== '' && @preg_match('/^' . str_replace('/', '\/', $platform) . '/', $joomla) !== 1)
+                || ((string) $u->php_minimum !== '' && version_compare($php, (string) $u->php_minimum, '<'))
+            ) {
                 continue;
             }
 

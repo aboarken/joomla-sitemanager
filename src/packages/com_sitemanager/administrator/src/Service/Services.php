@@ -165,7 +165,85 @@ class Services
      */
     public function secretValues(): Security\SecretValues
     {
-        return $this->once('secretValues', fn () => new Security\SecretValues($this->root, $this->db));
+        return $this->once('secretValues', function () {
+            $values = new Security\SecretValues($this->root, $this->db);
+            $values->setCache(fn () => $this->keptSecrets(), fn (array $list) => $this->keepSecrets($list));
+
+            return $values;
+        });
+    }
+
+    /** How long the list of secret values found in the settings tables is kept (seconds) */
+    private const SECRETS_KEPT = 600;
+
+    /**
+     * The kept list of secret values, encrypted with the site's own secret. It is dropped whenever settings are saved
+     * (see forgetSecrets), and after ten minutes.
+     *
+     * @return list<string>|null
+     */
+    private function keptSecrets(): ?array
+    {
+        try {
+            $kept = json_decode((string) $this->state()->get('secret_values', ''), true);
+
+            if (!\is_array($kept) || (int) ($kept['at'] ?? 0) < Clock::now() - self::SECRETS_KEPT || (int) ($kept['at'] ?? 0) > Clock::now() || !\function_exists('openssl_decrypt')) {
+                return null;
+            }
+
+            $plain = openssl_decrypt(
+                (string) base64_decode((string) $kept['data']),
+                'aes-256-gcm',
+                hash('sha256', 'sitemanager-secrets' . $this->secret, true),
+                OPENSSL_RAW_DATA,
+                (string) base64_decode((string) $kept['iv']),
+                (string) base64_decode((string) $kept['tag'])
+            );
+            $list  = $plain === false ? null : json_decode($plain, true);
+
+            return \is_array($list) ? array_values(array_map('strval', $list)) : null;
+        } catch (\Throwable) {
+            return null;
+        }
+    }
+
+    /**
+     * @param  list<string>  $list
+     */
+    private function keepSecrets(array $list): void
+    {
+        try {
+            $json = json_encode($list);
+
+            // Without encryption, or with a list too long to read on every request, nothing is kept
+            if (!\is_string($json) || \strlen($json) > 32768 || !\function_exists('openssl_encrypt') || $this->secret === '') {
+                return;
+            }
+
+            $iv   = random_bytes(12);
+            $tag  = '';
+            $data = openssl_encrypt($json, 'aes-256-gcm', hash('sha256', 'sitemanager-secrets' . $this->secret, true), OPENSSL_RAW_DATA, $iv, $tag);
+
+            if ($data !== false) {
+                $this->state()->set('secret_values', (string) json_encode(['at' => Clock::now(), 'iv' => base64_encode($iv), 'tag' => base64_encode($tag), 'data' => base64_encode($data)]));
+            }
+        } catch (\Throwable) {
+            // Not kept: the next request looks again
+        }
+    }
+
+    /**
+     * Settings were saved: a key or password may be new. The next request reads the settings tables again.
+     */
+    public function forgetSecrets(): void
+    {
+        try {
+            if ((string) $this->state()->get('secret_values', '') !== '') {
+                $this->state()->set('secret_values', '');
+            }
+        } catch (\Throwable) {
+            // The list is ten minutes old at most
+        }
     }
 
     public function gateway(): Gateway
@@ -236,12 +314,36 @@ class Services
      */
     public function housekeeping(): void
     {
+        // Each step on its own: one that fails (a locked table, a folder that cannot be read) does not stop the
+        // others, and is written in Joomla's log
+        $steps = [
+            'log'           => fn () => $this->log()->purge($this->settings()->logDays()),
+            'backups'       => fn () => $this->backups()->cleanup($this->settings()->backupDays(), $this->settings()->backupCopies(), $this->settings()->backupMaxBytes()),
+            'backup files'  => fn () => $this->backups()->sweepOrphans(),
+            'confirmations' => fn () => $this->confirmations()->purge($this->settings()->logDays()),
+            'rate limit'    => fn () => $this->rateLimiter()->purge(),
+        ];
+
+        foreach ($steps as $name => $step) {
+            try {
+                $step();
+            } catch (\Throwable $e) {
+                self::report('Housekeeping (' . $name . ') failed: ' . $e->getMessage());
+            }
+        }
+    }
+
+    /**
+     * Something went wrong where nobody is told: in Joomla's log (administrator/logs), under "sitemanager".
+     */
+    public static function report(string $message): void
+    {
         try {
-            $this->log()->purge($this->settings()->logDays());
-            $this->backups()->cleanup($this->settings()->backupDays(), $this->settings()->backupCopies());
-            $this->confirmations()->purge();
-            $this->rateLimiter()->purge();
+            if (class_exists(\Joomla\CMS\Log\Log::class)) {
+                \Joomla\CMS\Log\Log::add(Security\SecretMask::scrubLine($message), \Joomla\CMS\Log\Log::WARNING, 'sitemanager');
+            }
         } catch (\Throwable) {
+            // No log to write to
         }
     }
 }

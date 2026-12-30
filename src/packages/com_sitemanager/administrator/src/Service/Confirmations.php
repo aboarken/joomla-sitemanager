@@ -279,9 +279,12 @@ class Confirmations
         return $this->db->getAffectedRows() > 0;
     }
 
-    public function purge(): void
+    /**
+     * @param  int  $days  How long a request is kept after it ran out (they hold a user name and an address, like the log)
+     */
+    public function purge(int $days = 30): void
     {
-        $limit = Clock::sql(Clock::now() - 30 * 86400);
+        $limit = Clock::sql(Clock::now() - max(1, $days) * 86400);
         $this->db->setQuery(
             $this->db->createQuery()->delete($this->db->quoteName('#__sitemanager_confirmations'))
                 ->where($this->db->quoteName('expires') . ' < ' . $this->db->quote($limit))

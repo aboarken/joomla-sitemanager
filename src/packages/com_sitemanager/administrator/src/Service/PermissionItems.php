@@ -150,8 +150,11 @@ final class PermissionItems
         )->loadAssocList();
 
         foreach ($rows as $r) {
-            $out['cat:' . $r['id']] = Text::sprintf('COM_SITEMANAGER_SCOPE_CATEGORY', (string) $r['extension'],
-                str_repeat('— ', max(0, (int) $r['level'] - 1)) . $r['title']);
+            $out['cat:' . $r['id']] = Text::sprintf(
+                'COM_SITEMANAGER_SCOPE_CATEGORY',
+                (string) $r['extension'],
+                str_repeat('— ', max(0, (int) $r['level'] - 1)) . $r['title']
+            );
         }
 
         return $out;

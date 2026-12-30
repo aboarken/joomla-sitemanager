@@ -9,7 +9,6 @@ use Aboarken\Component\Sitemanager\Administrator\Service\Actions\AbstractActions
 use Aboarken\Component\Sitemanager\Administrator\Service\Actions\DatabaseActions;
 use Aboarken\Component\Sitemanager\Administrator\Service\ApiException;
 use Aboarken\Component\Sitemanager\Administrator\Service\Confirmations;
-
 use Aboarken\Component\Sitemanager\Administrator\Service\FileService;
 use Aboarken\Component\Sitemanager\Administrator\Service\Security\LockoutGuard;
 use Aboarken\Component\Sitemanager\Administrator\Service\Security\SafeDownload;
@@ -235,8 +234,10 @@ final class AttackReplayTest extends TestCase
         $pg = new SqlGuard('joomla', 'jos_', ['jos_content'], ['public'], false);
         $my = new SqlGuard('joomla', 'jos_', ['jos_content'], [], true);
 
-        foreach (['SELECT "id", upper("title") FROM "#__content" WHERE "state" = 1',
-            'SELECT id FROM ((SELECT id FROM #__content) UNION ALL (SELECT id FROM #__content) ORDER BY id DESC LIMIT 5) x'] as $sql) {
+        foreach (
+            ['SELECT "id", upper("title") FROM "#__content" WHERE "state" = 1',
+            'SELECT id FROM ((SELECT id FROM #__content) UNION ALL (SELECT id FROM #__content) ORDER BY id DESC LIMIT 5) x'] as $sql
+        ) {
             self::assertFalse($pg->analyse($sql, false)['write']);
         }
 
@@ -246,10 +247,12 @@ final class AttackReplayTest extends TestCase
 
     public function testAnAliasOfASettingsTableIsAlwaysSeen(): void
     {
-        foreach ([[true, 'SELECT `where`.params FROM jos_modules `where`'], [true, 'SELECT `fetch`.id, `fetch`.params FROM jos_modules AS `fetch`'],
+        foreach (
+            [[true, 'SELECT `where`.params FROM jos_modules `where`'], [true, 'SELECT `fetch`.id, `fetch`.params FROM jos_modules AS `fetch`'],
             [true, 'SELECT lateral.params FROM jos_modules lateral'], [true, 'SELECT `on`.* FROM jos_modules `on`'],
             [false, 'SELECT "where" FROM jos_modules "where"'], [false, 'SELECT m.params FROM jos_modules * m WHERE EXISTS (SELECT 1 FROM jos_content m)'],
-            [false, 'SELECT offset.params FROM jos_modules offset']] as [$mysql, $sql]) {
+            [false, 'SELECT offset.params FROM jos_modules offset']] as [$mysql, $sql]
+        ) {
             $guard      = new SqlGuard('joomla', 'jos_', ['jos_modules', 'jos_content'], ['public'], $mysql);
             [, $tokens] = $guard->tokenize($sql);
             $this->refused(static fn () => DatabaseActions::checkSettingsTables($tokens, 'jos_', static fn () => ['id', 'title', 'params']), 'column_protected');
@@ -359,8 +362,10 @@ final class AttackReplayTest extends TestCase
 
     public function testALinkDoesNotRunScript(): void
     {
-        foreach ([['link' => 'javascript:alert(1)'], ['link' => " Java\tScript:alert(1)"], ['link' => 'java&#115;cript:alert(1)'], ['new_url' => 'data:text/html,<script>1</script>'],
-            ['webpage' => 'vbscript:x'], ['urls' => ['urla' => 'javascript:1']]] as $data) {
+        foreach (
+            [['link' => 'javascript:alert(1)'], ['link' => " Java\tScript:alert(1)"], ['link' => 'java&#115;cript:alert(1)'], ['new_url' => 'data:text/html,<script>1</script>'],
+            ['webpage' => 'vbscript:x'], ['urls' => ['urla' => 'javascript:1']]] as $data
+        ) {
             $this->refused(static fn () => AbstractActions::requireSafeNames($data), 'invalid');
         }
 

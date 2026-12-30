@@ -97,9 +97,11 @@ class BackupManager
             // Earlier versions, with "sitemanager" typed as the backup folder, kept the backups one level deeper
             // (sitemanager/sitemanager-backups-<random>): they are moved up, so that existing backups and Undo keep
             // working. Only when that folder is the only thing in "sitemanager".
-            if (is_dir($target) && !is_link($target) && !self::isBackupFolder($target)
+            if (
+                is_dir($target) && !is_link($target) && !self::isBackupFolder($target)
                 && is_dir($nested) && !is_link($nested) && self::isBackupFolder($nested)
-                && array_values(array_diff((array) @scandir($target), ['.', '..'])) === [basename($nested)]) {
+                && array_values(array_diff((array) @scandir($target), ['.', '..'])) === [basename($nested)]
+            ) {
                 $tmp = $parent . '/.sitemanager-move-' . bin2hex(random_bytes(4));
 
                 if (@rename($nested, $tmp)) {
@@ -326,6 +328,57 @@ class BackupManager
         return $this->record($ctx, 'folder', $rel, $file, ['path' => $rel, 'existed' => true, 'files' => $count]);
     }
 
+    private function beginSnapshot(): bool
+    {
+        try {
+            $this->db->setQuery($this->db->getServerType() === 'postgresql' ? 'BEGIN TRANSACTION ISOLATION LEVEL REPEATABLE READ READ ONLY' : 'START TRANSACTION WITH CONSISTENT SNAPSHOT')->execute();
+
+            return true;
+        } catch (\Throwable) {
+            return false;
+        }
+    }
+
+    private function endSnapshot(bool $started): void
+    {
+        if ($started) {
+            try {
+                $this->db->setQuery('COMMIT')->execute();
+            } catch (\Throwable) {
+                // Nothing was written in it
+            }
+        }
+    }
+
+    /**
+     * @return list<string>  The columns of a table's primary key, or [] when it has none or it cannot be told
+     */
+    private function primaryKey(string $table): array
+    {
+        try {
+            if ($this->db->getServerType() === 'postgresql') {
+                return array_values(array_map('strval', $this->db->setQuery(
+                    'SELECT a.attname FROM pg_index i JOIN pg_attribute a ON a.attrelid = i.indrelid AND a.attnum = ANY(i.indkey)'
+                    . ' WHERE i.indisprimary AND i.indrelid = ' . $this->db->quote($table) . '::regclass ORDER BY a.attnum'
+                )->loadColumn() ?: []));
+            }
+
+            $columns = [];
+
+            foreach ($this->db->getTableKeys($table) as $key) {
+                if (($key->Key_name ?? '') === 'PRIMARY') {
+                    $columns[(int) ($key->Seq_in_index ?? \count($columns))] = (string) $key->Column_name;
+                }
+            }
+
+            ksort($columns);
+
+            return array_values($columns);
+        } catch (\Throwable) {
+            return [];
+        }
+    }
+
     /**
      * A zip is written when it is closed: a full disk shows only then. A backup that was not written whole stops the
      * change it was made for.
@@ -511,9 +564,11 @@ class BackupManager
         $exclude = [$this->dir(), $root . '/cache', $root . '/administrator/cache', $root . '/tmp', $root . '/administrator/logs'];
         $count   = $this->zipFolder($zip, $root, 'files', $exclude);
 
-        // Database: one JSON-lines file per table, plus CREATE statements where the driver offers them
-        $tables = $this->db->getTableList();
-        $schema = '';
+        // Database: one JSON-lines file per table, plus CREATE statements where the driver offers them. All tables
+        // are read as they were at one moment, so that rows written meanwhile do not leave the tables out of step.
+        $tables   = $this->db->getTableList();
+        $schema   = '';
+        $snapshot = $this->beginSnapshot();
 
         foreach ($tables as $table) {
             try {
@@ -533,7 +588,18 @@ class BackupManager
             }
 
             do {
-                $rows = $this->db->setQuery($this->db->createQuery()->select('*')->from($this->db->quoteName($table)), $offset, 2000)->loadAssocList();
+                $query = $this->db->createQuery()->select('*')->from($this->db->quoteName($table));
+
+                // In the order of the primary key: without an order, pages can overlap or skip rows
+                if ($offset === 0) {
+                    $order = $this->primaryKey($table);
+                }
+
+                if (!empty($order)) {
+                    $query->order(implode(', ', array_map([$this->db, 'quoteName'], $order)));
+                }
+
+                $rows = $this->db->setQuery($query, $offset, 2000)->loadAssocList();
 
                 foreach ($rows as $row) {
                     $line = json_encode($row, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_PARTIAL_OUTPUT_ON_ERROR) . "\n";
@@ -555,6 +621,8 @@ class BackupManager
         $zip->addFromString('README.txt', "Site Manager full backup\nReason: {$reason}\nCreated (UTC): " . Clock::sql() . "\n"
             . "files/     the Joomla folder (cache, tmp, logs and backups left out)\n"
             . "database/  one JSON-lines file per table, and CREATE statements (MySQL)\n");
+
+        $this->endSnapshot($snapshot);
 
         try {
             $this->closeZip($zip, $file, true);
@@ -646,18 +714,62 @@ class BackupManager
         $feature = $ctx->feature;
         $action  = $ctx->action;
 
+        // Two Undo requests for the same backup at the same moment: the first one takes it, the other is told so
+        $backup  = $this->get($id);
+        $claimed = false;
+
+        if ($backup && !$ctx->dryRun && $this->isRestorable($backup)) {
+            if (!$this->claim($id)) {
+                throw new ApiException(409, 'not_restorable', Lang::t('COM_SITEMANAGER_ERR_ALREADY_RESTORED'));
+            }
+
+            $claimed = true;
+        }
+
         try {
-            return $this->restoreBackup($id, $ctx);
+            return $this->restoreBackup($id, $ctx, $claimed);
+        } catch (\Throwable $e) {
+            // Nothing was restored: the backup can be used again
+            if ($claimed) {
+                $this->release($id);
+            }
+
+            throw $e;
         } finally {
             $ctx->feature = $feature;
             $ctx->action  = $action;
         }
     }
 
+    private function claim(int $id): bool
+    {
+        $this->db->setQuery(
+            $this->db->createQuery()->update($this->db->quoteName('#__sitemanager_backups'))
+                ->set($this->db->quoteName('restored') . ' = ' . $this->db->quote(Clock::sql()))
+                ->where($this->db->quoteName('id') . ' = ' . $id)
+                ->where($this->db->quoteName('restored') . ' IS NULL')
+        )->execute();
+
+        return $this->db->getAffectedRows() > 0;
+    }
+
+    private function release(int $id): void
+    {
+        try {
+            $this->db->setQuery(
+                $this->db->createQuery()->update($this->db->quoteName('#__sitemanager_backups'))
+                    ->set($this->db->quoteName('restored') . ' = NULL')
+                    ->where($this->db->quoteName('id') . ' = ' . $id)
+            )->execute();
+        } catch (\Throwable) {
+            // The backup stays marked as used; the files and rows it holds are untouched
+        }
+    }
+
     /**
      * @return array<string, mixed>
      */
-    private function restoreBackup(int $id, Context $ctx): array
+    private function restoreBackup(int $id, Context $ctx, bool $claimed = false): array
     {
         $backup = $this->get($id);
 
@@ -665,7 +777,7 @@ class BackupManager
             throw ApiException::notFound('COM_SITEMANAGER_ERR_BACKUP_NOT_FOUND');
         }
 
-        if (!$this->isRestorable($backup)) {
+        if (!$claimed && !$this->isRestorable($backup)) {
             throw new ApiException(409, 'not_restorable', Lang::t($backup->restored ? 'COM_SITEMANAGER_ERR_ALREADY_RESTORED' : 'COM_SITEMANAGER_ERR_NOT_RESTORABLE'));
         }
 
@@ -740,21 +852,44 @@ class BackupManager
 
                 $this->backupFolder($ctx, $abs, $rel);
 
-                if (is_dir($abs)) {
-                    self::deleteTree($abs);
-                }
-
                 if ($meta['existed']) {
-                    @mkdir($abs, 0755, true);
+                    // The backup is unpacked beside the folder and put in its place only when it is whole: a failure
+                    // leaves the folder as it was, not empty
+                    $new = $abs . '.sm-new-' . bin2hex(random_bytes(4));
+                    $old = null;
+                    @mkdir($new, 0755, true);
+                    $ok = is_dir($new);
 
-                    if ($zip !== null) {
-                        $ok = $zip->extractTo($abs);
+                    if ($ok && $zip !== null) {
+                        $ok = $zip->extractTo($new);
                         $zip->close();
+                    }
 
-                        if (!$ok) {
-                            throw new ApiException(500, 'restore_failed', Lang::t('COM_SITEMANAGER_ERR_RESTORE_FAILED'));
+                    if ($ok && is_dir($abs)) {
+                        $old = $abs . '.sm-old-' . bin2hex(random_bytes(4));
+                        $ok  = @rename($abs, $old);
+                    }
+
+                    if ($ok && !@rename($new, $abs)) {
+                        $ok = false;
+
+                        if ($old !== null) {
+                            @rename($old, $abs);
+                            $old = null;
                         }
                     }
+
+                    if (!$ok) {
+                        self::deleteTree($new);
+
+                        throw new ApiException(500, 'restore_failed', Lang::t('COM_SITEMANAGER_ERR_RESTORE_FAILED'));
+                    }
+
+                    if ($old !== null) {
+                        self::deleteTree($old);
+                    }
+                } elseif (is_dir($abs)) {
+                    self::deleteTree($abs);
                 }
 
                 $done = ['restored' => $rel];
@@ -962,10 +1097,28 @@ class BackupManager
     /**
      * Apply the retention settings: days and number of copies.
      */
-    public function cleanup(int $days, int $copies): int
+    public function cleanup(int $days, int $copies, int $maxBytes = 0): int
     {
         $removed = 0;
         $ids     = [];
+
+        // The total size: the newest backups are kept until they fill it, older ones go (the newest always stays)
+        if ($maxBytes > 0) {
+            $sum = 0;
+
+            foreach (
+                $this->db->setQuery(
+                    $this->db->createQuery()->select($this->db->quoteName(['id', 'size']))->from($this->db->quoteName('#__sitemanager_backups'))
+                    ->order($this->db->quoteName('id') . ' DESC')
+                )->loadObjectList() as $i => $row
+            ) {
+                $sum += (int) $row->size;
+
+                if ($i > 0 && $sum > $maxBytes) {
+                    $ids[] = (int) $row->id;
+                }
+            }
+        }
 
         if ($days > 0) {
             $limit = Clock::sql(Clock::now() - $days * 86400);
@@ -988,6 +1141,38 @@ class BackupManager
         foreach (array_unique(array_map('intval', $ids)) as $id) {
             $this->delete($id);
             $removed++;
+        }
+
+        return $removed;
+    }
+
+    /**
+     * Remove backup files that no backup record points to (left by a request that died, or by a record that was
+     * deleted by hand). Only files that carry the name Site Manager gives its backups, in its own folders, and only
+     * when they are older than two days.
+     */
+    public function sweepOrphans(): int
+    {
+        $removed = 0;
+        $dir     = $this->dir();
+
+        foreach (glob($dir . '/[0-9][0-9][0-9][0-9]-[0-9][0-9]', GLOB_ONLYDIR) ?: [] as $sub) {
+            $month = basename($sub);
+            $known = array_flip(array_map('strval', $this->db->setQuery(
+                $this->db->createQuery()->select($this->db->quoteName('file'))->from($this->db->quoteName('#__sitemanager_backups'))
+                    ->where($this->db->quoteName('file') . ' LIKE ' . $this->db->quote($month . '/%'))
+            )->loadColumn() ?: []));
+
+            foreach (scandir($sub) ?: [] as $name) {
+                $file = $sub . '/' . $name;
+
+                if (
+                    preg_match('/^\d{8}-\d{6}-[0-9a-f]{12}\.(bak|zip|json|jsonl)\z/', $name) === 1 && !isset($known[$month . '/' . $name])
+                    && is_file($file) && !is_link($file) && (int) filemtime($file) < Clock::now() - 172800 && @unlink($file)
+                ) {
+                    $removed++;
+                }
+            }
         }
 
         return $removed;

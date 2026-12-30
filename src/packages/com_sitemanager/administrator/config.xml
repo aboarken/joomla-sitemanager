@@ -61,6 +61,8 @@
 			label="COM_SITEMANAGER_CONFIG_BACKUP_DAYS" description="COM_SITEMANAGER_CONFIG_BACKUP_DAYS_DESC" />
 		<field name="backup_copies" type="number" min="0" default="1000" filter="integer"
 			label="COM_SITEMANAGER_CONFIG_BACKUP_COPIES" description="COM_SITEMANAGER_CONFIG_BACKUP_COPIES_DESC" />
+		<field name="backup_max_mb" type="number" min="0" default="0" filter="integer"
+			label="COM_SITEMANAGER_CONFIG_BACKUP_MAX_MB" description="COM_SITEMANAGER_CONFIG_BACKUP_MAX_MB_DESC" />
 		<field name="keep_backups_on_uninstall" type="radio" layout="joomla.form.field.radio.switcher" default="1" filter="integer"
 			label="COM_SITEMANAGER_CONFIG_KEEP_BACKUPS" description="COM_SITEMANAGER_CONFIG_KEEP_BACKUPS_DESC">
 			<option value="0">JNO</option>

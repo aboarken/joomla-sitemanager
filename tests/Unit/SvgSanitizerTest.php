@@ -84,10 +84,12 @@ final class SvgSanitizerTest extends TestCase
 
     public function testRejectsDoctypeAndEntities(): void
     {
-        foreach ([
+        foreach (
+            [
             '<!DOCTYPE svg [<!ENTITY xxe SYSTEM "file:///etc/passwd">]><svg xmlns="http://www.w3.org/2000/svg"><text>&xxe;</text></svg>',
             '<!doctype svg><svg xmlns="http://www.w3.org/2000/svg"/>',
-        ] as $svg) {
+            ] as $svg
+        ) {
             try {
                 (new SvgSanitizer())->clean($svg);
                 self::fail('DOCTYPE accepted');

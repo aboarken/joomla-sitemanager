@@ -87,13 +87,17 @@ final class SecretsTest extends TestCase
     {
         $out = [];
 
-        foreach (['password', 'smtppass', 'pwd', 'smtp_pwd', 'salt', 'authKey', 'apikey', 'api_key', 'bearer', 'dsn', 'connection_string',
-            'webhook_url', 'passcode', 'pin', 'encryption_iv', 'client_secret', 'access_token', 'private_key', 'licence', 'downloadid'] as $n) {
+        foreach (
+            ['password', 'smtppass', 'pwd', 'smtp_pwd', 'salt', 'authKey', 'apikey', 'api_key', 'bearer', 'dsn', 'connection_string',
+            'webhook_url', 'passcode', 'pin', 'encryption_iv', 'client_secret', 'access_token', 'private_key', 'licence', 'downloadid'] as $n
+        ) {
             $out[$n] = [$n, true];
         }
 
-        foreach (['metakey', 'sitename', 'smtpauth', 'layout', 'spinner', 'shipping', 'keywords', 'show_title', 'captcha', 'smtpsecure',
-            'author', 'bypass', 'username', 'host'] as $n) {
+        foreach (
+            ['metakey', 'sitename', 'smtpauth', 'layout', 'spinner', 'shipping', 'keywords', 'show_title', 'captcha', 'smtpsecure',
+            'author', 'bypass', 'username', 'host'] as $n
+        ) {
             $out[$n] = [$n, false];
         }
 
@@ -424,7 +428,8 @@ final class SecretsTest extends TestCase
             return true;
         };
 
-        foreach ([
+        foreach (
+            [
             'SELECT id, title, position FROM #__modules WHERE published = 1',
             'SELECT m.id, m.title FROM #__modules m JOIN #__content c ON c.id = m.id',
             'SELECT COUNT(*) FROM #__menu',
@@ -437,11 +442,13 @@ final class SecretsTest extends TestCase
             'SELECT c.* FROM #__content c JOIN #__menu m ON m.id=c.id',
             'SELECT c.params, m.title FROM #__categories c JOIN #__menu m ON m.id=c.id',
             'SELECT s.* FROM (SELECT id, title FROM #__modules) s',
-        ] as $sql) {
+            ] as $sql
+        ) {
             self::assertTrue($check($sql), $sql);
         }
 
-        foreach ([
+        foreach (
+            [
             'SELECT * FROM #__modules',
             'SELECT params AS p FROM #__modules',
             "SELECT CONCAT(' ',params) FROM #__modules",
@@ -465,7 +472,8 @@ final class SecretsTest extends TestCase
             'SELECT m.params FROM #__modules m',
             'SELECT c.title, params FROM #__categories c JOIN #__menu m ON 1=1',
             'SELECT * FROM #__content c JOIN #__menu m ON m.id=c.id',
-        ] as $sql) {
+            ] as $sql
+        ) {
             self::assertFalse($check($sql), $sql);
         }
     }
@@ -683,17 +691,42 @@ final class SecretsTest extends TestCase
 
     public function testMoreLogLinePatterns(): void
     {
-        foreach ([
+        foreach (
+            [
             'Authorization: Token tok_live_ABCDEF123456'        => 'tok_live_ABCDEF123456',
             'Cookie: 0f3a9c=sessIDvalue1234567890abcd; b=2'      => 'sessIDvalue1234567890abcd',
             'X-Auth-Token: abcdef123456'                        => 'abcdef123456',
             'Warning: password_verify("PlainPw99", $hash) failed' => 'PlainPw99',
             "Fatal: \$db->connect('host', 'root', 'hunter22x') in x.php" => 'hunter22x',
-        ] as $line => $secret) {
+            ] as $line => $secret
+        ) {
             self::assertStringNotContainsString($secret, SecretMask::scrubLine($line), $line);
         }
 
         $plain = 'INFO 2026-01-01 user bob saved article 5 (cookie consent module loaded)';
         self::assertSame($plain, SecretMask::scrubLine($plain));
+    }
+
+    public function testTheListFromTheSettingsTablesIsKeptEncryptedAndDropped(): void
+    {
+        $values = $this->s->secretValues()->values();
+        self::assertContains('ldapPassw0rd-77', $values);
+
+        $kept = (string) $this->s->state()->get('secret_values', '');
+        self::assertNotSame('', $kept, 'Kept for the next request');
+        self::assertStringNotContainsString('ldapPassw0rd-77', $kept);
+        self::assertStringNotContainsString(base64_encode('ldapPassw0rd-77'), $kept);
+
+        // The next request reads the kept list: a value that changed in the table meanwhile is still the old one…
+        $db = $this->s->db();
+        $db->setQuery("UPDATE jos_modules SET params = " . $db->quote('{"api_key":"brandNewKey-999999"}'))->execute();
+        $registry = new \Joomla\Registry\Registry(['confirm_mode' => 'code']);
+        $next     = new TestServices($db, $registry, $this->root, []);
+        self::assertContains('moduleKey-555555', $next->secretValues()->values());
+
+        // …until settings are saved: then the tables are read again
+        $next->forgetSecrets();
+        $after = new TestServices($db, $registry, $this->root, []);
+        self::assertContains('brandNewKey-999999', $after->secretValues()->values());
     }
 }

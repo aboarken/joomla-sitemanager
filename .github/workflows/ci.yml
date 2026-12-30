@@ -50,6 +50,11 @@ jobs:
       - name: Unit tests
         run: vendor/bin/phpunit --display-deprecations
 
+      # The coding standard (PSR-12, see phpcs.xml.dist), once: the result does not depend on the PHP version
+      - name: Coding standard
+        if: matrix.php == '8.3'
+        run: vendor/bin/phpcs -q
+
   # A real Joomla site with the package installed: every permission's tools, and the rules that keep an assistant
   # inside its permissions, through the API. Each Joomla version runs on a PHP version it supports.
   integration:

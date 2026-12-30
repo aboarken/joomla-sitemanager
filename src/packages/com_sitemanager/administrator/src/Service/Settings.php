@@ -134,6 +134,12 @@ class Settings
         return max(0, (int) $this->params->get('backup_copies', 1000));
     }
 
+    /** The largest total size of the backups, in bytes (0: no limit) */
+    public function backupMaxBytes(): int
+    {
+        return max(0, (int) $this->params->get('backup_max_mb', 0)) * 1048576;
+    }
+
     public function logDays(): int
     {
         return max(1, (int) $this->params->get('log_days', 90));

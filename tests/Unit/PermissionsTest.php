@@ -237,5 +237,4 @@ final class PermissionsTest extends TestCase
         self::assertSame('content', $p->beyond([21], [20]), 'fewer approvals');
         self::assertNull($p->beyond([20], [20, 21]), 'the own groups are never more');
     }
-
 }

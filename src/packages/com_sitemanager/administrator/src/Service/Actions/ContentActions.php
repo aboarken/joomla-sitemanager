@@ -207,8 +207,10 @@ final class ContentActions extends ContentCrudActions
             'scope'    => fn (array $p) => ['context', self::context($p)],
             // An "sql" field runs its own database query on the site: that belongs to the Database feature, not here
             'prepare'  => static function (array $data, ?array $before, array $p, array $changes): array {
-                if (strtolower((string) ($data['type'] ?? '')) === 'sql'
-                    && ($before === null || strtolower((string) ($before['type'] ?? '')) !== 'sql' || array_intersect_key($changes, ['type' => 1, 'fieldparams' => 1]))) {
+                if (
+                    strtolower((string) ($data['type'] ?? '')) === 'sql'
+                    && ($before === null || strtolower((string) ($before['type'] ?? '')) !== 'sql' || array_intersect_key($changes, ['type' => 1, 'fieldparams' => 1]))
+                ) {
                     throw ApiException::forbidden('sql_field', 'COM_SITEMANAGER_ERR_SQL_FIELD');
                 }
 
@@ -374,8 +376,12 @@ final class ContentActions extends ContentCrudActions
         foreach ($list['items'] as &$wf) {
             /** @var \Joomla\CMS\MVC\Model\ListModel $stages */
             $stages = $this->model('com_workflow', 'Stages');
-            $wf['stages'] = $this->listFromModel($stages, ['filter.workflow_id' => (int) $wf['id'], 'filter.extension' => $ext], ['limit' => 200],
-                static fn (array $r) => self::translated(self::only($r, ['id', 'title', 'description', 'published', 'default', 'ordering'])))['items'];
+            $wf['stages'] = $this->listFromModel(
+                $stages,
+                ['filter.workflow_id' => (int) $wf['id'], 'filter.extension' => $ext],
+                ['limit' => 200],
+                static fn (array $r) => self::translated(self::only($r, ['id', 'title', 'description', 'published', 'default', 'ordering']))
+            )['items'];
         }
 
         unset($wf);
@@ -394,8 +400,12 @@ final class ContentActions extends ContentCrudActions
         /** @var \Joomla\CMS\MVC\Model\ListModel $model */
         $model = $this->model('com_workflow', 'Transitions');
 
-        return $this->listFromModel($model, ['filter.workflow_id' => (int) $p['id'], 'filter.extension' => $ext], ['limit' => 500],
-            static fn (array $r) => self::translated(self::only($r, ['id', 'title', 'description', 'published', 'from_stage_id', 'from_stage', 'to_stage_id', 'to_stage', 'ordering'])));
+        return $this->listFromModel(
+            $model,
+            ['filter.workflow_id' => (int) $p['id'], 'filter.extension' => $ext],
+            ['limit' => 500],
+            static fn (array $r) => self::translated(self::only($r, ['id', 'title', 'description', 'published', 'from_stage_id', 'from_stage', 'to_stage_id', 'to_stage', 'ordering']))
+        );
     }
 
     // ------------------------------------------------------------------ helpers

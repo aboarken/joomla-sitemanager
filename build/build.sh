@@ -6,7 +6,7 @@ OUT="$ROOT/dist"
 TMP="$(mktemp -d)"
 trap 'rm -rf "$TMP"' EXIT
 mkdir -p "$OUT" "$TMP/pkg/packages"
-for ext in com_sitemanager plg_webservices_sitemanager plg_system_sitemanager; do
+for ext in com_sitemanager plg_webservices_sitemanager plg_system_sitemanager plg_privacy_sitemanager; do
   (cd "$ROOT/src/packages/$ext" && zip -qrX "$TMP/pkg/packages/$ext.zip" . -x '*.DS_Store')
 done
 cp "$ROOT/src/pkg_sitemanager.xml" "$ROOT/src/script.php" "$TMP/pkg/"
