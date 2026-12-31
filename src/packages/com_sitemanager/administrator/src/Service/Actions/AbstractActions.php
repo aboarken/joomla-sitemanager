@@ -626,6 +626,11 @@ abstract class AbstractActions implements ActionProviderInterface
         foreach (self::INTEGER_FIELDS as $field) {
             $value = $data[$field] ?? null;
 
+            // A template style that is the default for one language has that language's code as its "home"
+            if ($field === 'home' && \is_string($value) && preg_match('/^[a-z]{2,3}-[A-Z]{2}\z/', $value) === 1) {
+                continue;
+            }
+
             if (
                 $value !== null && $value !== '' && !\is_bool($value) && !\is_int($value) && !(\is_string($value) && preg_match('/^-?[0-9]+$/', $value) === 1)
                 && !(\is_float($value) && floor($value) === $value) && !\is_array($value)

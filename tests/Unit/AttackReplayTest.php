@@ -284,7 +284,7 @@ final class AttackReplayTest extends TestCase
     {
         return [[['module' => '../images/headers']], [['template' => '../../images/x']], [['extension' => 'com_content/../../x']], [['type' => 'a/b']],
             [['link' => 'index.php?option=com_content&view=../../../images/audm']], [['link' => 'index.php?option=com_content&amp;view=..%2Fx']],
-            [['request' => ['view' => '../x']]], [['client_id' => 0.9]], [['client_id' => '0.9']], [['catid' => '8e0']], [['home' => '1 ']], [['parent_id' => '&#55;']]];
+            [['request' => ['view' => '../x']]], [['client_id' => 0.9]], [['home' => 'en-GB<b>']], [['home' => '../en-GB']], [['home' => 'yes']], [['client_id' => '0.9']], [['catid' => '8e0']], [['home' => '1 ']], [['parent_id' => '&#55;']]];
     }
 
     #[DataProvider('unsafeNames')]
@@ -299,6 +299,10 @@ final class AttackReplayTest extends TestCase
             'layout' => '_:default', 'link' => 'index.php?option=com_content&view=article&id=5', 'client_id' => '0', 'catid' => 8, 'home' => true, 'state' => -2,
             'title' => '../x', 'request' => ['option' => 'com_content', 'view' => 'featured'], 'link2' => 'https://example.org/a?view=../x', 'parent_id' => 1.0]);
         AbstractActions::requireSafeNames(['link' => 'https://example.org/?view=../x', 'type' => 'url']);
+
+        // A template style that is the default for a language: its stored "home" is the language code
+        AbstractActions::requireSafeNames(['home' => 'en-GB', 'template' => 'cassiopeia']);
+        AbstractActions::requireSafeNames(['home' => 'ar-AA']);
         self::addToAssertionCount(1);
     }
 

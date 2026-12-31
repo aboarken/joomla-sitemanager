@@ -3,6 +3,15 @@
 All notable changes to Site Manager are listed here. The format follows [Keep a Changelog](https://keepachangelog.com/)
 and the project uses [Semantic Versioning](https://semver.org/).
 
+## [1.7.2] - 2026-12-31
+
+### Fixed
+
+* **Template styles that are the default for one language could not be changed.** Such a style has the language's code
+  (`en-GB`) as its "home", and since 1.6.0 that stored value was refused as "not a plain value" on every update, also
+  when "home" was not sent (`422 invalid`, "Field home"). A language code is accepted there again; "home" itself still
+  stays as it is on an update.
+
 ## [1.7.1] - 2026-12-30
 
 ### Changed
