@@ -1,6 +1,6 @@
 # Old articles: titles, descriptions, RSSEO pages, redirects, Tagz
 
-Approval requests: redirects_update 71, redirects_insert 72, rsseo_pages 73, tagz 74, links 75. NOT live until approved. Order on go: articles first, then redirects at once.
+Approval requests: redirects_update 71, redirects_insert 72, rsseo_pages 73, tagz 74, links 75. LIVE since 31 Dec 2026. Backups: tagz 2390, redirects 2404 and 2405, RSSEO pages 2406, links 2407. Checked: 69 pages open, 60 redirects correct (301), titles, descriptions, Tagz and RSSEO entries exact.
 
 Redirects only in RSSEO. Before-copies in before/.
 
