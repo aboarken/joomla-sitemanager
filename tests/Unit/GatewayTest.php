@@ -559,8 +559,10 @@ final class GatewayTest extends TestCase
         $perms = $s->permissions();
         $run   = fn (string $action, array $groups, array $params = []) => $s->gateway()->run($action, $params, TestServices::context(groups: $groups));
 
-        // Never switched: on, as before there were switches
-        self::assertTrue($perms->isGroupOn(7));
+        // A group is off until it is turned on, whatever its permissions say
+        $perms->saveGroup(9, ['content' => ['mode' => Features::WRITE, 'scope' => null]] + $perms->forGroup(9));
+        self::assertFalse($perms->isGroupOn(9));
+        self::assertSame('group_off', $run('content_get', [9])->body['error']['code']);
         self::assertSame(200, $run('content_set', [7], ['value' => 'x'])->status);
 
         // Off: the group gives nothing, its permissions stay stored, and the answer says why

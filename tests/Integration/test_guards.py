@@ -119,15 +119,18 @@ sm.check('master switch on: works', A('GET', 'site'), 'ok')
 
 # --- The switch of each user group
 sm.permissions({'content': sm.READ})
-sm.state('group_switch', '{"%d": 0}' % sm.ASSISTANT_GROUP)
+sm.state('group_switch', '{"8": -1, "%d": 0}' % sm.ASSISTANT_GROUP)
 sm.check('group switched off: refused', A('GET', 'site'), 'group_off')
 sm.check('group switched off: another group still works', sm.code(sm.rest('admin', 'GET', 'site')), 'ok')
-sm.state('group_switch', '{"%d": %d}' % (sm.ASSISTANT_GROUP, int(time.time()) + 3600))
+sm.state('group_switch', '{"8": -1, "%d": %d}' % (sm.ASSISTANT_GROUP, int(time.time()) + 3600))
 sm.check('group on for an hour: works', A('GET', 'site'), 'ok')
-sm.state('group_switch', '{"%d": %d}' % (sm.ASSISTANT_GROUP, int(time.time()) - 5))
+sm.state('group_switch', '{"8": -1, "%d": %d}' % (sm.ASSISTANT_GROUP, int(time.time()) - 5))
 sm.check('group: off by itself when the time is over', A('GET', 'site'), 'group_off')
 sm.state('group_switch', '{}')
-sm.check('group never switched: on', A('GET', 'site'), 'ok')
+sm.check('group never switched: off', A('GET', 'site'), 'group_off')
+sm.check('group never switched: Super Users too', sm.code(sm.rest('admin', 'GET', 'site')), 'group_off')
+sm.permissions({'content': sm.READ})
+sm.check('group turned on: works', A('GET', 'site'), 'ok')
 
 # --- Joomla's own API stays closed to the assistant
 import json, urllib.error, urllib.request
