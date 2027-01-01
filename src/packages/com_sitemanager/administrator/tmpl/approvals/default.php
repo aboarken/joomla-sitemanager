@@ -98,7 +98,7 @@ $action = Route::_('index.php?option=com_sitemanager&view=approvals');
 					?>
 					<tr>
 						<td><?php echo (int) $r->id; ?></td>
-						<td><code><?php echo $this->escape($r->action); ?></code></td>
+						<td class="text-break"><code><?php echo $this->escape($r->action); ?></code></td>
 						<td><?php echo $this->escape($req['username'] ?? ''); ?></td>
 						<td class="text-nowrap"><?php echo AdminSupport::date($r->created); ?></td>
 						<td><span class="badge <?php echo $decisionBadge[$decision]; ?>"><?php echo Text::_('COM_SITEMANAGER_APPROVAL_STATUS_' . strtoupper($decision)); ?></span></td>
