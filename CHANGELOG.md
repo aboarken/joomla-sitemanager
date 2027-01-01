@@ -3,7 +3,7 @@
 All notable changes to Site Manager are listed here. The format follows [Keep a Changelog](https://keepachangelog.com/)
 and the project uses [Semantic Versioning](https://semver.org/).
 
-## [Unreleased]
+## [1.9.0] - 2027-01-01
 
 Least privilege: five ways to give a user group less. Nothing changes on a site until you use them.
 
