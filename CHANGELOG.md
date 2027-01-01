@@ -3,6 +3,16 @@
 All notable changes to Site Manager are listed here. The format follows [Keep a Changelog](https://keepachangelog.com/)
 and the project uses [Semantic Versioning](https://semver.org/).
 
+## [1.9.3] - 2027-01-01
+
+### Changed
+
+* **The help texts on the screens match how permissions work now.** *How permissions work* and *How user groups work
+  here* on the *Permissions* screen, and step 2 and the checklist on the *Connect* screen, now mention that a group is
+  off until you turn it on, allowed actions, time limits and "Only for accounts directly in this group". Nothing else
+  changes.
+* Documentation: a table of refusal codes in the README, and the same points in SECURITY.md and the reference.
+
 ## [1.9.2] - 2027-01-01
 
 ### Fixed
