@@ -3,6 +3,17 @@
 All notable changes to Site Manager are listed here. The format follows [Keep a Changelog](https://keepachangelog.com/)
 and the project uses [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Changed
+
+* **Every user group is off until an administrator turns it on.** In 1.8.0 a group that was never switched was on. Now
+  a group gives its members nothing until you turn it on under *Permissions*, also when it has permissions and the
+  master switch is on. Setting permissions does not turn a group on.
+  * On update, the groups that have a permission now stay on, once, so a connected assistant keeps working. A group you
+    turned off stays off. Turn off the groups you do not want, such as *Super Users*.
+  * On a new install nothing is on.
+
 ## [1.8.0] - 2027-01-01
 
 ### Added

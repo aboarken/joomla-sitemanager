@@ -71,6 +71,7 @@ class TestServices extends Services
             }
 
             $this->permissions()->saveGroup((int) $g, $perms);
+            $this->permissions()->switchGroup((int) $g, true);
         }
     }
 }

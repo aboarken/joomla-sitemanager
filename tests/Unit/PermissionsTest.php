@@ -243,4 +243,34 @@ final class PermissionsTest extends TestCase
         self::assertSame('content', $p->beyond([21], [20]), 'fewer approvals');
         self::assertNull($p->beyond([20], [20, 21]), 'the own groups are never more');
     }
+
+    public function testGroupsAreOffByDefaultAndASiteFromBeforeKeepsItsGroupsOn(): void
+    {
+        // A site set up before groups were off by default: the groups that have a permission stay on, once
+        $this->state->set(Permissions::STATE_KEY, (string) json_encode([
+            '8' => ['content' => ['mode' => Features::WRITE, 'scope' => null]],
+            '6' => ['content' => ['mode' => Features::OFF, 'scope' => null]],
+        ]));
+        $this->state->set(Permissions::STATE_LEVELS, Permissions::LEVELS_VERSION);
+        $this->state->set(Permissions::STATE_SWITCH, '{"7":0}');
+        $perms = $this->permissions();
+
+        self::assertTrue($perms->isGroupOn(8));
+        self::assertFalse($perms->isGroupOn(6), 'a group without a permission is not turned on');
+        self::assertFalse($perms->isGroupOn(7), 'a group that was turned off stays off');
+        self::assertSame(Features::WRITE, $perms->mode([8], 'content'));
+
+        // From then on a group is off until it is turned on, also when it gets permissions
+        $perms->saveGroup(5, ['content' => ['mode' => Features::READ, 'scope' => null]] + $perms->forGroup(5));
+        $again = $this->permissions();
+        self::assertFalse($again->isGroupOn(5));
+        self::assertSame(Features::OFF, $again->mode([5], 'content'));
+        $again->switchGroup(5, true);
+        self::assertSame(Features::READ, $this->permissions()->mode([5], 'content'));
+
+        // A new site: nothing is on
+        $this->state->set(Permissions::STATE_KEY, '{}');
+        $this->state->set(Permissions::STATE_SWITCH, '{}');
+        self::assertFalse($this->permissions()->isGroupOn(8));
+    }
 }

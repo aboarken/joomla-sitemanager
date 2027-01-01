@@ -128,6 +128,9 @@ class Permissions
     /** State key: user group id => 0 (off), -1 (on), or the time until which it is on */
     public const STATE_SWITCH = 'group_switch';
 
+    /** State key: set once the groups that had permissions before groups were off by default have been kept on */
+    public const STATE_SWITCH_DEFAULT = 'group_switch_default';
+
     /** @var array<int, int>|null */
     private ?array $switches = null;
 
@@ -135,7 +138,8 @@ class Permissions
 
     /**
      * Each user group has a switch of its own, under the master switch: a group that is off gives its members nothing,
-     * whatever its permissions say. A group that was never switched is on (as before there were switches).
+     * whatever its permissions say. A group is off until an administrator turns it on. On a site that was set up
+     * before that rule (1.8.0 and older), the groups that had a permission stay on, once, so nothing stops working.
      *
      * @return array<int, int>  group id => 0 (off), -1 (on), or the time until which it is on
      */
@@ -150,6 +154,18 @@ class Permissions
                     $this->switches[(int) $group] = (int) $until;
                 }
             }
+
+            if ($this->state->get(self::STATE_SWITCH_DEFAULT) === null) {
+                foreach ($this->all() as $group => $permissions) {
+                    if (!isset($this->switches[(int) $group]) && array_filter($permissions, static fn (array $p): bool => $p['mode'] > Features::OFF)) {
+                        $this->switches[(int) $group] = -1;
+                    }
+                }
+
+                ksort($this->switches);
+                $this->state->set(self::STATE_SWITCH, (string) json_encode($this->switches));
+                $this->state->set(self::STATE_SWITCH_DEFAULT, 'off');
+            }
         }
 
         return $this->switches;
@@ -157,7 +173,7 @@ class Permissions
 
     public function isGroupOn(int $groupId): bool
     {
-        $until = $this->switches()[$groupId] ?? -1;
+        $until = $this->switches()[$groupId] ?? 0;
 
         return $until === -1 || $until > Clock::now();
     }
@@ -165,7 +181,7 @@ class Permissions
     /** The time until which a group is on, or 0 when it is off or on without an end */
     public function groupUntil(int $groupId): int
     {
-        $until = $this->switches()[$groupId] ?? -1;
+        $until = $this->switches()[$groupId] ?? 0;
 
         return $until > Clock::now() ? $until : 0;
     }

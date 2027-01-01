@@ -54,6 +54,8 @@ def permissions(assistant=None):
         groups[str(ASSISTANT_GROUP)] = {
             p: ({'mode': v[0], 'scope': v[1]} if isinstance(v, tuple) else {'mode': v, 'scope': None}) for p, v in assistant.items()}
     state('permissions', json.dumps(groups))
+    # A user group is off until an administrator turns it on
+    state('group_switch', json.dumps({g: -1 for g in groups}))
 
 
 def prepare():
