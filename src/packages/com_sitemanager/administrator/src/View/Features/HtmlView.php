@@ -69,6 +69,9 @@ class HtmlView extends SitemanagerView
     /** @var array<string, array<string, string>>  permission => its actions (tool name => label) */
     public array $actions = [];
 
+    /** @var array<string, array<string, int>>  permission => tool name => the position it needs at least */
+    public array $actionLevels = [];
+
     /** Whether the chosen group keeps its permissions to its own members */
     public bool $ownOnly = false;
 
@@ -113,6 +116,11 @@ class HtmlView extends SitemanagerView
 
             if (\count($actions) > 1) {
                 $this->actions[$key] = $actions;
+
+                // The position each action needs at least: the list offers only what the chosen position allows
+                foreach ($this->services->catalog()->byFeature()[$key] ?? [] as $def) {
+                    $this->actionLevels[$key][$def->name] = $def->baseLevel();
+                }
             }
         }
 

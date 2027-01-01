@@ -3,6 +3,16 @@
 All notable changes to Site Manager are listed here. The format follows [Keep a Changelog](https://keepachangelog.com/)
 and the project uses [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Fixed
+
+* **"Allowed actions" offered actions the chosen position refuses.** With *Write* chosen, the list still let you tick
+  delete actions, and with *Read* the actions that change something; the position refused them anyway, so the ticks
+  did nothing. The list now shows only what the chosen position allows, in groups: *Read* lists the read actions,
+  *Write* adds the write actions, and *Modify* adds the ones that delete or trash. Lowering the position unticks and
+  hides the groups above it, and a saved list never keeps an action its position does not allow.
+
 ## [1.9.1] - 2027-01-01
 
 ### Added

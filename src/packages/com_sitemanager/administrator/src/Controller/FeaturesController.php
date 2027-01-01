@@ -78,7 +78,8 @@ class FeaturesController extends BaseController
             $new[$key]['actions'] = null;
 
             if (Permissions::kind($key) !== 'actions' && ($p['acts'] ?? 'all') === 'some') {
-                $names                = array_map(static fn ($def): string => $def->name, $catalog[$key] ?? []);
+                // Only actions the chosen position allows: a delete action is not kept with Write, nor a change with Read
+                $names                = array_map(static fn ($def): string => $def->name, array_filter($catalog[$key] ?? [], static fn ($def): bool => $def->baseLevel() <= $mode));
                 $new[$key]['actions'] = array_values(array_intersect($names, array_filter((array) ($p['actions'] ?? []), 'is_string')));
             }
 

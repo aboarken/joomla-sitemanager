@@ -113,6 +113,8 @@
     // "Show only what is on" hides the others
     const perms = document.querySelectorAll('.sm-perm');
     if (perms.length) {
+      // Fields that are off for this administrator stay off
+      document.querySelectorAll('.sm-act input').forEach((input) => { if (input.disabled && !input.closest('.sm-act').hidden) { input.dataset.locked = '1'; } });
       const form = document.getElementById('adminForm');
       const onlyOn = document.getElementById('sm-only-on');
       const modeOf = (row) => {
@@ -122,6 +124,27 @@
       const refresh = () => {
         perms.forEach((row) => {
           row.classList.toggle('is-off', modeOf(row) === 0);
+          // "Allowed actions" offers only what the chosen position allows: no delete actions with Write
+          let above = 0;
+          row.querySelectorAll('.sm-act').forEach((act) => {
+            const input = act.querySelector('input');
+            const hide = parseInt(act.dataset.level, 10) > Math.max(1, modeOf(row));
+            if (hide && !act.hidden) {
+              input.checked = false;
+            }
+            act.hidden = hide;
+            if (!input.dataset.locked) {
+              input.disabled = hide;
+            }
+            above += hide ? 1 : 0;
+          });
+          row.querySelectorAll('.sm-act-group').forEach((group) => {
+            group.hidden = parseInt(group.dataset.level, 10) > Math.max(1, modeOf(row));
+          });
+          const note = row.querySelector('.sm-acts-above');
+          if (note) {
+            note.hidden = above === 0;
+          }
           row.hidden = !!(onlyOn && onlyOn.checked) && modeOf(row) === 0 && parseInt(row.dataset.initial, 10) === 0;
         });
         document.querySelectorAll('.sm-perm-section').forEach((section) => {
