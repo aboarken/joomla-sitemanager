@@ -37,7 +37,7 @@ without a page builder. Nothing is hard-coded to a site, template or extension.
 * Apache, Nginx or IIS; Linux or Windows hosting
 * **HTTPS** for the API (Site Manager refuses plain HTTP requests)
 
-What each combination was tested with (versions 1.1.0 to 1.9.1):
+What each combination was tested with (versions 1.1.0 to 1.9.2):
 
 | | How it was tested |
 |---|---|
@@ -235,6 +235,8 @@ their switches: each group that was allowed both by *Allowed user groups* and by
 
 * **Allowed actions**: all of them, or only the ones you tick (for example list and read articles, but not create,
   update or publish). An action that is not ticked answers `403 action_not_allowed` and is not in the MCP tool list.
+  The list shows only what the position allows, in groups: *Read* lists the read actions, *Write* adds the write
+  actions, *Modify* adds the ones that delete or trash.
 * **Time limit**: the permission turns itself off after 1 hour, 4 hours, 1 day or 1 week. It then shows as *Off* with
   the time it ended.
 * **Everything needs your password** on a High or Critical permission. Turning one on starts at *only what I tick*.

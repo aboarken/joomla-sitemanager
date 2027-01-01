@@ -340,15 +340,30 @@ $current  = array_values(array_filter($this->groups, fn ($g) => $g['id'] === $th
 											</select>
 											<div class="sm-acts-items mt-2"<?php echo $allowed === null ? ' hidden' : ''; ?>>
 												<div class="border rounded p-2" style="max-height: 14rem; overflow: auto">
-													<?php foreach ($acts as $actName => $label) : ?>
-														<?php $aid = 'sm-act-' . $key . '-' . $actName; ?>
-														<div class="form-check">
-															<input class="form-check-input" type="checkbox" id="<?php echo $aid; ?>" name="<?php echo $name; ?>[actions][]" value="<?php echo $this->escape($actName); ?>"
-																<?php echo \in_array($actName, $allowed ?? [], true) ? 'checked' : ''; ?><?php echo $disabled; ?>>
-															<label class="form-check-label small" for="<?php echo $aid; ?>"><?php echo $this->escape($label); ?></label>
-														</div>
+													<?php // Grouped by the position an action needs; a group above the chosen position is not offered ?>
+													<?php foreach ([Features::READ, Features::WRITE, Features::MODIFY] as $needs) : ?>
+														<?php
+														$group = array_filter($acts, fn ($actName) => (int) ($this->actionLevels[$key][$actName] ?? Features::READ) === $needs, ARRAY_FILTER_USE_KEY);
+														$above = $needs > max(Features::READ, (int) $f['mode']);
+
+														if (!$group) {
+															continue;
+														}
+														?>
+														<fieldset class="sm-act-group mb-2" data-level="<?php echo $needs; ?>"<?php echo $above ? ' hidden' : ''; ?>>
+															<legend class="small fw-bold mb-1"><?php echo Text::_('COM_SITEMANAGER_ACTIONS_GROUP_' . strtoupper(Features::modeName($needs))); ?></legend>
+															<?php foreach ($group as $actName => $label) : ?>
+																<?php $aid = 'sm-act-' . $key . '-' . $actName; ?>
+																<div class="form-check sm-act" data-level="<?php echo $needs; ?>"<?php echo $above ? ' hidden' : ''; ?>>
+																	<input class="form-check-input" type="checkbox" id="<?php echo $aid; ?>" name="<?php echo $name; ?>[actions][]" value="<?php echo $this->escape($actName); ?>"
+																		<?php echo \in_array($actName, $allowed ?? [], true) && !$above ? 'checked' : ''; ?><?php echo $disabled ?: ($above ? ' disabled' : ''); ?>>
+																	<label class="form-check-label small" for="<?php echo $aid; ?>"><?php echo $this->escape($label); ?></label>
+																</div>
+															<?php endforeach; ?>
+														</fieldset>
 													<?php endforeach; ?>
 												</div>
+												<div class="small text-muted mt-1 sm-acts-above" hidden><?php echo Text::_('COM_SITEMANAGER_ACTIONS_ABOVE'); ?></div>
 												<div class="small text-muted mt-1"><?php echo Text::_('COM_SITEMANAGER_ACTIONS_HINT'); ?></div>
 											</div>
 										</div>
