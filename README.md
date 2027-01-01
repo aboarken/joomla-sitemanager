@@ -92,6 +92,8 @@ offered to sites on Joomla 4.4.13 or newer, 5.1.4 or newer and 6 with PHP 8.1 or
    [Give the AI assistant its own account](#give-the-ai-assistant-its-own-account).
 2. **Choose what the AI may do**: *Components › Site Manager › Permissions*, pick the group *AI Assistant* and set its
    permissions. Everything starts *Off*. Then turn the group on, on the same screen: every group is off until you do.
+   Give as little as the job needs: tick only the *Allowed actions*, narrow *Limited to*, and put a time limit on
+   anything risky.
 3. **Turn on the master switch** on the Dashboard, with a time limit (1 hour, 4 hours, 1 day, 1 week or until you turn it off).
 4. **Connect your AI client** with the address and the token from the *Connect* screen (see
    [Connecting an AI client](#connecting-an-ai-client)).
@@ -104,11 +106,11 @@ They are under **Components › Site Manager** and use Joomla's own cards, table
 | Screen | What it is for |
 |---|---|
 | *Dashboard* | The master switch and the *Stop now* button, who has access, each permission with its risk and highest position, requests waiting for approval, the addresses to connect to, the templates and page builders found, and the last 10 actions |
-| *Permissions* | What each user group may do, and *Check what a user can reach* |
+| *Permissions* | What each user group may do: its own on/off switch with a time limit, each permission's position, *Limited to*, *Allowed actions*, time limit and approval, *Turn everything off*, the permissions that were not used, and *Check what a user can reach* |
 | *Users* | Every user with an active API token; search by name or username, and disable tokens |
 | *Logs* | Every request and change. Search the target, error, user or IP; *Filter Options* narrows the list by permission, action, result, user and dates (the days of your time zone). *Restore* undoes a change, *Export CSV* saves the list |
 | *Backups* | The copies made before each change. Search the target or action, filter by type, then download, restore or delete |
-| *Approvals* | Risky requests waiting for *Approve* or *Reject*, each with its description shown, and the earlier ones |
+| *Approvals* | Risky requests waiting for *Approve* or *Reject*, each with its description shown, and the earlier ones, with *Revoke* for an approval the assistant has not used yet |
 | *Connect* | The assistant's account and the steps for each AI app |
 | *Settings* | The options of the component. A list of console commands or templates saved with nothing ticked stays empty |
 
@@ -283,6 +285,9 @@ and for *Users and groups*, *Global configuration*, *Install and uninstall* and 
 Always on, cannot be turned off (details in [SECURITY.md](SECURITY.md)):
 
 * **Master switch**, off after installation, with a **time limit**; it turns itself off when the time runs out.
+* **A switch for each user group** under it, off until you turn it on, with the same time limits.
+* **Least privilege**: each permission can be limited to items and to actions and can turn itself off after a time
+  limit; everything of a High or Critical permission needs your password; unused permissions are pointed out.
 * **Emergency stop**: the big *Stop now* button, or a file named `sitemanager.stop` in the site root.
 * **Authentication**: Joomla API token only (never a username and password), permissions per user group, HTTPS only, optional IP allowlist, rate limit
   (default 120 requests a minute per user). Users who are not Super Users also need three Joomla permissions to
@@ -695,7 +700,8 @@ adapter.
 
 ## Emergency stop
 
-Two ways to switch everything off immediately:
+To stop one user group only, turn that group off on the *Permissions* screen, or use *Turn everything off* there to
+clear its permissions. Two ways to switch everything off immediately:
 
 * the big red **Stop now** button on the Site Manager dashboard;
 * a file named **`sitemanager.stop`** in the Joomla root folder (next to `configuration.php`).
