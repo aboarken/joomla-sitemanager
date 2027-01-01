@@ -32,7 +32,8 @@ Least privilege: five ways to give a user group less. Nothing changes on a site 
   and four High ones; it now also covers *Maintenance mode* and *Extension updates*.
 * **Your password is also needed** to tick more actions, to take away or lengthen a time limit, or to let the groups
   under a group have its permissions again, when the permission is one that needs the password.
-* `describe_site` lists a permission's allowed actions and time limit when it has them.
+* `describe_site` lists only the tools a permission's allowed actions leave, and the time a permission turns itself
+  off (`on_until`, UTC).
 * A user whose only permissions have ended is refused with `403 group_not_allowed`; `403 group_off` is kept for a group
   that is switched off.
 
