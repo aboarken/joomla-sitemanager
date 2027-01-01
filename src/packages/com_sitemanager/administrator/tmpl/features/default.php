@@ -160,7 +160,16 @@ $current  = array_values(array_filter($this->groups, fn ($g) => $g['id'] === $th
 							<span class="badge bg-success"><span class="icon-power-off" aria-hidden="true"></span> <?php echo Text::_('COM_SITEMANAGER_GROUP_SWITCH_ON'); ?></span>
 							<span class="small text-muted"><?php echo $current['until'] > 0 ? Text::sprintf('COM_SITEMANAGER_GROUP_SWITCH_UNTIL', AdminSupport::date(gmdate('Y-m-d H:i:s', $current['until']))) : Text::_('COM_SITEMANAGER_GROUP_SWITCH_ON_DESC'); ?></span>
 							<?php if ($this->canAdmin) : ?>
-								<button type="submit" form="sm-group-off-form" class="btn btn-sm btn-outline-danger ms-auto"><?php echo Text::_('COM_SITEMANAGER_GROUP_SWITCH_TURN_OFF'); ?></button>
+								<span class="d-flex flex-wrap align-items-center gap-2 ms-auto">
+									<label for="sm-group-duration" class="small"><?php echo Text::_('COM_SITEMANAGER_DASH_EXTEND'); ?></label>
+									<select id="sm-group-duration" name="duration" form="sm-group-on-form" class="form-select form-select-sm w-auto">
+										<?php foreach ([3600, 14400, 86400, 604800, 0] as $sec) : ?>
+											<option value="<?php echo $sec; ?>"><?php echo Text::_('COM_SITEMANAGER_DURATION_' . $sec); ?></option>
+										<?php endforeach; ?>
+									</select>
+									<button type="submit" form="sm-group-on-form" class="btn btn-sm btn-primary"><?php echo Text::_('COM_SITEMANAGER_GROUP_SWITCH_SET'); ?></button>
+									<button type="submit" form="sm-group-off-form" class="btn btn-sm btn-outline-danger"><?php echo Text::_('COM_SITEMANAGER_GROUP_SWITCH_TURN_OFF'); ?></button>
+								</span>
 							<?php endif; ?>
 						<?php else : ?>
 							<span class="badge bg-secondary"><span class="icon-power-off" aria-hidden="true"></span> <?php echo Text::_('COM_SITEMANAGER_GROUP_SWITCH_OFF'); ?></span>
@@ -321,11 +330,14 @@ $current  = array_values(array_filter($this->groups, fn ($g) => $g['id'] === $th
 			<?php echo HTMLHelper::_('form.token'); ?>
 			</form>
 			<?php if ($this->canAdmin) : ?>
-				<form action="<?php echo Route::_('index.php?option=com_sitemanager&view=features&group=' . $this->group); ?>" method="post" id="sm-group-<?php echo $current['switched'] ? 'off' : 'on'; ?>-form">
-					<input type="hidden" name="group" value="<?php echo (int) $this->group; ?>">
-					<input type="hidden" name="task" value="features.<?php echo $current['switched'] ? 'groupOff' : 'groupOn'; ?>">
-					<?php echo HTMLHelper::_('form.token'); ?>
-				</form>
+				<?php // Turning on again while the group is on sets a new time limit, counted from now ?>
+				<?php foreach ($current['switched'] ? ['on' => 'groupOn', 'off' => 'groupOff'] : ['on' => 'groupOn'] as $name => $task) : ?>
+					<form action="<?php echo Route::_('index.php?option=com_sitemanager&view=features&group=' . $this->group); ?>" method="post" id="sm-group-<?php echo $name; ?>-form">
+						<input type="hidden" name="group" value="<?php echo (int) $this->group; ?>">
+						<input type="hidden" name="task" value="features.<?php echo $task; ?>">
+						<?php echo HTMLHelper::_('form.token'); ?>
+					</form>
+				<?php endforeach; ?>
 			<?php endif; ?>
 			<?php if ($this->canAdmin && !empty($current['on'])) : ?>
 				<form action="<?php echo Route::_('index.php?option=com_sitemanager&view=features&group=' . $this->group); ?>" method="post" id="sm-all-off-form" data-sm-confirm="<?php echo $this->escape(Text::sprintf('COM_SITEMANAGER_ALL_OFF_CONFIRM', $current['title'])); ?>">

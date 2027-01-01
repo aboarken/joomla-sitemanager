@@ -230,7 +230,8 @@ their switches: each group that was allowed both by *Allowed user groups* and by
 | 23 | Joomla console commands | **Critical** | Off |
 
 **Each user group has its own switch**, under the master switch. On the *Permissions* screen, choose the group and turn
-it on (for 1 hour, 4 hours, 1 day, 1 week, or until you turn it off) or off. A group that is off gives its members
+it on (for 1 hour, 4 hours, 1 day, 1 week, or until you turn it off) or off. While a group is on you can set a new
+time limit, counted from now, without turning it off first. A group that is off gives its members
 nothing, whatever its permissions say, and keeps its permissions for the next time: leave *Super Users* off and turn on
 only the group an agency or a site owner uses. A user in several groups gets what the groups that are on give; a user
 whose groups are all off is refused with `403 group_off`. **A group is off until you turn it on**; setting its
