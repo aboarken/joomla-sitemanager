@@ -33,6 +33,25 @@ class ApprovalsController extends BaseController
         $this->decide(false);
     }
 
+    /**
+     * Take back an approval that is still waiting for the assistant.
+     */
+    public function revoke(): void
+    {
+        $this->checkAccess(false);
+
+        $id = $this->input->post->getInt('id', 0);
+
+        if (AdminSupport::services()->confirmations()->revoke($id, (int) $this->app->getIdentity()->id)) {
+            AdminSupport::log('approval_revoked', 'approval=' . $id);
+            $this->setMessage(Text::_('COM_SITEMANAGER_MSG_REVOKED'));
+        } else {
+            $this->setMessage(Text::_('COM_SITEMANAGER_MSG_REVOKE_GONE'), 'warning');
+        }
+
+        $this->setRedirect(Route::_('index.php?option=com_sitemanager&view=approvals', false));
+    }
+
     public function approveAll(): void
     {
         $this->decideAll(true);

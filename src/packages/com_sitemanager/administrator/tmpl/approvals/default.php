@@ -73,7 +73,7 @@ $action = Route::_('index.php?option=com_sitemanager&view=approvals');
 		<?php echo AdminSupport::emptyState('list', Text::_('COM_SITEMANAGER_APPROVALS_NONE_RECENT')); ?>
 	<?php else : ?>
 		<?php
-		$decisionBadge = ['pending' => 'bg-warning text-dark', 'approved' => 'bg-success', 'rejected' => 'bg-danger', 'expired' => 'bg-secondary'];
+		$decisionBadge = ['pending' => 'bg-warning text-dark', 'approved' => 'bg-success', 'rejected' => 'bg-danger', 'revoked' => 'bg-danger', 'expired' => 'bg-secondary'];
 		$appliedBadge  = ['applied' => 'bg-success', 'failed' => 'bg-danger', 'waiting' => 'bg-info', 'not_applied' => 'bg-secondary'];
 		?>
 		<div class="table-responsive">
@@ -98,7 +98,7 @@ $action = Route::_('index.php?option=com_sitemanager&view=approvals');
 					?>
 					<tr>
 						<td><?php echo (int) $r->id; ?></td>
-						<td><code><?php echo $this->escape($r->action); ?></code></td>
+						<td class="text-break"><code><?php echo $this->escape($r->action); ?></code></td>
 						<td><?php echo $this->escape($req['username'] ?? ''); ?></td>
 						<td class="text-nowrap"><?php echo AdminSupport::date($r->created); ?></td>
 						<td><span class="badge <?php echo $decisionBadge[$decision]; ?>"><?php echo Text::_('COM_SITEMANAGER_APPROVAL_STATUS_' . strtoupper($decision)); ?></span></td>
@@ -111,6 +111,14 @@ $action = Route::_('index.php?option=com_sitemanager&view=approvals');
 								<span class="badge <?php echo $appliedBadge[$applied]; ?>"><?php echo Text::_('COM_SITEMANAGER_APPROVAL_APPLIED_' . strtoupper($applied)); ?></span>
 								<?php if ($r->used) : ?>
 									<span class="text-nowrap small"><?php echo AdminSupport::date($r->used); ?></span>
+								<?php endif; ?>
+								<?php if ($applied === 'waiting' && $this->canAdmin) : ?>
+									<form action="<?php echo Route::_('index.php?option=com_sitemanager&view=approvals'); ?>" method="post" class="d-block mt-1 sm-revoke" data-sm-confirm="<?php echo $this->escape(Text::sprintf('COM_SITEMANAGER_APPROVAL_REVOKE_CONFIRM', (int) $r->id)); ?>">
+										<input type="hidden" name="id" value="<?php echo (int) $r->id; ?>">
+										<input type="hidden" name="task" value="approvals.revoke">
+										<?php echo HTMLHelper::_('form.token'); ?>
+										<button type="submit" class="btn btn-sm btn-outline-danger py-0"><?php echo Text::_('COM_SITEMANAGER_APPROVAL_REVOKE'); ?></button>
+									</form>
 								<?php endif; ?>
 								<?php if ((int) $r->log_id > 0) : ?>
 									<br><a class="small" href="<?php echo Route::_('index.php?option=com_sitemanager&view=logs&filter[search]=&filter[feature]=&filter[action]=' . rawurlencode((string) $r->action) . '&filter[result]=&filter[user_id]=0&filter[from]=' . $usedDay . '&filter[to]=' . $usedDay); ?>"><?php echo Text::sprintf('COM_SITEMANAGER_APPROVALS_OPEN_LOG', (int) $r->log_id); ?></a>

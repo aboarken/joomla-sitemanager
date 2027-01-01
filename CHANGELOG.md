@@ -3,6 +3,16 @@
 All notable changes to Site Manager are listed here. The format follows [Keep a Changelog](https://keepachangelog.com/)
 and the project uses [Semantic Versioning](https://semver.org/).
 
+## [1.9.1] - 2027-01-01
+
+### Added
+
+* **Revoke an approval that was not used yet.** On the *Approvals* screen, an approved request that is still *Waiting
+  for the assistant* now has a **Revoke** button. After it, the assistant's confirmation code for that request is
+  refused with `403 approval_revoked`, the request shows as *Revoked* with who revoked it and when, and the revoke is
+  in the log. A request the assistant already applied cannot be revoked (use *Undo* in the log for that). Revoking
+  needs the same right as rejecting.
+
 ## [1.9.0] - 2027-01-01
 
 Least privilege: five ways to give a user group less. Nothing changes on a site until you use them.
