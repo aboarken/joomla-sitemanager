@@ -3,6 +3,14 @@
 All notable changes to Site Manager are listed here. The format follows [Keep a Changelog](https://keepachangelog.com/)
 and the project uses [Semantic Versioning](https://semver.org/).
 
+## [1.8.2] - 2027-01-01
+
+### Added
+
+* **Change a group's time limit while it is on.** On the *Permissions* screen a group that is on now has *Change the
+  time limit to* with the same choices as the master switch (1 hour, 4 hours, 1 day, 1 week, until you turn it off).
+  The new limit counts from now; before, you had to turn the group off and on again.
+
 ## [1.8.1] - 2027-01-01
 
 ### Changed
