@@ -146,7 +146,7 @@ class HtmlView extends SitemanagerView
         }
 
         $usage             = new PermissionUsage($this->services->db(), $this->services->catalog(), $this->services->state(), $this->services->settings()->logDays());
-        $this->suggestions = $usage->suggestions($this->permissions, array_values(array_unique($under)));
+        $this->suggestions = $usage->suggestions($this->permissions, array_values(array_unique($under)), $perms->groupSince($this->group));
         $this->builders    = array_keys($this->services->pageBuilders()->detected());
 
         foreach ($this->groups as $g) {

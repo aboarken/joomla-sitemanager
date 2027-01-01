@@ -84,7 +84,15 @@ class FeaturesController extends BaseController
             }
 
             // The time limit: kept as it is, none, or a new one counted from now
-            $expire             = (string) ($p['expire'] ?? 'keep');
+            $expire = (string) ($p['expire'] ?? 'keep');
+
+            // The permission turned itself off after the page was opened: "keep" keeps it off, it is not turned on
+            // again without a time limit by a form that still shows it as on
+            if ($expire === 'keep' && !empty($current[$key]['expired']) && (int) ($p['seen_until'] ?? 0) === (int) $current[$key]['expired']) {
+                $mode              = Features::OFF;
+                $new[$key]['mode'] = Features::OFF;
+            }
+
             $new[$key]['until'] = (int) $current[$key]['until'];
 
             if ($expire !== 'keep' && \in_array((int) $expire, DashboardController::DURATIONS, true)) {
@@ -136,10 +144,24 @@ class FeaturesController extends BaseController
         }
 
         $title = (string) $all[$group]->title;
-        AdminSupport::services()->permissions()->switchGroup($group, $on, $duration);
+        $perms = AdminSupport::services()->permissions();
+
+        // Turning on a group that holds a permission only a Super User may give is for Super Users too
+        $guarded = array_keys(array_filter($perms->forGroup($group), static fn (array $p, string $key): bool => $p['mode'] > Features::OFF && Features::needsPassword($key), ARRAY_FILTER_USE_BOTH));
+
+        if ($on && $guarded && !AdminSupport::isSuperUser()) {
+            $this->setMessage(Text::_('COM_SITEMANAGER_MSG_SUPER_USER_REQUIRED'), 'error');
+            AdminSupport::log('group_on', 'group=' . $title . ' ' . implode(',', $guarded), 'refused', 'system', 'super_user');
+            $this->setRedirect(Route::_('index.php?option=com_sitemanager&view=features&group=' . $group, false));
+
+            return;
+        }
+
+        $perms->switchGroup($group, $on, $duration);
 
         if ($on) {
             $label = Text::_('COM_SITEMANAGER_DURATION_' . $duration);
+            AdminSupport::services()->alerts()->send('COM_SITEMANAGER_ALERT_GROUP_ON_SUBJECT', 'COM_SITEMANAGER_ALERT_GROUP_ON_BODY', $title, (string) $this->app->getIdentity()->username, $label);
             AdminSupport::log('group_on', 'group=' . $title . ' duration=' . $label);
             $this->setMessage(Text::sprintf('COM_SITEMANAGER_MSG_GROUP_ON', htmlspecialchars($title, ENT_QUOTES, 'UTF-8'), $label));
         } else {

@@ -44,6 +44,7 @@ class TestServices extends Services
         $s = new self(Db::create(), new Registry($params), $root ?? Fs::tempDir('root'), $providers);
         // A new installation has every permission Off; most tests need Super Users to have some access
         $s->permissions()->saveGroup(8, ['siteinfo' => ['mode' => 1, 'scope' => null], 'health' => ['mode' => 1, 'scope' => null]]);
+        $s->permissions()->switchGroup(8, true);
 
         return $s;
     }

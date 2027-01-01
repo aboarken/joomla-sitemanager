@@ -83,6 +83,75 @@ final class AccountGuard
 
         $this->requireNoMorePermissions($ctx, $added);
         $this->requireNoMoreJoomlaRights($ctx, $added);
+        $this->requireNoMoreViewLevels($ctx, $added);
+    }
+
+    /**
+     * The viewing access levels the assistant's account has during this request (null: every level, or not known).
+     *
+     * @return list<int>|null
+     */
+    private static function ownLevels(): ?array
+    {
+        try {
+            $user = \Joomla\CMS\Factory::getApplication()->getIdentity();
+
+            return !$user || $user->authorise('core.admin') ? null : array_values(array_map('intval', $user->getAuthorisedViewLevels()));
+        } catch (\Throwable) {
+            return null;
+        }
+    }
+
+    /**
+     * An account in one of these groups would see what a viewing access level hides from the assistant (members-only
+     * pages, for example): the assistant, who can set that account's password, does not put anyone there.
+     *
+     * @param  list<int>  $groups
+     */
+    private function requireNoMoreViewLevels(Context $ctx, array $groups): void
+    {
+        $mine = self::ownLevels();
+
+        if ($mine === null) {
+            return;
+        }
+
+        $reach = [];
+
+        foreach ($groups as $g) {
+            $reach = array_merge($reach, self::path((int) $g));
+        }
+
+        try {
+            $db     = \Joomla\CMS\Factory::getContainer()->get(DatabaseInterface::class);
+            $levels = $db->setQuery($db->createQuery()->select($db->quoteName(['id', 'rules']))->from($db->quoteName('#__viewlevels')))->loadAssocList();
+        } catch (\Throwable) {
+            return;
+        }
+
+        foreach ($levels as $level) {
+            if (!\in_array((int) $level['id'], $mine, true) && array_intersect(array_map('intval', (array) json_decode((string) $level['rules'], true)), $reach)) {
+                throw ApiException::forbidden('view_level_group', 'COM_SITEMANAGER_ERR_VIEW_LEVEL_GROUP');
+            }
+        }
+    }
+
+    /**
+     * A viewing access level the assistant's account does not have is not opened to one of its own groups.
+     *
+     * @param  list<int|string>  $rules  The groups the level is for after the change
+     */
+    public function requireNoOwnLevel(Context $ctx, ?int $level, array $rules): void
+    {
+        $mine = self::ownLevels();
+
+        if (self::fromAdmin($ctx) || $mine === null || $level === null || \in_array($level, $mine, true)) {
+            return;
+        }
+
+        if (array_intersect(array_map('intval', $rules), array_map('intval', $ctx->groups))) {
+            throw ApiException::forbidden('outside_permission', 'COM_SITEMANAGER_ERR_PAGE_ACCESS');
+        }
     }
 
     /**

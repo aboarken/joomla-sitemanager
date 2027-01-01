@@ -64,6 +64,7 @@ final class JoomlaRightsTest extends TestCase
     {
         $s = TestServices::make();
         $s->permissions()->saveGroup(10, ['content' => ['mode' => Features::MODIFY], 'menus' => ['mode' => Features::READ], 'redirects' => ['mode' => Features::WRITE]]);
+        $s->permissions()->switchGroup(10, true);
 
         self::assertTrue(JoomlaRights::allows($s->permissions(), [10], 'core.edit', 'com_content.article.1'));
         self::assertTrue(JoomlaRights::allows($s->permissions(), [10], 'core.delete', 'com_content.article.1'));

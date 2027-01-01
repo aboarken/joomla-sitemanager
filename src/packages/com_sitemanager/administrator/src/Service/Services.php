@@ -84,7 +84,20 @@ class Services
 
     public function permissions(): Permissions
     {
-        return $this->once('permissions', fn () => new Permissions($this->state(), $this->settings()->legacyAllowedGroups()));
+        return $this->once('permissions', fn () => new Permissions(
+            $this->state(),
+            $this->settings()->legacyAllowedGroups(),
+            // The position each tool needs at least: a permission limited to some actions reaches no further
+            function (): array {
+                $levels = [];
+
+                foreach ($this->catalog()->all() as $def) {
+                    $levels[$def->name] = $def->baseLevel();
+                }
+
+                return $levels;
+            }
+        ));
     }
 
     public function log(): ActivityLog

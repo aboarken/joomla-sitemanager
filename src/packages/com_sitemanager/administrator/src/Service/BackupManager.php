@@ -242,7 +242,21 @@ class BackupManager
             $this->protect($sub);
         }
 
-        return $sub . '/' . gmdate('Ymd-His', Clock::now()) . '-' . bin2hex(random_bytes(6)) . '.' . $ext;
+        return $sub . '/' . gmdate('Ymd-His', Clock::now()) . '-' . bin2hex(random_bytes(6)) . '-' . $this->siteTag() . '.' . $ext;
+    }
+
+    /**
+     * Eight characters that say which site made a backup file. Two sites next to each other (a live site and its
+     * staging copy) use the same "sitemanager" folder: each one tidies up only its own files.
+     */
+    public function siteTag(): string
+    {
+        return self::tagFor($this->secret, $this->root);
+    }
+
+    public static function tagFor(string $secret, string $root): string
+    {
+        return substr(hash('sha256', 'sitemanager-site' . $secret . self::norm((string) (realpath($root) ?: $root))), 0, 8);
     }
 
     // ------------------------------------------------------------------ creating backups
@@ -316,7 +330,16 @@ class BackupManager
             throw new ApiException(500, 'backup_failed', Lang::t('COM_SITEMANAGER_ERR_BACKUP_FAILED'));
         }
 
-        $count = $this->zipFolder($zip, $abs, '');
+        try {
+            $count = $this->zipFolder($zip, $abs, '', [], true);
+        } catch (ApiException $e) {
+            @$zip->unchangeAll();
+            @$zip->close();
+            @unlink($file);
+
+            throw $e;
+        }
+
         $this->closeZip($zip, $file, $count > 0);
 
         if ($count === 0) {
@@ -439,7 +462,7 @@ class BackupManager
     /**
      * @param  list<string>  $exclude  absolute paths to skip
      */
-    public function zipFolder(\ZipArchive $zip, string $abs, string $prefix, array $exclude = []): int
+    public function zipFolder(\ZipArchive $zip, string $abs, string $prefix, array $exclude = [], bool $whole = false): int
     {
         $count = 0;
         $it    = new \RecursiveIteratorIterator(
@@ -465,9 +488,12 @@ class BackupManager
 
             if ($item->isDir()) {
                 $zip->addEmptyDir($local);
-            } elseif ($item->isFile() && $item->isReadable()) {
-                $zip->addFile($path, $local);
+            } elseif ($item->isFile() && $item->isReadable() && $zip->addFile($path, $local)) {
                 $count++;
+            } elseif ($whole) {
+                // A backup taken before a change holds every file, or the change does not happen: Undo would
+                // otherwise delete what was never saved
+                throw new ApiException(500, 'backup_failed', Lang::t('COM_SITEMANAGER_ERR_BACKUP_FAILED'));
             }
         }
 
@@ -1122,10 +1148,10 @@ class BackupManager
 
         if ($days > 0) {
             $limit = Clock::sql(Clock::now() - $days * 86400);
-            $ids   = $this->db->setQuery(
+            $ids   = array_merge($ids, $this->db->setQuery(
                 $this->db->createQuery()->select($this->db->quoteName('id'))->from($this->db->quoteName('#__sitemanager_backups'))
                     ->where($this->db->quoteName('created') . ' < ' . $this->db->quote($limit))
-            )->loadColumn();
+            )->loadColumn() ?: []);
         }
 
         if ($copies > 0) {
@@ -1167,7 +1193,8 @@ class BackupManager
                 $file = $sub . '/' . $name;
 
                 if (
-                    preg_match('/^\d{8}-\d{6}-[0-9a-f]{12}\.(bak|zip|json|jsonl)\z/', $name) === 1 && !isset($known[$month . '/' . $name])
+                    // Only files this site made (they carry its tag): another site can use the same folder
+                    preg_match('/^\d{8}-\d{6}-[0-9a-f]{12}-' . $this->siteTag() . '\.(bak|zip|json|jsonl)\z/', $name) === 1 && !isset($known[$month . '/' . $name])
                     && is_file($file) && !is_link($file) && (int) filemtime($file) < Clock::now() - 172800 && @unlink($file)
                 ) {
                     $removed++;

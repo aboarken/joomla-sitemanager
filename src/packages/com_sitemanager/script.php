@@ -88,7 +88,49 @@ return new class () implements InstallerScriptInterface {
 
                     Factory::getApplication()->enqueueMessage(Text::sprintf('COM_SITEMANAGER_UNINSTALL_BACKUPS_KEPT', $real, number_format($bytes / 1048576, 1)), 'warning');
                 } else {
-                    Folder::delete($real);
+                    // Another site next to this one can use the same folder: only this site's files are deleted
+                    // (the ones in its list of backups, and the ones that carry its tag). The folder goes when
+                    // nothing else is left in it.
+                    $tag   = substr(hash('sha256', 'sitemanager-site' . $secret . $root), 0, 8);
+                    $files = [];
+
+                    try {
+                        $db    = Factory::getContainer()->get(\Joomla\Database\DatabaseInterface::class);
+                        $files = (array) $db->setQuery('SELECT ' . $db->quoteName('file') . ' FROM ' . $db->quoteName('#__sitemanager_backups'))->loadColumn();
+                    } catch (\Throwable) {
+                        // The table is gone already: the tagged files are still found
+                    }
+
+                    foreach ($files as $file) {
+                        $path = $real . '/' . ltrim(str_replace('\\', '/', (string) $file), '/');
+
+                        if (!preg_match('#(^|/)\.\.(/|$)#', (string) $file) && is_file($path) && !is_link($path)) {
+                            @unlink($path);
+                        }
+                    }
+
+                    $left = 0;
+
+                    foreach (glob($real . '/[0-9][0-9][0-9][0-9]-[0-9][0-9]', GLOB_ONLYDIR) ?: [] as $month) {
+                        foreach (array_diff((array) @scandir($month), ['.', '..']) as $entry) {
+                            $path = $month . '/' . $entry;
+
+                            if (preg_match('/-' . $tag . '\.(bak|zip|json|jsonl)\z/', (string) $entry) === 1 && is_file($path) && !is_link($path)) {
+                                @unlink($path);
+                            } elseif (!\in_array($entry, ['.htaccess', 'index.html', 'web.config'], true)) {
+                                $left++;
+                            }
+                        }
+                    }
+
+                    $other = array_diff((array) @scandir($real), ['.', '..', '.htaccess', 'index.html', 'web.config', '.sitemanager-backups']);
+                    $other = array_filter($other, static fn ($entry): bool => preg_match('/^\d{4}-\d{2}\z/', (string) $entry) !== 1);
+
+                    if ($left === 0 && !$other) {
+                        Folder::delete($real);
+                    } else {
+                        Factory::getApplication()->enqueueMessage(Text::sprintf('COM_SITEMANAGER_UNINSTALL_BACKUPS_SHARED', $real), 'warning');
+                    }
                 }
             }
 

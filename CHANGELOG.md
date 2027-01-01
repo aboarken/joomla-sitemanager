@@ -3,6 +3,48 @@
 All notable changes to Site Manager are listed here. The format follows [Keep a Changelog](https://keepachangelog.com/)
 and the project uses [Semantic Versioning](https://semver.org/).
 
+## [2.0.0] - 2027-01-01
+
+Fixes from an audit of everything added since 1.6.2 (three independent code reviews, every test suite, and each
+finding replayed on a live site).
+
+### Security
+
+* **An assistant with *Users* could get past its own limits through another user group.** The check "this group gives
+  no more than the assistant has" compared position, items and approval, but not the list of allowed actions or the
+  time limit. An assistant whose permission was limited to some actions, or ended after a time, could put an account
+  into a group that had the same permission without those limits (`403 more_permissions` now).
+* **A list of allowed actions did not count when a tool of another permission asked.** With *PHP files* limited to its
+  read actions, a file tool could still write a PHP file, because that tool only asked whether *PHP files* was on
+  *Write*. A permission limited to some actions now reaches no further than the highest of them: only read actions
+  ticked, and it counts as *Read* for every other tool, for Undo and for console commands.
+* **Two sites next to each other share the backup folder, and one deleted the other's backups.** The clean-up of files
+  without a record (1.7.0) removed every backup file it did not know, including those of a second Joomla site in the
+  same account (a live site and its staging copy). Backup files now carry a mark of the site that made them, each site
+  tidies up only its own, and uninstalling deletes this site's backups, not the folder another site still uses.
+* **An article behind a viewing access level the account lacks** could still be featured, or moved through its
+  workflow, by its id. Linked language versions are checked the same way now.
+* **Viewing access levels and accounts.** An assistant no longer puts an account into a user group that sees pages
+  behind a level the assistant's own account lacks (`403 view_level_group`), and cannot add its own group to such a
+  level.
+* **Turning on a user group that holds a permission only a Super User may give** (Critical ones, Users, Global
+  configuration, Install, Core update) now needs a Super User, and sends the same alert as the master switch.
+* A damaged list of "only for accounts directly in this group" now means every group keeps its permissions to itself,
+  not none. A user under such a group no longer passes the first check of an MCP connection.
+
+### Fixed
+
+* **The backup size limit did nothing while a number of days was set**, which is the default. Both limits count now.
+* **A backup of a folder that misses a file stops the change** (`backup_failed`): Undo would have deleted what was
+  never saved.
+* **A permission that turned itself off while the Permissions page was open** was turned on again, without a time
+  limit, by saving that page. It stays off.
+* **Unused permissions:** a dry run counts as use; a permission is counted from the time its group was turned on or
+  it was turned on again after its time limit; a group never turns on because it was given permissions before the
+  Permissions page was first opened.
+* **Privacy removal** keeps the record of what was approved, rejected or revoked (without the user name and address)
+  instead of deleting it; requests that were never decided are deleted.
+
 ## [1.9.3] - 2027-01-01
 
 ### Changed

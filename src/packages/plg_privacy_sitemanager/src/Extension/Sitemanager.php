@@ -127,9 +127,17 @@ final class Sitemanager extends CMSPlugin implements SubscriberInterface
                     ->where($db->quoteName('user_id') . ' = ' . $id)
             )->execute();
 
-            // A request that waited for an approval holds the user name and the address in its text: it goes
+            // A request that waited for an approval holds the user name and the address in its text. One that was
+            // decided or used stays as a record of what was approved, without those; the others go.
+            $db->setQuery(
+                $db->createQuery()->update($db->quoteName('#__sitemanager_confirmations'))
+                    ->set($db->quoteName('request') . ' = ' . $db->quote('{}'))
+                    ->where($db->quoteName('user_id') . ' = ' . $id)
+                    ->where($db->quoteName('status') . ' IN (' . implode(',', array_map([$db, 'quote'], ['approved', 'used', 'rejected', 'revoked'])) . ')')
+            )->execute();
             $db->setQuery(
                 $db->createQuery()->delete($db->quoteName('#__sitemanager_confirmations'))->where($db->quoteName('user_id') . ' = ' . $id)
+                    ->where($db->quoteName('status') . ' NOT IN (' . implode(',', array_map([$db, 'quote'], ['approved', 'used', 'rejected', 'revoked'])) . ')')
             )->execute();
         } catch (\Throwable) {
             // The tables are not there

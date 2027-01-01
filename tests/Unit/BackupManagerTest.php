@@ -402,20 +402,37 @@ final class BackupManagerTest extends TestCase
 
         // Files that no record points to: removed when older than two days, and only if they carry our kind of name
         $dir    = \dirname((string) $this->bm->absolutePath($this->bm->get($ids[2])));
-        $orphan = $dir . '/20200101-000000-aabbccddeeff.json';
-        $fresh  = $dir . '/20200101-000000-112233445566.json';
-        $other  = $dir . '/notes.txt';
+        $tag     = $this->bm->siteTag();
+        $orphan  = $dir . '/20200101-000000-aabbccddeeff-' . $tag . '.json';
+        $fresh   = $dir . '/20200101-000000-112233445566-' . $tag . '.json';
+        $other   = $dir . '/notes.txt';
+        // Another site next to this one uses the same folder: its files carry its tag, or none (older versions)
+        $theirs  = $dir . '/20200101-000000-aabbccddeeff-0a1b2c3d.json';
+        $untagged = $dir . '/20200101-000000-aabbccddeeff.json';
 
-        foreach ([$orphan, $fresh, $other] as $f) {
+        foreach ([$orphan, $fresh, $other, $theirs, $untagged] as $f) {
             file_put_contents($f, 'x');
         }
 
-        touch($orphan, time() - 3 * 86400);
-        touch($other, time() - 3 * 86400);
+        foreach ([$orphan, $other, $theirs, $untagged] as $f) {
+            touch($f, time() - 3 * 86400);
+        }
+
+        self::assertStringContainsString('-' . $tag . '.', basename((string) $this->bm->absolutePath($this->bm->get($ids[2]))));
         self::assertSame(1, $this->bm->sweepOrphans());
         self::assertFileDoesNotExist($orphan);
         self::assertFileExists($fresh);
         self::assertFileExists($other);
+        self::assertFileExists($theirs);
+        self::assertFileExists($untagged);
+
+        // The size limit also works next to the age limit (it used to be dropped when both were set)
+        file_put_contents($this->root . '/images/d.txt', str_repeat('d', 1000));
+        $extra = $this->bm->backupFile($ctx, $this->root . '/images/d.txt', 'images/d.txt');
+        self::assertSame(1, $this->bm->cleanup(30, 0, 1500));
+        self::assertNull($this->bm->get($ids[2]));
+        self::assertNotNull($this->bm->get($extra));
+        $ids[2] = $extra;
         self::assertFileExists((string) $this->bm->absolutePath($this->bm->get($ids[2])));
     }
 }

@@ -84,8 +84,11 @@ final class PermissionsTest extends TestCase
     {
         $p = $this->permissions();
         $p->saveGroup(2, ['siteinfo' => ['mode' => Features::READ]]);
+        $p->switchGroup(2, true);
         $p->saveGroup(6, ['content' => ['mode' => Features::WRITE, 'scope' => ['cat:8']], 'menus' => ['mode' => Features::READ]]);
+        $p->switchGroup(6, true);
         $p->saveGroup(7, ['content' => ['mode' => Features::READ, 'scope' => ['cat:9']]]);
+        $p->switchGroup(7, true);
 
         $e = $this->permissions()->effective([1, 2, 6, 7]);
 
@@ -138,6 +141,7 @@ final class PermissionsTest extends TestCase
 
         // Done once: a Write chosen afterwards stays Write
         $p->saveGroup(10, ['menus' => ['mode' => Features::WRITE]]);
+        $p->switchGroup(10, true);
         self::assertSame(Features::WRITE, $this->permissions()->mode([10], 'menus'));
     }
 
@@ -146,6 +150,7 @@ final class PermissionsTest extends TestCase
         $p = $this->permissions();
         $p->all();
         $p->saveGroup(10, ['content' => ['mode' => Features::WRITE]]);
+        $p->switchGroup(10, true);
 
         self::assertSame(Features::WRITE, $this->permissions()->mode([10], 'content'));
     }
@@ -169,6 +174,7 @@ final class PermissionsTest extends TestCase
             'unknown'  => ['mode' => Features::WRITE],                  // not a permission: dropped
             'cache'    => ['mode' => Features::WRITE, 'scope' => ['site']], // limited to the site cache
         ]);
+        $p->switchGroup(7, true);
 
         $p  = $this->permissions();
         $g7 = $p->forGroup(7);
@@ -181,6 +187,7 @@ final class PermissionsTest extends TestCase
 
         // A group with everything off is removed
         $p->saveGroup(7, ['database' => ['mode' => Features::OFF]]);
+        $p->switchGroup(7, true);
         self::assertArrayNotHasKey(7, $this->permissions()->all());
     }
 
@@ -189,7 +196,9 @@ final class PermissionsTest extends TestCase
         $p = $this->permissions();
         // Group 6: templates Read only for all templates; group 7: Read and write only for "mytheme"
         $p->saveGroup(6, ['templates' => ['mode' => Features::READ, 'scope' => null], 'files' => ['mode' => Features::WRITE, 'scope' => ['media']]]);
+        $p->switchGroup(6, true);
         $p->saveGroup(7, ['templates' => ['mode' => Features::WRITE, 'scope' => ['MyTheme']], 'files' => ['mode' => Features::READ, 'scope' => ['template:mytheme']]]);
+        $p->switchGroup(7, true);
 
         self::assertSame(Features::WRITE, $p->modeFor([6, 7], 'templates', 'mytheme'));
         self::assertSame(Features::READ, $p->modeFor([6, 7], 'templates', 'cassiopeia'));
@@ -209,6 +218,7 @@ final class PermissionsTest extends TestCase
     {
         $p = $this->permissions();
         $p->saveGroup(7, ['database' => ['mode' => Features::READ, 'scope' => ['#__Content']]]);
+        $p->switchGroup(7, true);
 
         self::assertSame(Features::READ, $p->modeFor([7], 'database', '#__content'));
         self::assertSame(Features::READ, $p->modeFor([7], 'database', '#__CONTENT'));
@@ -220,26 +230,34 @@ final class PermissionsTest extends TestCase
         $p    = $this->permissions();
         $give = static fn (int $mode, ?array $scope = null, string $approval = '') => ['mode' => $mode, 'scope' => $scope, 'approval' => $approval];
         $p->saveGroup(20, ['content' => $give(Features::WRITE, ['cat:5', 'cat:6']), 'wholesite' => $give(Features::WRITE, ['images'])]);
+        $p->switchGroup(20, true);
 
         $p->saveGroup(21, []);
+        $p->switchGroup(21, true);
         self::assertNull($p->beyond([1, 21], [20]), 'a group without permissions has nothing more');
 
         $p->saveGroup(21, ['content' => $give(Features::WRITE, ['cat:5']), 'wholesite' => $give(Features::READ, ['images/blog'])]);
+        $p->switchGroup(21, true);
         self::assertNull($p->beyond([21], [20]), 'less than the own groups, a folder inside an own folder included');
 
         $p->saveGroup(21, ['database' => $give(Features::READ)]);
+        $p->switchGroup(21, true);
         self::assertSame('database', $p->beyond([21], [20]), 'another permission');
 
         $p->saveGroup(21, ['content' => $give(Features::MODIFY, ['cat:5'])]);
+        $p->switchGroup(21, true);
         self::assertSame('content', $p->beyond([21], [20]), 'a higher position');
 
         $p->saveGroup(21, ['content' => $give(Features::READ, ['cat:9'])]);
+        $p->switchGroup(21, true);
         self::assertSame('content', $p->beyond([21], [20]), 'items outside the own limit');
 
         $p->saveGroup(21, ['content' => $give(Features::READ)]);
+        $p->switchGroup(21, true);
         self::assertSame('content', $p->beyond([21], [20]), 'no limit');
 
         $p->saveGroup(21, ['content' => $give(Features::WRITE, ['cat:5'], Features::APPROVAL_NONE)]);
+        $p->switchGroup(21, true);
         self::assertSame('content', $p->beyond([21], [20]), 'fewer approvals');
         self::assertNull($p->beyond([20], [20, 21]), 'the own groups are never more');
     }
