@@ -215,13 +215,156 @@ class Permissions
             return $all;
         }
 
-        foreach (array_keys($all) as $group) {
-            if (!$this->isGroupOn((int) $group)) {
+        $now     = Clock::now();
+        $ownOnly = $this->direct === null ? [] : $this->ownOnly();
+
+        foreach ($all as $group => $permissions) {
+            // The group is switched off, or it keeps its permissions to its own members and this user is in a group under it
+            if (!$this->isGroupOn((int) $group) || (isset($ownOnly[(int) $group]) && !\in_array((int) $group, $this->direct, true))) {
                 unset($all[$group]);
+
+                continue;
+            }
+
+            foreach ($permissions as $key => $p) {
+                // Its time limit is over, or the running action is not among the actions the group allows
+                if (
+                    (($p['until'] ?? 0) > 0 && $p['until'] <= $now)
+                    || ($key === $this->feature && ($p['actions'] ?? null) !== null && !\in_array($this->action, $p['actions'], true))
+                ) {
+                    unset($all[$group][$key]);
+                }
             }
         }
 
         return $all;
+    }
+
+    // ------------------------------------------------------------------ the running request
+
+    /** @var list<int>|null  The groups the user is in directly (null: not known, every group counts) */
+    private ?array $direct = null;
+
+    /** The permission and the action of the running request ('' outside a request) */
+    private string $feature = '';
+
+    private string $action = '';
+
+    /**
+     * Answer questions for one request: the user's own groups (for groups that keep their permissions to their own
+     * members) and the running action (for permissions limited to chosen actions). Give the result to leave().
+     *
+     * @param  list<int>|null  $direct
+     *
+     * @return array{0: ?array, 1: string, 2: string}
+     */
+    public function enter(?array $direct, string $feature = '', string $action = ''): array
+    {
+        $before        = [$this->direct, $this->feature, $this->action];
+        $this->direct  = $direct === null ? null : array_values(array_map('intval', $direct));
+        $this->feature = $feature;
+        $this->action  = $action;
+
+        return $before;
+    }
+
+    /** @param  array{0: ?array, 1: string, 2: string}  $before */
+    public function leave(array $before): void
+    {
+        [$this->direct, $this->feature, $this->action] = $before;
+    }
+
+    /**
+     * Ask as a user who is directly in these groups.
+     *
+     * @param  list<int>|null  $direct
+     */
+    public function asMemberOf(?array $direct, \Closure $ask): mixed
+    {
+        $before = $this->enter($direct, $this->feature, $this->action);
+
+        try {
+            return $ask();
+        } finally {
+            $this->leave($before);
+        }
+    }
+
+    /** Ask about a permission as a whole, whatever action is running */
+    public function anyAction(\Closure $ask): mixed
+    {
+        $before = $this->enter($this->direct);
+
+        try {
+            return $ask();
+        } finally {
+            $this->leave($before);
+        }
+    }
+
+    /**
+     * Whether these groups allow one action of a permission at this position.
+     *
+     * @param  list<int>  $groups
+     */
+    public function allowsAction(array $groups, string $feature, string $action, int $mode): bool
+    {
+        $before = $this->enter($this->direct, $feature, $action);
+
+        try {
+            return $this->mode($groups, $feature) >= $mode;
+        } finally {
+            $this->leave($before);
+        }
+    }
+
+    // ------------------------------------------------------------------ groups that keep their permissions to themselves
+
+    /** State key: the ids of the groups whose permissions do not pass to the groups under them */
+    public const STATE_OWN_ONLY = 'group_own_only';
+
+    /** @var array<int, true>|null */
+    private ?array $ownOnly = null;
+
+    /** @return array<int, true> */
+    public function ownOnly(): array
+    {
+        if ($this->ownOnly === null) {
+            $stored        = json_decode((string) $this->state->get(self::STATE_OWN_ONLY, ''), true);
+            $this->ownOnly = [];
+
+            foreach (\is_array($stored) ? $stored : [] as $group) {
+                if ((int) $group > 0) {
+                    $this->ownOnly[(int) $group] = true;
+                }
+            }
+        }
+
+        return $this->ownOnly;
+    }
+
+    public function isOwnOnly(int $groupId): bool
+    {
+        return isset($this->ownOnly()[$groupId]);
+    }
+
+    public function setOwnOnly(int $groupId, bool $ownOnly): void
+    {
+        if ($groupId < 1) {
+            return;
+        }
+
+        $all = $this->ownOnly();
+
+        if ($ownOnly) {
+            $all[$groupId] = true;
+        } else {
+            unset($all[$groupId]);
+        }
+
+        ksort($all);
+        $this->state->set(self::STATE_OWN_ONLY, (string) json_encode(array_keys($all)));
+        $this->ownOnly = $all;
     }
 
     /** Run a question about the permissions as they are set, whether their groups are switched on or not */
@@ -244,7 +387,17 @@ class Permissions
      */
     public function hasAnyStored(array $groups): bool
     {
-        return (bool) $this->stored(fn () => $this->hasAny($groups));
+        $all = $this->all();
+        $now = Clock::now();
+
+        // Only a group that is switched off counts: a permission whose time is over is not "switched off"
+        foreach (array_unique(array_map('intval', $groups)) as $g) {
+            if (!$this->isGroupOn($g) && array_filter($all[$g] ?? [], static fn (array $p): bool => ($p['until'] ?? 0) === 0 || $p['until'] > $now)) {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     /**
@@ -258,7 +411,12 @@ class Permissions
         $out    = [];
 
         foreach (Features::keys() as $key) {
-            $out[$key] = $stored[$key] ?? ['mode' => Features::OFF, 'scope' => null, 'approval' => Features::APPROVAL_DEFAULT];
+            $out[$key] = ($stored[$key] ?? []) + ['mode' => Features::OFF, 'scope' => null, 'approval' => Features::APPROVAL_DEFAULT, 'actions' => null, 'until' => 0, 'since' => 0];
+
+            // A permission whose time limit is over is off: turning it on again is a new decision
+            if ($out[$key]['until'] > 0 && $out[$key]['until'] <= Clock::now()) {
+                $out[$key] = ['mode' => Features::OFF, 'until' => 0, 'expired' => $out[$key]['until']] + $out[$key];
+            }
         }
 
         return $out;
@@ -384,13 +542,15 @@ class Permissions
      */
     public function hasAny(array $groups): bool
     {
-        foreach (Features::keys() as $key) {
-            if ($this->mode($groups, $key) > Features::OFF) {
-                return true;
+        return (bool) $this->anyAction(function () use ($groups): bool {
+            foreach (Features::keys() as $key) {
+                if ($this->mode($groups, $key) > Features::OFF) {
+                    return true;
+                }
             }
-        }
 
-        return false;
+            return false;
+        });
     }
 
     /**
@@ -424,8 +584,16 @@ class Permissions
             return;
         }
 
-        $all           = $this->all();
-        $all[$groupId] = self::normalise([$groupId => $permissions])[$groupId] ?? [];
+        $all = $this->all();
+        $old = $all[$groupId] ?? [];
+        $new = self::normalise([$groupId => $permissions])[$groupId] ?? [];
+
+        // When each permission was turned on or raised: what was never used since then can be found
+        foreach ($new as $key => $p) {
+            $new[$key]['since'] = $p['mode'] > ($old[$key]['mode'] ?? Features::OFF) || empty($old[$key]['since']) ? Clock::now() : (int) $old[$key]['since'];
+        }
+
+        $all[$groupId] = $new;
 
         if ($all[$groupId] === []) {
             unset($all[$groupId]);
@@ -517,6 +685,23 @@ class Permissions
                 'write'  => $mode >= Features::WRITE ? $this->items($groups, $permission, Features::WRITE) : [],
                 'modify' => $mode >= Features::MODIFY ? $this->items($groups, $permission, Features::MODIFY) : [],
             ];
+
+            // Only some actions, and a time limit: what every group that gives the permission has in common
+            $actions = [];
+            $until   = [];
+
+            foreach (array_keys($from) as $g) {
+                $actions[] = $all[$g][$permission]['actions'] ?? null;
+                $until[]   = (int) ($all[$g][$permission]['until'] ?? 0);
+            }
+
+            if ($actions && !\in_array(null, $actions, true)) {
+                $out[$permission]['actions'] = array_values(array_unique(array_merge(...$actions)));
+            }
+
+            if ($until && min($until) > 0) {
+                $out[$permission]['until'] = max($until);
+            }
         }
 
         return $out;
@@ -602,6 +787,21 @@ class Permissions
                 }
 
                 $out[$g][$key] = ['mode' => $mode, 'scope' => $scope, 'approval' => Features::clampApproval($key, (string) ($p['approval'] ?? ''))];
+
+                // Only some of the permission's actions (permissions whose "Limited to" is a list of actions use that list)
+                if (self::kind($key) !== 'actions' && isset($p['actions']) && \is_array($p['actions'])) {
+                    $out[$g][$key]['actions'] = array_values(array_unique(array_filter(array_map(
+                        static fn ($a) => \is_string($a) && preg_match('/^[a-z0-9_]{1,100}$/', $a) === 1 ? $a : '',
+                        $p['actions']
+                    ), static fn ($a) => $a !== '')));
+                }
+
+                // The time at which the permission turns itself off, and when it was last turned on or raised
+                foreach (['until', 'since'] as $time) {
+                    if ((int) ($p[$time] ?? 0) > 0) {
+                        $out[$g][$key][$time] = (int) $p[$time];
+                    }
+                }
             }
         }
 

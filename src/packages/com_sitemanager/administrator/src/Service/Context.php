@@ -41,6 +41,9 @@ final class Context
     /** @var array<string, string>|null  The fingerprints that were approved; null when nothing was approved */
     public ?array $approved = null;
 
+    /** @var list<int>|null  The groups the user is in directly (null: not known); Context::$groups also holds the groups above them */
+    public ?array $ownGroups = null;
+
     /** The log entry of the running request, written before a change starts (0: none yet) */
     public int $logId = 0;
 

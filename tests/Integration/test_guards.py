@@ -4,6 +4,7 @@
 Each block gives the assistant's group some permissions and tries what they must not allow. These are regression tests
 for problems found in reviews: a check here that turns to "ok" is a security bug.
 """
+import json
 import os
 import time
 
@@ -131,6 +132,30 @@ sm.check('group never switched: off', A('GET', 'site'), 'group_off')
 sm.check('group never switched: Super Users too', sm.code(sm.rest('admin', 'GET', 'site')), 'group_off')
 sm.permissions({'content': sm.READ})
 sm.check('group turned on: works', A('GET', 'site'), 'ok')
+
+# --- Least privilege: only some actions, a time limit, and a group that keeps its permissions to its own members
+def assistant(record, groups=None):
+    stored = {'8': {'siteinfo': {'mode': sm.READ, 'scope': None}}, str(sm.ASSISTANT_GROUP): record}
+    stored.update(groups or {})
+    sm.state('permissions', json.dumps(stored))
+    sm.state('group_switch', json.dumps({g: -1 for g in stored}))
+
+
+assistant({'content': {'mode': sm.WRITE, 'scope': None, 'actions': ['content_articles_list']}})
+sm.check('allowed action: works', A('GET', 'content/articles'), 'ok')
+sm.check('action that is not ticked: refused', A('GET', 'content/categories'), 'action_not_allowed')
+tools = sm.mcp_tools('assistant')
+sm.check('MCP offers only the ticked action', 'ok' if 'content_articles_list' in tools and 'content_categories_list' not in tools else 'listed', 'ok')
+assistant({'content': {'mode': sm.READ, 'scope': None, 'until': int(time.time()) + 3600}})
+sm.check('time limit not over: works', A('GET', 'content/articles'), 'ok')
+assistant({'content': {'mode': sm.READ, 'scope': None, 'until': int(time.time()) - 5}})
+sm.check('time limit over: the permission is off', A('GET', 'content/articles'), 'group_not_allowed')
+assistant({}, {'1': {'content': {'mode': sm.READ, 'scope': None}}})
+sm.check('a group above gives its permission', A('GET', 'content/articles'), 'ok')
+sm.state('group_own_only', '[1]')
+sm.check('a group above that keeps it to its own members: nothing', A('GET', 'content/articles'), 'group_not_allowed')
+sm.state('group_own_only', '[]')
+sm.permissions()
 
 # --- Joomla's own API stays closed to the assistant
 import json, urllib.error, urllib.request

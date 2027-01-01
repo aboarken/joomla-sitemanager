@@ -180,6 +180,31 @@
       });
     });
 
+    // Permissions: "Only the actions I tick" shows the list of actions
+    document.querySelectorAll('.sm-acts').forEach((select) => {
+      const items = select.parentElement.querySelector('.sm-acts-items');
+      const show = () => { if (items) { items.hidden = select.value !== 'some'; } };
+      select.addEventListener('change', show);
+      show();
+    });
+
+    // Turning on a High or Critical permission starts at "only what I tick", never at everything
+    document.querySelectorAll('.sm-perm[data-risky="1"][data-initial="0"]').forEach((row) => {
+      const select = row.querySelector('.sm-limit');
+      if (!select || !row.querySelector('.sm-scope-items input[type=checkbox]')) {
+        return;
+      }
+      let touched = false;
+      select.addEventListener('change', () => { touched = true; });
+      row.querySelectorAll('input[type=radio]').forEach((radio) => radio.addEventListener('change', () => {
+        if (!touched && parseInt(radio.value, 10) > 0 && select.value === 'all') {
+          select.value = 'some';
+          select.dispatchEvent(new Event('change', { bubbles: true }));
+          touched = false;
+        }
+      }));
+    });
+
     // Permissions: ask for the password when a Critical permission is raised
     // or, while it is on, reaches more folders, templates, extensions or tables
     const box = document.getElementById('sm-password-box');
@@ -206,7 +231,37 @@
           if (mode > parseInt(row.dataset.initial, 10) || (mode > 0 && widened(row))) {
             raised = true;
           }
+          // More actions than before, or a time limit that is taken away or made longer
+          if (mode > 0 && parseInt(row.dataset.initial, 10) > 0) {
+            const acts = row.querySelector('.sm-acts');
+            if (acts && Array.from(acts.options).some((o) => o.defaultSelected && o.value === 'some')
+              && (acts.value === 'all' || Array.from(row.querySelectorAll('.sm-acts-items input[type=checkbox]')).some((c) => c.checked && !c.defaultChecked))) {
+              raised = true;
+            }
+            const expire = row.querySelector('.sm-expire');
+            if (expire && parseInt(expire.dataset.until, 10) > 0 && expire.value !== 'keep'
+              && (expire.value === '0' || Date.now() / 1000 + parseInt(expire.value, 10) > parseInt(expire.dataset.until, 10))) {
+              raised = true;
+            }
+          }
         });
+        // Every item of a High or Critical permission
+        board.querySelectorAll('.sm-perm[data-risky="1"]').forEach((row) => {
+          const checked = row.querySelector('input[type=radio]:checked');
+          const select = row.querySelector('.sm-limit');
+          if (!select || !checked || parseInt(checked.value, 10) === 0 || select.value !== 'all') {
+            return;
+          }
+          const wasAll = Array.from(select.options).some((o) => o.defaultSelected && o.value === 'all');
+          if (!wasAll || parseInt(row.dataset.initial, 10) === 0) {
+            raised = true;
+          }
+        });
+        // Letting the groups under this one have its permissions again
+        const own = document.getElementById('sm-own-only');
+        if (own && own.defaultChecked && !own.checked && board.querySelector('.sm-perm[data-critical="1"] input[type=radio]:checked:not([value="0"])')) {
+          raised = true;
+        }
         // Letting a permission's changes through without approval needs it too
         board.querySelectorAll('select.sm-approval').forEach((select) => {
           const row = select.closest('.sm-perm');
@@ -230,6 +285,10 @@
         }
       };
       board.addEventListener('change', update);
+      const ownOnly = document.getElementById('sm-own-only');
+      if (ownOnly) {
+        ownOnly.addEventListener('change', update);
+      }
       update();
     }
   });

@@ -106,7 +106,13 @@ class Gateway
 
     private function refusePermission(Context $ctx, string $feature, int $needed = Features::WRITE): never
     {
-        $has = Features::exists($feature) ? $this->services->permissions()->mode($ctx->groups, $feature) : Features::OFF;
+        $perms = $this->services->permissions();
+        $has   = Features::exists($feature) ? $perms->mode($ctx->groups, $feature) : Features::OFF;
+
+        // The permission is on, but this action is not among the actions the user's groups allow
+        if ($feature === $ctx->feature && $has < $needed && (int) $perms->anyAction(fn () => $perms->mode($ctx->groups, $feature)) >= $needed) {
+            throw new ApiException(403, 'action_not_allowed', Lang::t('COM_SITEMANAGER_ERR_ACTION_NOT_ALLOWED'), ['permission' => $feature, 'feature' => $feature]);
+        }
 
         // Write is on, but deleting (or trashing) needs Modify
         if ($needed === Features::MODIFY && $has === Features::WRITE) {
@@ -128,11 +134,13 @@ class Gateway
         // Listing is not part of a running action: a delete that ran before in the same batch must not raise the checks
         $running    = $ctx->level;
         $ctx->level = Features::READ;
+        $before     = $this->services->permissions()->enter($ctx->ownGroups, $def->feature, $def->name);
 
         try {
             return $this->listed($def, $ctx);
         } finally {
             $ctx->level = $running;
+            $this->services->permissions()->leave($before);
         }
     }
 
@@ -268,6 +276,19 @@ class Gateway
      * @param  array<string, mixed>  $params
      */
     public function run(string $actionName, array $params, Context $ctx, bool $preflightDone = false): Response
+    {
+        // The permissions answer for this request: the user's own groups, and the action that runs
+        $known  = $this->services->catalog()->get($actionName);
+        $before = $this->services->permissions()->enter($ctx->ownGroups, $known?->feature ?? '', $known?->name ?? '');
+
+        try {
+            return $this->runAction($actionName, $params, $ctx, $preflightDone);
+        } finally {
+            $this->services->permissions()->leave($before);
+        }
+    }
+
+    private function runAction(string $actionName, array $params, Context $ctx, bool $preflightDone): Response
     {
         $start     = microtime(true);
         $def       = null;

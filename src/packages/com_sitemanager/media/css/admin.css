@@ -83,3 +83,5 @@
 /* Permissions: the counts, the Critical note and "Turn everything off" are equally high */
 .sitemanager .sm-perms-head .badge, .sitemanager .sm-perms-head .btn { display: inline-flex; align-items: center; justify-content: center; gap: .3rem; min-height: 2rem; padding: 0 .7rem; }
 .sitemanager .sm-perms-head .badge > [class^="icon-"], .sitemanager .sm-perms-head .btn > [class^="icon-"] { width: auto; margin: 0; }
+.sitemanager .sm-suggest { color: var(--bs-primary, #2a69b8); }
+.sitemanager .sm-perm.is-off .sm-suggest, .sitemanager .sm-perm.is-off .sm-expired { opacity: 1; }

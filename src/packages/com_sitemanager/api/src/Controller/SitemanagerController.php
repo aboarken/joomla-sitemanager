@@ -176,7 +176,8 @@ class SitemanagerController extends BaseController
             forwarded: $client['forwarded']
         );
 
-        $ctx->byToken = $this->isOwnToken($ctx->userId);
+        $ctx->byToken   = $this->isOwnToken($ctx->userId);
+        $ctx->ownGroups = array_values(array_map('intval', $user ? (array) $user->groups : []));
 
         // Joomla 4 and older Joomla 5 releases do not check "core.api" on a component themselves
         $ctx->apiAllowed = !$user || !$user->id || $user->authorise('core.admin') || $user->authorise('core.api', 'com_sitemanager');

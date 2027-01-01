@@ -87,6 +87,16 @@ final class PermissionItems
      *
      * @return array<string, string>
      */
+    /**
+     * The actions (tools) of a permission, for "Allowed actions".
+     *
+     * @return array<string, string>  tool name => label
+     */
+    public function actionsOf(string $permission): array
+    {
+        return $this->actions($permission);
+    }
+
     private function actions(string $permission): array
     {
         $out = [];

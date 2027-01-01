@@ -106,6 +106,13 @@ final class SystemActions extends AbstractActions
                 'tools'     => $tools,
             ];
 
+            // The permission turns itself off at this time (UTC)
+            $until = $mode > Features::OFF ? (int) ($perms->effective($ctx->groups)[$feature]['until'] ?? 0) : 0;
+
+            if ($until > 0) {
+                $features[$feature]['on_until'] = gmdate('Y-m-d H:i:s', $until);
+            }
+
             if ($mode > Features::OFF && Permissions::isScoped($feature)) {
                 // null: every folder, template, extension or table; otherwise only these
                 $features[$feature]['limited_to'] = [

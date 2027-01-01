@@ -11,6 +11,7 @@
 use Aboarken\Component\Sitemanager\Administrator\Admin\AdminSupport;
 use Aboarken\Component\Sitemanager\Administrator\Service\Features;
 use Aboarken\Component\Sitemanager\Administrator\Service\Permissions;
+use Aboarken\Component\Sitemanager\Administrator\Service\PermissionUsage;
 use Joomla\CMS\HTML\HTMLHelper;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\Router\Route;
@@ -21,6 +22,13 @@ $current  = array_values(array_filter($this->groups, fn ($g) => $g['id'] === $th
 ?>
 <div class="sitemanager">
 	<?php echo AdminSupport::intro(Text::_('COM_SITEMANAGER_FEATURES_INTRO_SHORT')); ?>
+
+	<?php if ($this->broad) : ?>
+		<div class="alert alert-warning" role="alert" id="sm-broad-groups">
+			<span class="icon-exclamation-triangle" aria-hidden="true"></span>
+			<?php echo Text::sprintf('COM_SITEMANAGER_WARN_BROAD_GROUPS', $this->escape(implode(', ', $this->broad))); ?>
+		</div>
+	<?php endif; ?>
 
 	<div class="row">
 		<div class="col-xl-3 mb-3 sm-groups-col">
@@ -187,6 +195,12 @@ $current  = array_values(array_filter($this->groups, fn ($g) => $g['id'] === $th
 							<?php endif; ?>
 						<?php endif; ?>
 					</div>
+					<div class="form-check mt-3 sm-own-only">
+						<input type="hidden" name="own_only_shown" value="1">
+						<input class="form-check-input" type="checkbox" id="sm-own-only" name="own_only" value="1"<?php echo $this->ownOnly ? ' checked' : ''; ?><?php echo $disabled; ?>>
+						<label class="form-check-label small" for="sm-own-only"><?php echo Text::_('COM_SITEMANAGER_OWN_ONLY'); ?></label>
+						<div class="small text-muted"><?php echo Text::_('COM_SITEMANAGER_OWN_ONLY_DESC'); ?></div>
+					</div>
 					<?php echo AdminSupport::help(Text::_('COM_SITEMANAGER_HELP_HOW_PERMISSIONS'), '<p class="small">' . Text::_('COM_SITEMANAGER_FEATURES_INTRO') . '</p><p class="small mb-0">' . Text::_('COM_SITEMANAGER_APPROVAL_HELP') . '</p>', 'mt-3 mb-0 small'); ?>
 				</div>
 			</div>
@@ -213,12 +227,32 @@ $current  = array_values(array_filter($this->groups, fn ($g) => $g['id'] === $th
 						$items    = $this->items[$key] ?? [];
 						$chosen   = $f['scope'] ?? [];
 						?>
-						<div class="sm-perm" data-critical="<?php echo Features::needsPassword($key) ? 1 : 0; ?>" data-initial="<?php echo (int) $f['mode']; ?>">
+						<?php
+						$risky   = \in_array(Features::risk($key), [Features::RISK_HIGH, Features::RISK_CRITICAL], true);
+						$acts    = $this->actions[$key] ?? [];
+						$allowed = $f['actions'] ?? null;
+						$suggest = $this->suggestions[$key] ?? null;
+						?>
+						<div class="sm-perm" data-critical="<?php echo Features::needsPassword($key) ? 1 : 0; ?>" data-risky="<?php echo $risky ? 1 : 0; ?>" data-initial="<?php echo (int) $f['mode']; ?>">
 							<div class="sm-perm-name">
 								<h3 class="h6 mb-1 sm-feature-name"><?php echo Text::_('COM_SITEMANAGER_FEATURE_' . strtoupper($key)); ?></h3>
 								<div class="small text-muted"><?php echo Text::_('COM_SITEMANAGER_FEATURE_' . strtoupper($key) . '_DESC'); ?></div>
 								<?php if ($critical) : ?>
 									<div class="small text-danger mt-1"><span class="icon-exclamation-triangle" aria-hidden="true"></span> <?php echo Text::_('COM_SITEMANAGER_CRITICAL_WARNING'); ?></div>
+								<?php endif; ?>
+								<?php if (!empty($f['expired'])) : ?>
+									<div class="small text-muted mt-1 sm-expired"><span class="icon-clock" aria-hidden="true"></span> <?php echo Text::sprintf('COM_SITEMANAGER_PERM_EXPIRED', AdminSupport::date(gmdate('Y-m-d H:i:s', (int) $f['expired']))); ?></div>
+								<?php endif; ?>
+								<?php if ($suggest !== null) : ?>
+									<div class="small mt-1 sm-suggest">
+										<span class="icon-info-circle" aria-hidden="true"></span>
+										<?php echo $suggest['lower'] === Features::OFF ? Text::sprintf('COM_SITEMANAGER_SUGGEST_UNUSED', PermissionUsage::DAYS) : Text::sprintf('COM_SITEMANAGER_SUGGEST_READ_ONLY', PermissionUsage::DAYS); ?>
+										<?php if ($this->canAdmin) : ?>
+											<button type="submit" form="sm-tighten-form" name="tighten" value="<?php echo $key . ':' . $suggest['lower']; ?>" class="btn btn-sm btn-outline-primary py-0 ms-1">
+												<?php echo Text::_($suggest['lower'] === Features::OFF ? 'COM_SITEMANAGER_SUGGEST_TURN_OFF' : 'COM_SITEMANAGER_SUGGEST_LOWER_READ'); ?>
+											</button>
+										<?php endif; ?>
+									</div>
 								<?php endif; ?>
 								<?php if ($key === 'pages' && !$this->builders) : ?>
 									<div class="small text-warning mt-1"><?php echo Text::_('COM_SITEMANAGER_NO_BUILDER'); ?></div>
@@ -294,6 +328,44 @@ $current  = array_values(array_filter($this->groups, fn ($g) => $g['id'] === $th
 											</div>
 										<?php endif; ?>
 									</div>
+									<?php if ($scoped && $risky) : ?>
+										<div class="small text-muted mt-1 sm-all-hint"><?php echo Text::_('COM_SITEMANAGER_SCOPE_ALL_PASSWORD'); ?></div>
+									<?php endif; ?>
+									<?php if ($acts) : ?>
+										<div class="mt-2 sm-acts-box">
+											<label for="sm-acts-<?php echo $key; ?>" class="form-label small text-muted mb-0"><?php echo Text::_('COM_SITEMANAGER_ALLOWED_ACTIONS'); ?></label>
+											<select class="form-select form-select-sm sm-acts" id="sm-acts-<?php echo $key; ?>" name="<?php echo $name; ?>[acts]"<?php echo $disabled; ?>>
+												<option value="all"<?php echo $allowed === null ? ' selected' : ''; ?>><?php echo Text::_('COM_SITEMANAGER_ACTIONS_ALL'); ?></option>
+												<option value="some"<?php echo $allowed !== null ? ' selected' : ''; ?>><?php echo Text::_('COM_SITEMANAGER_ACTIONS_SOME'); ?></option>
+											</select>
+											<div class="sm-acts-items mt-2"<?php echo $allowed === null ? ' hidden' : ''; ?>>
+												<div class="border rounded p-2" style="max-height: 14rem; overflow: auto">
+													<?php foreach ($acts as $actName => $label) : ?>
+														<?php $aid = 'sm-act-' . $key . '-' . $actName; ?>
+														<div class="form-check">
+															<input class="form-check-input" type="checkbox" id="<?php echo $aid; ?>" name="<?php echo $name; ?>[actions][]" value="<?php echo $this->escape($actName); ?>"
+																<?php echo \in_array($actName, $allowed ?? [], true) ? 'checked' : ''; ?><?php echo $disabled; ?>>
+															<label class="form-check-label small" for="<?php echo $aid; ?>"><?php echo $this->escape($label); ?></label>
+														</div>
+													<?php endforeach; ?>
+												</div>
+												<div class="small text-muted mt-1"><?php echo Text::_('COM_SITEMANAGER_ACTIONS_HINT'); ?></div>
+											</div>
+										</div>
+									<?php endif; ?>
+									<div class="mt-2 sm-expire-box">
+										<?php $until = (int) ($f['until'] ?? 0); ?>
+										<label for="sm-expire-<?php echo $key; ?>" class="form-label small text-muted mb-0"><?php echo Text::_('COM_SITEMANAGER_TIME_LIMIT'); ?></label>
+										<select class="form-select form-select-sm sm-expire" id="sm-expire-<?php echo $key; ?>" name="<?php echo $name; ?>[expire]" data-until="<?php echo $until; ?>"<?php echo $disabled; ?>>
+											<?php if ($until > 0) : ?>
+												<option value="keep" selected><?php echo Text::sprintf('COM_SITEMANAGER_TIME_LIMIT_UNTIL', AdminSupport::date(gmdate('Y-m-d H:i:s', $until))); ?></option>
+											<?php endif; ?>
+											<option value="0"<?php echo $until > 0 ? '' : ' selected'; ?>><?php echo Text::_('COM_SITEMANAGER_TIME_LIMIT_NONE'); ?></option>
+											<?php foreach ([3600, 14400, 86400, 604800] as $sec) : ?>
+												<option value="<?php echo $sec; ?>"><?php echo Text::sprintf('COM_SITEMANAGER_TIME_LIMIT_FOR', Text::_('COM_SITEMANAGER_DURATION_' . $sec)); ?></option>
+											<?php endforeach; ?>
+										</select>
+									</div>
 									<?php if ($max >= Features::WRITE) : ?>
 										<div class="mt-2 sm-approval-box">
 										<?php if (Features::approvalLocked($key)) : ?>
@@ -338,6 +410,13 @@ $current  = array_values(array_filter($this->groups, fn ($g) => $g['id'] === $th
 						<?php echo HTMLHelper::_('form.token'); ?>
 					</form>
 				<?php endforeach; ?>
+			<?php endif; ?>
+			<?php if ($this->canAdmin && $this->suggestions) : ?>
+				<form action="<?php echo Route::_('index.php?option=com_sitemanager&view=features&group=' . $this->group); ?>" method="post" id="sm-tighten-form">
+					<input type="hidden" name="group" value="<?php echo (int) $this->group; ?>">
+					<input type="hidden" name="task" value="features.tighten">
+					<?php echo HTMLHelper::_('form.token'); ?>
+				</form>
 			<?php endif; ?>
 			<?php if ($this->canAdmin && !empty($current['on'])) : ?>
 				<form action="<?php echo Route::_('index.php?option=com_sitemanager&view=features&group=' . $this->group); ?>" method="post" id="sm-all-off-form" data-sm-confirm="<?php echo $this->escape(Text::sprintf('COM_SITEMANAGER_ALL_OFF_CONFIRM', $current['title'])); ?>">

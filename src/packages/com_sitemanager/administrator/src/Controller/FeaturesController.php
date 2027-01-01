@@ -13,6 +13,7 @@ namespace Aboarken\Component\Sitemanager\Administrator\Controller;
 \defined('_JEXEC') or die;
 
 use Aboarken\Component\Sitemanager\Administrator\Admin\AdminSupport;
+use Aboarken\Component\Sitemanager\Administrator\Service\Clock;
 use Aboarken\Component\Sitemanager\Administrator\Service\Features;
 use Aboarken\Component\Sitemanager\Administrator\Service\Permissions;
 use Joomla\CMS\Helper\UserGroupsHelper;
@@ -53,8 +54,10 @@ class FeaturesController extends BaseController
             return;
         }
 
-        $posted = (array) $this->input->post->get('permissions', [], 'array');
-        $new    = [];
+        $posted  = (array) $this->input->post->get('permissions', [], 'array');
+        $new     = [];
+        $current = AdminSupport::services()->permissions()->forGroup($group);
+        $catalog = AdminSupport::services()->catalog()->byFeature();
 
         foreach (Features::keys() as $key) {
             $p    = isset($posted[$key]) && \is_array($posted[$key]) ? $posted[$key] : [];
@@ -70,9 +73,30 @@ class FeaturesController extends BaseController
             }
 
             $new[$key] = ['mode' => $mode, 'scope' => $scope, 'approval' => Features::clampApproval($key, (string) ($p['approval'] ?? ''))];
+
+            // Only some of the permission's actions
+            $new[$key]['actions'] = null;
+
+            if (Permissions::kind($key) !== 'actions' && ($p['acts'] ?? 'all') === 'some') {
+                $names                = array_map(static fn ($def): string => $def->name, $catalog[$key] ?? []);
+                $new[$key]['actions'] = array_values(array_intersect($names, array_filter((array) ($p['actions'] ?? []), 'is_string')));
+            }
+
+            // The time limit: kept as it is, none, or a new one counted from now
+            $expire             = (string) ($p['expire'] ?? 'keep');
+            $new[$key]['until'] = (int) $current[$key]['until'];
+
+            if ($expire !== 'keep' && \in_array((int) $expire, DashboardController::DURATIONS, true)) {
+                $new[$key]['until'] = (int) $expire > 0 ? Clock::now() + (int) $expire : 0;
+            }
+
+            if ($mode === Features::OFF) {
+                $new[$key]['until'] = 0;
+            }
         }
 
-        $this->apply($group, $new, (string) $this->input->post->get('password', '', 'raw'));
+        $ownOnly = $this->input->post->getInt('own_only_shown', 0) === 1 ? $this->input->post->getInt('own_only', 0) === 1 : null;
+        $this->apply($group, $new, (string) $this->input->post->get('password', '', 'raw'), $ownOnly);
         $this->setRedirect($back);
     }
 
@@ -125,6 +149,33 @@ class FeaturesController extends BaseController
         $this->setRedirect(Route::_('index.php?option=com_sitemanager&view=features&group=' . $group, false));
     }
 
+    /**
+     * One click on a finding from the activity log: lower a permission that was not used (Off) or was only read (Read).
+     * It only ever lowers.
+     */
+    public function tighten(): void
+    {
+        $this->guard();
+        $group = $this->input->post->getInt('group', 0);
+        [$key, $mode] = array_pad(explode(':', (string) $this->input->post->getString('tighten', ''), 2), 2, '');
+        $all   = UserGroupsHelper::getInstance()->getAll();
+        $perms = AdminSupport::services()->permissions();
+
+        if (isset($all[$group]) && Features::exists($key) && \in_array((int) $mode, [Features::OFF, Features::READ], true)) {
+            $current = $perms->forGroup($group);
+
+            if ((int) $mode < $current[$key]['mode']) {
+                $was                   = $current[$key]['mode'];
+                $current[$key]['mode'] = (int) $mode;
+                $perms->saveGroup($group, $current);
+                AdminSupport::log('permissions_save', 'group=' . $group . ' ' . $key . ':' . Features::modeName($was) . '>' . Features::modeName((int) $mode) . ' (not used)');
+                $this->setMessage(Text::sprintf('COM_SITEMANAGER_MSG_TIGHTENED', Text::_('COM_SITEMANAGER_FEATURE_' . strtoupper($key)), Text::_('COM_SITEMANAGER_MODE_' . strtoupper(Features::modeName((int) $mode)))));
+            }
+        }
+
+        $this->setRedirect(Route::_('index.php?option=com_sitemanager&view=features&group=' . $group, false));
+    }
+
     public function allOff(): void
     {
         $this->guard();
@@ -158,7 +209,7 @@ class FeaturesController extends BaseController
     /**
      * @param  array<string, array{mode: int, scope: ?list<string>, approval: string}>  $new
      */
-    private function apply(int $group, array $new, string $password): bool
+    private function apply(int $group, array $new, string $password, ?bool $ownOnly = null): bool
     {
         $services = AdminSupport::services();
         $perms    = $services->permissions();
@@ -168,6 +219,8 @@ class FeaturesController extends BaseController
 
         foreach ($new as $key => $n) {
             $old = $current[$key];
+            $n  += ['actions' => $old['actions'], 'until' => $n['mode'] > Features::OFF ? $old['until'] : 0];
+            $new[$key] = $n;
 
             if ($n['mode'] !== $old['mode']) {
                 $diff[] = $key . ':' . Features::modeName($old['mode']) . '>' . Features::modeName($n['mode']);
@@ -185,6 +238,33 @@ class FeaturesController extends BaseController
 
             if (Features::needsPassword($key) && ($n['mode'] > $old['mode'] || ($n['mode'] > Features::OFF && $wider))) {
                 $raised[] = $key;
+            }
+
+            // Every item of a High or Critical permission is never given by accident: "All" needs the password
+            if (
+                $n['mode'] > Features::OFF && $n['scope'] === null && Permissions::isScoped($key)
+                && \in_array(Features::risk($key), [Features::RISK_HIGH, Features::RISK_CRITICAL], true)
+                && !($old['mode'] > Features::OFF && $old['scope'] === null)
+            ) {
+                $raised[] = $key;
+            }
+
+            // Allowed actions, and the time limit
+            if ($n['mode'] > Features::OFF && $n['actions'] !== $old['actions']) {
+                $diff[] = $key . ':' . ($n['actions'] === null ? 'all_actions' : \count($n['actions']) . '_actions');
+
+                if (Features::needsPassword($key) && $old['mode'] > Features::OFF && $old['actions'] !== null && ($n['actions'] === null || array_diff($n['actions'], $old['actions']))) {
+                    $raised[] = $key;
+                }
+            }
+
+            if ($n['mode'] > Features::OFF && $n['until'] !== $old['until']) {
+                $diff[] = $key . ':' . ($n['until'] > 0 ? 'until_' . gmdate('Y-m-d\\TH:i\\Z', $n['until']) : 'no_time_limit');
+
+                // A Critical permission that stays on longer than was decided
+                if (Features::needsPassword($key) && $old['mode'] > Features::OFF && $old['until'] > 0 && ($n['until'] === 0 || $n['until'] > $old['until'])) {
+                    $raised[] = $key;
+                }
             }
 
             $oldApproval = $old['approval'] ?? Features::APPROVAL_DEFAULT;
@@ -211,6 +291,17 @@ class FeaturesController extends BaseController
         }
 
         $target = 'group=' . $group;
+
+        // The group's permissions reach the groups under it again
+        if ($ownOnly !== null && $ownOnly !== $perms->isOwnOnly($group)) {
+            $diff[] = 'groups_under_it:' . ($ownOnly ? 'no' : 'yes');
+
+            if (!$ownOnly) {
+                $raised = array_merge($raised, array_keys(array_filter($new, static fn (array $n, string $key): bool => $n['mode'] > Features::OFF && Features::needsPassword($key), ARRAY_FILTER_USE_BOTH)));
+            }
+        }
+
+        $raised = array_values(array_unique($raised));
 
         if ($raised) {
             // Site-wide rights are needed, not only the right to configure this component
@@ -242,6 +333,11 @@ class FeaturesController extends BaseController
         }
 
         $perms->saveGroup($group, $new);
+
+        if ($ownOnly !== null) {
+            $perms->setOwnOnly($group, $ownOnly);
+        }
+
         AdminSupport::log('permissions_save', mb_substr($target . ' ' . implode(', ', $diff), 0, 1000));
 
         if ($raised) {
