@@ -78,8 +78,11 @@ class Permissions
     /**
      * @param  list<int>  $legacyGroups  The "allowed user groups" of versions before 0.2.0, used once to convert
      */
-    public function __construct(private readonly StateStore $state, private readonly array $legacyGroups = Features::DEFAULT_GROUPS)
-    {
+    public function __construct(
+        private readonly StateStore $state,
+        private readonly array $legacyGroups = Features::DEFAULT_GROUPS,
+        private readonly ?\Closure $actionLevels = null
+    ) {
     }
 
     public static function isScoped(string $permission): bool
@@ -127,6 +130,16 @@ class Permissions
 
     /** State key: user group id => 0 (off), -1 (on), or the time until which it is on */
     public const STATE_SWITCH = 'group_switch';
+
+    /** State key: user group id => the time it was last turned on */
+    public const STATE_GROUP_SINCE = 'group_since';
+
+    public function groupSince(int $groupId): int
+    {
+        $since = json_decode((string) $this->state->get(self::STATE_GROUP_SINCE, ''), true);
+
+        return (int) (\is_array($since) ? ($since[$groupId] ?? 0) : 0);
+    }
 
     /** State key: set once the groups that had permissions before groups were off by default have been kept on */
     public const STATE_SWITCH_DEFAULT = 'group_switch_default';
@@ -195,7 +208,16 @@ class Permissions
             return;
         }
 
-        $all           = $this->switches();
+        $all = $this->switches();
+
+        // When the group was turned on: use of its permissions is counted from then
+        if ($on && !$this->isGroupOn($groupId)) {
+            $since           = json_decode((string) $this->state->get(self::STATE_GROUP_SINCE, ''), true);
+            $since           = \is_array($since) ? $since : [];
+            $since[$groupId] = Clock::now();
+            $this->state->set(self::STATE_GROUP_SINCE, (string) json_encode($since));
+        }
+
         $all[$groupId] = !$on ? 0 : ($seconds > 0 ? Clock::now() + $seconds : -1);
         ksort($all);
         $this->state->set(self::STATE_SWITCH, (string) json_encode($all));
@@ -227,17 +249,51 @@ class Permissions
             }
 
             foreach ($permissions as $key => $p) {
+                $actions = $p['actions'] ?? null;
+
                 // Its time limit is over, or the running action is not among the actions the group allows
                 if (
                     (($p['until'] ?? 0) > 0 && $p['until'] <= $now)
-                    || ($key === $this->feature && ($p['actions'] ?? null) !== null && !\in_array($this->action, $p['actions'], true))
+                    || ($actions !== null && !$this->wholePermission && ($actions === [] || ($key === $this->feature && !\in_array($this->action, $actions, true))))
                 ) {
                     unset($all[$group][$key]);
+
+                    continue;
+                }
+
+                // Asked from a tool of another permission (a file tool that writes a PHP file, Undo, a console command):
+                // a permission limited to some actions reaches no further than the highest of those actions. Only
+                // read actions ticked: it counts as Read.
+                if ($actions !== null && $key !== $this->feature && !$this->wholePermission) {
+                    $all[$group][$key]['mode'] = min($p['mode'], $this->highestLevel($actions));
                 }
             }
         }
 
         return $all;
+    }
+
+    /** Set while a permission is asked about as a whole, whatever its list of actions */
+    private bool $wholePermission = false;
+
+    /** @var array<string, int>|null  tool name => the position it needs at least */
+    private ?array $levels = null;
+
+    /**
+     * The highest position among these actions (Read when the catalogue of actions is not known).
+     *
+     * @param  list<string>  $actions
+     */
+    private function highestLevel(array $actions): int
+    {
+        $this->levels ??= $this->actionLevels !== null ? (array) ($this->actionLevels)() : [];
+        $highest        = Features::READ;
+
+        foreach ($actions as $action) {
+            $highest = max($highest, (int) ($this->levels[$action] ?? Features::READ));
+        }
+
+        return $highest;
     }
 
     // ------------------------------------------------------------------ the running request
@@ -293,12 +349,15 @@ class Permissions
     /** Ask about a permission as a whole, whatever action is running */
     public function anyAction(\Closure $ask): mixed
     {
-        $before = $this->enter($this->direct);
+        $before                = $this->enter($this->direct);
+        $whole                 = $this->wholePermission;
+        $this->wholePermission = true;
 
         try {
             return $ask();
         } finally {
             $this->leave($before);
+            $this->wholePermission = $whole;
         }
     }
 
@@ -330,8 +389,14 @@ class Permissions
     public function ownOnly(): array
     {
         if ($this->ownOnly === null) {
-            $stored        = json_decode((string) $this->state->get(self::STATE_OWN_ONLY, ''), true);
+            $raw           = (string) $this->state->get(self::STATE_OWN_ONLY, '');
+            $stored        = json_decode($raw, true);
             $this->ownOnly = [];
+
+            // A value that cannot be read: every group keeps its permissions to its own members, not none
+            if ($raw !== '' && !\is_array($stored)) {
+                $stored = array_keys($this->all());
+            }
 
             foreach (\is_array($stored) ? $stored : [] as $group) {
                 if ((int) $group > 0) {
@@ -584,13 +649,18 @@ class Permissions
             return;
         }
 
+        // Which groups are on is settled first: a group never turns on because it was given permissions
+        $this->switches();
+
         $all = $this->all();
         $old = $all[$groupId] ?? [];
         $new = self::normalise([$groupId => $permissions])[$groupId] ?? [];
 
         // When each permission was turned on or raised: what was never used since then can be found
         foreach ($new as $key => $p) {
-            $new[$key]['since'] = $p['mode'] > ($old[$key]['mode'] ?? Features::OFF) || empty($old[$key]['since']) ? Clock::now() : (int) $old[$key]['since'];
+            // A permission whose time limit was over was off
+            $was                = ($old[$key]['until'] ?? 0) > 0 && $old[$key]['until'] <= Clock::now() ? Features::OFF : ($old[$key]['mode'] ?? Features::OFF);
+            $new[$key]['since'] = $p['mode'] > $was || empty($old[$key]['since']) ? Clock::now() : (int) $old[$key]['since'];
         }
 
         $all[$groupId] = $new;
@@ -644,9 +714,52 @@ class Permissions
             if ($mode >= Features::WRITE && Features::approvalRank($this->stored(fn () => $this->approval($groups, $permission))) < Features::approvalRank($this->approval($own, $permission))) {
                 return $permission;
             }
+
+            // More actions than mine, or a permission that stays on longer than mine
+            $mine   = $this->anyAction(fn () => $this->reach($own, $permission));
+            $theirs = $this->stored(fn () => $this->reach($groups, $permission));
+
+            if ($mine['actions'] !== null && ($theirs['actions'] === null || array_diff($theirs['actions'], $mine['actions']))) {
+                return $permission;
+            }
+
+            if ($mine['until'] > 0 && ($theirs['until'] === 0 || $theirs['until'] > $mine['until'])) {
+                return $permission;
+            }
         }
 
         return null;
+    }
+
+    /**
+     * How far a permission of these groups reaches besides its position and items: its actions (null: all) and the
+     * time it ends (0: never).
+     *
+     * @param  list<int>  $groups
+     *
+     * @return array{actions: ?list<string>, until: int}
+     */
+    private function reach(array $groups, string $permission): array
+    {
+        $all     = $this->active();
+        $actions = [];
+        $until   = [];
+
+        foreach (array_unique(array_map('intval', $groups)) as $g) {
+            $p = $all[$g][$permission] ?? null;
+
+            if ($p === null || $p['mode'] === Features::OFF) {
+                continue;
+            }
+
+            $actions[] = $p['actions'] ?? null;
+            $until[]   = (int) ($p['until'] ?? 0);
+        }
+
+        return [
+            'actions' => !$actions || \in_array(null, $actions, true) ? ($actions ? null : []) : array_values(array_unique(array_merge(...$actions))),
+            'until'   => !$until || \in_array(0, $until, true) ? 0 : max($until),
+        ];
     }
 
     /**

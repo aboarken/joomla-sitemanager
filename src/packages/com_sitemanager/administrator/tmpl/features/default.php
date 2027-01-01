@@ -371,6 +371,7 @@ $current  = array_values(array_filter($this->groups, fn ($g) => $g['id'] === $th
 									<div class="mt-2 sm-expire-box">
 										<?php $until = (int) ($f['until'] ?? 0); ?>
 										<label for="sm-expire-<?php echo $key; ?>" class="form-label small text-muted mb-0"><?php echo Text::_('COM_SITEMANAGER_TIME_LIMIT'); ?></label>
+										<input type="hidden" name="<?php echo $name; ?>[seen_until]" value="<?php echo $until; ?>">
 										<select class="form-select form-select-sm sm-expire" id="sm-expire-<?php echo $key; ?>" name="<?php echo $name; ?>[expire]" data-until="<?php echo $until; ?>"<?php echo $disabled; ?>>
 											<?php if ($until > 0) : ?>
 												<option value="keep" selected><?php echo Text::sprintf('COM_SITEMANAGER_TIME_LIMIT_UNTIL', AdminSupport::date(gmdate('Y-m-d H:i:s', $until))); ?></option>

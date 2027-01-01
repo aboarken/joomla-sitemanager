@@ -220,7 +220,7 @@ class Gateway
         }
 
         // A user may use the API only when one of their user groups has at least one permission on
-        if (!$this->services->permissions()->hasAny($ctx->groups)) {
+        if (!$this->services->permissions()->asMemberOf($ctx->ownGroups, fn () => $this->services->permissions()->hasAny($ctx->groups))) {
             // The permissions are there, but the user's groups are switched off
             if ($this->services->permissions()->hasAnyStored($ctx->groups)) {
                 throw new ApiException(403, 'group_off', Lang::t('COM_SITEMANAGER_ERR_GROUP_OFF'));

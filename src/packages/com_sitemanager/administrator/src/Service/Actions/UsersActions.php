@@ -869,6 +869,12 @@ final class UsersActions extends AbstractActions
     {
         $prep = $this->saveItem($model, $id, $data, self::FORMS);
 
+        // A viewing access level the account does not have is not opened to one of the account's own groups
+        if ($table === '#__viewlevels' && isset($prep['data']['rules'])) {
+            $rules = $prep['data']['rules'];
+            $this->accounts()->requireNoOwnLevel($ctx, $id, \is_string($rules) ? (array) json_decode($rules, true) : (array) $rules);
+        }
+
         if ($ctx->dryRun) {
             return self::changes($prep['before'], $prep['data']);
         }

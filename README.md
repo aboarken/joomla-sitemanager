@@ -37,14 +37,14 @@ without a page builder. Nothing is hard-coded to a site, template or extension.
 * Apache, Nginx or IIS; Linux or Windows hosting
 * **HTTPS** for the API (Site Manager refuses plain HTTP requests)
 
-What each combination was tested with (versions 1.1.0 to 1.9.3):
+What each combination was tested with (versions 1.1.0 to 2.0.0):
 
 | | How it was tested |
 |---|---|
 | Joomla 4.4 (4.4.14), 5 (5.4.12), 6 (6.2.2) | A real site of each on PHP 8.3 and MariaDB: every permission's tools through the API, the admin screens, the one-click account setup and Joomla's update check. Joomla 6 also on PostgreSQL. No page builder was installed on them. |
 | Joomla 4.4.13 and 5.1.4 (the oldest releases the package installs on) | A real site of each on PHP 8.3 and MariaDB: installation, every permission's tools through the API, the admin screens. |
 | Joomla 5.2 and 5.3 | Not run; the code paths are the same as on 5.1.4 and 5.4. |
-| PHP 8.1, 8.2, 8.4, 8.5 and 8.6 | The syntax check and the 641 unit tests pass on each for every change (as on 8.3; 8.5 was run on 8.5.13 and 8.6 on 8.6.1), and a compatibility scan for PHP 8.1 to 8.6 finds nothing removed or deprecated in the code. No Joomla site was run on them: try the first one on a test copy. |
+| PHP 8.1, 8.2, 8.4, 8.5 and 8.6 | The syntax check and the 642 unit tests pass on each for every change (as on 8.3; 8.5 was run on 8.5.13 and 8.6 on 8.6.1), and a compatibility scan for PHP 8.1 to 8.6 finds nothing removed or deprecated in the code. No Joomla site was run on them: try the first one on a test copy. |
 
 Notes for some servers:
 
@@ -240,7 +240,9 @@ their switches: each group that was allowed both by *Allowed user groups* and by
 * **Allowed actions**: all of them, or only the ones you tick (for example list and read articles, but not create,
   update or publish). An action that is not ticked answers `403 action_not_allowed` and is not in the MCP tool list.
   The list shows only what the position allows, in groups: *Read* lists the read actions, *Write* adds the write
-  actions, *Modify* adds the ones that delete or trash.
+  actions, *Modify* adds the ones that delete or trash. A permission limited to some actions reaches no further than
+  the highest of them for every other tool too: *PHP files* with only read actions ticked does not let a file tool
+  write a PHP file.
 * **Time limit**: the permission turns itself off after 1 hour, 4 hours, 1 day or 1 week. It then shows as *Off* with
   the time it ended.
 * **Everything needs your password** on a High or Critical permission. Turning one on starts at *only what I tick*.

@@ -475,12 +475,11 @@ abstract class ContentCrudActions extends AbstractActions
      */
     private function requireAssociations(array $spec, array $p, Context $ctx, array $data, ?array $current = null): void
     {
-        if (
-            $ctx->internal || !isset($data['associations']) || !isset($spec['limit'])
-            || $this->services->permissions()->items($ctx->groups, $spec['feature'], Features::WRITE) === null
-        ) {
+        if ($ctx->internal || !isset($data['associations']) || !isset($spec['limit'])) {
             return;
         }
+
+        $limited = $this->services->permissions()->items($ctx->groups, $spec['feature'], Features::WRITE) !== null;
 
         // As plain numbers: "&#55;3" is 0 here and 73 after Joomla's filter
         foreach ((array) $data['associations'] as $id) {
@@ -495,7 +494,14 @@ abstract class ContentCrudActions extends AbstractActions
 
         foreach (array_unique(array_merge(array_diff($new, $old), array_diff($old, $new))) as $id) {
             if ($id !== (int) ($current['id'] ?? 0)) {
-                $this->requireLimit($spec, $ctx, Features::WRITE, $this->getItem($this->itemModel($spec, $p, $id), $id));
+                $linked = $this->getItem($this->itemModel($spec, $p, $id), $id);
+
+                if ($limited) {
+                    $this->requireLimit($spec, $ctx, Features::WRITE, $linked);
+                } else {
+                    // Not limited to chosen items: the viewing level of the linked record still counts
+                    $this->requireAccessLevel($linked['access'] ?? null, $ctx);
+                }
             }
         }
     }

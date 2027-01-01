@@ -37,7 +37,7 @@ final class PermissionUsage
      *
      * @return array<string, array{lower: int, used: ?string}>  permission => the position to lower it to, and its last use
      */
-    public function suggestions(array $permissions, array $groups): array
+    public function suggestions(array $permissions, array $groups, int $groupSince = 0): array
     {
         $now    = Clock::now();
         $window = self::DAYS * 86400;
@@ -53,7 +53,9 @@ final class PermissionUsage
             return [];
         }
 
-        $old = array_filter($permissions, static fn (array $p): bool => $p['mode'] > Features::OFF && $now - max((int) ($p['since'] ?? 0), $base) >= $window);
+        // Counted from the latest of: this update, the permission being turned on or raised, the group being turned on
+        $base = max($base, $groupSince);
+        $old  = array_filter($permissions, static fn (array $p): bool => $p['mode'] > Features::OFF && $now - max((int) ($p['since'] ?? 0), $base) >= $window);
 
         if (!$old) {
             return [];
@@ -66,7 +68,8 @@ final class PermissionUsage
                 ->from($db->quoteName('#__sitemanager_log', 'l'))
                 ->where($db->quoteName('l.user_id') . ' IN (SELECT ' . $db->quoteName('user_id') . ' FROM ' . $db->quoteName('#__user_usergroup_map')
                     . ' WHERE ' . $db->quoteName('group_id') . ' IN (' . implode(',', array_map('intval', $groups)) . '))')
-                ->where($db->quoteName('l.result') . ' = ' . $db->quote('ok'))
+                // A dry run is use too: the assistant works with the permission
+                ->where($db->quoteName('l.result') . ' IN (' . $db->quote('ok') . ', ' . $db->quote('dry_run') . ')')
                 ->where($db->quoteName('l.transport') . ' IN (' . $db->quote('rest') . ', ' . $db->quote('mcp') . ')')
                 ->where($db->quoteName('l.created') . ' >= ' . $db->quote(gmdate('Y-m-d H:i:s', $now - $window)))
                 ->group([$db->quoteName('l.feature'), $db->quoteName('l.action')])

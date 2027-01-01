@@ -13,6 +13,7 @@ namespace Aboarken\Component\Sitemanager\Tests\Unit;
 use Aboarken\Component\Sitemanager\Administrator\Service\Clock;
 use Aboarken\Component\Sitemanager\Administrator\Service\Confirmations;
 use Aboarken\Component\Sitemanager\Administrator\Service\Features;
+use Aboarken\Component\Sitemanager\Administrator\Service\Permissions;
 use Aboarken\Component\Sitemanager\Administrator\Service\Response;
 use Aboarken\Component\Sitemanager\Administrator\Service\StateStore;
 use Aboarken\Component\Sitemanager\Tests\Support\FakeActions;
@@ -357,6 +358,7 @@ final class GatewayTest extends TestCase
             $perms                           = $this->s->permissions()->forGroup($group);
             $perms[$permission]['approval']  = $approval;
             $this->s->permissions()->saveGroup($group, $perms);
+            $this->s->permissions()->switchGroup($group, true);
         };
         $this->s->enable(['content' => Features::WRITE, 'database' => Features::WRITE], [6, 7]);
         $ctx = static fn (array $groups) => TestServices::context($groups);
@@ -385,6 +387,7 @@ final class GatewayTest extends TestCase
         $perms = $this->s->permissions()->forGroup(6);
         $perms['content'] = ['mode' => Features::OFF, 'scope' => null, 'approval' => Features::APPROVAL_ALWAYS];
         $this->s->permissions()->saveGroup(6, $perms);
+        $this->s->permissions()->switchGroup(6, true);
         self::assertSame(Features::APPROVAL_NONE, $this->s->permissions()->approval([6, 7], 'content'));
 
         // Critical permissions always need approval: "No approval" is not stored for them
@@ -603,6 +606,7 @@ final class GatewayTest extends TestCase
         $s->enable([], [7]);
         $set   = static function (array $extra) use ($perms): void {
             $perms->saveGroup(7, ['content' => ['mode' => Features::WRITE, 'scope' => null] + $extra] + $perms->forGroup(7));
+            $perms->switchGroup(7, true);
         };
         $run   = fn (string $action, array $groups = [7], ?array $own = null) => (function () use ($s, $action, $groups, $own) {
             $ctx            = TestServices::context(groups: $groups);
@@ -655,11 +659,14 @@ final class GatewayTest extends TestCase
         // When it was turned on is kept, and set anew when it is raised
         Clock::freeze(1_800_010_000);
         $perms->saveGroup(7, ['content' => ['mode' => Features::READ, 'scope' => null]] + $perms->forGroup(7));
+        $perms->switchGroup(7, true);
         $since = $perms->forGroup(7)['content']['since'];
         Clock::freeze(1_800_020_000);
         $perms->saveGroup(7, $perms->forGroup(7));
+        $perms->switchGroup(7, true);
         self::assertSame($since, $perms->forGroup(7)['content']['since']);
         $perms->saveGroup(7, ['content' => ['mode' => Features::WRITE] + $perms->forGroup(7)['content']] + $perms->forGroup(7));
+        $perms->switchGroup(7, true);
         self::assertSame(1_800_020_000, $perms->forGroup(7)['content']['since']);
     }
 
@@ -692,9 +699,66 @@ final class GatewayTest extends TestCase
 
         // A permission turned on since then is left alone, and so is everything when the log is kept too short
         $perms->saveGroup(7, ['files' => ['mode' => Features::OFF]] + $perms->forGroup(7));
+        $perms->switchGroup(7, true);
         $perms->saveGroup(7, ['files' => ['mode' => Features::READ, 'scope' => null]] + $perms->forGroup(7));
+        $perms->switchGroup(7, true);
         self::assertArrayNotHasKey('files', $usage->suggestions($perms->forGroup(7), [7]));
         $short = new \Aboarken\Component\Sitemanager\Administrator\Service\PermissionUsage($db, $s->catalog(), $s->state(), 14);
         self::assertSame([], $short->suggestions($perms->forGroup(7), [7]));
+    }
+
+    public function testLimitsCannotBeEscapedThroughAnotherGroupOrAnotherTool(): void
+    {
+        $s     = TestServices::make([], [new FakeActions(['content', 'files', 'users'])]);
+        $perms = $s->permissions();
+        Clock::freeze(1_800_000_000);
+
+        // The assistant's group: Content limited to one read action, Files until a time
+        $perms->saveGroup(20, [
+            'users'   => ['mode' => Features::WRITE, 'scope' => null],
+            'content' => ['mode' => Features::WRITE, 'scope' => null, 'actions' => ['content_get']],
+            'files'   => ['mode' => Features::WRITE, 'scope' => null, 'until' => 1_800_003_600],
+        ]);
+        $perms->switchGroup(20, true);
+
+        // Another group has the same positions without those limits: joining it would give more
+        $perms->saveGroup(21, ['content' => ['mode' => Features::WRITE, 'scope' => null]]);
+        $perms->saveGroup(22, ['files' => ['mode' => Features::WRITE, 'scope' => null]]);
+        $perms->saveGroup(23, ['content' => ['mode' => Features::READ, 'scope' => null, 'actions' => ['content_get']], 'files' => ['mode' => Features::READ, 'scope' => null, 'until' => 1_800_000_600]]);
+        $before = $perms->enter([20], 'users', 'users_set');
+        self::assertSame('content', $perms->beyond([21], [20]), 'more actions');
+        self::assertSame('files', $perms->beyond([22], [20]), 'no time limit');
+        self::assertNull($perms->beyond([23], [20]), 'the same actions and a shorter time: not more');
+        $perms->leave($before);
+
+        // Asked from a tool of another permission, a permission limited to read actions counts as Read
+        $before = $perms->enter([20], 'files', 'files_set');
+        self::assertSame(Features::READ, $perms->mode([20], 'content'));
+        self::assertSame(Features::WRITE, $perms->mode([20], 'files'));
+        $perms->leave($before);
+
+        // With a change action ticked it reaches Write there too; with nothing ticked it is off everywhere
+        $perms->saveGroup(20, ['content' => ['mode' => Features::WRITE, 'scope' => null, 'actions' => ['content_get', 'content_set']]] + $perms->forGroup(20));
+        $before = $perms->enter([20], 'files', 'files_set');
+        self::assertSame(Features::WRITE, $perms->mode([20], 'content'));
+        $perms->saveGroup(20, ['content' => ['mode' => Features::WRITE, 'scope' => null, 'actions' => []]] + $perms->forGroup(20));
+        self::assertSame(Features::OFF, $perms->mode([20], 'content'));
+        $perms->leave($before);
+
+        // The list of groups that keep their permissions to themselves cannot be read: every group does
+        $perms->saveGroup(20, ['content' => ['mode' => Features::READ, 'scope' => null]] + $perms->forGroup(20));
+        $s->state()->set(Permissions::STATE_OWN_ONLY, '{broken');
+        $fresh = new Permissions($s->state());
+        self::assertSame(Features::READ, $fresh->asMemberOf([20], fn () => $fresh->mode([20, 30], 'content')));
+        self::assertSame(Features::OFF, $fresh->asMemberOf([30], fn () => $fresh->mode([20, 30], 'content')));
+
+        // A group never turns on because it was given permissions, also when nothing asked about switches before
+        $blank = TestServices::make();
+        $blank->state()->set(Permissions::STATE_KEY, '{}');
+        $blank->state()->set(Permissions::STATE_SWITCH, '{}');
+        $blank->db()->setQuery("DELETE FROM #__sitemanager_state WHERE name = 'group_switch_default'")->execute();
+        $late = new Permissions($blank->state());
+        $late->saveGroup(40, ['content' => ['mode' => Features::READ, 'scope' => null]]);
+        self::assertFalse((new Permissions($blank->state()))->isGroupOn(40));
     }
 }

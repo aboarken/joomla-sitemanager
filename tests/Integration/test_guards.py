@@ -50,6 +50,7 @@ sm.permissions({'content': sm.WRITE, 'modules': sm.WRITE})
 sm.sql('UPDATE jos_content SET access = %s WHERE id = %d' % (super_level, article))
 sm.check('viewing level: not read by id', A('GET', 'content/articles/%d' % article), 'outside_permission')
 sm.check('viewing level: not changed', A('PATCH', 'content/articles/%d' % article, {'data': {'metadesc': 'y'}}), 'outside_permission')
+sm.check('viewing level: not featured by id', A('PATCH', 'content/articles/featured', {'ids': [article], 'featured': 1}), 'outside_permission')
 sm.sql('UPDATE jos_content SET access = 1 WHERE id = %d' % article)
 sm.check('viewing level: cannot be given', A('PATCH', 'modules/%d' % module, {'data': {'access': int(super_level)}}), 'outside_permission')
 
@@ -68,6 +69,24 @@ account = lambda groups, suffix: {'data': {'name': 'G', 'username': name + suffi
 sm.check('users: no account that opens the administrator', A('POST', 'users', account([6], 'm')), 'admin_login_group')
 sm.check('users: no account with Joomla content rights', A('POST', 'users', account([5], 'p')), 'joomla_rights_group')
 sm.check('users: an ordinary account', A('POST', 'users', account([2], 'r')), 'ok')
+
+# A group whose permission has no list of actions and no time limit gives more than the assistant's own: not joined
+sm.sql("INSERT INTO jos_usergroups (parent_id, lft, rgt, title) SELECT 1, 0, 0, 'IT wider %s'" % n)
+wider = int(sm.sql("SELECT id FROM jos_usergroups WHERE title = 'IT wider %s'" % n))
+mine = {'users': {'mode': sm.MODIFY, 'scope': None}, 'content': {'mode': sm.WRITE, 'scope': None, 'actions': ['content_articles_list']},
+        'cache': {'mode': sm.READ, 'scope': None, 'until': int(time.time()) + 3600}}
+stored = {'8': {'siteinfo': {'mode': sm.READ, 'scope': None}}, str(sm.ASSISTANT_GROUP): mine, str(wider): {'content': {'mode': sm.WRITE, 'scope': None}}}
+sm.state('permissions', json.dumps(stored))
+sm.state('group_switch', json.dumps({g: -1 for g in stored}))
+sm.check('users: no account in a group with more actions', A('POST', 'users', account([wider], 'w')), 'more_permissions')
+stored[str(wider)] = {'cache': {'mode': sm.READ, 'scope': None}}
+sm.state('permissions', json.dumps(stored))
+sm.check('users: no account in a group without the time limit', A('POST', 'users', account([wider], 'x')), 'more_permissions')
+stored[str(wider)] = {'content': {'mode': sm.READ, 'scope': None, 'actions': ['content_articles_list']}}
+sm.state('permissions', json.dumps(stored))
+sm.check('users: a group with no more than mine is joined', A('POST', 'users', account([wider], 'y')), 'ok')
+sm.sql('DELETE FROM jos_usergroups WHERE id = %d' % wider)
+sm.permissions({'users': sm.MODIFY})
 sm.check('users: no group under Administrator', A('POST', 'users/groups', {'data': {'title': 'G' + n, 'parent_id': 7}}), 'admin_login_group')
 sm.check('users: a coded parent', A('POST', 'users/groups', {'data': {'title': 'G' + n, 'parent_id': '&#55;'}}), 'invalid')
 administrator = int(sm.sql("SELECT id FROM jos_users WHERE username = 'admin'"))
@@ -146,6 +165,13 @@ sm.check('allowed action: works', A('GET', 'content/articles'), 'ok')
 sm.check('action that is not ticked: refused', A('GET', 'content/categories'), 'action_not_allowed')
 tools = sm.mcp_tools('assistant')
 sm.check('MCP offers only the ticked action', 'ok' if 'content_articles_list' in tools and 'content_categories_list' not in tools else 'listed', 'ok')
+# PHP files limited to read actions: a file tool cannot write a PHP file with it
+assistant({'files': {'mode': sm.WRITE, 'scope': None}, 'templates': {'mode': sm.WRITE, 'scope': None}, 'php': {'mode': sm.WRITE, 'scope': None, 'actions': ['php_list', 'php_read']}})
+php_file = {'path': 'templates/cassiopeia/html/it-limited.php', 'content': '<?php // x\n'}
+sm.check('PHP limited to reading: no PHP file through a file tool', A('PUT', 'file', php_file), ['feature_read_only', 'type_php', 'feature_off'])
+assistant({'files': {'mode': sm.WRITE, 'scope': None}, 'templates': {'mode': sm.WRITE, 'scope': None}, 'php': {'mode': sm.WRITE, 'scope': None, 'actions': ['php_list', 'php_write']}})
+sm.check('PHP with the write action ticked: as before, it asks for the confirmation', A('PUT', 'file', php_file), 'confirmation_required')
+sm.check('PHP limited: nothing was written', 'ok' if not os.path.exists(os.path.join(sm.ROOT, 'templates/cassiopeia/html/it-limited.php')) else 'written', 'ok')
 assistant({'content': {'mode': sm.READ, 'scope': None, 'until': int(time.time()) + 3600}})
 sm.check('time limit not over: works', A('GET', 'content/articles'), 'ok')
 assistant({'content': {'mode': sm.READ, 'scope': None, 'until': int(time.time()) - 5}})

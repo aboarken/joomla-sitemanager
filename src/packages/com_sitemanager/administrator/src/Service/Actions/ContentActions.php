@@ -417,18 +417,20 @@ final class ContentActions extends ContentCrudActions
      */
     private function requireArticles(Context $ctx, array $ids): void
     {
-        if ($this->services->permissions()->items($ctx->groups, 'content', Gateway::need($ctx, Features::WRITE)) === null) {
-            return;
-        }
-
-        $db   = $this->services->db();
-        $rows = $db->setQuery(
-            $db->createQuery()->select($db->quoteName(['id', 'catid', 'title']))->from($db->quoteName('#__content'))
+        $limited = $this->services->permissions()->items($ctx->groups, 'content', Gateway::need($ctx, Features::WRITE)) !== null;
+        $db      = $this->services->db();
+        $rows    = $db->setQuery(
+            $db->createQuery()->select($db->quoteName(['id', 'catid', 'title', 'access']))->from($db->quoteName('#__content'))
                 ->whereIn($db->quoteName('id'), array_map('intval', $ids))
         )->loadAssocList();
 
         foreach ($rows as $row) {
-            $this->requireLimit(['feature' => 'content', 'limit' => fn (array $r) => [$this->categoryPath((int) $r['catid'])]], $ctx, Features::WRITE, $row);
+            // An article behind a viewing level the account lacks is not reached by its id either
+            $this->requireAccessLevel($row['access'] ?? null, $ctx);
+
+            if ($limited) {
+                $this->requireLimit(['feature' => 'content', 'limit' => fn (array $r) => [$this->categoryPath((int) $r['catid'])]], $ctx, Features::WRITE, $row);
+            }
         }
     }
 

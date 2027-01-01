@@ -48,6 +48,7 @@ final class AccessOverviewTest extends TestCase
 
         $this->permissions = new Permissions(new StateStore($this->db, Fs::tempDir('who') . '/sitemanager.stop'), [8]);
         $this->permissions->saveGroup(8, ['siteinfo' => ['mode' => 1, 'scope' => null], 'health' => ['mode' => 1, 'scope' => null]]);
+        $this->permissions->switchGroup(8, true);
         $this->plugins(true, true, null);
     }
 
@@ -117,6 +118,7 @@ final class AccessOverviewTest extends TestCase
     {
         // Registered can read content: Authors, Editors and Publishers are below Registered, so they get it too
         $this->permissions->saveGroup(2, ['content' => ['mode' => Features::READ]]);
+        $this->permissions->switchGroup(2, true);
         $this->user(1, 'Publisher', [5]);
         $this->user(2, 'Manager', [6]);
 
@@ -130,7 +132,9 @@ final class AccessOverviewTest extends TestCase
     public function testChangesAndCriticalPermissionsAreCounted(): void
     {
         $this->permissions->saveGroup(7, ['content' => ['mode' => Features::WRITE], 'database' => ['mode' => Features::WRITE], 'menus' => ['mode' => Features::READ]]);
+        $this->permissions->switchGroup(7, true);
         $this->permissions->saveGroup(6, ['cache' => ['mode' => Features::WRITE]]);
+        $this->permissions->switchGroup(6, true);
         $this->user(1, 'Administrator', [7]);
 
         $u = $this->listed(static fn () => false)['administrator'];
@@ -168,6 +172,7 @@ final class AccessOverviewTest extends TestCase
     public function testNobodyIsListedWhenNoGroupHasAPermission(): void
     {
         $this->permissions->saveGroup(8, []);
+        $this->permissions->switchGroup(8, true);
         $this->user(1, 'Admin', [8]);
 
         self::assertSame(['users' => [], 'total' => 0, 'waiting' => [], 'waitingTotal' => 0, 'blocked' => 0], $this->overview()->users(self::TREE, static fn () => true));
@@ -220,6 +225,7 @@ final class AccessOverviewTest extends TestCase
     public function testTokenPluginSettingsAreRespected(): void
     {
         $this->permissions->saveGroup(6, ['content' => ['mode' => Features::READ]]);
+        $this->permissions->switchGroup(6, true);
         $this->user(1, 'Manager', [6], token: true);
 
         // Default: only Super Users may have a token
@@ -281,6 +287,7 @@ final class AccessOverviewTest extends TestCase
     public function testWithTheUserPluginOffJoomlaStillAcceptsSuperUsers(): void
     {
         $this->permissions->saveGroup(6, ['content' => ['mode' => Features::READ]]);
+        $this->permissions->switchGroup(6, true);
         $this->user(1, 'Admin', [8], token: true);
         $this->user(2, 'Manager', [6], token: true);
         // Its list of groups counts only while the plugin is on
