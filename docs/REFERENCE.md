@@ -24,6 +24,10 @@ Two more rules: an Undo (`log_restore`) that removes what the change created nee
 
 An approval or a code is for that one request: other parameters are refused with `409 confirmation_mismatch`, and a zip file or package that changed since it was described with `409 source_changed`.
 
+**Who may call.** Under the master switch each user group has its own switch, and a group is off until an administrator turns it on. A user whose groups are all off gets `403 group_off`; a user none of whose groups has a permission gets `403 group_not_allowed`. A permission can be limited to chosen tools: a tool that is not among them answers `403 action_not_allowed` and is not in the MCP tool list. A permission can also have a time limit; `describe_site` shows it as `on_until` (UTC), and after it the permission is off.
+
+An administrator can take back an approval that was not used yet: its code then answers `403 approval_revoked`, and the request has to be made again.
+
 **Values.** Send numbers and names plainly (`7`, not `"&#55;"` or `"0.7e1"`), and an id or a switch as a whole number: a value that Joomla would save as something else is refused with 422. Text must be valid UTF-8 (`400 invalid_parameter`).
 
 **Files.** `.xml` files count as PHP files (Joomla's forms are XML): they need the *PHP files* permission. HTML pages and JavaScript files are written in template folders only (`415 type_area`).
