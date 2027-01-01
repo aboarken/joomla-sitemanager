@@ -123,6 +123,114 @@ class Permissions
         return $this->cache = $out;
     }
 
+    // ------------------------------------------------------------------ the switch of each user group
+
+    /** State key: user group id => 0 (off), -1 (on), or the time until which it is on */
+    public const STATE_SWITCH = 'group_switch';
+
+    /** @var array<int, int>|null */
+    private ?array $switches = null;
+
+    private bool $ignoreSwitches = false;
+
+    /**
+     * Each user group has a switch of its own, under the master switch: a group that is off gives its members nothing,
+     * whatever its permissions say. A group that was never switched is on (as before there were switches).
+     *
+     * @return array<int, int>  group id => 0 (off), -1 (on), or the time until which it is on
+     */
+    public function switches(): array
+    {
+        if ($this->switches === null) {
+            $stored         = json_decode((string) $this->state->get(self::STATE_SWITCH, ''), true);
+            $this->switches = [];
+
+            foreach (\is_array($stored) ? $stored : [] as $group => $until) {
+                if ((int) $group > 0) {
+                    $this->switches[(int) $group] = (int) $until;
+                }
+            }
+        }
+
+        return $this->switches;
+    }
+
+    public function isGroupOn(int $groupId): bool
+    {
+        $until = $this->switches()[$groupId] ?? -1;
+
+        return $until === -1 || $until > Clock::now();
+    }
+
+    /** The time until which a group is on, or 0 when it is off or on without an end */
+    public function groupUntil(int $groupId): int
+    {
+        $until = $this->switches()[$groupId] ?? -1;
+
+        return $until > Clock::now() ? $until : 0;
+    }
+
+    /**
+     * @param  int  $seconds  How long the group stays on (0: until it is switched off)
+     */
+    public function switchGroup(int $groupId, bool $on, int $seconds = 0): void
+    {
+        if ($groupId < 1) {
+            return;
+        }
+
+        $all           = $this->switches();
+        $all[$groupId] = !$on ? 0 : ($seconds > 0 ? Clock::now() + $seconds : -1);
+        ksort($all);
+        $this->state->set(self::STATE_SWITCH, (string) json_encode($all));
+        $this->switches = $all;
+    }
+
+    /**
+     * The permissions that count now: those of the groups that are switched on.
+     *
+     * @return array<int, array<string, array{mode: int, scope: ?list<string>, approval: string}>>
+     */
+    private function active(): array
+    {
+        $all = $this->all();
+
+        if ($this->ignoreSwitches) {
+            return $all;
+        }
+
+        foreach (array_keys($all) as $group) {
+            if (!$this->isGroupOn((int) $group)) {
+                unset($all[$group]);
+            }
+        }
+
+        return $all;
+    }
+
+    /** Run a question about the permissions as they are set, whether their groups are switched on or not */
+    private function stored(\Closure $ask): mixed
+    {
+        $before               = $this->ignoreSwitches;
+        $this->ignoreSwitches = true;
+
+        try {
+            return $ask();
+        } finally {
+            $this->ignoreSwitches = $before;
+        }
+    }
+
+    /**
+     * Whether these groups have a permission set at all, switched on or not (to tell "no permission" from "switched off").
+     *
+     * @param  list<int>  $groups
+     */
+    public function hasAnyStored(array $groups): bool
+    {
+        return (bool) $this->stored(fn () => $this->hasAny($groups));
+    }
+
     /**
      * One group's permissions, with every permission present (Off when not stored).
      *
@@ -152,7 +260,7 @@ class Permissions
             return Features::APPROVAL_DEFAULT;
         }
 
-        $all   = $this->all();
+        $all   = $this->active();
         $found = null;
 
         foreach (array_unique(array_map('intval', $groups)) as $g) {
@@ -180,7 +288,7 @@ class Permissions
             return Features::OFF;
         }
 
-        $all  = $this->all();
+        $all  = $this->active();
         $best = Features::OFF;
 
         foreach (array_unique(array_map('intval', $groups)) as $g) {
@@ -201,7 +309,7 @@ class Permissions
             return $this->mode($groups, $permission);
         }
 
-        $all  = $this->all();
+        $all  = $this->active();
         $best = Features::OFF;
         $item = self::itemKey($permission, $item);
 
@@ -233,7 +341,7 @@ class Permissions
             return $this->mode($groups, $permission) >= $mode ? null : [];
         }
 
-        $all = $this->all();
+        $all = $this->active();
         $out = [];
 
         foreach (array_unique(array_map('intval', $groups)) as $g) {
@@ -278,7 +386,7 @@ class Permissions
     {
         $out = [];
 
-        foreach ($this->all() as $g => $perms) {
+        foreach ($this->active() as $g => $perms) {
             if (($perms[$permission]['mode'] ?? Features::OFF) > Features::OFF) {
                 $out[$g] = $perms[$permission]['mode'];
             }
@@ -324,7 +432,8 @@ class Permissions
     public function beyond(array $groups, array $own): ?string
     {
         foreach (Features::keys() as $permission) {
-            $mode = $this->mode($groups, $permission);
+            // The other groups as they are set, switched on or not: a group that is off now can be on tomorrow
+            $mode = $this->stored(fn () => $this->mode($groups, $permission));
 
             if ($mode === Features::OFF) {
                 continue;
@@ -341,14 +450,14 @@ class Permissions
                     continue;
                 }
 
-                $theirs = $this->items($groups, $permission, $m);
+                $theirs = $this->stored(fn () => $this->items($groups, $permission, $m));
 
                 if ($theirs === null || array_filter($theirs, static fn (string $i) => !self::matches($permission, $i, $mine))) {
                     return $permission;
                 }
             }
 
-            if ($mode >= Features::WRITE && Features::approvalRank($this->approval($groups, $permission)) < Features::approvalRank($this->approval($own, $permission))) {
+            if ($mode >= Features::WRITE && Features::approvalRank($this->stored(fn () => $this->approval($groups, $permission))) < Features::approvalRank($this->approval($own, $permission))) {
                 return $permission;
             }
         }
@@ -366,7 +475,7 @@ class Permissions
      */
     public function effective(array $groups): array
     {
-        $all = $this->all();
+        $all = $this->active();
         $out = [];
 
         foreach (Features::keys() as $permission) {

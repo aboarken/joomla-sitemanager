@@ -32,6 +32,7 @@ After installation **nothing is reachable**:
 
 | Protection | What it does |
 |---|---|
+| Switch per user group | Under the master switch, each user group has its own switch with the same time limits. A group that is off gives nothing, whatever its permissions say. When an account is given groups through the API, a group that is off still counts with the permissions it has stored. |
 | Master switch + time limit | Access for 1 hour / 4 hours / 1 day / 1 week / until turned off. When the time runs out the switch turns itself off (checked on every request and by the system plugin). |
 | System plugin | The plugin *System - Site Manager* carries part of the protection (the security options, Joomla's own config route, the assistant's token on Joomla 4). While it is disabled the API answers `503 plugin_off`. |
 | Uninstall | The account made by the setup button is closed: the user is blocked, its API token removed, and its group loses the web services login. |

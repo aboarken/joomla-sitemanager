@@ -35,7 +35,9 @@ $current  = array_values(array_filter($this->groups, fn ($g) => $g['id'] === $th
 							<?php echo $g['id'] === $this->group ? 'aria-current="true"' : ''; ?>
 							href="<?php echo Route::_('index.php?option=com_sitemanager&view=features&group=' . $g['id']); ?>">
 							<span style="padding-left: <?php echo $g['level']; ?>rem"><?php echo $this->escape($g['title']); ?></span>
-							<?php if ($g['on'] > 0) : ?>
+							<?php if (!$g['switched']) : ?>
+								<span class="badge bg-secondary" title="<?php echo $this->escape(Text::_('COM_SITEMANAGER_GROUP_SWITCHED_OFF')); ?>"><?php echo Text::_('COM_SITEMANAGER_GROUP_OFF_SHORT'); ?><span class="visually-hidden"> (<?php echo $this->escape(Text::_('COM_SITEMANAGER_GROUP_SWITCHED_OFF')); ?>)</span></span>
+							<?php elseif ($g['on'] > 0) : ?>
 								<span class="badge <?php echo $g['critical'] ? 'bg-danger' : 'bg-success'; ?>" title="<?php echo $this->escape(Text::plural('COM_SITEMANAGER_GROUP_PERMISSIONS_ON', $g['on'])); ?>" aria-hidden="true"><?php echo $g['on']; ?></span>
 								<span class="visually-hidden"><?php echo $this->escape(Text::plural('COM_SITEMANAGER_GROUP_PERMISSIONS_ON', $g['on'])); ?><?php echo $g['critical'] ? ', ' . $this->escape(Text::_('COM_SITEMANAGER_PERMS_CRITICAL_ON')) : ''; ?></span>
 							<?php else : ?>
@@ -152,6 +154,29 @@ $current  = array_values(array_filter($this->groups, fn ($g) => $g['id'] === $th
 								<button type="submit" form="sm-all-off-form" class="btn btn-sm btn-danger"><span class="icon-power-off" aria-hidden="true"></span> <?php echo Text::_('COM_SITEMANAGER_ALL_OFF'); ?></button>
 							<?php endif; ?>
 						</div>
+					</div>
+					<div class="d-flex flex-wrap align-items-center gap-2 mt-3 pt-3 border-top sm-group-switch">
+						<?php if ($current['switched']) : ?>
+							<span class="badge bg-success"><span class="icon-power-off" aria-hidden="true"></span> <?php echo Text::_('COM_SITEMANAGER_GROUP_SWITCH_ON'); ?></span>
+							<span class="small text-muted"><?php echo $current['until'] > 0 ? Text::sprintf('COM_SITEMANAGER_GROUP_SWITCH_UNTIL', AdminSupport::date(gmdate('Y-m-d H:i:s', $current['until']))) : Text::_('COM_SITEMANAGER_GROUP_SWITCH_ON_DESC'); ?></span>
+							<?php if ($this->canAdmin) : ?>
+								<button type="submit" form="sm-group-off-form" class="btn btn-sm btn-outline-danger ms-auto"><?php echo Text::_('COM_SITEMANAGER_GROUP_SWITCH_TURN_OFF'); ?></button>
+							<?php endif; ?>
+						<?php else : ?>
+							<span class="badge bg-secondary"><span class="icon-power-off" aria-hidden="true"></span> <?php echo Text::_('COM_SITEMANAGER_GROUP_SWITCH_OFF'); ?></span>
+							<span class="small text-muted"><?php echo Text::_('COM_SITEMANAGER_GROUP_SWITCH_OFF_DESC'); ?></span>
+							<?php if ($this->canAdmin) : ?>
+								<span class="d-flex flex-wrap align-items-center gap-2 ms-auto">
+									<label for="sm-group-duration" class="small"><?php echo Text::_('COM_SITEMANAGER_DASH_TURN_ON_FOR'); ?></label>
+									<select id="sm-group-duration" name="duration" form="sm-group-on-form" class="form-select form-select-sm w-auto">
+										<?php foreach ([3600, 14400, 86400, 604800, 0] as $sec) : ?>
+											<option value="<?php echo $sec; ?>"><?php echo Text::_('COM_SITEMANAGER_DURATION_' . $sec); ?></option>
+										<?php endforeach; ?>
+									</select>
+									<button type="submit" form="sm-group-on-form" class="btn btn-sm btn-success"><?php echo Text::_('COM_SITEMANAGER_DASH_TURN_ON'); ?></button>
+								</span>
+							<?php endif; ?>
+						<?php endif; ?>
 					</div>
 					<?php echo AdminSupport::help(Text::_('COM_SITEMANAGER_HELP_HOW_PERMISSIONS'), '<p class="small">' . Text::_('COM_SITEMANAGER_FEATURES_INTRO') . '</p><p class="small mb-0">' . Text::_('COM_SITEMANAGER_APPROVAL_HELP') . '</p>', 'mt-3 mb-0 small'); ?>
 				</div>
@@ -295,6 +320,13 @@ $current  = array_values(array_filter($this->groups, fn ($g) => $g['id'] === $th
 			<input type="hidden" name="task" value="features.save">
 			<?php echo HTMLHelper::_('form.token'); ?>
 			</form>
+			<?php if ($this->canAdmin) : ?>
+				<form action="<?php echo Route::_('index.php?option=com_sitemanager&view=features&group=' . $this->group); ?>" method="post" id="sm-group-<?php echo $current['switched'] ? 'off' : 'on'; ?>-form">
+					<input type="hidden" name="group" value="<?php echo (int) $this->group; ?>">
+					<input type="hidden" name="task" value="features.<?php echo $current['switched'] ? 'groupOff' : 'groupOn'; ?>">
+					<?php echo HTMLHelper::_('form.token'); ?>
+				</form>
+			<?php endif; ?>
 			<?php if ($this->canAdmin && !empty($current['on'])) : ?>
 				<form action="<?php echo Route::_('index.php?option=com_sitemanager&view=features&group=' . $this->group); ?>" method="post" id="sm-all-off-form" data-sm-confirm="<?php echo $this->escape(Text::sprintf('COM_SITEMANAGER_ALL_OFF_CONFIRM', $current['title'])); ?>">
 					<input type="hidden" name="group" value="<?php echo (int) $this->group; ?>">

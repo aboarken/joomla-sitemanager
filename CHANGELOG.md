@@ -3,6 +3,19 @@
 All notable changes to Site Manager are listed here. The format follows [Keep a Changelog](https://keepachangelog.com/)
 and the project uses [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Added
+
+* **A switch for each user group.** On the *Permissions* screen every user group now has its own switch, under the
+  master switch: turn a group on for 1 hour, 4 hours, 1 day, 1 week or until you turn it off, and turn it off at any
+  time. A group that is off gives its members nothing, whatever its permissions say; the permissions are kept for the
+  next time. So you can leave *Super Users* off and turn on only the group an agency or a site owner uses.
+  * The master switch still decides whether the API answers at all; the emergency stop still stops everything.
+  * A user in several groups gets what the groups that are on give.
+  * A request from a user whose groups are all off is refused with `403 group_off`.
+  * Nothing changes on update: every group is on until you switch it.
+
 ## [1.7.2] - 2026-12-31
 
 ### Fixed
