@@ -79,6 +79,52 @@ class FeaturesController extends BaseController
     /**
      * Turn every permission of one group off, at once. What was typed in the form and not saved is not used.
      */
+    /**
+     * The switch of one user group: on (for a time, like the master switch) or off.
+     */
+    public function groupOn(): void
+    {
+        $this->switchGroup(true);
+    }
+
+    public function groupOff(): void
+    {
+        $this->switchGroup(false);
+    }
+
+    private function switchGroup(bool $on): void
+    {
+        $this->guard();
+        $group = $this->input->post->getInt('group', 0);
+        $all   = UserGroupsHelper::getInstance()->getAll();
+
+        if (!isset($all[$group])) {
+            $this->setRedirect(Route::_('index.php?option=com_sitemanager&view=features', false));
+
+            return;
+        }
+
+        $duration = $this->input->post->getInt('duration', 0);
+
+        if (!\in_array($duration, DashboardController::DURATIONS, true)) {
+            $duration = 3600;
+        }
+
+        $title = (string) $all[$group]->title;
+        AdminSupport::services()->permissions()->switchGroup($group, $on, $duration);
+
+        if ($on) {
+            $label = Text::_('COM_SITEMANAGER_DURATION_' . $duration);
+            AdminSupport::log('group_on', 'group=' . $title . ' duration=' . $label);
+            $this->setMessage(Text::sprintf('COM_SITEMANAGER_MSG_GROUP_ON', htmlspecialchars($title, ENT_QUOTES, 'UTF-8'), $label));
+        } else {
+            AdminSupport::log('group_off', 'group=' . $title);
+            $this->setMessage(Text::sprintf('COM_SITEMANAGER_MSG_GROUP_OFF', htmlspecialchars($title, ENT_QUOTES, 'UTF-8')));
+        }
+
+        $this->setRedirect(Route::_('index.php?option=com_sitemanager&view=features&group=' . $group, false));
+    }
+
     public function allOff(): void
     {
         $this->guard();

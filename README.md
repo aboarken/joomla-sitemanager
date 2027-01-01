@@ -37,14 +37,14 @@ without a page builder. Nothing is hard-coded to a site, template or extension.
 * Apache, Nginx or IIS; Linux or Windows hosting
 * **HTTPS** for the API (Site Manager refuses plain HTTP requests)
 
-What each combination was tested with (versions 1.1.0 to 1.7.2):
+What each combination was tested with (versions 1.1.0 to 1.8.0):
 
 | | How it was tested |
 |---|---|
 | Joomla 4.4 (4.4.14), 5 (5.4.12), 6 (6.2.2) | A real site of each on PHP 8.3 and MariaDB: every permission's tools through the API, the admin screens, the one-click account setup and Joomla's update check. Joomla 6 also on PostgreSQL. No page builder was installed on them. |
 | Joomla 4.4.13 and 5.1.4 (the oldest releases the package installs on) | A real site of each on PHP 8.3 and MariaDB: installation, every permission's tools through the API, the admin screens. |
 | Joomla 5.2 and 5.3 | Not run; the code paths are the same as on 5.1.4 and 5.4. |
-| PHP 8.1, 8.2, 8.4, 8.5 and 8.6 | The syntax check and the 636 unit tests pass on each for every change (as on 8.3; 8.5 was run on 8.5.13 and 8.6 on 8.6.1), and a compatibility scan for PHP 8.1 to 8.6 finds nothing removed or deprecated in the code. No Joomla site was run on them: try the first one on a test copy. |
+| PHP 8.1, 8.2, 8.4, 8.5 and 8.6 | The syntax check and the 637 unit tests pass on each for every change (as on 8.3; 8.5 was run on 8.5.13 and 8.6 on 8.6.1), and a compatibility scan for PHP 8.1 to 8.6 finds nothing removed or deprecated in the code. No Joomla site was run on them: try the first one on a test copy. |
 
 Notes for some servers:
 
@@ -228,6 +228,12 @@ their switches: each group that was allowed both by *Allowed user groups* and by
 | 21 | Whole-site file access | **Critical** | Off |
 | 22 | Database | **Critical** | Off |
 | 23 | Joomla console commands | **Critical** | Off |
+
+**Each user group has its own switch**, under the master switch. On the *Permissions* screen, choose the group and turn
+it on (for 1 hour, 4 hours, 1 day, 1 week, or until you turn it off) or off. A group that is off gives its members
+nothing, whatever its permissions say, and keeps its permissions for the next time: leave *Super Users* off and turn on
+only the group an agency or a site owner uses. A user in several groups gets what the groups that are on give; a user
+whose groups are all off is refused with `403 group_off`. A group that was never switched is on.
 
 **Your password is needed** (a Super User's) to turn on, raise or widen what is limited for the Critical permissions
 and for *Users and groups*, *Global configuration*, *Install and uninstall* and the *Joomla core update*, and to choose

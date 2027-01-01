@@ -77,6 +77,9 @@ class HtmlView extends SitemanagerView
                 'level'    => (int) $g->level,
                 'on'       => \count($on),
                 'critical' => (bool) array_filter(array_keys($on), [Features::class, 'isCritical']),
+                // The group's own switch, and until when it is on (0: no end)
+                'switched' => $perms->isGroupOn((int) $g->id),
+                'until'    => $perms->groupUntil((int) $g->id),
             ];
         }
 

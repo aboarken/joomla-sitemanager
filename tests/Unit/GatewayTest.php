@@ -550,4 +550,47 @@ final class GatewayTest extends TestCase
         self::assertSame('log_failed', $r->body['error']['code']);
         self::assertCount($before, $this->fake->calls, 'The action never ran');
     }
+
+    public function testEachUserGroupHasItsOwnSwitch(): void
+    {
+        $s = $this->s;
+        $s->enable(['content' => Features::WRITE], [7]);
+        $s->enable(['content' => Features::READ, 'cache' => Features::READ], [6]);
+        $perms = $s->permissions();
+        $run   = fn (string $action, array $groups, array $params = []) => $s->gateway()->run($action, $params, TestServices::context(groups: $groups));
+
+        // Never switched: on, as before there were switches
+        self::assertTrue($perms->isGroupOn(7));
+        self::assertSame(200, $run('content_set', [7], ['value' => 'x'])->status);
+
+        // Off: the group gives nothing, its permissions stay stored, and the answer says why
+        $perms->switchGroup(7, false);
+        $r = $run('content_set', [7], ['value' => 'x']);
+        self::assertSame(403, $r->status);
+        self::assertSame('group_off', $r->body['error']['code']);
+        self::assertSame(Features::WRITE, $perms->forGroup(7)['content']['mode']);
+        self::assertSame('group_not_allowed', $run('content_get', [99])->body['error']['code']);
+
+        // Another group is not touched; a user in both keeps what the group that is on gives
+        self::assertSame(200, $run('content_get', [6])->status);
+        self::assertSame('feature_read_only', $run('content_set', [6, 7], ['value' => 'x'])->body['error']['code']);
+
+        // On for an hour, then off by itself
+        Clock::freeze(1_800_000_000);
+        $perms->switchGroup(7, true, 3600);
+        self::assertSame(1_800_003_600, $perms->groupUntil(7));
+        self::assertSame(200, $run('content_set', [7], ['value' => 'x'])->status);
+        Clock::freeze(1_800_003_601);
+        self::assertFalse($perms->isGroupOn(7));
+        self::assertSame('group_off', $run('content_set', [7], ['value' => 'x'])->body['error']['code']);
+
+        // On without an end
+        $perms->switchGroup(7, true);
+        self::assertTrue($perms->isGroupOn(7));
+        self::assertSame(0, $perms->groupUntil(7));
+
+        // "More permissions than mine" looks at a group as it is set, switched on or not
+        $perms->switchGroup(7, false);
+        self::assertSame('content', $perms->beyond([7], [6]));
+    }
 }
