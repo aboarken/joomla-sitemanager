@@ -134,6 +134,10 @@ Dashboard, are shown only to administrators who may manage users (*Users* compon
 | *Write* | Read, plus **add and change**: create, edit, publish and unpublish, archive, enable and disable, install and update, overwrite a file, clear the cache, Undo. Nothing can be deleted or trashed. |
 | *Modify* | Write, plus **delete**: every delete tool, moving something to the trash (by a state change or an update that sets the state to trashed), and SQL `DELETE` in the database tool. |
 
+Within a position, *Allowed actions* can narrow a permission to the tools you tick. The list is grouped the same way:
+*Read* shows the read actions, *Write* adds the write actions, and *Modify* adds the ones that delete or trash. So a
+delete action can only be ticked under *Modify*.
+
 *Modify* is offered only where something can be deleted or trashed: Cache, Extension settings, Scheduled tasks, Global Configuration,
 Maintenance mode, Extension updates, Joomla update and Console stop at *Write*.
 
@@ -582,6 +586,23 @@ Send values plainly: a number as `7`, not `"&#55;"`, `"7.0"` or `"0.7e1"`, and a
 workflow transition has its own tool; `transition` in an article update is ignored. A number or a name that Joomla would save as
 something else than what was sent is refused with 422. Settings that hold keys or passwords are never listed among the
 changes of an update (`secrets_not_listed`), so a guess cannot be checked. Text must be valid UTF-8 (400 `invalid_parameter`).
+
+When a request is refused, the code says why:
+
+| Code | Meaning | What to do |
+|---|---|---|
+| `403 api_off` | The master switch is off, or its time ran out | Turn it on, on the Dashboard |
+| `403 emergency_stop` | *Stop now* was pressed, or the file `sitemanager.stop` exists | Clear the stop, then turn the master switch on |
+| `403 group_off` | The user's groups are switched off | *Permissions*: choose the group and turn it on |
+| `403 group_not_allowed` | None of the user's groups has a permission (or their time limits are over) | *Permissions*: give the group what it needs |
+| `403 feature_off` | This permission is Off for the user | Set it to Read, Write or Modify |
+| `403 feature_read_only` | The permission is on Read, and the call changes something | Set it to Write |
+| `403 feature_no_delete` | The permission is on Write, and the call deletes or trashes | Set it to Modify |
+| `403 action_not_allowed` | The permission is on, but this action is not ticked under *Allowed actions* | Tick the action |
+| `403 outside_permission` | The item is outside *Limited to* | Add the item to the list |
+| `403 item_read_only`, `403 item_no_delete` | The item is reached by a group with a lower position than the call needs | Raise that group's position |
+| `202 approval_required`, `423 approval_pending` | The change waits for an administrator | *Approvals*: approve or reject |
+| `403 approval_rejected`, `403 approval_revoked` | The request was rejected, or its approval taken back | Ask again |
 
 **Every endpoint, with its parameters and an example curl request, is listed in [docs/REFERENCE.md](docs/REFERENCE.md).**
 A few examples:
