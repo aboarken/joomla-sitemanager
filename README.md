@@ -70,7 +70,7 @@ The package installs:
 | `com_sitemanager` | The service layer, the API controllers (`api/`) and the admin screens (`administrator/`) |
 | `plg_webservices_sitemanager` | Registers the REST routes and the MCP endpoint |
 | `plg_system_sitemanager` | Enforces the time limit, the emergency stop file and the maintenance-mode lock; stops Joomla's own web services from changing Site Manager's settings |
-| `plg_privacy_sitemanager` | Joomla's privacy tools (Users › Privacy): an export request gets the user's activity log entries and approval requests, a removal request takes the user name and IP address out of them |
+| `plg_privacy_sitemanager` | Joomla's privacy tools (Users › Privacy): an export request gets the user's activity log entries and approval requests, a removal request takes the user name and IP address out of them. Requests that were approved, rejected or revoked stay as a record, without those; ones that were never decided are deleted |
 
 Both plugins are enabled during installation. **Nothing is reachable yet**: the master switch is off, and every
 permission is *Off* for every user group, Super Users too.
@@ -258,7 +258,9 @@ For the group as a whole:
 it on (for 1 hour, 4 hours, 1 day, 1 week, or until you turn it off) or off. While a group is on you can set a new
 time limit, counted from now, without turning it off first. A group that is off gives its members
 nothing, whatever its permissions say, and keeps its permissions for the next time: leave *Super Users* off and turn on
-only the group an agency or a site owner uses. A user in several groups gets what the groups that are on give; a user
+only the group an agency or a site owner uses. Turning on a group that holds a Critical permission, *Users and groups*,
+*Global configuration*, *Install and uninstall* or the *Joomla core update* needs a Super User, and sends the Super
+Users an e-mail when e-mail alerts are on. A user in several groups gets what the groups that are on give; a user
 whose groups are all off is refused with `403 group_off`. **A group is off until you turn it on**; setting its
 permissions does not turn it on. (An update from 1.8.0 or older keeps the groups that had a permission on, once.)
 
@@ -275,7 +277,12 @@ and for *Users and groups*, *Global configuration*, *Install and uninstall* and 
   account. Every group of an account is looked at by itself, so a "Denied" from another group does not hide an
   administrator's account;
 * do any of that with a user group that has more Site Manager permissions than the assistant itself
-  (`403 more_permissions`);
+  (`403 more_permissions`). "More" counts position, items, approval, allowed actions and time limit: a group whose
+  permission has no list of actions, or no time limit, gives more than one that has;
+* put an account into a user group that sees pages behind a viewing access level the assistant's own account lacks
+  (`403 view_level_group`), or add its own group to such a level;
+* reach an article, category, menu item or module behind a viewing access level it lacks, by its id either: not to
+  read, change, feature or move it through its workflow;
 * enable a sign-in plugin;
 * change who may register and which group new users join, where Joomla's updates come from, the upload rules of the
   Media component, or the settings of sign-in plugins (with *Extension settings*);
@@ -394,11 +401,16 @@ curl -X POST "https://example.com/api/index.php/v1/sitemanager/log/42/restore" -
 ```
 
 Backups are kept for the days and the number set in *Settings › Backups*, and, when you set one, up to a total size in MB
-(a full-site backup can be large; the oldest go first). Housekeeping runs once a day, on a request to the administrator or
+(a full-site backup can be large; the oldest go first). The limits work together: a backup goes when any of them says so. Housekeeping runs once a day, on a request to the administrator or
 to the API.
 
 A change is written in the log before it starts and completed when it ends, and it never starts without a whole backup:
-a request that dies half way shows in *Logs* as *Started, not finished*, with its backups.
+a request that dies half way shows in *Logs* as *Started, not finished*, with its backups. A folder whose backup would
+miss a file (one that cannot be read) is not changed either (`500 backup_failed`).
+
+**Two sites in one account** (a live site and its staging copy next to it) use the same `sitemanager` folder. Every
+backup file carries a mark of the site that made it, and each site tidies up and, on uninstall, deletes only its own.
+Files made before 2.0.0 carry no mark: they are left alone by the clean-up of files without a record.
 
 Undo also puts back the links between the language versions of an article, category or contact. Through the API an
 Undo is refused while someone else has the record open (`409 checked_out`) or changed it after your change
@@ -604,6 +616,7 @@ When a request is refused, the code says why:
 | `403 outside_permission` | The item is outside *Limited to* | Add the item to the list |
 | `403 item_read_only`, `403 item_no_delete` | The item is reached by a group with a lower position than the call needs | Raise that group's position |
 | `202 approval_required`, `423 approval_pending` | The change waits for an administrator | *Approvals*: approve or reject |
+| `403 more_permissions`, `403 view_level_group`, `403 admin_login_group`, `403 joomla_rights_group` | The user group would give an account more than the assistant has (permissions, viewing levels, the administrator login, Joomla's own content rights) | Do it in Joomla under *Users* |
 | `403 approval_rejected`, `403 approval_revoked` | The request was rejected, or its approval taken back | Ask again |
 
 **Every endpoint, with its parameters and an example curl request, is listed in [docs/REFERENCE.md](docs/REFERENCE.md).**
@@ -747,6 +760,8 @@ never lifted automatically). The API cannot create or delete this file.
 *System › Manage › Extensions*, select **Site Manager** (type *Package*) and click *Uninstall*. The package removes its
 files, its plugins and its database tables. The backups folder is **kept** unless you turned off
 *Settings › Backups › Keep backups when uninstalling*; the uninstaller tells you where it is so you can delete it by hand.
+With that setting off, this site's backups are deleted, and the folder itself only when nothing else is left in it
+(another site next to this one may use it too).
 
 The account made by *Set up the AI assistant account* is **closed**: the user "ai" is blocked, its API token is removed
 and its group loses the web services login, so nothing can connect with a token that is still stored in an AI app. The
