@@ -147,4 +147,33 @@ final class ConfirmationsTest extends TestCase
         self::assertSame(['ip' => '203.0.113.5', 'username' => 'tester'], json_decode($request, true));
         self::assertStringNotContainsString('Secret-Pass-123', $request);
     }
+
+    public function testAnApprovalCanBeRevokedUntilItIsUsed(): void
+    {
+        $c      = new Confirmations(Db::create(), 'approval', 24);
+        $ctx    = TestServices::context();
+        $params = ['url' => 'https://example.org/x.zip'];
+        $ask    = fn () => $c->create($ctx, 'extensions_install', $params, 'Install x')->details;
+
+        // Pending: there is nothing to revoke yet (Reject is for that)
+        $first = $ask();
+        self::assertFalse($c->revoke($first['approval_id'], 1));
+
+        // Approved and waiting for the assistant: revoked, and the assistant's code no longer works
+        self::assertTrue($c->decide($first['approval_id'], true, 1));
+        self::assertSame('waiting', Confirmations::state($c->recent()[0])['applied']);
+        self::assertTrue($c->revoke($first['approval_id'], 2));
+        $this->fails(fn () => $c->consume($ctx, 'extensions_install', $params, $first['confirm_code']), 403, 'approval_revoked');
+        $row = $c->recent()[0];
+        self::assertSame(['decision' => 'revoked', 'applied' => 'none'], Confirmations::state($row));
+        self::assertSame(2, (int) $row->decided_by);
+        self::assertFalse($c->revoke($first['approval_id'], 1), 'once');
+        self::assertFalse($c->decide($first['approval_id'], true, 1), 'a revoked approval is not approved again');
+
+        // Already used by the assistant: too late
+        $second = $ask();
+        self::assertTrue($c->decide($second['approval_id'], true, 1));
+        self::assertSame($second['approval_id'], $c->consume($ctx, 'extensions_install', $params, $second['confirm_code']));
+        self::assertFalse($c->revoke($second['approval_id'], 1));
+    }
 }

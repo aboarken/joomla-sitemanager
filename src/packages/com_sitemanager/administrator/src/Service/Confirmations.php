@@ -141,6 +141,10 @@ class Confirmations
             throw new ApiException(403, 'approval_rejected', Lang::t('COM_SITEMANAGER_ERR_APPROVAL_REJECTED'));
         }
 
+        if ($row->status === 'revoked') {
+            throw new ApiException(403, 'approval_revoked', Lang::t('COM_SITEMANAGER_ERR_APPROVAL_REVOKED'));
+        }
+
         if (Clock::fromSql((string) $row->expires) < Clock::now()) {
             throw new ApiException(409, 'confirmation_expired', Lang::t('COM_SITEMANAGER_ERR_CONFIRM_EXPIRED'));
         }
@@ -252,6 +256,7 @@ class Confirmations
             'used'     => ['decision' => 'approved', 'applied' => \in_array($result, ['error', 'refused'], true) ? 'failed' : 'applied'],
             'approved' => ['decision' => 'approved', 'applied' => $expired ? 'not_applied' : 'waiting'],
             'rejected' => ['decision' => 'rejected', 'applied' => 'none'],
+            'revoked'  => ['decision' => 'revoked', 'applied' => 'none'],
             default    => ['decision' => $expired ? 'expired' : 'pending', 'applied' => 'none'],
         };
     }
@@ -282,6 +287,28 @@ class Confirmations
     /**
      * @param  int  $days  How long a request is kept after it ran out (they hold a user name and an address, like the log)
      */
+    /**
+     * Take back an approval that the assistant has not used yet. One statement: when the assistant uses the approval
+     * at the same moment, either the change runs or the approval is revoked, never both.
+     */
+    public function revoke(int $id, int $adminId): bool
+    {
+        $now   = Clock::sql();
+        $query = $this->db->createQuery()
+            ->update($this->db->quoteName('#__sitemanager_confirmations'))
+            ->set($this->db->quoteName('status') . ' = ' . $this->db->quote('revoked'))
+            ->set($this->db->quoteName('decided_by') . ' = :admin')
+            ->set($this->db->quoteName('decided') . ' = :now')
+            ->where($this->db->quoteName('id') . ' = :id')
+            ->where($this->db->quoteName('status') . ' = ' . $this->db->quote('approved'))
+            ->bind(':admin', $adminId, ParameterType::INTEGER)
+            ->bind(':now', $now)
+            ->bind(':id', $id, ParameterType::INTEGER);
+        $this->db->setQuery($query)->execute();
+
+        return $this->db->getAffectedRows() > 0;
+    }
+
     public function purge(int $days = 30): void
     {
         $limit = Clock::sql(Clock::now() - max(1, $days) * 86400);

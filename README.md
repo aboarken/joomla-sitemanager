@@ -44,7 +44,7 @@ What each combination was tested with (versions 1.1.0 to 1.9.0):
 | Joomla 4.4 (4.4.14), 5 (5.4.12), 6 (6.2.2) | A real site of each on PHP 8.3 and MariaDB: every permission's tools through the API, the admin screens, the one-click account setup and Joomla's update check. Joomla 6 also on PostgreSQL. No page builder was installed on them. |
 | Joomla 4.4.13 and 5.1.4 (the oldest releases the package installs on) | A real site of each on PHP 8.3 and MariaDB: installation, every permission's tools through the API, the admin screens. |
 | Joomla 5.2 and 5.3 | Not run; the code paths are the same as on 5.1.4 and 5.4. |
-| PHP 8.1, 8.2, 8.4, 8.5 and 8.6 | The syntax check and the 640 unit tests pass on each for every change (as on 8.3; 8.5 was run on 8.5.13 and 8.6 on 8.6.1), and a compatibility scan for PHP 8.1 to 8.6 finds nothing removed or deprecated in the code. No Joomla site was run on them: try the first one on a test copy. |
+| PHP 8.1, 8.2, 8.4, 8.5 and 8.6 | The syntax check and the 641 unit tests pass on each for every change (as on 8.3; 8.5 was run on 8.5.13 and 8.6 on 8.6.1), and a compatibility scan for PHP 8.1 to 8.6 finds nothing removed or deprecated in the code. No Joomla site was run on them: try the first one on a test copy. |
 
 Notes for some servers:
 
@@ -364,6 +364,10 @@ done and the answer is `409 source_changed`. Send the request again for a new ap
 
 In MCP the tool result contains `confirmation_required` and `confirm_code`; the client shows the summary to the user and
 calls the same tool again with `"confirm": "7F3A-19C2-B0D4"`.
+
+**Changed your mind after approving?** While an approved request is still *Waiting for the assistant*, *Approvals ›
+Revoke* takes the approval back: the assistant's code for it answers `403 approval_revoked` and it has to ask again.
+A request that was already applied cannot be revoked; use *Undo* in the log.
 
 ### Dry run and Undo
 
