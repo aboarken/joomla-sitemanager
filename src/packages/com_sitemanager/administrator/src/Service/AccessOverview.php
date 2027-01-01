@@ -201,7 +201,7 @@ final class AccessOverview
         foreach ($rows as $r) {
             $id     = (int) $r['id'];
             $groups = self::withParents($direct[$id] ?? [], $parents);
-            $access = $this->permissions->effective($groups);
+            $access = $this->permissions->asMemberOf($direct[$id] ?? [], fn () => $this->permissions->effective($groups));
             $write  = array_filter($access, static fn ($a) => $a['mode'] >= Features::WRITE);
             $via    = [];
 

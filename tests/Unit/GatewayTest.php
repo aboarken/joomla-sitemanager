@@ -595,4 +595,106 @@ final class GatewayTest extends TestCase
         $perms->switchGroup(7, false);
         self::assertSame('content', $perms->beyond([7], [6]));
     }
+
+    public function testAPermissionCanBeLimitedToActionsAndTurnItselfOff(): void
+    {
+        $s     = $this->s;
+        $perms = $s->permissions();
+        $s->enable([], [7]);
+        $set   = static function (array $extra) use ($perms): void {
+            $perms->saveGroup(7, ['content' => ['mode' => Features::WRITE, 'scope' => null] + $extra] + $perms->forGroup(7));
+        };
+        $run   = fn (string $action, array $groups = [7], ?array $own = null) => (function () use ($s, $action, $groups, $own) {
+            $ctx            = TestServices::context(groups: $groups);
+            $ctx->ownGroups = $own;
+
+            return $s->gateway()->run($action, $action === 'content_set' ? ['value' => 'x'] : [], $ctx);
+        })();
+
+        // Only the actions that are ticked
+        $set(['actions' => ['content_get']]);
+        self::assertSame(200, $run('content_get')->status);
+        $r = $run('content_set');
+        self::assertSame(403, $r->status);
+        self::assertSame('action_not_allowed', $r->body['error']['code']);
+        self::assertSame(['content_get'], $perms->effective([7])['content']['actions']);
+        self::assertTrue($perms->allowsAction([7], 'content', 'content_get', Features::READ));
+        self::assertFalse($perms->allowsAction([7], 'content', 'content_set', Features::WRITE));
+
+        // Another group of the same user that allows every action gives the action
+        $s->enable(['content' => Features::WRITE], [6]);
+        self::assertSame(200, $run('content_set', [6, 7])->status);
+        $perms->switchGroup(6, false);
+
+        // Nothing ticked: nothing is allowed, and the answer is not "no permission at all"
+        $set(['actions' => []]);
+        self::assertSame('action_not_allowed', $run('content_get')->body['error']['code']);
+
+        // A time limit: the permission turns itself off, and shows as Off with the time it ended
+        Clock::freeze(1_800_000_000);
+        $set(['until' => 1_800_003_600]);
+        self::assertSame(200, $run('content_set')->status);
+        self::assertSame(1_800_003_600, $perms->effective([7])['content']['until']);
+        Clock::freeze(1_800_003_601);
+        self::assertSame(403, $run('content_set')->status);
+        self::assertSame(Features::OFF, $perms->mode([7], 'content'));
+        self::assertSame(Features::OFF, $perms->forGroup(7)['content']['mode']);
+        self::assertSame(1_800_003_600, $perms->forGroup(7)['content']['expired']);
+
+        // A group that keeps its permissions to its own members: a user in a group under it gets nothing
+        $set([]);
+        $perms->setOwnOnly(7, true);
+        self::assertSame(200, $run('content_set', [7], [7])->status);
+        self::assertSame(200, $run('content_set', [7, 9], [7, 9])->status);
+        self::assertSame(403, $run('content_set', [7, 9], [9])->status);
+        self::assertSame(200, $run('content_set', [7, 9])->status, 'own groups not known: as before');
+        self::assertSame([], $perms->asMemberOf([9], fn () => $perms->effective([7, 9])));
+        $perms->setOwnOnly(7, false);
+        self::assertSame(200, $run('content_set', [7, 9], [9])->status);
+
+        // When it was turned on is kept, and set anew when it is raised
+        Clock::freeze(1_800_010_000);
+        $perms->saveGroup(7, ['content' => ['mode' => Features::READ, 'scope' => null]] + $perms->forGroup(7));
+        $since = $perms->forGroup(7)['content']['since'];
+        Clock::freeze(1_800_020_000);
+        $perms->saveGroup(7, $perms->forGroup(7));
+        self::assertSame($since, $perms->forGroup(7)['content']['since']);
+        $perms->saveGroup(7, ['content' => ['mode' => Features::WRITE] + $perms->forGroup(7)['content']] + $perms->forGroup(7));
+        self::assertSame(1_800_020_000, $perms->forGroup(7)['content']['since']);
+    }
+
+    public function testUnusedPermissionsAreFoundFromTheLog(): void
+    {
+        $s     = $this->s;
+        $perms = $s->permissions();
+        $db    = $s->db();
+        $usage = new \Aboarken\Component\Sitemanager\Administrator\Service\PermissionUsage($db, $s->catalog(), $s->state(), 90);
+        Clock::freeze(1_800_000_000);
+        $s->enable(['content' => Features::WRITE, 'cache' => Features::WRITE, 'files' => Features::READ], [7]);
+
+        // The first time: use is counted from now, nothing is suggested
+        self::assertSame([], $usage->suggestions($perms->forGroup(7), [7]));
+
+        // Thirty days later: content was only read, cache was changed, files never used
+        Clock::freeze(1_800_000_000 + 31 * 86400);
+        $db->setQuery('CREATE TABLE IF NOT EXISTS #__user_usergroup_map ("user_id" INTEGER NOT NULL, "group_id" INTEGER NOT NULL)')->execute();
+        $db->setQuery('INSERT INTO #__user_usergroup_map (user_id, group_id) VALUES (42, 7)')->execute();
+        $when = gmdate('Y-m-d H:i:s', Clock::now() - 86400);
+
+        foreach (['content' => 'content_get', 'cache' => 'cache_set'] as $feature => $action) {
+            $db->setQuery("INSERT INTO #__sitemanager_log (created, user_id, transport, feature, action, result) VALUES ('$when', 42, 'rest', '$feature', '$action', 'ok')")->execute();
+        }
+
+        $found = $usage->suggestions($perms->forGroup(7), [7]);
+        self::assertSame(Features::READ, $found['content']['lower']);
+        self::assertSame(Features::OFF, $found['files']['lower']);
+        self::assertArrayNotHasKey('cache', $found);
+
+        // A permission turned on since then is left alone, and so is everything when the log is kept too short
+        $perms->saveGroup(7, ['files' => ['mode' => Features::OFF]] + $perms->forGroup(7));
+        $perms->saveGroup(7, ['files' => ['mode' => Features::READ, 'scope' => null]] + $perms->forGroup(7));
+        self::assertArrayNotHasKey('files', $usage->suggestions($perms->forGroup(7), [7]));
+        $short = new \Aboarken\Component\Sitemanager\Administrator\Service\PermissionUsage($db, $s->catalog(), $s->state(), 14);
+        self::assertSame([], $short->suggestions($perms->forGroup(7), [7]));
+    }
 }

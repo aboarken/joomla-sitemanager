@@ -3,6 +3,39 @@
 All notable changes to Site Manager are listed here. The format follows [Keep a Changelog](https://keepachangelog.com/)
 and the project uses [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+Least privilege: five ways to give a user group less. Nothing changes on a site until you use them.
+
+### Added
+
+* **Allowed actions.** Every permission can be limited to the actions you tick (*Permissions › Allowed actions*), for
+  example list and read articles but not create, update or publish them. An action that is not ticked is refused with
+  `403 action_not_allowed` and is not offered to the assistant in the MCP tool list. A user in several groups gets an
+  action when one of the groups allows it.
+* **A time limit for each permission.** A permission can turn itself off after 1 hour, 4 hours, 1 day or 1 week, while
+  the rest of the group stays on. A permission whose time is over shows as *Off* with the time it ended, and turning it
+  on again is a new decision (with the password where the permission needs one).
+* **Only for accounts directly in this group.** A group can keep its permissions to its own members. Without it, the
+  groups under it in Joomla get them too, as before.
+* **A warning for Public, Guest and Registered.** When one of these groups has a permission and is on, the
+  *Permissions* screen says so: nearly every account is in them or under them.
+* **Unused permissions are pointed out.** From the activity log, the *Permissions* screen marks a permission that was
+  not used for 30 days (*Turn it off*) or was only read (*Lower it to Read*), each with one click. It only ever lowers.
+  Use is counted from this update, so the first findings appear after 30 days, and never when the log is kept for less
+  than 30 days.
+
+### Changed
+
+* **Everything of a High or Critical permission is never given by accident.** Turning one on starts at *only what I
+  tick* with nothing ticked, and choosing everything needs your password. This was already so for Critical permissions
+  and four High ones; it now also covers *Maintenance mode* and *Extension updates*.
+* **Your password is also needed** to tick more actions, to take away or lengthen a time limit, or to let the groups
+  under a group have its permissions again, when the permission is one that needs the password.
+* `describe_site` lists a permission's allowed actions and time limit when it has them.
+* A user whose only permissions have ended is refused with `403 group_not_allowed`; `403 group_off` is kept for a group
+  that is switched off.
+
 ## [1.8.2] - 2027-01-01
 
 ### Added

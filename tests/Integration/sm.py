@@ -149,6 +149,13 @@ def tool(who, name, arguments=None, confirm=True):
 RESULTS = []
 
 
+def mcp_tools(who):
+    """The names of the tools the MCP server offers this account."""
+    request = urllib.request.Request(URL + 'mcp', data=json.dumps({'jsonrpc': '2.0', 'id': 1, 'method': 'tools/list'}).encode(), headers={
+        'Authorization': 'Bearer ' + TOKENS[who], 'Accept': 'application/json, text/event-stream', 'Content-Type': 'application/json'})
+    return [t['name'] for t in json.load(urllib.request.urlopen(request, timeout=120))['result']['tools']]
+
+
 def check(label, got, want):
     """got: a code, or (code, data). want: one code or a list of acceptable ones."""
     value, detail = got if isinstance(got, tuple) else (got, '')

@@ -16,8 +16,11 @@ use Aboarken\Component\Sitemanager\Administrator\Admin\AdminSupport;
 use Aboarken\Component\Sitemanager\Administrator\Service\AccessOverview;
 use Aboarken\Component\Sitemanager\Administrator\Service\Features;
 use Aboarken\Component\Sitemanager\Administrator\Service\PermissionItems;
+use Aboarken\Component\Sitemanager\Administrator\Service\Permissions;
+use Aboarken\Component\Sitemanager\Administrator\Service\PermissionUsage;
 use Aboarken\Component\Sitemanager\Administrator\View\SitemanagerView;
 use Joomla\CMS\Access\Access;
+use Joomla\CMS\Component\ComponentHelper;
 use Joomla\CMS\Factory;
 use Joomla\CMS\Helper\UserGroupsHelper;
 use Joomla\CMS\Toolbar\ToolbarHelper;
@@ -63,6 +66,18 @@ class HtmlView extends SitemanagerView
     /** @var array<int, string> group id => title */
     public array $groupTitles = [];
 
+    /** @var array<string, array<string, string>>  permission => its actions (tool name => label) */
+    public array $actions = [];
+
+    /** Whether the chosen group keeps its permissions to its own members */
+    public bool $ownOnly = false;
+
+    /** @var array<int, string>  Public, Guest and Registered, when they have a permission and are on */
+    public array $broad = [];
+
+    /** @var array<string, array{lower: int, used: ?string}> */
+    public array $suggestions = [];
+
     protected function prepare(): void
     {
         $perms = $this->services->permissions();
@@ -88,7 +103,42 @@ class HtmlView extends SitemanagerView
         $this->group = \in_array($asked, $ids, true) ? $asked : (\in_array(8, $ids, true) ? 8 : (int) ($ids[0] ?? 0));
 
         $this->permissions = $perms->forGroup($this->group);
-        $this->items       = (new PermissionItems($this->services))->all();
+        $lists             = new PermissionItems($this->services);
+        $this->items       = $lists->all();
+        $this->ownOnly     = $perms->isOwnOnly($this->group);
+
+        // "Allowed actions": for the permissions whose "Limited to" is not a list of actions already
+        foreach (Features::keys() as $key) {
+            $actions = Permissions::kind($key) === 'actions' ? [] : $lists->actionsOf($key);
+
+            if (\count($actions) > 1) {
+                $this->actions[$key] = $actions;
+            }
+        }
+
+        // Groups that nearly every account is in: a permission there reaches far
+        $users = ComponentHelper::getParams('com_users');
+        $broad = array_unique([1, (int) $users->get('guest_usergroup', 9), (int) $users->get('new_usertype', 2)]);
+
+        foreach ($this->groups as $g) {
+            if (\in_array($g['id'], $broad, true) && $g['on'] > 0 && $g['switched']) {
+                $this->broad[$g['id']] = $g['title'];
+            }
+        }
+
+        // Permissions that were not used, or were only read, for thirty days
+        $under = [$this->group];
+
+        if (!$this->ownOnly) {
+            foreach (UserGroupsHelper::getInstance()->getAll() as $g) {
+                if (\in_array($this->group, array_map('intval', (array) ($g->path ?? [])), true)) {
+                    $under[] = (int) $g->id;
+                }
+            }
+        }
+
+        $usage             = new PermissionUsage($this->services->db(), $this->services->catalog(), $this->services->state(), $this->services->settings()->logDays());
+        $this->suggestions = $usage->suggestions($this->permissions, array_values(array_unique($under)));
         $this->builders    = array_keys($this->services->pageBuilders()->detected());
 
         foreach ($this->groups as $g) {
@@ -141,7 +191,7 @@ class HtmlView extends SitemanagerView
             'username' => (string) $user['username'],
             'blocked'  => (bool) $user['block'],
             'groups'   => $groups,
-            'access'   => $this->services->permissions()->effective($all),
+            'access'   => $this->services->permissions()->asMemberOf($direct, fn () => $this->services->permissions()->effective($all)),
             'connect'  => $this->connectChecks((int) $user['id'], $all),
         ];
     }
